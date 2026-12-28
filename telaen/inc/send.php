@@ -20,9 +20,9 @@ if ($TLN->config['phpmailer_timeout'] != 0) {
     $mail->Timeout = $TLN->config['phpmailer_timeout'];
 }
 
-$ARTo = $TLN->getNames(stripslashes($to));
-$ARCc = $TLN->getNames(stripslashes($cc));
-$ARBcc = $TLN->getNames(stripslashes($bcc));
+$ARTo = $TLN->getNames($to);
+$ARCc = $TLN->getNames($cc);
+$ARBcc = $TLN->getNames($bcc);
 
 // html head and foot to add, the editor can do it, but causes some problems with sign and footer
 $htmlHead = "
@@ -141,8 +141,8 @@ if ((count($ARTo)+count($ARCc)+count($ARBcc)) > 0) {
         }
     }
 
-    $mail->Subject = $TLN->mimeEncodeHeaders(stripslashes($subject));
-    $mail->Body = stripslashes($body);
+    $mail->Subject = $TLN->mimeEncodeHeaders($subject);
+    $mail->Body = $body;
     $mail->Mailer = $TLN->config['mailer_type'];
 
     if (($mail->Send()) === false) {

@@ -5,11 +5,9 @@
     <td bgcolor=white valign=top><table width="100%" border="0" cellspacing="1" cellpadding="0">
         <tr>
           <td width="40%" class="headers"> {$smLabel.adr_name_hea} </td>
-          <td width="40%" class="headers"> {$smLabel.adr_email_hea} </td>
+          <td width="30%" class="headers"> {$smLabel.adr_email_hea} </td>
           <td width="10%" class="headers"> {$smLabel.adr_edit_hea} </td>
-          <!---
-										 <td width="10%" class="headers">{$smLabel.adr_expo_hea}</td>
---->
+          <td width="10%" class="headers"> {$smLabel.adr_expo_hea} </td>
           <td width="10%" class="headers"> {$smLabel.adr_dele_hea} </td>
         </tr>
         {section name=i loop=$smAddressList}
@@ -17,9 +15,7 @@
           <td class="default">&nbsp;<a class="menu" href="{$smAddressList[i].viewlink}">{$smAddressList[i].name|escape:"html"}</a></td>
           <td class="default">&nbsp;<a class="menu" href="{$smAddressList[i].composelink}">{$smAddressList[i].email|escape:"html"}</a></td>
           <td class="default">&nbsp;<a class="menu" href="{$smAddressList[i].editlink}">OK</a></td>
-          <!---
-										<td class="default"> &nbsp;<a class="menu" href="{$smAddressList[i].exportlink}">OK</a></td>
---->
+          <td class="default">&nbsp;<a class="menu" href="{$smAddressList[i].exportlink}">OK</a></td>
           <td class="default">&nbsp;<a class="menu" href="{$smAddressList[i].dellink}">OK</a></td>
         </tr>
         {/section}

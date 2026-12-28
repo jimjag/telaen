@@ -1,23 +1,23 @@
 <?php
 /*
- * Minimal POP3, IMAP and SMTP servers for smoke-testing Telaen.
+ * Minimal POP3 and SMTP servers for smoke-testing Telaen.
  * Not a real mail server: one user, no TLS, any password.
  *
- *   php mailsim.php <pop3-port> <imap-port> <smtp-port> <fixture-dir> <spool-dir>
+ *   php mailsim.php <pop3-port> <smtp-port> <fixture-dir> <spool-dir>
  *
  * Messages sent through SMTP are written to <spool-dir>/NNN.eml.
  */
 error_reporting(E_ALL);
-[, $pop3Port, $imapPort, $smtpPort, $fixtures, $spool] = $argv;
+[, $pop3Port, $smtpPort, $fixtures, $spool] = $argv;
 
-$box = ['INBOX' => [], 'Archive' => []];
+$box = ['INBOX' => []];
 $nextUid = 1;
 foreach (glob($fixtures.'/*.eml') as $f) {
     $box['INBOX'][] = ['uid' => $nextUid++, 'flags' => [], 'raw' => file_get_contents($f)];
 }
 
 $listeners = [];
-foreach (['pop3' => $pop3Port, 'imap' => $imapPort, 'smtp' => $smtpPort] as $proto => $port) {
+foreach (['pop3' => $pop3Port, 'smtp' => $smtpPort] as $proto => $port) {
     $s = stream_socket_server("tcp://127.0.0.1:$port", $errno, $errstr);
     if (!$s) {
         fwrite(STDERR, "listen $proto:$port failed: $errstr\n");
@@ -42,9 +42,9 @@ while (true) {
         if (isset($listeners[$id])) {
             $sock = stream_socket_accept($r);
             $proto = $listeners[$id][1];
-            $conns[(int) $sock] = ['sock' => $sock, 'proto' => $proto, 'buf' => '', 'sel' => null,
-                'dele' => [], 'literal' => null, 'data' => null];
-            send($sock, ['pop3' => '+OK mailsim POP3 ready', 'imap' => '* OK mailsim IMAP4rev1 ready',
+            $conns[(int) $sock] = ['sock' => $sock, 'proto' => $proto, 'buf' => '',
+                'dele' => [], 'data' => null];
+            send($sock, ['pop3' => '+OK mailsim POP3 ready',
                 'smtp' => '220 mailsim ESMTP'][$proto]);
             continue;
         }
@@ -57,17 +57,6 @@ while (true) {
         $conns[$id]['buf'] .= $chunk;
         while (isset($conns[$id])) {
             $c = &$conns[$id];
-            if ($c['literal'] !== null) {     // IMAP APPEND literal
-                if (strlen($c['buf']) < $c['literal']['n'] + 2) {
-                    break;
-                }
-                $raw = substr($c['buf'], 0, $c['literal']['n']);
-                $c['buf'] = (string) substr($c['buf'], $c['literal']['n'] + 2);
-                $box[$c['literal']['box']][] = ['uid' => $nextUid++, 'flags' => $c['literal']['flags'], 'raw' => $raw];
-                send($c['sock'], $c['literal']['tag'].' OK APPEND completed');
-                $c['literal'] = null;
-                continue;
-            }
             $pos = strpos($c['buf'], "\n");
             if ($pos === false) {
                 break;
@@ -192,231 +181,6 @@ function do_pop3(array &$c, string $line): bool
             return false;
         default:
             send($s, '-ERR unknown command');
-    }
-    return true;
-}
-
-/* ---------------- IMAP ---------------- */
-
-function imapSet(string $set, array $msgs, bool $byUid): array
-{
-    $hits = [];
-    $max = $byUid ? ($msgs ? end($msgs)['uid'] : 0) : count($msgs);
-    foreach (explode(',', $set) as $part) {
-        [$lo, $hi] = array_pad(explode(':', $part, 2), 2, null);
-        $lo = $lo === '*' ? $max : (int) $lo;
-        $hi = $hi === null ? $lo : ($hi === '*' ? $max : (int) $hi);
-        if ($lo > $hi) {
-            [$lo, $hi] = [$hi, $lo];
-        }
-        foreach ($msgs as $i => $m) {
-            $key = $byUid ? $m['uid'] : $i + 1;
-            if ($key >= $lo && $key <= $hi) {
-                $hits[$i] = true;
-            }
-        }
-    }
-    ksort($hits);
-    return array_keys($hits);
-}
-
-function imapStr(string $arg): string
-{
-    $arg = trim($arg);
-    if (strlen($arg) >= 2 && $arg[0] === '"') {
-        return stripcslashes(substr($arg, 1, -1));
-    }
-    return $arg;
-}
-
-function do_imap(array &$c, string $line): bool
-{
-    global $box, $nextUid;
-    $s = $c['sock'];
-    if (!preg_match('/^(\S+)\s+(UID\s+)?(\S+)\s*(.*)$/i', $line, $m)) {
-        send($s, '* BAD cannot parse');
-        return true;
-    }
-    [, $tag, $uidPrefix, $cmd, $args] = $m;
-    $byUid = $uidPrefix !== '';
-    $cmd = strtoupper($cmd);
-    $sel = $c['sel'];
-    switch ($cmd) {
-        case 'CAPABILITY':
-            send($s, '* CAPABILITY IMAP4rev1');
-            send($s, "$tag OK CAPABILITY completed");
-            break;
-        case 'LOGIN':
-        case 'NOOP':
-        case 'SUBSCRIBE':
-        case 'CHECK':
-            send($s, "$tag OK $cmd completed");
-            break;
-        case 'LOGOUT':
-            send($s, '* BYE mailsim signing off');
-            send($s, "$tag OK LOGOUT completed");
-            return false;
-        case 'LIST':
-        case 'LSUB':
-            foreach (array_keys($box) as $name) {
-                send($s, "* $cmd (\\HasNoChildren) \".\" \"$name\"");
-            }
-            send($s, "$tag OK $cmd completed");
-            break;
-        case 'SELECT':
-        case 'EXAMINE':
-            $name = imapStr($args);
-            $name = strcasecmp($name, 'INBOX') ? $name : 'INBOX';
-            if (!isset($box[$name])) {
-                send($s, "$tag NO no such mailbox");
-                break;
-            }
-            $c['sel'] = $name;
-            send($s, '* '.count($box[$name]).' EXISTS');
-            send($s, '* 0 RECENT');
-            send($s, '* FLAGS (\\Answered \\Flagged \\Deleted \\Seen \\Draft)');
-            send($s, '* OK [UIDVALIDITY 1] UIDs valid');
-            send($s, '* OK [UIDNEXT '.$nextUid.'] Predicted next UID');
-            send($s, "$tag OK [READ-WRITE] $cmd completed");
-            break;
-        case 'CREATE':
-            $name = imapStr($args);
-            if (isset($box[$name])) {
-                send($s, "$tag NO mailbox exists");
-            } else {
-                $box[$name] = [];
-                send($s, "$tag OK CREATE completed");
-            }
-            break;
-        case 'DELETE':
-            $name = imapStr($args);
-            if (!isset($box[$name]) || $name === 'INBOX') {
-                send($s, "$tag NO cannot delete");
-            } else {
-                unset($box[$name]);
-                send($s, "$tag OK DELETE completed");
-            }
-            break;
-        case 'APPEND':
-            if (!preg_match('/^("(?:[^"\\\\]|\\\\.)*"|\S+)\s*(?:\(([^)]*)\))?\s*(?:"[^"]*")?\s*\{(\d+)\+?\}$/', $args, $am)) {
-                send($s, "$tag BAD APPEND syntax");
-                break;
-            }
-            $name = imapStr($am[1]);
-            if (!isset($box[$name])) {
-                send($s, "$tag NO [TRYCREATE] no such mailbox");
-                break;
-            }
-            $flags = $am[2] === '' ? [] : preg_split('/\s+/', trim($am[2]));
-            $c['literal'] = ['tag' => $tag, 'box' => $name, 'flags' => $flags, 'n' => (int) $am[3]];
-            send($s, '+ Ready for literal data');
-            break;
-        case 'EXPUNGE':
-        case 'CLOSE':
-            if ($sel === null) {
-                send($s, "$tag BAD no mailbox selected");
-                break;
-            }
-            for ($i = count($box[$sel]) - 1; $i >= 0; $i--) {
-                if (in_array('\\Deleted', $box[$sel][$i]['flags'], true)) {
-                    array_splice($box[$sel], $i, 1);
-                    if ($cmd === 'EXPUNGE') {
-                        send($s, '* '.($i + 1).' EXPUNGE');
-                    }
-                }
-            }
-            if ($cmd === 'CLOSE') {
-                $c['sel'] = null;
-            }
-            send($s, "$tag OK $cmd completed");
-            break;
-        case 'COPY':
-            if ($sel === null || !preg_match('/^(\S+)\s+(.+)$/', $args, $cm)) {
-                send($s, "$tag BAD COPY");
-                break;
-            }
-            $to = imapStr($cm[2]);
-            if (!isset($box[$to])) {
-                send($s, "$tag NO [TRYCREATE] no such mailbox");
-                break;
-            }
-            foreach (imapSet($cm[1], $box[$sel], $byUid) as $i) {
-                $copy = $box[$sel][$i];
-                $copy['uid'] = $nextUid++;
-                $box[$to][] = $copy;
-            }
-            send($s, "$tag OK COPY completed");
-            break;
-        case 'STORE':
-            if ($sel === null || !preg_match('/^(\S+)\s+([+-]?)FLAGS(?:\.SILENT)?\s+\(?([^)]*)\)?$/i', $args, $sm)) {
-                send($s, "$tag BAD STORE");
-                break;
-            }
-            $flags = preg_split('/\s+/', trim($sm[3]), -1, PREG_SPLIT_NO_EMPTY);
-            foreach (imapSet($sm[1], $box[$sel], $byUid) as $i) {
-                $cur = $box[$sel][$i]['flags'];
-                $cur = match ($sm[2]) {
-                    '+' => array_values(array_unique(array_merge($cur, $flags))),
-                    '-' => array_values(array_udiff($cur, $flags, 'strcasecmp')),
-                    default => $flags,
-                };
-                $box[$sel][$i]['flags'] = $cur;
-                send($s, '* '.($i + 1).' FETCH (FLAGS ('.implode(' ', $cur).'))');
-            }
-            send($s, "$tag OK STORE completed");
-            break;
-        case 'FETCH':
-            if ($sel === null || !preg_match('/^(\S+)\s+(.+)$/', $args, $fm)) {
-                send($s, "$tag BAD FETCH");
-                break;
-            }
-            $items = strtoupper($fm[2]);
-            foreach (imapSet($fm[1], $box[$sel], $byUid) as $i) {
-                $msg = &$box[$sel][$i];
-                $parts = [];
-                $lits = [];
-                if ($byUid || str_contains($items, 'UID')) {
-                    $parts[] = 'UID '.$msg['uid'];
-                }
-                if (str_contains($items, 'RFC822.SIZE')) {
-                    $parts[] = 'RFC822.SIZE '.strlen($msg['raw']);
-                }
-                if (preg_match('/BODY(\.PEEK)?\[HEADER\.FIELDS \(([^)]*)\)\]/', $items, $hm)) {
-                    $want = array_map('strtolower', preg_split('/\s+/', trim($hm[2])));
-                    $out = '';
-                    foreach (preg_split('/\r\n(?![ \t])/', rtrim(headerOf($msg['raw']))) as $h) {
-                        if (in_array(strtolower(strtok($h, ':')), $want, true)) {
-                            $out .= $h."\r\n";
-                        }
-                    }
-                    $lits[] = ['BODY[HEADER.FIELDS ('.$hm[2].')]', $out."\r\n"];
-                } elseif (str_contains($items, 'RFC822.HEADER')) {
-                    $lits[] = ['RFC822.HEADER', headerOf($msg['raw'])];
-                } elseif (preg_match('/BODY(\.PEEK)?\[TEXT\]/', $items, $bm)) {
-                    $lits[] = ['BODY[TEXT]', bodyOf($msg['raw'])];
-                    if (empty($bm[1]) && !in_array('\\Seen', $msg['flags'], true)) {
-                        $msg['flags'][] = '\\Seen';
-                    }
-                } elseif (preg_match('/BODY(\.PEEK)?\[\]|RFC822(?!\.)/', $items, $bm)) {
-                    $lits[] = [str_contains($items, 'BODY') ? 'BODY[]' : 'RFC822', $msg['raw']];
-                    if (empty($bm[1]) && !in_array('\\Seen', $msg['flags'], true)) {
-                        $msg['flags'][] = '\\Seen';
-                    }
-                }
-                if (str_contains($items, 'FLAGS')) {
-                    $parts[] = 'FLAGS ('.implode(' ', $msg['flags']).')';
-                }
-                $out = '* '.($i + 1).' FETCH ('.implode(' ', $parts);
-                foreach ($lits as [$name, $data]) {
-                    $out .= ($out[-1] === '(' ? '' : ' ').$name.' {'.strlen($data)."}\r\n".$data;
-                }
-                send($s, $out.')');
-                unset($msg);
-            }
-            send($s, "$tag OK FETCH completed");
-            break;
-        default:
-            send($s, "$tag BAD unknown command $cmd");
     }
     return true;
 }

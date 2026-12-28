@@ -31,6 +31,21 @@ directories, the PHP files in ./inc/vendor/, ./inc/htmlfilter.php
 and your old Smarty directory, and drop SMARTY_DIR from your
 configuration. Users will need to log in again after the upgrade.
 
+Tell your users about these changes:
+
+ - Mail filters work again. Filters they saved earlier, including the
+   ones that delete, will act on mail as it arrives, not on mail that
+   is already there. Mail deleted by a filter goes to the trash.
+ - With IMAP, Telaen uses the Sent, Trash, Drafts and Junk folders the
+   server already has. Trash and Junk are not emptied on logout unless
+   the user turns that on in the preferences.
+ - Saving the preferences used to turn off "keep on server" without
+   saying so, and mail was then removed from the server when it was
+   read. The setting is back to what your configuration says. Mail that
+   exists only in Telaen stays there.
+ - The address book of Telaen 1.x is converted on first use. The old
+   file is kept as addressbook.ucf.imported.
+
 Finally, be SURE that the ./inc/ directory is disabled, ala:
 
 <Location /webmail/inc>

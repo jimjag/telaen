@@ -1,6 +1,6 @@
 {include file=$headerTemplate pageTitle=$smLabel.blk_title}
 <form name="form1" action="block_address.php" method="post">
-  <input type="hidden" name="ix" value="{$smIx}">
+  <input type="hidden" name="uidl" value="{$smUidl|escape:"html"}">
   <input type="hidden" name="folder" value="{$smFolder|escape:"html"}">
   <table width="500" border="0" cellspacing="0" cellpadding="0">
     <tr>
@@ -14,7 +14,7 @@
     {section name=i loop=$smAddressList}
     <tr>
       <td class="default" valign="top"><input type="checkbox" name="fFilter[]" checked value="{$smAddressList[i].index}">
-        {$smAddressList[i].mail}</td>
+        {$smAddressList[i].mail|escape:"html"}</td>
     </tr>
     {/section}
     <tr>

@@ -172,6 +172,16 @@ class MessageBodyTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/<\s*(svg|img[^>]*onerror|script|meta|x-y)/i', Telaen_core::sanitizeHTML($in));
     }
 
+    public function testAddressesWithoutAHostAreDropped(): void
+    {
+        $out = Telaen_core::sanitizeHTML('<img src="folders.php?empty=inbox"><a href="/logout.php">a</a><a href="?x">b</a>'
+            .'<a href="#top">c</a><img src="https://example.org/i.png" alt="i"><a href="mailto:a@b.c">d</a><br><td background="x.php">e</td>');
+        $this->assertDoesNotMatchRegularExpression('/\.php|\?x/', $out);
+        foreach (['href="#top"', 'src="https://example.org/i.png"', 'href="mailto:a@b.c"', '<br />'] as $keep) {
+            $this->assertStringContainsString($keep, $out);
+        }
+    }
+
     public function testSanitizerCommentsAndSize(): void
     {
         $out = Telaen_core::sanitizeHTML('<p>one</p><!-- <style> --><p>two</p><style>a{}</style><p>three</p>');

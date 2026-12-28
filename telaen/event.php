@@ -19,7 +19,7 @@ extract(Telaen::pullFromArray($_POST, ['eventn', 'edate', 'evsave', 'evdelete', 
 // Request variables that were not sent exist as null, so isset() still tells them apart.
 extract(array_fill_keys(['edate', 'eventn', 'evsave', 'evdelete', 'starthour', 'stophour', 'startmin', 'stopmin'], null), EXTR_SKIP);
 
-$etext = Telaen::caster($_POST["etext_{$eventn}"] ?? null, "s");
+$etext = trim(Telaen::cleanText($_POST["etext_{$eventn}"] ?? '', true));
 
 list(, $foo, $dayuid) = array_pad(explode('_', $edate ?? ''), 3, '');
 $year = intval(substr($foo, 0, 4));
@@ -83,5 +83,5 @@ if ($actionDone) {
 unset($events);
 
 $smarty->assign('webmailTitle', $TLN->config['webmail_title']);
-$smarty->assign('smCCList', $TLN->config['webmail_title']);
+$smarty->assign('smTitle', $TLN->config['webmail_title']);
 $smarty->display("$themez/event.tpl");

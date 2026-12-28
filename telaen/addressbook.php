@@ -19,23 +19,21 @@ require './inc/init.php';
 // meta assigned to smarty
 $smarty->assign('pageMetas', $pmetas);
 $filename = $TLN->userdatafolder.'/'.$addressBook;
-$myfile = $TLN->blob($TLN->readFile($filename, false), false);
-if ($myfile != "") {
-    $mab = unserialize(base64_decode($myfile));
-} else {
-    $mab = [];
-}
+$mab = $TLN->loadAddressBook($filename);
 
 /* One time: Check for old format addressbook, convert, delete */
 $ofilename = $TLN->userdatafolder.'/addressbook.ucf';
 if (file_exists($ofilename)) {
-    $myfile = $TLN->blob($TLN->readFile($filename, false), false);
+    $converted = false;
+    $myfile = $TLN->blob($TLN->readFile($ofilename, false), false);
     if ($myfile != "") {
-        $obook = unserialize(base64_decode($myfile));
+        $obook = unserialize(base64_decode($myfile), ['allowed_classes' => false]);
         if (is_array($obook)) {
             $newbook = [];
             // Old format of addressbook. xfer to vCard format
             foreach ($obook as $a) {
+                $a += array_fill_keys(['name', 'email', 'phone', 'cell', 'work', 'note', 'pobox', 'extended', 'street',
+                    'city', 'state', 'pcode', 'country'], '');
                 $v = new VCard();
                 $v->fn($a['name']);
                 $v->email($a['email'], 'internet', 'pref');
@@ -52,14 +50,18 @@ if (file_exists($ofilename)) {
                 $v->adr($a['pcode'], 'postalcode');
                 $v->adr($a['country'], 'country');
                 $v->rev(date("Ymd") . 'T' . date("His") . 'Z');
-                $newbook[$a['name']] = strval($v);
+                $newbook[isset($newbook[$a['name']]) ? "{$a['name']} <{$a['email']}>" : $a['name']] = strval($v);
                 unset($v);
             }
-            Telaen::add2me($mab, $newbook);
+            // someone already in the new book is newer
+            $mab += $newbook;
+            $converted = true;
         }
     }
-    $TLN->saveFile($filename, base64_encode(serialize($mab)));
-    unlink($ofilename);
+    // Keep the old file unless its contacts are safe in the new one.
+    if ($converted && $TLN->saveFile($filename, base64_encode(serialize($mab)))) {
+        rename($ofilename, $ofilename.'.imported');
+    }
 }
 ksort($mab);
 
@@ -90,7 +92,7 @@ switch ($opt) {
         try {
             $v = new VCard(false, $mab[$id] ?? false);
         }
-        catch (Exception $e) {
+        catch (\Exception $e) {
             $smarty->assign('smOpt', -1);
             $templatename = 'address-results.tpl';
             break;
@@ -148,6 +150,9 @@ switch ($opt) {
 
     //delete an existing contact
     case 'dele':
+        if (!$has_token) {
+            $TLN->redirectAndExit('addressbook.php');
+        }
         unset($mab[$id]);
         $TLN->saveFile($filename, base64_encode(serialize($mab)));
 
@@ -162,7 +167,7 @@ switch ($opt) {
         try {
             $v = new VCard(false, $mab[$id] ?? false);
         }
-        catch (Exception $e) {
+        catch (\Exception $e) {
             $smarty->assign('smOpt', -1);
             $templatename = 'address-results.tpl';
             break;
@@ -200,7 +205,7 @@ switch ($opt) {
         try {
             $v = new VCard(false, $mab[$id] ?? false);
         }
-        catch (Exception $e) {
+        catch (\Exception $e) {
             $smarty->assign('smOpt', -1);
             $templatename = 'address-results.tpl';
             break;
@@ -244,9 +249,14 @@ switch ($opt) {
     // export a contact
 
     case 'expo':
-        require './inc/lib.export.php';
-        export2ou($mab[$id]);
-        break;
+        if (!isset($mab[$id])) {
+            $TLN->redirectAndExit('addressbook.php');
+        }
+        header('Content-Type: text/vcard; charset=utf-8');
+        header('Content-Disposition: attachment; filename="'.preg_replace('/[^\w .-]+/', '_', $id).'.vcf"');
+        header('X-Content-Type-Options: nosniff');
+        echo str_replace("\n", "\r\n", $mab[$id]);
+        exit;
 
     // default is list
 
@@ -295,14 +305,15 @@ switch ($opt) {
             try {
                 $v = new VCard(false, $a);
             }
-            catch (Exception $e) {
+            catch (\Exception $e) {
                 continue;
             }
 
             $addresslist[$i]['viewlink'] = "addressbook.php?opt=display&id=$k";
             $addresslist[$i]['composelink'] = "newmsg.php?nameto=".urlencode($v->fn[0] ?? '')."&mailto=".urlencode($v->email[0]['value'] ?? '')."";
             $addresslist[$i]['editlink'] = "addressbook.php?opt=edit&id=$k";
-            $addresslist[$i]['dellink'] = "addressbook.php?opt=dele&id=$k";
+            $addresslist[$i]['exportlink'] = "addressbook.php?opt=expo&id=$k";
+            $addresslist[$i]['dellink'] = "addressbook.php?opt=dele&id=$k&token={$auth['token']}";
 
             $addresslist[$i]['name'] = $v->fn[0] ?? '';
             $addresslist[$i]['email'] = $v->email[0]['value'] ?? '';

@@ -1,4 +1,4 @@
-{include file=$popupHeaderTemplate pageTitle=$smCCList|escape:"html"}
+{include file=$popupHeaderTemplate pageTitle=$smTitle|escape:"html"}
 
 <body>
 <div id="popup">

@@ -17,6 +17,17 @@ define('STATUS_OK', 0);
 define('STATUS_NOK', 1);
 define('STATUS_NOK_FILE', 2);
 
+define('FL_TYPE_MOVE',      (1 << 0));
+define('FL_TYPE_DELETE',    (1 << 1));
+define('FL_TYPE_MARK_READ', (1 << 2));
+define('FL_TYPE_SPAM',      (1 << 3));
+
+define('FL_FIELD_FROM',    (1 << 0));
+define('FL_FIELD_SUBJECT', (1 << 1));
+define('FL_FIELD_TO',      (1 << 2));
+define('FL_FIELD_HEADER',  (1 << 3));
+define('FL_FIELD_BODY',    (1 << 4));
+
 /**
  * Telaen_core - Core Telaen functionality.
  * @package Telaen
@@ -33,13 +44,9 @@ class Telaen_core
      */
     public $mail_port = 110;
     /**
-     * @var bool Connect to port via TLS
+     * @var string '' (none), 'ssl' (TLS from the start) or 'starttls'
      */
-    public $use_tls = false;
-    /**
-     * @var bool Allow upgrading to secure connection
-     */
-    public $upgrade_tls = false;
+    public $mail_security = '';
     /**
      * @var string Email user name
      */
@@ -159,10 +166,6 @@ class Telaen_core
 
     // internal
     /**
-     * @var int IMAP message ID
-     */
-    private $_sid = 0;
-    /**
      * @var resource Handle to mail socket
      */
     protected $_mail_connection = null;
@@ -170,10 +173,6 @@ class Telaen_core
      * @var bool Is user authenticated
      */
     protected $_authenticated = false;
-    /**
-     * @var string UIDVALIDITY of IMAP server
-     */
-    protected $_uidvalidity = "";
     /**
      * @var string Our default, internal charset
      */
@@ -320,6 +319,10 @@ class Telaen_core
      */
     public function getBoxDir($boxname)
     {
+        // our own directories, and names that are not folders (yet)
+        if (!isset($this->tdb->folders[$boxname])) {
+            return self::fsSafeFolder($boxname);
+        }
         if (empty($this->tdb->folders[$boxname]['dirname'])) {
             $this->tdb->folders[$boxname]['dirname'] = self::fsSafeFolder($boxname);
             $this->tdb->updateFolderField($boxname, 'dirname');
@@ -410,31 +413,33 @@ class Telaen_core
      */
     protected function _getBodyFromCache($strfile)
     {
-        if ($strfile == "" || !file_exists($strfile)) {
-            return '';
-        }
-        $fp = fopen($strfile, 'rb');
+        $fp = $strfile == '' ? false : @fopen($strfile, 'rb');
         if (!$fp) {
             $this->triggerError("cannot fopen $strfile", __FUNCTION__, __LINE__);
             $this->status = STATUS_NOK_FILE;
-            return "";
+            return '';
         }
+        $this->_readHeader($fp);
         $pts = $this->tstream();
-        while (!self::_feof($fp)) {
-            $buffer = preg_replace('/\r?\n/', "\r\n", fread($fp, $this->buffersz));
-            $pos = strpos($buffer, "\r\n\r\n");
-            if ($pos !== false) {
-                fwrite($pts, substr($buffer, $pos+4));
-                break;
-            }
-        }
-        while (!self::_feof($fp)) {
-            $buffer = preg_replace('/\r?\n/', "\r\n", fread($fp, $this->buffersz));
-            fwrite($pts, $buffer);
-        }
-        $this->status = STATUS_OK;
+        stream_copy_to_stream($fp, $pts);
+        fclose($fp);
         rewind($pts);
+        $this->status = STATUS_OK;
         return $pts;
+    }
+
+    /**
+     * Read the header of a message, up to and including the empty line
+     * @param resource $stream Left at the start of the body
+     * @return string
+     */
+    protected function _readHeader($stream)
+    {
+        $header = '';
+        while (($line = fgets($stream)) !== false && rtrim($line, "\r\n") !== '') {
+            $header .= rtrim($line, "\r\n")."\r\n";
+        }
+        return $header;
     }
 
     protected function _createLocalFname($msg)
@@ -514,21 +519,31 @@ class Telaen_core
      */
     public function saveFile($filename, $content)
     {
-        $tmpfile = fopen($filename, 'wb+');
-        if ($tmpfile) {
+        // Write beside it and rename, so that a full disk never leaves half a file.
+        $tmp = $filename.'.'.bin2hex(random_bytes(4)).'.tmp';
+        $out = @fopen($tmp, 'wb');
+        $ok = false;
+        if ($out) {
             if (is_resource($content)) {
-                $this->_sXfer($content, $tmpfile);
+                rewind($content);
+                $size = fstat($content)['size'];
+                $ok = @stream_copy_to_stream($content, $out) === $size;
             } else {
-                fwrite($tmpfile, $content);
+                $size = strlen((string) $content);
+                $ok = @fwrite($out, (string) $content) === $size;
             }
-            fclose($tmpfile);
-            $this->status = STATUS_OK;
-            return true;
-        } else {
-            $this->triggerError("cannot fopen $filename", __FUNCTION__, __LINE__);
-            $this->status = STATUS_NOK_FILE;
-            return false;
+            $ok = @fclose($out) && $ok;
+            clearstatcache(true, $tmp);
+            $ok = $ok && filesize($tmp) === $size && rename($tmp, $filename);
+            if (!$ok) {
+                @unlink($tmp);
+            }
         }
+        if (!$ok) {
+            $this->triggerError("cannot write $filename", __FUNCTION__, __LINE__);
+        }
+        $this->status = $ok ? STATUS_OK : STATUS_NOK_FILE;
+        return $ok;
     }
 
     /**
@@ -615,6 +630,7 @@ class Telaen_core
         $config = [
             'safe' => 1,
             'any_custom_element' => 0,
+            'hook_tag' => [self::class, '_mailTag'],
             'comment' => 1,
             'cdata' => 1,
             'css_expression' => 1,
@@ -632,6 +648,68 @@ class Telaen_core
     }
 
     /**
+     * htmLawed calls this for each tag that it lets through
+     *
+     * An address without a host means nothing in an email, but here it would
+     * be one of our own pages.
+     */
+    public static function _mailTag($element, $attributes = 0)
+    {
+        if (!is_array($attributes)) {
+            return "</$element>";
+        }
+        $out = "<$element";
+        foreach ($attributes as $name => $value) {
+            if (in_array($name, ['src', 'srcset', 'href', 'background', 'cite', 'longdesc', 'data', 'poster', 'ping',
+                    'action', 'formaction', 'usemap', 'classid', 'codebase', 'archive', 'profile', 'manifest'], true)
+                && !preg_match('~^\s*(#|//|[a-z][a-z0-9+.-]*:)~i', $value)) {
+                continue;
+            }
+            $out .= " $name=\"$value\"";
+        }
+        $empty = ['area', 'br', 'col', 'hr', 'img', 'source', 'track', 'wbr'];
+        return $out.(in_array($element, $empty, true) ? ' />' : '>');
+    }
+
+    /**
+     * The addresses in a header, with what a template needs to link them
+     * @param string $header
+     * @return array
+     */
+    public function addressLinks($header)
+    {
+        return array_map(fn ($a) => $a + [
+            'link' => 'newmsg.php?nameto='.urlencode($a['name']).'&mailto='.urlencode($a['mail']),
+            'title' => "{$a['name']} <{$a['mail']}>",
+        ], array_values($this->getNames($header)));
+    }
+
+    /**
+     * @return array The user's mail filters
+     */
+    public function loadFilters()
+    {
+        $file = $this->blob($this->readFile($this->userdatafolder.'/filters.ucf', false), false);
+        $filters = $file == '' ? [] : unserialize(base64_decode($file), ['allowed_classes' => false]);
+        return is_array($filters) ? $filters : [];
+    }
+
+    public function saveFilters($filters)
+    {
+        return $this->saveFile($this->userdatafolder.'/filters.ucf', base64_encode(serialize(array_values($filters))));
+    }
+
+    /**
+     * @return array The user's contacts: name => vCard
+     */
+    public function loadAddressBook($filename)
+    {
+        $file = $this->blob($this->readFile($filename, false), false);
+        $mab = $file == '' ? [] : unserialize(base64_decode($file), ['allowed_classes' => false]);
+        return is_array($mab) ? $mab : [];
+    }
+
+    /**
      * The body of a parsed message as HTML that is safe to print
      * @param array $msg Email message
      * @return string
@@ -646,19 +724,22 @@ class Telaen_core
             $text = $is_html ? self::html2Text(self::sanitizeHTML($body)) : $body;
             return "<div class='ptext'>".$this->returnTextBody($text).'</div>';
         }
+        $ours = [];
         foreach ($this->tdb->getAttachments($msg) as $a) {
             if ($a['cid'] == '') {
                 continue;
             }
             $url = 'download.php?folder='.urlencode($msg['folder']).'&uidl='.$msg['uidl'].'&name='.urlencode($a['name']);
+            $key = 'https://'.bin2hex(random_bytes(12)).'.invalid/';
+            $ours[$key] = htmlspecialchars($url);
             $body = preg_replace_callback(
                 '/\bcid:(?:'.preg_quote($a['cid'], '/').'|'.preg_quote(rawurlencode($a['cid']), '/').')(?=["\'\s>)])/i',
-                fn () => htmlspecialchars($url),
+                fn () => $key,
                 $body
             ) ?? $body;
         }
 
-        return $this->sanitize ? self::sanitizeHTML($body) : $body;
+        return strtr($this->sanitize ? self::sanitizeHTML($body) : $body, $ours);
     }
 
     /**
@@ -1102,7 +1183,7 @@ class Telaen_core
          * Now, create canon Date
          */
         $received = preg_replace('|  |', ' ', $headers['received'] ?? '');
-        $user_date = preg_replace('|  |', ' ', $headers['date']);
+        $user_date = preg_replace('|  |', ' ', $headers['date'] ?? '');
 
         if (preg_match('/([0-9]{1,2}[ ]+[A-Z]{3}[ ]+[0-9]{4}[ ]+[0-9]{1,2}:[0-9]{1,2}:[0-9]{1,2})[ ]?((\+|-)[0-9]{4})?/', $received, $regs)) {
             //eg. Tue, 4 Sep 2001 16:22:31 -0000
@@ -1143,7 +1224,7 @@ class Telaen_core
         /*
          * Now, clean up some headers[] values
          */
-        $headers['subject'] = $this->_decodeMimeString($headers['subject']);
+        $headers['subject'] = $this->_decodeMimeString($headers['subject'] ?? '');
 
         $receiptTo = $this->getFirstOfNames($headers['disposition-notification-to'] ?? '');
         $headers['x-receipt-to'] = $receiptTo[0]['mail'] ?? null;
@@ -1160,7 +1241,8 @@ class Telaen_core
             $headers['content-transfer-encoding'] = str_replace('GM', '-', $headers['content-transfer-encoding']);
         }
         /* for now, until we actually parse the body */
-        $ct = preg_match('|\s*([^/]+)/([^ ;]+)|', $headers['content-type'], $m);
+        $ct = preg_match('|\s*([^/]+)/([^ ;]+)|', $headers['content-type'] ?? '', $m);
+        $m += ['', '', ''];
         $myarray['type'] = ($ct ? $m[1] : 'text');
         $myarray['subtype'] = ($ct ? $m[2] : 'plain');
         $myarray['attach'] = ((!strcasecmp($m[1], 'application')) ||
@@ -1170,7 +1252,7 @@ class Telaen_core
          */
         $myarray['date'] = $headers['date'];
         $myarray['subject'] = $headers['subject'];
-        $myarray['message-id'] = $headers['message-id'];
+        $myarray['message-id'] = $headers['message-id'] ?? '';
         $myarray['headers'] = $headers;
         return $myarray;
     }
@@ -1454,22 +1536,15 @@ class Telaen_core
      */
     public function fixPrefix($folder, $add = false)
     {
-        if ($this->mail_protocol == IMAP
-            && !preg_match('|^inbox$|i', $folder)
-            && $this->mail_prefix
-            && !preg_match('|^_|', $folder)) {
-            if ($add) {
-                if (!preg_match('/^'.preg_quote($this->mail_prefix).'/', $folder)) {
-                    return $this->mail_prefix.$folder;
-                } else {
-                    return $folder;
-                }
-            } else {
-                return preg_replace("/^".preg_quote($this->mail_prefix)."/", "", $folder);
-            }
-        } else {
+        $prefix = (string) $this->mail_prefix;
+        if ($this->mail_protocol != IMAP || $prefix == '' || !strcasecmp($folder, 'inbox') || str_starts_with($folder, '_')) {
             return $folder;
         }
+        $has = str_starts_with($folder, $prefix);
+        if ($add) {
+            return $has ? $folder : $prefix.$folder;
+        }
+        return $has ? substr($folder, strlen($prefix)) : $folder;
     }
 
     /**
@@ -1698,23 +1773,29 @@ ENDOFREDIRECT;
      */
     public function loadPrefs($user='unknown@example.com', $file = 'prefs.upf')
     {
-        extract($this->config['default_preferences']);
-
         $pref_file = $this->userdatafolder.'/'.self::fsSafeFile($file);
 
-        if (!file_exists($pref_file)) {
-            foreach ($this->config['default_preferences'] as $key => $val) {
-                if (preg_match('|_default$|', $key)) {
-                    $pref = substr($key, 0, -8);
-                    $this->prefs[$pref] = $val;
-                }
+        $defaults = [];
+        foreach ($this->config['default_preferences'] as $key => $val) {
+            if (preg_match('|_default$|', $key)) {
+                $defaults[substr($key, 0, -8)] = $val;
             }
+        }
+        if (!file_exists($pref_file)) {
+            $this->prefs = $defaults;
             $this->prefs['real-name'] = UCFirst(substr($user, 0, strpos($user, '@')));
             $this->prefs['reply-to'] = $user;
             $this->prefs['version'] = '0.0.0'; // Just in case we want them to check on 1st login
         } else {
             $prefs = file_get_contents($pref_file);
-            $this->prefs = unserialize(~$prefs);
+            // Files saved by earlier versions can lack keep_on_server, among others.
+            $prefs = @unserialize(~$prefs, ['allowed_classes' => false]);
+            $this->prefs = (is_array($prefs) ? $prefs : []) + $defaults;
+        }
+        if ($this->mail_protocol == IMAP && empty($this->prefs['empty_chosen'])) {
+            // These are the server's own Trash and Junk: only empty them for a user
+            // who said so, not because of a default that was saved along the way.
+            $this->prefs['empty_trash'] = $this->prefs['empty_spam'] = false;
         }
         foreach ($this->config['default_preferences'] as $key => $val) {
             if (preg_match('|^force_|', $key)) {
@@ -1790,6 +1871,24 @@ ENDOFREDIRECT;
     }
 
     /**
+     * Text from the browser: valid UTF-8, without control characters
+     * @param mixed $text
+     * @param boolean $multiline Keep line breaks and tabs
+     * @return string
+     */
+    static public function cleanText($text, $multiline = false)
+    {
+        if (!is_scalar($text)) {
+            return '';
+        }
+        $text = mb_scrub((string) $text, 'UTF-8');
+        if ($multiline) {
+            return preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $text);
+        }
+        return trim(preg_replace('/[\x00-\x1F\x7F]+/', ' ', $text));
+    }
+
+    /**
      * Force variable to a specific type
      * @param mixed $var Variable to cast
      * @param mixed $cast Type to cast $var to
@@ -1805,7 +1904,7 @@ ENDOFREDIRECT;
             case 'double':
                 $var = (double) $var; break;
             case 'string':
-                $var = self::safePrint(trim((string) $var));
+                $var = self::cleanText($var);
                 break;
             case 'array':
                 $var = (array) $var; break;
@@ -1821,14 +1920,16 @@ ENDOFREDIRECT;
      * @param array $whofrom Array to pull elements from
      * @param array $my_vars Elements to pull from $whofrom
      * @param mixed $cast Type to cast ELement to
+     * @param boolean $multiline These are texts: keep their line breaks
      * @return array
      */
-    static public function pullFromArray(&$whofrom, $my_vars = [], $cast = 'string')
+    static public function pullFromArray(&$whofrom, $my_vars = [], $cast = 'string', $multiline = false)
     {
         $whoto = [];
         foreach ($my_vars as $to_pull) {
             if (isset($whofrom[$to_pull])) {
-                $whoto[$to_pull] = self::caster($whofrom[$to_pull], $cast);
+                $whoto[$to_pull] = $multiline ? self::cleanText($whofrom[$to_pull], true)
+                    : self::caster($whofrom[$to_pull], $cast);
             }
         }
         return $whoto;
@@ -1877,15 +1978,6 @@ ENDOFREDIRECT;
                 break;
       }
       return intval($val);
-    }
-
-    /**
-     * Return sid value for IMAP
-     */
-    protected function _getSid($getnext = false)
-    {
-        if ($getnext) $this->_sid++;
-        return sprintf('a%03d', $this->_sid);
     }
 
     static protected function _feof($handle)

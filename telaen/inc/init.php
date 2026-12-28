@@ -21,6 +21,13 @@ use Smarty\Smarty;
 
 @set_time_limit(0);
 session_name('telaen');
+ini_set('session.use_strict_mode', '1');
+// Lax: a form on another site cannot post to us in the user's name
+session_set_cookie_params([
+    'httponly' => true,
+    'samesite' => 'Lax',
+    'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] != 'off',
+]);
 session_start();
 $sid = session_id();
 /* We grab the actual session data below with the Session class */
@@ -121,6 +128,7 @@ if (!empty($f_pass)) {
             $f_protocol = $TLN->config['mail_detect_protocol'];
             $f_port = $TLN->config['mail_detect_port'];
             $f_prefix = $TLN->config['mail_detect_folder_prefix'];
+            $f_security = $TLN->config['mail_detect_security'] ?? '';
             break;
         case 'ONE-FOR-EACH':
             if (!isset($f_user)) $TLN->redirectAndExit('index.php');
@@ -132,6 +140,7 @@ if (!empty($f_pass)) {
             $f_protocol = $TLN->config['mail_servers'][$six]['protocol'];
             $f_port = $TLN->config['mail_servers'][$six]['port'];
             $f_prefix = $TLN->config['mail_servers'][$six]['folder_prefix'];
+            $f_security = $TLN->config['mail_servers'][$six]['security'] ?? '';
 
             if ($login_type != "") {
                 $f_user = preg_replace('/%user%/i', $f_user, preg_replace('/%domain%/i', $domain, $login_type));
@@ -150,19 +159,24 @@ if (!empty($f_pass)) {
             $f_protocol = $TLN->config['default_protocol'];
             $f_port = $TLN->config['default_port'];
             $f_prefix = $TLN->config['default_folder_prefix'];
+            $f_security = $TLN->config['default_security'] ?? '';
             break;
         default:
             die("Bad mail_server_type: {$TLN->config['mail_server_type']}");
     }
 
-    $TLN->mail_email = $auth['email'] = $f_email = trim(stripslashes($f_email));
-    $TLN->mail_user = $auth['user'] = $f_user = trim(stripslashes($f_user));
-    $TLN->mail_pass = $auth['pass'] = $f_pass = stripslashes($f_pass);
-    $TLN->mail_server = $auth['server'] = $f_server = trim(stripslashes($f_server));
+    $TLN->mail_email = $auth['email'] = $f_email = trim($f_email);
+    $TLN->mail_user = $auth['user'] = $f_user = trim($f_user);
+    $TLN->mail_pass = $auth['pass'] = $f_pass = $f_pass;
+    $TLN->mail_server = $auth['server'] = $f_server = trim($f_server);
 
     $TLN->mail_port = $auth['port'] = $f_port;
     $TLN->mail_protocol = $auth['protocol'] = (strcasecmp($f_protocol, 'pop3') ? IMAP : POP3);
     $TLN->mail_prefix = $auth['folder_prefix'] = $f_prefix;
+    $TLN->mail_security = $auth['security'] = $f_security;
+    if (!in_array($f_security, \Telaen\ImapClient::SECURITY, true)) {
+        die("Bad security setting: '".htmlspecialchars($f_security)."'. Use 'ssl', 'starttls' or ''.");
+    }
 
     if (!$TLN->mailConnect()) $TLN->redirectAndExit('index.php?err=1', true);
     $TLN->mailCapa();
@@ -192,6 +206,7 @@ if (!empty($f_pass)) {
     $TLN->mail_port = $f_port = $auth['port'];
     $TLN->mail_protocol = $f_protocol = $auth['protocol'];
     $TLN->mail_prefix = $f_prefix = $auth['folder_prefix'];
+    $TLN->mail_security = $auth['security'] ?? '';
 
     $TLN->capabilities = $auth['capabilities'];
 
@@ -208,6 +223,11 @@ if (!empty($f_pass)) {
  */
 $auth['start'] = $TLN->now();
 
+// Links that delete something carry this, so that a link or an image in an
+// email, which is shown in our own pages, cannot do the same.
+$auth['token'] ??= bin2hex(random_bytes(16));
+$has_token = is_string($_GET['token'] ?? null) && hash_equals($auth['token'], $_GET['token']);
+
 $TLN->userfolder = $TLN->config['temporary_directory'].preg_replace('/[^a-z0-9\._-]/', '_', strtolower($f_user)).'_'.strtolower($f_server).'/';
 
 // avoid missing settings allow dirs creation with 000 perms
@@ -215,23 +235,14 @@ if (isset($TLN->config['dirperm']) && $TLN->config['dirperm'] != 0000) {
     $TLN->dirperm = $TLN->config['dirperm'];
 }
 
-$TLN->initTdb(($TLN->mail_protocol == IMAP) && !empty($TLN->prefs['keep_on_server']) && $initial_login);
+$TLN->initTdb();
 $tdb = &$TLN->tdb;
 $TLN->userdatafolder = $TLN->userfolder.$tdb->udatafolder;
-$TLN->loadPrefs();
+$TLN->loadPrefs($f_email);
 
 $TLN->displayimages = $TLN->prefs['display_images'];
 $TLN->sanitize = ($TLN->config['sanitize_html'] || !$TLN->config['allow_scripts']);
 
-/*
- * Special case: Always start w/ fresh inbox cache for POP3 if we aren't
- * their exclusive email client
- * TODO: Does this *really* make sense??
- */
-if (($TLN->mail_protocol == POP3) && !empty($TLN->prefs['keep_on_server']) && $initial_login) {
-    $tdb->delFolder('inbox');
-    $tdb->newFolder(['name' => 'inbox', 'dirname' => 'inbox']);
-}
 $AuthSession->Save($auth);
 
 $mymo = new MyMonth($TLN->userdatafolder, $TLN->dirperm);
@@ -264,7 +275,7 @@ $commonJS = <<<'EOD'
 	//<![CDATA[
 	function newmsg() { location = 'newmsg.php'; }
 	function folderlist() { location = 'folders.php?folder=".urlencode($folder)."'; }
-	function emptytrash() { location = 'folders.php?empty=trash&folder=".urlencode($folder)."&goback=true'; }
+	function emptytrash() { location = 'folders.php?empty=trash&folder=".urlencode($folder)."&goback=true&token=".$auth['token']."'; }
 	function search() { location = 'search.php?folder=".urlencode($folder)."'; }
 	//]]>
 	</script>

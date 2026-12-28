@@ -20,17 +20,9 @@ class Telaen extends Telaen_core
      */
     public $capabilities   = [];
     /**
-     * @var string Current emailbox/folder in user
-     */
-    protected $_current_folder = '';
-    /**
      * @var array Regex to check for for SPAM message in Subject line
      */
     protected $_spamregex      = ["^\*\*\*\*\*SPAM\*\*\*\*\*", "^\*\*\*\*\*VIRUS\*\*\*\*\*"];
-    /**
-     * @var string Email server URL / socket definition
-     */
-    protected $_serverurl      = '';
     /**
      * @var int Response number
      */
@@ -56,16 +48,31 @@ class Telaen extends Telaen_core
      */
     protected $_tnef;
     /**
-     * @var bool Expunge the IMAP folder before logging out
+     * @var ImapClient|null
      */
-    protected $_require_expunge = false;
+    protected $_imap = null;
+    /**
+     * @var array IMAP: folder => uids flagged as deleted, still to be expunged
+     */
+    protected $_imap_deleted = [];
+    /**
+     * @var array|null IMAP: system folder => its name on the server
+     */
+    protected $_imap_system = null;
+    /**
+     * @var array|null POP3: message number => uidl, as of this connection
+     */
+    protected $_pop_uidls = null;
+    /**
+     * @var array uidls of inbox messages seen for the first time, for the filters
+     */
+    protected $_fresh = [];
+
+    /** Added to a server folder named like one of ours when the server uses another for that purpose */
+    const SERVER_SUFFIX = ' (server)';
 
     const RESP_OK =   0;
-    const RESP_NO =  -1;
-    const RESP_BAD = -2;
-    const RESP_BYE = -3;
     const RESP_NOK = -4;
-    const RESP_UNKNOWN = 99;
 
     /* @var $tdb LocalMbox */
 
@@ -155,6 +162,9 @@ class Telaen extends Telaen_core
      */
     public function mailConnected()
     {
+        if ($this->mail_protocol == IMAP) {
+            return $this->_imap !== null && $this->_imap->connected();
+        }
         if (isset($this->_mail_connection) && is_resource($this->_mail_connection)) {
             $sock_status = @socket_get_status($this->_mail_connection);
             if ($sock_status['eof']) {
@@ -174,33 +184,11 @@ class Telaen extends Telaen_core
      */
     protected function _mailParseResp($string = null)
     {
-        $resp = self::RESP_UNKNOWN;
         $match = [];
         if ($string == null) $string = $this->mailReadResponse();
-        if ($this->mail_protocol == IMAP) {
-            if (preg_match('|^\s*'.$this->_getSid().'\s+(OK|NO|BAD|BYE)(.*)$|i', trim($string), $match)) {
-                $a = strtoupper($match[1]);
-                switch ($a) {
-                    case 'OK':
-                        $resp = self::RESP_OK; break;
-                    case 'NO':
-                        $resp = self::RESP_NO; break;
-                    case 'BAD':
-                        $resp = self::RESP_BAD; break;
-                    case 'BYE':
-                        $resp = self::RESP_BYE; break;
-                }
-            }
-        } else {
-            if (preg_match('|^(...)(.*)$|i', trim($string), $match)) {
-                if (strtoupper($match[1]) == '+OK') {
-                    $resp = self::RESP_OK;
-                } else {
-                    $resp = self::RESP_NOK;
-                }
-            } else {
-                $resp = self::RESP_NOK;
-            }
+        $resp = self::RESP_NOK;
+        if (preg_match('|^(...)(.*)$|i', trim((string) $string), $match) && strtoupper($match[1]) == '+OK') {
+            $resp = self::RESP_OK;
         }
         $this->_respnum = $resp;
         $this->_respstr = trim($match[2] ?? '');
@@ -247,39 +235,36 @@ class Telaen extends Telaen_core
      * Send the supplied command to the mail server. Auto-
      * appends the required EOL chars to the command.
      * @param string $cmd Command to send
-     * @param array $opt 'autolog' = login as needed; 'addtag' = auto add IMAP id
+     * @param array $opt 'autolog' = login as needed
      * @return boolean
      */
-    public function mailSendCommand($cmd, $opt=['autolog' => true, 'addtag' => true])
+    public function mailSendCommand($cmd, $opt = [])
     {
+        $opt += ['autolog' => true];
         $cmd = trim($cmd).$this->CRLF;
-        $output = (preg_match('/^(PASS|LOGIN)/', $cmd, $regs)) ? $regs[1]." ****" : $cmd;
+        $output = (preg_match('/^(PASS|APOP)/', $cmd, $regs)) ? $regs[1]." ****" : $cmd;
         if (!$this->mailConnect()) {
             $this->triggerError("could not connect to server", __FUNCTION__, __LINE__);
             return false;
         }
-        if (!$this->_authenticated && !empty($opt['autolog'])) {
+        if (!$this->_authenticated && $opt['autolog']) {
             if (!$this->mailAuth()) {
                 $this->triggerError("could not auto_login: $output", __FUNCTION__, __LINE__);
                 return false;
             }
         }
-        if ($this->mail_protocol == IMAP && !empty($opt['addtag'])) {
-            $cmd = $this->_getSid(true).' '.$cmd;
-            $output = $this->_getSid().' '.$output;
-        }
         $this->debugMsg($output, __FUNCTION__, __LINE__);
         return (boolean)fwrite($this->_mail_connection, $cmd);
-}
+    }
 
     /**
      * Send the supplied commands to the mail server. Auto-
      * appends the required EOL chars to the command.
      * @param array $cmd Commands to send
-     * @param array $opt 'autolog' = login as needed; 'addtag' = auto add IMAP id
+     * @param array $opt 'autolog' = login as needed
      * @return boolean
      */
-    public function mailSendCommands($cmds, $opt=['autolog' => true, 'addtag' => true])
+    public function mailSendCommands($cmds, $opt = [])
     {
         if (!is_array($cmds)) {
             $cmds = (array) $cmds;
@@ -298,24 +283,81 @@ class Telaen extends Telaen_core
      */
     public function mailConnect()
     {
-        if (!$this->mailConnected()) {
-            if (!$this->_serverurl) {
-                $this->_serverurl = ($this->use_tls ? 'tls://' : 'tcp://').
-                    $this->mail_server.':'.$this->mail_port;
-            }
-            $errno = 0;
-            $errstr = 0;
-            $this->_mail_connection = stream_socket_client($this->_serverurl, $errno, $errstr, 15);
-            if ($this->_mail_connection) {
-                $this->_greeting = $this->mailReadResponse();
-                if ($this->mailOkResp($this->_greeting)) {
-                    return true;
-                }
-            }
-            $this->triggerError("Cannot connect to: $this->_serverurl", __FUNCTION__, __LINE__);
+        if ($this->mailConnected()) {
+            return true;
+        }
+        if (!in_array($this->mail_security, ImapClient::SECURITY, true)) {
+            $this->triggerError("Unknown security setting: {$this->mail_security}", __FUNCTION__, __LINE__);
             return false;
         }
-        return true;
+        if ($this->mail_protocol == IMAP) {
+            $this->_imap = new ImapClient([
+                'host' => $this->mail_server,
+                'port' => $this->mail_port,
+                'security' => $this->mail_security,
+                'verify' => $this->config['mail_verify_certificate'] ?? true,
+            ]);
+            // Connects and logs in at once. A refused login is for mailAuth() to report.
+            $this->_authenticated = $this->_imap->connect((string) $this->mail_user, (string) $this->mail_pass);
+            if ($this->_authenticated || $this->_imap->loginRefused()) {
+                return true;
+            }
+            $this->triggerError("Cannot connect to: {$this->mail_server}:{$this->mail_port} ".$this->_imap->error(),
+                __FUNCTION__, __LINE__);
+            return false;
+        }
+        $url = ($this->mail_security == 'ssl' ? 'tls://' : 'tcp://').$this->mail_server.':'.$this->mail_port;
+        $verify = (bool) ($this->config['mail_verify_certificate'] ?? true);
+        $context = stream_context_create(['ssl' => [
+            'verify_peer' => $verify,
+            'verify_peer_name' => $verify,
+            'allow_self_signed' => !$verify,
+            'peer_name' => $this->mail_server,
+        ]]);
+        $errno = 0;
+        $errstr = '';
+        $this->_pop_uidls = null;
+        $this->_mail_connection = @stream_socket_client($url, $errno, $errstr, 15, STREAM_CLIENT_CONNECT, $context);
+        if ($this->_mail_connection) {
+            $this->_greeting = $this->mailReadResponse();
+            if ($this->mailOkResp($this->_greeting)) {
+                return true;
+            }
+        }
+        $this->triggerError("Cannot connect to: $url $errstr", __FUNCTION__, __LINE__);
+        return false;
+    }
+
+    /**
+     * The IMAP client, connected and logged in
+     * @return ImapClient|null
+     */
+    protected function _imapReady()
+    {
+        if ($this->mailConnect() && $this->_authenticated) {
+            return $this->_imap;
+        }
+        return null;
+    }
+
+    /**
+     * Name of a folder on the IMAP server
+     *
+     * Telaen's own folders (sent, trash, ...) go by many names out there:
+     * use the one the server marks for the purpose, else match by name.
+     */
+    protected function _imapName($folder)
+    {
+        if (!strcasecmp($folder, 'inbox')) {
+            return 'INBOX';
+        }
+        if ($this->_imap_system === null && ($imap = $this->_imapReady())) {
+            $this->_imap_system = $imap->systemFolders($this->mail_prefix ?? '');
+        }
+        if (!empty($this->tdb->folders[$folder]['prefix'])) {
+            return $this->tdb->folders[$folder]['prefix'];
+        }
+        return $this->_imap_system[$folder] ?? $this->fixPrefix($folder, true);
     }
 
     private function _crammd5Response($challenge)
@@ -335,56 +377,21 @@ class Telaen extends Telaen_core
     }
 
     /**
-     * Authentication for IMAP
-     * @return boolean
-     */
-    protected function _mailAuthImap()
-    {
-        if ($this->upgrade_tls) {
-            if (empty($this->capabilities['STARTTLS'])) {
-                $this->triggerError("Want STARTTLS but server doesn't support it.", __FUNCTION__, __LINE__);
-                return false;
-            }
-            $this->mailSendCommand('STARTTLS', ['autolog' => false]);
-            if ($this->mailOkResp()) {
-                stream_socket_enable_crypto($this->_mail_connection, true, STREAM_CRYPTO_METHOD_TLS_CLIENT);
-            } else {
-                $this->triggerError("STARTTLS failure", __FUNCTION__, __LINE__);
-                return false;
-            }
-        }
-        if (!empty($this->capabilities['AUTH=CRAM-MD5'])) {
-            $this->mailSendCommand('AUTHENTICATE CRAM-MD5', ['autolog' => false]);
-            $buffer = $this->mailReadResponse();
-            if ($buffer[0] == '+') {
-                $challenge = base64_decode(substr($buffer, 2));
-                $challenge_response = $this->_crammd5Response($challenge);
-                $this->mailSendCommand($challenge_response, ['autolog' => false, 'addtag' => false]);
-                return $this->mailOkResp();
-            } else {
-                $this->triggerError("Tried CRAM-MD5 but got bad challenge. Downgrading to LOGIN", __FUNCTION__, __LINE__);
-            }
-        }
-        $this->mailSendCommand('LOGIN '.$this->mail_user.' '.$this->mail_pass, ['autolog' => false]);
-        return $this->mailOkResp();
-    }
-
-    /**
      * Authentication for POP3
      * @return boolean
      */
     protected function _mailAuthPop()
     {
         $tokens = [];
-        if ($this->upgrade_tls) {
+        if ($this->mail_security == 'starttls') {
             if (empty($this->capabilities['STLS'])) {
                 $this->triggerError("Want STLS but server doesn't support it.", __FUNCTION__, __LINE__);
                 return false;
             }
             $this->mailSendCommand('STLS', ['autolog' => false]);
-            if ($this->mailOkResp()) {
-                stream_socket_enable_crypto($this->_mail_connection, true, STREAM_CRYPTO_METHOD_TLS_CLIENT);
-            } else {
+            // Stop here if TLS fails, or the password would go out in the clear.
+            if (!$this->mailOkResp()
+                || @stream_socket_enable_crypto($this->_mail_connection, true, STREAM_CRYPTO_METHOD_TLS_CLIENT) !== true) {
                 $this->triggerError("STLS failure", __FUNCTION__, __LINE__);
                 return false;
             }
@@ -423,15 +430,14 @@ class Telaen extends Telaen_core
      */
     public function mailAuth()
     {
+        if ($this->mail_protocol == IMAP) {
+            return $this->_imapReady() !== null;
+        }
         if ($this->mailConnected()) {
             if ($this->_authenticated) {
                 return true;
             } else {
-                if ($this->mail_protocol == IMAP) {
-                    $this->_authenticated = $this->_mailAuthImap();
-                } else {
-                    $this->_authenticated = $this->_mailAuthPop();
-                }
+                $this->_authenticated = $this->_mailAuthPop();
                 // if ($this->_authenticated) $this->mailCapa();
                 return $this->_authenticated;
             }
@@ -446,41 +452,9 @@ class Telaen extends Telaen_core
     {
         $this->_mkdir($this->userfolder);
 
-        $boxes = $this->mailListBoxes('*');
-
-        if ($this->mail_protocol == IMAP && false) {  // skip for now
-
-            $tmp = $this->tdb->folders;
-
-            for ($i = 0;$i<count($boxes);$i++) {
-                $current_folder = $boxes[$i]['name'];
-
-                if ($this->isSystemFolder($current_folder)) {
-                    // TODO
-                }
-
-                foreach ($tmp as $index => $value) {
-                    if ($current_folder == $value) {
-                        unset($tmp[$index]);
-                    }
-                }
-                reset($tmp);
-            }
-
-            foreach ($tmp as $index => $value) {
-                $this->mailCreateBox($this->fixPrefix($value, 1));
-            }
-
-            for ($i = 0;$i<count($boxes);$i++) {
-                $current_folder = $this->fixPrefix($boxes[$i]['name'], 1);
-                if (!$this->isSystemFolder($current_folder)) {
-                    $this->_mkdir($this->userfolder.$current_folder);
-                }
-            }
-        }
+        $this->mailListBoxes('*');
 
         foreach ($this->tdb->requiredDirs() as $value) {
-            $value = $this->fixPrefix($value, 1);
             $this->_mkdir($this->userfolder.$value);
         }
     }
@@ -493,57 +467,50 @@ class Telaen extends Telaen_core
      */
     protected function _mailRetrMsgImap(&$msg, $with_headers = true)
     {
-        $msgheader = trim($msg['header']);
-        list($path, $dir) = $this->getPath($msg);
-        if (file_exists($path)) {
-            if ($with_headers) {
-                return $this->readFile($path, true);
-            } else {
-                return $this->_getBodyFromCache($path);
+        $path = $this->getPath($msg)[0];
+        if (!is_file($path)) {
+            $imap = $msg['islocal'] ? null : $this->_imapFor($msg);
+            $raw = $imap ? $imap->message($this->_imapName($msg['folder']), (int) $msg['uid']) : false;
+            if ($raw === false || !$this->_keepCopy($msg, $this->blob($raw), fn ($msg) => $this->_imapDelete($msg))) {
+                return false;
             }
         }
-        $this->mailSendCommand("UID FETCH {$msg['uid']} BODY[TEXT]");
-        $buffer = $this->mailReadResponse();
-        if ($this->mailNokResp($buffer)) {
+        return $with_headers ? $this->readFile($path, true) : $this->_getBodyFromCache($path);
+    }
+
+    /**
+     * Store a message fetched from the server
+     *
+     * Unless mail is kept on the server, take it off there with $remove, but
+     * only once our copy is complete and the database says that it is the one.
+     * @param array $msg
+     * @param resource $raw The whole message
+     * @param callable $remove
+     * @return boolean
+     */
+    protected function _keepCopy(&$msg, $raw, $remove)
+    {
+        list($path, $dir) = $this->getPath($msg);
+        rewind($raw);
+        $pts = $this->tstream();
+        fwrite($pts, $this->_markHeader($this->_readHeader($raw), $msg['uidl'])."\r\n\r\n");
+        stream_copy_to_stream($raw, $pts);
+        $this->_mkdir($dir);
+        if (!$this->saveFile($path, $pts)) {
             return false;
         }
-
-        $buffer = $this->mailReadResponse();
-        $msgbody = $this->tstream();
-        while (!$this->mailOkResp($buffer)) {
-            if (!preg_match('|[ ]?\\*[ ]?[0-9]+[ ]?FETCH|i', $buffer)) {
-                if ($buffer != ')') {
-                    fwrite($msgbody, $buffer);
-                }
-            }
-            $buffer = $this->mailReadResponse();
-        }
-        $msgheader .= "\r\nX-TLN-UIDL: ".$msg['uidl'];
-
-        $pts = $this->tstream();
-        rewind($msgbody);
-        fwrite($pts, "$msgheader\r\n\r\n");
-        $this->_sXfer($msgbody, $pts);
-        $this->_mkdir($dir);
-        $this->saveFile($path, $pts);
-        rewind($pts);
-        rewind($msgbody);
+        $msg['iscached'] = true;
         if (!empty($this->prefs['keep_on_server'])) {
-            $msg['iscached'] = true;
             $this->tdb->doMessage($msg, ['iscached']);
-        } else {
-            $msg['iscached'] = false; // Magic. Don't touch anything local
-            $this->mailDeleteMsg($msg, false); // For the delete
-            $msg['iscached'] = true;
+            return true;
+        }
+        if ($this->tdb->makeLocal($msg)) {
             $msg['islocal'] = true;
-            $this->tdb->doMessage($msg, ['iscached', 'islocal']);
+            // Should this fail, or only its answer get lost, the message stays ours all the
+            // same: the listing tries again if it is still there.
+            $remove($msg);
         }
-         if ($with_headers) {
-            return $pts;
-        } else {
-            fclose($pts);
-            return $msgbody;
-        }
+        return true;
     }
 
     /**
@@ -554,64 +521,49 @@ class Telaen extends Telaen_core
      */
     protected function _mailRetrMsgPop(&$msg, $with_headers = true)
     {
-        list($path, $dir) = $this->getPath($msg);
-        if (file_exists($path)) {
-            if ($with_headers) {
-                return $this->readFile($path, true);
-            } else {
-                return $this->_getBodyFromCache($path);
+        $path = $this->getPath($msg)[0];
+        if (!is_file($path)) {
+            if ($msg['islocal'] || !$this->_popFind($msg)) {
+                return false;
+            }
+            $this->mailSendCommand(empty($this->config['mail_use_top'])
+                ? 'RETR '.$msg['mnum'] : 'TOP '.$msg['mnum'].' '.$msg['size']);
+            $raw = $this->mailOkResp() ? $this->_popMultiline() : false;
+            if (!$raw || !$this->_keepCopy($msg, $raw, fn ($msg) => $this->_popDelete($msg))) {
+                return false;
             }
         }
-        $command = ($this->config['mail_use_top']) ? 'TOP '.$msg['mnum'].' '.$msg['size'] : 'RETR '.$msg['mnum'];
-        $this->mailSendCommand($command);
+        return $with_headers ? $this->readFile($path, true) : $this->_getBodyFromCache($path);
+    }
 
-        $buffer = $this->mailReadResponse();
-
-        if ($this->mailNokResp($buffer)) {
-            return false;
-        }
+    /**
+     * Read a reply that ends with a line holding only a dot
+     * @return resource|false False if the connection was lost before that
+     */
+    protected function _popMultiline()
+    {
         $pts = $this->tstream();
-        while (!self::_feof($this->_mail_connection)) {
-            $buffer = $this->mailReadResponse();
-            if (chop($buffer) == '.') {
-                break;
+        $start = true;  // fgets() returns a long line in pieces
+        while (($line = @fgets($this->_mail_connection, 8192)) !== false) {
+            if ($start && rtrim($line, "\r\n") === '.') {
+                rewind($pts);
+                return $pts;
             }
-            fwrite($pts, $buffer);
+            fwrite($pts, $start && $line[0] == '.' ? substr($line, 1) : $line);
+            $start = str_ends_with($line, "\n");
         }
-        $email = $this->fetchStructure($pts);
-        fclose($pts);
-        $header = $email['header'];
-        $body = $email['body'];
+        $this->triggerError('connection lost', __FUNCTION__, __LINE__);
+        @fclose($this->_mail_connection);
+        $this->_mail_connection = null;
+        $this->_authenticated = false;
+        return false;
+    }
 
-        // Since we are pulling this message for the first
-        // time from the server, we need to add in our UIDL
-        // header. Thus, it will always now be available on
-        // the cached/local version.
-        $header .= "\r\nX-TLN-UIDL: ".$msg['uidl'];
-
-        $pts = $this->tstream();
-        rewind($body);
-        fwrite($pts, "$header\r\n\r\n");
-        $this->_sXfer($body, $pts);
-        $this->_mkdir($dir);
-        $this->saveFile($path, $pts);
-        rewind($pts);
-        rewind($body);
-        if (!empty($this->prefs['keep_on_server'])) {
-            $msg['iscached'] = true;
-            $this->tdb->doMessage($msg, ['iscached']);
-        } else {
-            $msg['iscached'] = false;
-            $this->mailDeleteMsg($msg, false);
-            $msg['iscached'] = true;
-            $msg['islocal'] = true;
-            $this->tdb->doMessage($msg, ['iscached', 'islocal']);
-        }
-        if ($with_headers) {
-            return $pts;
-        } else {
-            return $body;
-        }
+    /** The lines of a short reply of that kind, or false */
+    protected function _popLines()
+    {
+        $reply = $this->mailOkResp() ? $this->_popMultiline() : false;
+        return $reply ? preg_split('/\R/', stream_get_contents($reply), -1, PREG_SPLIT_NO_EMPTY) : false;
     }
 
     /**
@@ -650,28 +602,144 @@ class Telaen extends Telaen_core
         if (($msg['header'] ?? '') != '') {
             return $msg['header'];
         }
-        $header = '';
-        $this->mailSendCommand("UID FETCH {$msg['uid']} (RFC822.HEADER)");
-        $buffer = $this->mailReadResponse();
+        $imap = $this->_imapReady();
+        $headers = $imap ? $imap->headers($this->_imapName($msg['folder']), [(int) $msg['uid']]) : false;
+        return $headers ? rtrim(reset($headers)) : '';
+    }
 
-        /* if any problem, stop the procedure */
-        if ($this->mailNokResp($buffer)) {
-            return $header;
+    /**
+     * Our id for a message on the IMAP server
+     *
+     * Uids start again when a folder is renumbered, and are only unique within it.
+     */
+    protected static function _imapUidl($folder, $validity, $uid)
+    {
+        return self::md5("$folder:$validity:$uid");
+    }
+
+    /**
+     * The IMAP client, if the uid of this message still means this message
+     * @return ImapClient|null
+     */
+    protected function _imapFor($msg)
+    {
+        $imap = $this->_imapReady();
+        if (!$imap || empty($msg['uid'])) {
+            return null;
         }
+        $validity = $imap->uidValidity($this->_imapName($msg['folder']));
+        if ($validity === false || self::_imapUidl($msg['folder'], $validity, $msg['uid']) !== $msg['uidl']) {
+            $this->triggerError("message not on server! [{$msg['uidl']}]", __FUNCTION__, __LINE__);
+            return null;
+        }
+        return $imap;
+    }
 
-        /* the end mark is <sid> OK FETCH, we are waiting for it*/
-        while (!$this->mailOkResp($buffer)) {
-            $tbuffer = trim($buffer);
-            /* skip 1st line  ' * 123 FETCH ...' */
-            if (preg_match('|[ ]?\\*[ ]?([0-9]+)[ ]?FETCH|i', $buffer, $regs)) {
-                ;
-            /* wait for closing ')' */
-            } elseif ($tbuffer != ")" && $tbuffer != '') {
-                $header .= $buffer;
+    /**
+     * Flag a message on the IMAP server as deleted; mailExpunge() removes it
+     */
+    protected function _imapDelete($msg)
+    {
+        $imap = $this->_imapFor($msg);
+        $box = $this->_imapName($msg['folder']);
+        if (!$imap || !$imap->setFlag($box, (int) $msg['uid'], 'deleted', true)) {
+            return false;
+        }
+        $this->_imap_deleted[$box][] = (int) $msg['uid'];
+        return true;
+    }
+
+    /**
+     * Copy a message on the IMAP server, creating the target if needed
+     */
+    protected function _imapCopy($msg, $tofolder)
+    {
+        $imap = $this->_imapFor($msg);
+        if (!$imap) {
+            return false;
+        }
+        $from = $this->_imapName($msg['folder']);
+        $to = $this->_imapName($tofolder);
+        // Our own folders may not exist there yet; any other one was deleted by someone.
+        return $imap->copy($from, (int) $msg['uid'], $to)
+            || ($this->isSystemFolder($tofolder) && $imap->createFolder($to)
+                && $imap->copy($from, (int) $msg['uid'], $to));
+    }
+
+    /**
+     * Forget a message: its row, cached files and attachments
+     */
+    protected function _dropLocal($msg)
+    {
+        $files = [];
+        foreach ($this->tdb->getAttachments($msg) as $a) {
+            $files[] = $this->getPath($a, '_attachments')[0];
+        }
+        if (!empty($msg['localname'])) {
+            $path = $this->getPath($msg)[0];
+            array_push($files, $path, $path.$this->psuffix);
+        }
+        // Another request may just have made a cached copy the only one: ask the database.
+        if (!($msg['islocal'] ? $this->tdb->delMessage($msg) : $this->tdb->dropCachedMessage($msg))) {
+            return false;
+        }
+        $this->tdb->delAttachments($msg);
+        foreach ($files as $f) {
+            if (is_file($f)) {
+                unlink($f);
             }
-            $buffer = $this->mailReadResponse();
         }
-        return $header;
+        $this->tdb->recount($msg['folder']);
+        return true;
+    }
+
+    /**
+     * Move the local copy of a message, with its row, to another folder
+     */
+    protected function _moveLocal(&$msg, $tofolder)
+    {
+        $opath = $this->getPath($msg)[0];
+        if (empty($msg['localname']) || !is_file($opath) || !isset($this->tdb->folders[$tofolder])) {
+            return false;
+        }
+        list($npath, $dir) = $this->getPath($msg, $tofolder);
+        $this->_mkdir(dirname($dir));
+        $this->_mkdir($dir);
+        if (file_exists($npath)) {
+            $there = array_column($this->tdb->getMessages($tofolder), 'uidl');
+            if (in_array($msg['uidl'], $there, true) && md5_file($npath) === md5_file($opath)) {
+                return $this->_dropLocal($msg);     // moved before, but it came back
+            }
+            $this->triggerError("Already there: $npath", __FUNCTION__, __LINE__);
+            return false;
+        }
+        if (!@copy($opath, $npath) || filesize($opath) !== filesize($npath)) {
+            $this->triggerError("Could not copy file! $opath -> $npath", __FUNCTION__, __LINE__);
+            @unlink($npath);
+            return false;
+        }
+        $was = $msg['islocal'];
+        $msg['islocal'] = true;
+        if (!$this->tdb->moveMessage($msg, $tofolder)) {
+            $msg['islocal'] = $was;
+            unlink($npath);
+            return false;
+        }
+        unlink($opath);
+        if (is_file($opath.$this->psuffix)) {
+            rename($opath.$this->psuffix, $npath.$this->psuffix);
+        }
+        return true;
+    }
+
+    /**
+     * Whether deleting this message should put it in the trash
+     */
+    protected function _wantsTrash($msg)
+    {
+        return $msg['folder'] != 'trash'
+            && $this->prefs['send_to_trash']
+            && (!$this->prefs['st_only_read'] || $this->isFlagSet($msg, 'seen'));
     }
 
     protected function _mailRetrHeaderPop($msg)
@@ -682,28 +750,12 @@ class Telaen extends Telaen_core
         if (($msg['header'] ?? '') != '') {
             return $msg['header'];
         }
-        $this->mailSendCommand('TOP '.$msg['mnum'].' 0');
-        $buffer = $this->mailReadResponse();
-        /* if any problem with this messages list, stop the procedure */
-        if ($this->mailNokResp($buffer)) {
+        if (!$this->_popFind($msg)) {
             return false;
         }
-        $header = '';;
-        while (!self::_feof($this->_mail_connection)) {
-            $buffer = $this->mailReadResponse();
-            if (chop($buffer) == '.') {
-                break;
-            }
-            if (strlen($buffer) > 3) {
-                $header .= $buffer;
-            }
-        }
-
-        if (!($pos = strpos($header, "\r\n\r\n") === false)) {
-            $header = substr($header, 0, $pos);
-        }
-
-        return $header;
+        $this->mailSendCommand('TOP '.$msg['mnum'].' 0');
+        $reply = $this->mailOkResp() ? $this->_popMultiline() : false;
+        return $reply ? rtrim($this->_readHeader($reply)) : false;
     }
 
     /**
@@ -720,225 +772,181 @@ class Telaen extends Telaen_core
         }
     }
 
-    protected function _mailDeleteMsgImap(&$msg, $update = true)
+    protected function _mailDeleteMsgImap(&$msg, $trash)
     {
-        $read = $this->isFlagSet($msg, 'seen');
-        $send_to_trash = $this->prefs['send_to_trash'];
-        $save_only_read = $this->prefs['st_only_read'];
-
-        /* check the message id to make sure that the messages still in the server */
-        if ($this->_current_folder != $msg['folder']) {
-            $boxinfo = $this->mailSelectBox($msg['folder']);
+        if ($msg['islocal']) {
+            return $trash ? $this->_moveLocal($msg, 'trash') : $this->_dropLocal($msg);
         }
-
-        /* if any problem with the server, stop the function */
-        if (!$this->mailOnServer($msg)) {
-            $this->triggerError("message not on server! [{$msg['uidl']}]",
-                __FUNCTION__, __LINE__);
-            return false;
-        }
-
-        if ($send_to_trash
-            && $msg['folder'] != 'trash'
-            && (!$save_only_read || ($save_only_read && $read))) {
-            $trash_folder = $this->fixPrefix('trash', 1);
-
-            $this->mailSendCommand("UID COPY {$msg['uid']} \"$trash_folder\"");
-            $buffer = $this->mailReadResponse();
-
-            /* if any problem with the server, stop the function */
-            if ($this->mailNokResp($buffer)) {
+        if ($trash) {
+            if (!$this->_imapCopy($msg, 'trash')) {
                 return false;
             }
-            $opath = $this->getPath($msg)[0];
-            if ($msg['iscached'] && file_exists($opath)) {
-                list($npath, $dir) = $this->getPath($msg, 'trash');
-                $this->_mkdir($dir); // Just in case
-                copy($opath, $npath);
-                unlink($opath);
-            }
+            $this->makeStale('trash');
         }
-        $this->mailSetFlag($msg, 'deleted', '+');
-
-        return ($update ? $this->tdb->delMessage($msg) : true);
+        return $this->_imapDelete($msg) && $this->_dropLocal($msg);
     }
 
-    protected function _mailDeleteMsgPop(&$msg, $update = true)
+    protected function _mailDeleteMsgPop(&$msg, $trash)
     {
-        $read = $this->isFlagSet($msg, 'seen');
-        $send_to_trash = $this->prefs['send_to_trash'];
-        $save_only_read = $this->prefs['st_only_read'];
+        if ($trash) {
+            return $this->_mailMoveMsgPop($msg, 'trash');
+        }
+        if ($msg['folder'] == 'inbox' && !$msg['islocal'] && !$this->_popDelete($msg)) {
+            return false;
+        }
+        return $this->_dropLocal($msg);
+    }
 
-        /* now we are working with POP3 */
-        /* check the message id to make sure that the messages still in the server */
-        $opath = $this->getPath($msg)[0];
-        if ($msg['folder'] == 'inbox' && !$msg['islocal']) {
-            /* compare the old and the new message uidl, if different, stop*/
-            if (!$this->mailOnServer($msg)) {
-                $this->triggerError("message not on server! [{$msg['uidl']}]",
-                    __FUNCTION__, __LINE__);
-                return false;
+    /**
+     * A message that is only here has the id of one on the server. Either it
+     * was not removed there, or the server has given its id to a new message.
+     * @return boolean True for a new message, once ours has a different id
+     */
+    protected function _popIsAnother($have, $num)
+    {
+        $this->mailSendCommand("TOP $num 0");
+        $top = $this->mailOkResp() ? $this->_popMultiline() : false;
+        if (!$top) {
+            return false;
+        }
+        $theirs = $this->parseHeaders(rtrim($this->_readHeader($top)));
+        if ($theirs['message-id'] === $have['message-id'] && $theirs['subject'] === $have['subject']) {
+            if (empty($this->prefs['keep_on_server'])) {
+                $this->mailSendCommand("DELE $num");
+                $this->mailOkResp();
             }
+            return false;
+        }
+        $path = $this->getPath($have)[0];
+        $now = ['uidl' => self::md5($have['uidl'].self::uniqID())] + $have;
+        $now['localname'] = $this->_createLocalFname($now);
+        list($new, $dir) = $this->getPath($now);
+        $this->_mkdir($dir);
+        if (!is_file($path) || !@copy($path, $new) || filesize($path) !== filesize($new)
+            || !$this->tdb->renameMessage($have, $now['uidl'], $now['localname'])) {
+            @unlink($new);
+            return false;
+        }
+        unlink($path);
+        if (is_file($path.$this->psuffix)) {
+            rename($path.$this->psuffix, $new.$this->psuffix);
+        }
+        return true;
+    }
 
-            if (!file_exists($opath)) {
-                if (!$this->mailRetrMsg($msg)) {
-                    return false;
+    /**
+     * Take a message off the POP3 server
+     */
+    protected function _popDelete($msg)
+    {
+        if (!$this->_popFind($msg)) {
+            return false;
+        }
+        $this->mailSendCommand('DELE '.$msg['mnum']);
+        return $this->mailOkResp();
+    }
+
+    /**
+     * What is on the POP3 server: message number => our id for it
+     */
+    protected function _popUidls()
+    {
+        if ($this->_pop_uidls === null) {
+            $uidls = [];
+            $has = !empty($this->capabilities['UIDL']);
+            $this->mailSendCommand($has ? 'UIDL' : 'LIST');
+            $lines = $this->_popLines();
+            if ($lines === false) {
+                return [];
+            }
+            foreach ($lines as $line) {
+                list($num, $uidl) = array_pad(preg_split('|\s+|', trim($line)), 2, '');
+                if (!$has) {
+                    // Go by the header then: slow, but the number alone cannot be trusted.
+                    $this->mailSendCommand("TOP $num 0");
+                    $top = $this->mailOkResp() ? $this->_popMultiline() : false;
+                    $uidl = $top ? preg_replace('/^(X-)?Status:.*\R/mi', '', $this->_readHeader($top)) : '';
                 }
-                //$this->mailSetFlag($msg, $this->flags['seen'], '-');
+                if ($uidl != '') {
+                    $uidls[(int) $num] = self::md5($uidl);
+                }
             }
-            $this->mailSendCommand('DELE '.$msg['mnum']);
-            if ($this->mailNokResp()) {
-                return false;
-            }
-            $this->tdb->shiftMessages($msg['mnum'], 'inbox');
+            $this->_pop_uidls = $uidls;
         }
+        return $this->_pop_uidls;
+    }
 
-        if ($send_to_trash
-            && $msg['folder'] != 'trash'
-            && (!$save_only_read || ($save_only_read && $read))) {
-            if ($msg['iscached'] && file_exists($opath)) {
-                list($npath, $dir) = $this->getPath($msg, 'trash');
-                $this->_mkdir($dir); // Just in case
-                copy($opath, $npath);
-                unlink($opath);
-            }
-        } else {
-            if ($msg['iscached'] && file_exists($opath)) {
-                unlink($opath);
-            }
+    /**
+     * Set the number a message has now. Numbers move up when others are
+     * deleted, so the stored one can belong to a different message.
+     * @return boolean False if the message is no longer on the server
+     */
+    protected function _popFind(&$msg)
+    {
+        $num = array_search($msg['uidl'], $this->_popUidls(), true);
+        if ($num === false) {
+            $this->triggerError("message not on server! [{$msg['uidl']}]", __FUNCTION__, __LINE__);
+            return false;
         }
-
-        return ($update ? $this->tdb->delMessage($msg) : true);
+        $msg['mnum'] = $num;
+        return true;
     }
 
     /**
      * Delete specific email message
-     * NOTE: if $msg['iscached'] is false, then we just work on
-     *       the server-side. That way we can delete a message
-     *       on the server w/o touching our local copy
-     * @param  array  $msg The message to delete
-     * @param boolean $update true if we want to update the
+     * @param array $msg The message to delete
+     * @param boolean|null $trash Move it to the trash, or not. null: as the user prefers
      * @return boolean
      */
-    public function mailDeleteMsg(&$msg, $update = true)
+    public function mailDeleteMsg(&$msg, $trash = null)
     {
+        $trash = ($trash ?? $this->_wantsTrash($msg)) && $msg['folder'] != 'trash';
         if ($this->mail_protocol == IMAP) {
-            return $this->_mailDeleteMsgImap($msg, $update);
+            return $this->_mailDeleteMsgImap($msg, $trash);
         } else {
-            return $this->_mailDeleteMsgPop($msg, $update);
+            return $this->_mailDeleteMsgPop($msg, $trash);
         }
     }
 
     protected function _mailMoveMsgImap(&$msg, $tofolder)
     {
-        if ($tofolder != $msg['folder']) {
-            /* check the message id to make sure that the message is still on the server */
-            if ($this->_current_folder != $msg['folder']) {
-                $boxinfo = $this->mailSelectBox($msg['folder']);
-            }
-
-            if (!$this->mailOnServer($msg)) {
-                $this->triggerError("message not on server! [{$msg['uidl']}]",
-                    __FUNCTION__, __LINE__);
-                return false;
-            }
-
-            $tofolder = $this->fixPrefix($tofolder, 1);
-
-            $this->mailSendCommand('COPY '.$msg['mnum'].':'.$msg['mnum']." \"$tofolder\"");
-            /* if any problem with the server, stop the function */
-            if ($this->mailNokResp()) {
-                return false;
-            }
-            $opath = $this->getPath($msg)[0];
-            if ($msg['iscached'] || file_exists($opath)) {
-                list($npath, $dir) = $this->getPath($msg, $tofolder);
-                $this->_mkdir($dir); // Just in case
-                $this->debugMsg("copying $opath -> $npath");
-                copy($opath, $npath);
-                if (file_exists($npath)) {
-                    if ($msg['bparsed'] || file_exists($opath.$this->psuffix)) {
-                        $this->debugMsg("copying {$opath}{$this->psuffix} -> {$npath}{$this->psuffix}");
-                        copy($opath.$this->psuffix, $npath.$this->psuffix);
-                        unlink($opath.$this->psuffix);
-                    }
-                    unlink($opath);
-                    $this->tdb->moveMessage($msg, $tofolder);
-                } else {
-                    $this->triggerError("Could not copy file! $opath -> $npath",
-                        __FUNCTION__, __LINE__);
-                }
-            }
-            $this->mailSetFlag($msg, 'deleted', '+');
+        if ($tofolder == $msg['folder']) {
+            return true;
         }
-
-        return true;
+        if (!isset($this->tdb->folders[$tofolder])) {
+            return false;
+        }
+        if ($msg['islocal']) {
+            return $this->_moveLocal($msg, $tofolder);
+        }
+        if (!$this->_imapCopy($msg, $tofolder) || !$this->_imapDelete($msg)) {
+            return false;
+        }
+        // It has a new uid over there: let the next listing pick it up.
+        $this->makeStale($tofolder);
+        return $this->_dropLocal($msg);
     }
 
     protected function _mailMoveMsgPop(&$msg, $tofolder)
     {
-        $wasinbox = false;
-        if ($tofolder != 'inbox') {
-            $opath = $this->getPath($msg)[0];
-            /* check the message id to make sure that the messages still in the server */
-            if ($msg['folder'] == 'inbox' && !$msg['islocal']) {
-                $wasinbox = true;
-                if (!$this->mailOnServer($msg)) {
-                    $this->triggerError("message not on server! [{$msg['uidl']}]",
-                        __FUNCTION__, __LINE__);
-                    return false;
-                }
-
-                if (!file_exists($opath)) {
-                    if (!$this->mailRetrMsg($msg)) {
-                        return false;
-                    }
-                    //$this->mailSetFlag($msg, $this->flags['seen'], '-');
-                }
-            }
-            /*
-             * ensure that the original file exists
-             */
-            if ($msg['iscached'] || file_exists($opath)) {
-                list($npath, $dir) = $this->getPath($msg, $tofolder);
-                $this->_mkdir($dir);
-                $this->debugMsg("copying $opath -> $npath");
-                copy($opath, $npath);
-                // ensure that the copy exist
-                if (file_exists($npath)) {
-                    if ($msg['bparsed'] || file_exists($opath.$this->psuffix)) {
-                        copy($opath.$this->psuffix, $npath.$this->psuffix);
-                        $this->debugMsg("copying {$opath}{$this->psuffix} -> {$npath}{$this->psuffix}");
-                        unlink($opath.$this->psuffix);
-                    }
-                    unlink($opath);
-                    $this->tdb->moveMessage($msg, $tofolder);
-                    /* No matter what, the message is now local */
-                    $msg['islocal'] = true;
-                    $this->tdb->updateMessage($msg, ['islocal']);
-                    // delete from server if we are working on inbox
-                    if ($wasinbox) {
-                        $this->mailSendCommand('DELE '.$msg['mnum']);
-                        if (!$this->mailOkResp()) {
-                            return false;
-                        }
-                        $this->debugMsg("Shifting {$msg['mnum']}");
-                        $this->tdb->shiftMessages($msg['mnum'], 'inbox');
-                    }
-                } else {
-                    $this->triggerError("Could not copy file! $opath -> $npath",
-                         __FUNCTION__, __LINE__);
-                    return false;
-                }
-            } else {
-                return false;
-            }
-        } else {
+        if ($tofolder == 'inbox' || $tofolder == $msg['folder']) {
             /* We cannot move to Inbox */
             return false;
         }
-
-        return true;
+        if (!isset($this->tdb->folders[$tofolder])) {
+            return false;
+        }
+        if ($msg['folder'] == 'inbox' && !$msg['islocal']
+            && (!$this->_popFind($msg) || $this->mailRetrMsg($msg) === false)) {
+            return false;
+        }
+        // fetching it may just have taken it off the server
+        $server = $msg['islocal'] ? null : $msg;
+        if (!$this->_moveLocal($msg, $tofolder)) {
+            return false;
+        }
+        // If this fails it is in both places, which beats being in none.
+        return $server === null || $this->_popDelete($server);
     }
 
     /**
@@ -958,169 +966,114 @@ class Telaen extends Telaen_core
 
     protected function _mailListMsgsImap($boxname = 'inbox')
     {
-        $msg = [];
-        $header = '';
-        $curmsg = $size = $flags = $uid = '';
-        $counter = 0;
+        $imap = $this->iamStale($boxname) ? $this->_imapReady() : null;
+        if (!$imap) {
+            return 0;
+        }
+        $box = $this->_imapName($boxname);
+        $validity = $imap->uidValidity($box);
+        $list = $validity === false ? false : $imap->messages($box);
+        if ($list === false) {
+            return 0;
+        }
         $new = 0;
-        /* select the mail box and make sure that it exists */
-        $boxinfo = $this->mailSelectBox($boxname);
-        $now = time();
-        if (is_array($boxinfo) &&
-            $boxinfo['exists'] &&
-            $this->iamStale($boxname)) {
-            /* if the box is ok, fetch the first to the last message, getting the size, header and uid */
-            /* This is FAST under IMAP, so we scarf the whole dataset */
-
-            $this->mailSendCommand('UID FETCH 1:* (FLAGS RFC822.SIZE RFC822.HEADER)');
-            $buffer = $this->mailReadResponse();
-
-            /* if any problem, stop the procedure */
-            if ($this->mailNokResp($buffer)) {
-                return $counter;
+        $seen = [];
+        foreach ($list as $uid => $m) {
+            if (stripos($m['flags'], $this->flags['deleted']) !== false) {
+                continue;   // as good as gone
             }
-
-            /* the end mark is <sid> OK FETCH, we are waiting for it*/
-            while (!$this->mailOkResp($buffer)) {
-                $tbuffer = trim($buffer);
-                /* if the return is something such as * N FETCH, a new message will displayed  */
-                if (preg_match('|[ ]?\\*[ ]?([0-9]+)[ ]?FETCH|i', $buffer, $regs)) {
-                    $curmsg = $regs[1];
-                    preg_match('|SIZE[ ]?([0-9]+)|i', $buffer, $regs);
-                    $size = $regs[1];
-                    preg_match('|FLAGS[ ]?\\((.*)\\)|i', $buffer, $regs);
-                    $flags = $regs[1];
-                    preg_match('|UID[ ]?([0-9]+)|i', $buffer, $regs);
-                    $uid = $regs[1];
-                /* if any problem, add the current line to buffer */
-                } elseif ($tbuffer != ")" && $tbuffer != '') {
-                    $header .= $buffer;
-
-                /*	the end of message header was reached, increment the counter and store the last message */
-                } elseif ($tbuffer == ")") {
-                    $msg['uidl'] = self::md5($uid);
-                    if (!$this->tdb->messageExists($msg)) {
-                        $msg['id'] = $counter + 1; //$msgs[0];
-                        $msg['mnum'] = intval($curmsg);
-                        $msg['size'] = intval($size);
-                        $msg['flags'] = strtoupper($flags);
-                        if (!$this->isFlagSet($msg, 'seen')) {
-                            $msg['unread'] = true;
-                        }
-                        $msg['folder'] = $boxname;
-                        $msg['islocal'] = false;
-                        $msg['uid'] = $uid;
-                        $mail_info = $this->parseHeaders($header);
-                        self::add2me($msg, $mail_info);
-                        $this->tdb->doMessage($msg);
-                        $new++;
-                    }
-                    unset($msg);
-                    $msg = [];
-                    $header = '';
-                    $counter++;
+            $uidl = self::_imapUidl($boxname, $validity, $uid);
+            $seen[$uidl] = true;
+            $msg = [
+                'uidl' => $uidl,
+                'flags' => $m['flags'],
+                'unread' => stripos($m['flags'], $this->flags['seen']) === false,
+                'folder' => $boxname,
+            ];
+            if ($this->tdb->messageExists($msg)) {
+                $have = $this->tdb->getMessage($uidl, $boxname);
+                if (!$have['islocal']) {
+                    $this->tdb->doMessage($msg, ['flags', 'unread']);
+                } elseif (empty($this->prefs['keep_on_server'])) {
+                    $this->_imapDelete($have);  // we took it, but it was not removed
                 }
-                $buffer = $this->mailReadResponse();
-                $this->unStale($boxname);
+            } else {
+                $this->tdb->doMessage($msg + [
+                    'islocal' => false,
+                    'uid' => $uid,
+                    'mnum' => 0,
+                    'id' => ++$new,
+                    'size' => $m['size'],
+                ]);
             }
         }
+        $this->tdb->syncMessages();
+        foreach ($this->tdb->getMessages($boxname) as $msg) {
+            if (!$msg['islocal'] && !isset($seen[$msg['uidl']])) {
+                $this->_dropLocal($msg);
+            }
+        }
+        $this->tdb->recount($boxname);
+        $this->unStale($boxname);
         return $new;
     }
 
     protected function _mailListMsgsPop($boxname = 'inbox')
     {
-        // $this->havespam = '';
-
-        $msg = [];
-        $counter = 0;
+        /* The inbox is the only folder on the server; all others live here. */
+        if ($boxname != 'inbox' || !$this->iamStale($boxname)) {
+            return 0;
+        }
+        $uidls = $this->_popUidls();
+        $this->mailSendCommand('LIST');
+        $lines = $this->_popLines();
+        if ($lines === false) {
+            return 0;
+        }
         $new = 0;
-        /*
-        NOTE how special inbox is... This is the only Email box that lives on
-        the actual Email server (the pophost) and so we need to jump thru some
-        hoops to determine which messages are there.
-        */
-
-        /*
-        Due to how SLOW POP is, if we are keeping Email on the server, we simply
-        read in the full list of messages but don't worry about headers at all, until
-        we really, really need to.
-        */
-        if ($boxname == 'inbox' && $this->iamStale($boxname)) {
-            /*
-             * First, grab list of UIDLs and message numbers from the server
-             * If we have these, then we can populate and add the message
-             * immediately, otherwise, we need to do so one at a time
-             */
-            $uids = [];
-            $nouids = [];
-            if (!empty($this->capabilities['UIDL'])) {
-                $this->mailSendCommand("UIDL");
-                $buffer = $this->mailReadResponse();
-                if ($this->mailOkResp($buffer)) {
-                    while (!self::_feof($this->_mail_connection)) {
-                        $buffer = $this->mailReadResponse();
-                        if(trim($buffer) == ".") {
-                            break;
-                        }
-                        list ($num,$uidl) = preg_split("|\s+|", $buffer);
-                        if (!empty($uidl)) {
-                            $uids[intval($num)] = self::md5($uidl);
-                        }
-                    }
+        foreach ($lines as $line) {
+            list($num, $size) = array_map('intval', array_pad(preg_split('|\s+|', trim($line)), 2, 0));
+            if (!isset($uidls[$num])) {
+                continue;
+            }
+            $msg = ['uidl' => $uidls[$num], 'mnum' => $num, 'folder' => $boxname];
+            if ($this->tdb->messageExists($msg)) {
+                $have = $this->tdb->getMessage($msg['uidl'], $boxname);
+                if (!$have['islocal']) {
+                    $this->tdb->doMessage($msg, ['mnum']);
+                    continue;
+                }
+                if (!$this->_popIsAnother($have, $num)) {
+                    continue;
                 }
             }
-
-            /* First, see what messages live on the server */
-            $this->mailSendCommand('LIST');
-            /* if any problem with this messages list, stop the procedure */
-            if ($this->mailNokResp()) {
-                return $counter;
-            }
-            while (!self::_feof($this->_mail_connection)) {
-                $buffer = $this->mailReadResponse();
-                $buffer = chop($buffer); // trim buffer here avoid CRLF include on msg size (causes error on TOP)
-                if ($buffer == '.') {
-                    break;
-                }
-                $msgs = preg_split("|\s+|", $buffer);
-                if (is_numeric($msgs[0])) {
-                    $mnum = intval($msgs[0]);
-                    $msg['id'] = $counter + 1; //$msgs[0];
-                    $msg['mnum'] = $mnum;
-                    $msg['size'] = intval($msgs[1]);
-                    $msg['folder'] = $boxname;
-                    $msg['islocal'] = false;
-                    $msg['unread'] = true;
-                    /* If we have a UIDL, then use it, otherwise, we check later */
-                    if (isset($uids[$mnum])) {
-                        $msg['uidl'] = $uids[$mnum];
-                        if (!$this->tdb->messageExists($msg)) {
-                            $this->tdb->doMessage($msg);
-                            $new++;
-                        }
-                    } else {
-                        $nouids[] = $msg;
-                    }
-                    unset($msg);
-                    $msg = [];
-                    $counter++;
-                }
-            }
-            foreach ($nouids as $msg) {
-                $msg['uidl'] = $this->_mailGetUidl($msg);
-                if (!$this->tdb->messageExists($msg)) {
-                    $this->tdb->doMessage($msg);
-                    $new++;
+            $this->tdb->doMessage($msg + ['islocal' => false, 'id' => ++$new, 'size' => $size, 'unread' => true]);
+        }
+        // Gone from the server, so another program took it: our cached copy goes too.
+        if ($uidls || !$lines) {
+            $seen = array_flip($uidls);
+            $this->tdb->syncMessages();
+            foreach ($this->tdb->getMessages($boxname) as $msg) {
+                if (!$msg['islocal'] && !isset($seen[$msg['uidl']])) {
+                    $this->_dropLocal($msg);
                 }
             }
         }
+        $this->tdb->recount($boxname);
         $this->unStale($boxname);
         return $new;
     }
 
     private function _scanFolder($boxname, $folder, &$i, $flat = true)
     {
+        if (!is_dir($folder)) {
+            return;
+        }
+        $known = array_flip(array_column($this->tdb->getMessages($boxname), 'localname'));
         foreach (scandir($folder) as $entry) {
+            if (isset($known[$entry])) {
+                continue;
+            }
             if ($entry == '' || $entry == '.' || $entry == '..') {
                 continue;
             }
@@ -1134,7 +1087,8 @@ class Telaen extends Telaen_core
                 $msg['size'] = filesize($fullpath);
                 $msg['localname'] = $entry;
                 $msg['folder'] = $boxname;
-                // $msg['islocal'] = true;
+                // the only copy, for all we know
+                $msg['islocal'] = true;
                 $msg['iscached'] = true;
                 $msg['flat'] = $flat;
                 $mail_info = $this->parseHeaders($thisheader);
@@ -1177,13 +1131,17 @@ class Telaen extends Telaen_core
             $i = 0;
             $this->_scanFolder($boxname, $datapath, $i, true);
         }
+        $this->tdb->syncMessages();
         /* choose the protocol and get list from server */
         if ($this->mail_protocol == IMAP) {
             $this->_mailListMsgsImap($boxname);
         } else {
             $this->_mailListMsgsPop($boxname);
         }
-        $messages = $this->tdb->getMessages($boxname);
+        $messages = array_values($this->tdb->getMessages($boxname));
+        if ($this->mail_protocol == IMAP) {
+            $this->_imapFillHeaders($boxname, $messages);
+        }
         /*
          * OK, now we have the message list, that contains id and size and possibly
          * the header as well (if not, we grab as needed).
@@ -1225,8 +1183,7 @@ class Telaen extends Telaen_core
              */
             if (empty($messages[$i]['header'])) {
                 $messages[$i]['header'] = $this->mailRetrHeader($messages[$i]);
-                $mail_info = $this->parseHeaders($messages[$i]['header']);
-                self::add2me($messages[$i], $mail_info);
+                $this->_addHeader($messages[$i], $messages[$i]['header']);
 
                 if (($messages[$i]['localname'] ?? '') == '') {
                     $messages[$i]['localname'] = $this->_createLocalFname($messages[$i]);
@@ -1250,7 +1207,7 @@ class Telaen extends Telaen_core
                 }
                 if ($this->prefs['spamlevel']) {
                     preg_match('|[*+]+|', $xspamlevel, $matches);
-                    if (strlen($matches[0]) >= $this->prefs['spamlevel']) {
+                    if (strlen($matches[0] ?? '') >= $this->prefs['spamlevel']) {
                         $this->havespam = $isspam = true;
                     }
                 }
@@ -1262,7 +1219,7 @@ class Telaen extends Telaen_core
                  * folder
                  */
                 $spamcopy[$y] = $messages[$i];
-                if ($messages[$i]['hparsed']) {
+                if (!empty($messages[$i]['hparsed'])) {
                     $y++;
                     continue;
                 }
@@ -1270,38 +1227,170 @@ class Telaen extends Telaen_core
                 $y++;
             }
         }
+        if ($boxname == 'inbox' && $this->_fresh && $this->_applyFilters()) {
+            $messages = array_values($this->tdb->getMessages($boxname, true));
+        }
         return $messages;
+    }
+
+    /**
+     * Run the user's filters on mail that just arrived in the inbox
+     * @return boolean Whether any message was moved, deleted or marked
+     */
+    protected function _applyFilters()
+    {
+        $fresh = [];
+        foreach ($this->_fresh as $uidl) {
+            $msg = $this->tdb->getMessage($uidl, 'inbox');
+            if ($msg) {
+                // Not our id: that changes when a message is moved away and back.
+                $fresh[self::md5($msg['message-id'] ?: $msg['header'])] = $uidl;
+            }
+        }
+        $this->_fresh = [];
+        // The first time ever, all that is in the inbox is old mail.
+        $first = $this->tdb->firstSeen(['first']);
+        $fresh = array_intersect_key($fresh, array_flip($this->tdb->firstSeen(array_keys($fresh))));
+        $filters = $fresh && !$first ? $this->loadFilters() : [];
+        $changed = false;
+        foreach ($filters ? $fresh : [] as $uidl) {
+            $msg = $this->tdb->getMessage($uidl, 'inbox');
+            foreach ($msg ? $filters : [] as $filter) {
+                if (!$this->_filterMatches($filter, $msg)) {
+                    continue;
+                }
+                $changed = true;
+                if ($filter['type'] == FL_TYPE_MARK_READ) {
+                    $this->mailSetFlag($msg, 'seen', '+');
+                } elseif ($filter['type'] == FL_TYPE_DELETE) {
+                    // always by way of the trash, so a wrong match can be undone
+                    $this->mailDeleteMsg($msg, true);
+                    break;
+                } elseif ($filter['type'] == FL_TYPE_MOVE && isset($this->tdb->folders[$filter['moveto']])) {
+                    $this->mailMoveMsg($msg, $filter['moveto']);
+                    break;
+                }
+            }
+        }
+        if ($changed) {
+            $this->mailExpunge();
+            $this->tdb->syncMessages();
+        }
+        return $changed;
+    }
+
+    protected function _filterMatches($filter, $msg)
+    {
+        $match = (string) ($filter['match'] ?? '');
+        if ($match == '') {
+            return false;
+        }
+        switch ($filter['field']) {
+            case FL_FIELD_FROM:
+            case FL_FIELD_TO:
+                foreach ($this->getNames($msg['headers'][$filter['field'] == FL_FIELD_FROM ? 'from' : 'to'] ?? '') as $a) {
+                    // a whole address must not also catch longer ones that end the same
+                    if (\PHPMailer\PHPMailer\PHPMailer::validateAddress($match) ? !strcasecmp($a['mail'], $match)
+                        : mb_stripos($a['name'].' '.$a['mail'], $match) !== false) {
+                        return true;
+                    }
+                }
+                return false;
+            case FL_FIELD_SUBJECT:
+                return mb_stripos($msg['subject'], $match) !== false;
+            case FL_FIELD_HEADER:
+                return mb_stripos($msg['header'], $match) !== false;
+        }
+        return false;
+    }
+
+    /**
+     * Put our id in the header of the copy we keep, for _scanFolder() to find,
+     * in place of any such header the sender may have put there
+     */
+    protected function _markHeader($header, $uidl)
+    {
+        $header = preg_replace('/^X-(TLN|UM)-[^\r\n]*(\r?\n[ \t][^\r\n]*)*(\r?\n|$)/mi', '', trim($header));
+        return rtrim($header)."\r\nX-TLN-UIDL: ".$uidl;
+    }
+
+    /**
+     * Parse a header fetched from the server into a message
+     *
+     * The header is the sender's: it must not choose our id for the message,
+     * nor say whether it has been read.
+     */
+    protected function _addHeader(&$msg, $header)
+    {
+        if ($msg['folder'] == 'inbox') {
+            $this->_fresh[] = $msg['uidl'];
+        }
+        $keep = array_intersect_key($msg, ['uidl' => 1, 'flags' => 1, 'unread' => 1]);
+        self::add2me($msg, $this->parseHeaders($header));
+        $msg = array_filter($keep, fn ($v) => $v !== null) + $msg;
+    }
+
+    /**
+     * Fetch the headers that are still missing, many at a time
+     */
+    protected function _imapFillHeaders($boxname, &$messages)
+    {
+        $need = [];
+        foreach ($messages as $i => $msg) {
+            if (empty($msg['header']) && !$msg['islocal']) {
+                $need[$msg['uid']] = $i;
+            }
+        }
+        $imap = $need ? $this->_imapReady() : null;
+        foreach ($imap ? array_chunk(array_keys($need), 200) : [] as $uids) {
+            foreach ($imap->headers($this->_imapName($boxname), $uids) ?: [] as $uid => $header) {
+                $msg = &$messages[$need[$uid]];
+                $this->_addHeader($msg, rtrim($header));
+                $msg['localname'] = $this->_createLocalFname($msg);
+                $msg['flat'] = false;
+                $this->tdb->doMessage($msg);
+                unset($msg);
+            }
+        }
     }
 
     protected function _mailListBoxesImap($boxname = '')
     {
-        if ($boxname == '*') {
-            $this->mailSendCommand("LIST \"\" $boxname");
-            $buffer = $this->mailReadResponse();
-            /* if any problem, stop the script */
-            if ($this->mailNokResp($buffer)) {
-                return $this->tdb->folders;
-            }
-            /* loop throught the list and split the parts */
-            while (!$this->mailOkResp($buffer)) {
-                $tmp = [];
-                preg_match('|\\((.*)\\)|', $buffer, $regs);
-                $flags = $regs[1];
-                $tmp['flags'] = $flags;
-
-                preg_match('|\\((.*)\\)|', $buffer, $regs);
-                $flags = $regs[1];
-
-                $pos = strpos($buffer, ")");
-                $rest = substr($buffer, $pos + 2);
-                $pos = strpos($rest, ' ');
-                $tmp['prefix'] = preg_replace('|"(.*)"|', "$1", substr($rest, 0, $pos));
-                $tmp['name'] = self::utf7_8($this->fixPrefix(trim(preg_replace('|"(.*)"|', "$1",
-                    substr($rest, $pos + 1))), 0));
-                $buffer = $this->mailReadResponse();
-                if (empty($this->tdb->folders[$tmp['name']])) {
-                    $this->tdb->newFolder($tmp);
+        $imap = $boxname == '*' ? $this->_imapReady() : null;
+        $names = $imap ? $imap->folders() : false;
+        if ($names === false) {
+            return $this->tdb->folders;
+        }
+        $this->_imapName('trash');  // loads the system folder names
+        $system = array_flip($this->_imap_system ?? []);
+        $here = [];
+        foreach ($names as $server) {
+            $name = $server;
+            $prefix = '';
+            if (!strcasecmp($name, 'INBOX')) {
+                $name = 'inbox';
+            } elseif (isset($system[$name])) {
+                $name = $system[$name];
+            } else {
+                $name = $this->fixPrefix($name, false);
+                if (isset($this->_imap_system[$name])) {
+                    $prefix = $server;
+                    do {
+                        $name .= self::SERVER_SUFFIX;
+                    } while (in_array($this->fixPrefix($name, true), $names, true));
                 }
+            }
+            $here[$name] = true;
+            if (empty($this->tdb->folders[$name])) {
+                $this->tdb->newFolder(['name' => $name, 'prefix' => $prefix]);
+            }
+            $this->_mkdir($this->userfolder.$this->getBoxDir($name));
+        }
+        foreach (array_keys($this->tdb->folders) as $name) {
+            if (!isset($here[$name]) && !$this->isSystemFolder($name)
+                && !in_array(true, array_column($this->tdb->getMessages($name, true), 'islocal'))) {
+                $this->_mailDeleteBoxPop($name);
+                $this->tdb->delFolder($name);
             }
         }
         return $this->tdb->folders;
@@ -1327,57 +1416,13 @@ class Telaen extends Telaen_core
 
     protected function _mailOnServerImap($msg)
     {
-        /* select the mail box and make sure that it exists */
-        $boxname = $msg['folder'];
-        $boxinfo = $this->mailSelectBox($boxname);
-        $ret = false;
-        if (is_array($boxinfo) && $boxinfo['exists']) {
-            $this->mailSendCommand("UID FETCH {$msg['uid']} BODY.PEEK[HEADER.FIELDS (Message-Id)]");
-            $buffer = $this->mailReadResponse();
-
-            if ($this->mailNokResp($buffer)) {
-                return false;
-            }
-            /* the end mark is <sid> OK FETCH, we are waiting for it*/
-            while (!$this->mailOkResp($buffer)) {
-                $buffer = trim($buffer);
-                if (preg_match('|Message-ID:\s+<?([^>]+)>?|i', $buffer, $m)) {
-                    if (strcasecmp($m[1], $msg['message-id']) == 0) {
-                        $ret = true;
-                    }
-                }
-                $buffer = $this->mailReadResponse();
-            }
-        }
-        return $ret;
+        $imap = $this->_imapReady();
+        return $imap && !empty($imap->headers($this->_imapName($msg['folder']), [(int) $msg['uid']]));
     }
 
-    protected function _mailOnServerPop($msg)
+    protected function _mailOnServerPop(&$msg)
     {
-        if ($msg['folder'] != 'inbox') {
-            return false;
-        }
-        $id = $msg['mnum'];
-        if (!empty($this->capabilities['UIDL'])) {
-            $this->mailSendCommand("UIDL $id");
-            $buffer = $this->mailReadResponse();
-            list($resp, $num, $uidl) = array_pad(preg_split("|\s+|", $buffer), 3, null);
-            if ($resp == '+OK') {
-                if (strcasecmp($msg['uidl'], self::md5($uidl)) == 0) {
-                    return true;
-                } else {
-                    return false;
-                }
-            }
-        }
-        $ouidl = $msg['uidl'];
-        $msg['uidl'] = '';  // So we need to calculate it
-        $this->_mailGetUidl($msg, false);
-        if (strcasecmp($msg['uidl'], $ouidl) == 0) {
-            return true;
-        } else {
-            return false;
-        }
+        return $msg['folder'] == 'inbox' && $this->_popFind($msg);
     }
 
     /**
@@ -1385,7 +1430,7 @@ class Telaen extends Telaen_core
      * @param array $msg
      * @return boolean
      */
-    public function mailOnServer($msg)
+    public function mailOnServer(&$msg)
     {
         if ($msg['islocal']) {
             return false;
@@ -1398,119 +1443,47 @@ class Telaen extends Telaen_core
     }
 
     /**
-     * Change to specific default emailbox
-     * @param  string $boxname Emailbox name to select
-     * @return array
-     */
-    public function mailSelectBox($boxname = 'inbox')
-    {
-        /* this function is used only for IMAP servers */
-        $boxinfo = [];
-        if ($this->mail_protocol == IMAP) {
-            $original_name = preg_replace('|"(.*)"|', "$1", $boxname);
-            $boxname = self::utf8_7($this->fixPrefix($original_name, 1));
-            $this->mailSendCommand("SELECT \"$boxname\"");
-            $buffer = $this->mailReadResponse();
-            if ($this->_mailParseResp($buffer) == self::RESP_NO) {
-                if ($this->mailSubscribeBox($original_name)) {
-                    $this->mailSendCommand("SELECT \"$boxname\"");
-                    $buffer = $this->mailReadResponse();
-                }
-            }
-            if ($this->mailNokResp($buffer)) {
-                return false;
-            }
-            /* get total, recent messages and flags */
-            while (!$this->mailOkResp($buffer)) {
-                if (preg_match('|[ ]?\\*[ ]?([0-9]+)[ ]EXISTS|i', $buffer, $regs)) {
-                    $boxinfo['exists'] = $regs[1];
-                }
-                if (preg_match('|[ ]?\\*[ ]?([0-9]+)[ ]RECENT|i', $buffer, $regs)) {
-                    $boxinfo['recent'] = $regs[1];
-                }
-                if (preg_match('|[ ]?\\*[ ]?FLAGS[ ]?\\((.*)\\)|i', $buffer, $regs)) {
-                    $boxinfo['flags'] = $regs[1];
-                }
-                if (preg_match('|[ ]?\\*[ ]?OK[ ]?.*UIDVALIDITY ([0-9]+)|i', $buffer, $regs)) {
-                    $this->_uidvalidity = $boxinfo['uidvalidity'] = $regs[1];
-                }
-                $buffer = $this->mailReadResponse();
-            }
-        }
-        $this->tdb->syncMessages();
-        $this->_current_folder = $boxname;
-
-        return $boxinfo;
-    }
-
-    /**
-     * Subscribe to specific default emailbox
-     * @param  string  $boxname Emailbox name to subscribe to
-     * @return boolean
-     */
-    public function mailSubscribeBox($boxname = 'inbox')
-    {
-        /* this function is used only for IMAP servers */
-        if ($this->mail_protocol == IMAP) {
-            $boxname = $this->fixPrefix(preg_replace('|"(.*)"|', "$1", $boxname), 1);
-            $this->mailSendCommand("SUBSCRIBE \"$boxname\"");
-            if ($this->mailNokResp()) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    /**
      * Create a specific default emailbox
      * @param  string  $boxname Emailbox name to create
      * @return boolean
      */
     public function mailCreateBox($boxname)
     {
-        $box['name'] = $boxname;
-        $box['dirname'] = $this->getBoxDir($boxname);
-        if ($this->mail_protocol == IMAP) {
-            $boxname = $this->fixPrefix(preg_replace('|"(.*)"|', "$1", $boxname), 1);
-            $this->mailSendCommand("CREATE \"$boxname\"");
-            if ($this->mailOkResp()) {
-                if (@mkdir($this->userfolder.$this->fixPrefix($box['dirname'], 0), $this->dirperm)) {
-                    return true;
-                }
-            }
+        $boxname = trim($boxname);
+        if (in_array($boxname, ['', '.', '..'], true) || isset($this->tdb->folders[$boxname])
+            || in_array(strtolower($boxname), $this->tdb->requiredDirs(), true)) {
             return false;
-        } else {
-            /* if POP3, only make a new folder */
-            if (@mkdir($this->userfolder.$box['dirname'], $this->dirperm)) {
-                return $this->tdb->newFolder($box);
-            } else {
+        }
+        if ($this->mail_protocol == IMAP) {
+            $imap = $this->_imapReady();
+            if (!$imap || !$imap->createFolder($this->fixPrefix($boxname, true))) {
                 return false;
             }
         }
+        if (!$this->tdb->newFolder(['name' => $boxname])) {
+            return false;
+        }
+        $this->_mkdir($this->userfolder.$this->getBoxDir($boxname));
+        return true;
     }
 
     private function _mailDeleteBoxImap($boxname)
     {
-        $boxname = $this->fixPrefix(preg_replace('|"(.*)"|', "$1", $boxname), 1);
-        $this->mailSendCommand("DELETE \"$boxname\"");
-
-        if ($this->mailOkResp()) {
-            $this->_rmDirR($this->userfolder.$this->getBoxDir($boxname));
-            return true;
-        } else {
-            return false;
-        }
+        $imap = $this->_imapReady();
+        return $imap && $imap->deleteFolder($this->_imapName($boxname))
+            && ($this->_mailDeleteBoxPop($boxname) || true);
     }
 
     private function _mailDeleteBoxPop($boxname)
     {
-        if (is_dir($this->userfolder.$this->getBoxDir($boxname))) {
-            $this->_rmDirR($this->userfolder.$this->getBoxDir($boxname));
-            return true;
-        } else {
+        // must be a directory of its own, right below the user's
+        $dir = realpath($this->userfolder.$this->getBoxDir($boxname));
+        if (!$dir || !is_dir($dir) || dirname($dir) !== realpath($this->userfolder)
+            || in_array(strtolower(basename($dir)), $this->tdb->requiredDirs(), true)) {
             return false;
         }
+        $this->_rmDirR($dir);
+        return true;
     }
 
     /**
@@ -1520,6 +1493,9 @@ class Telaen extends Telaen_core
      */
     public function mailDeleteBox($boxname)
     {
+        if (!isset($this->tdb->folders[$boxname]) || $this->isSystemFolder($boxname)) {
+            return false;
+        }
         if ($this->mail_protocol == IMAP) {
             $ret = $this->_mailDeleteBoxImap($boxname);
         } else {
@@ -1534,28 +1510,21 @@ class Telaen extends Telaen_core
 
     private function _mailSaveMessageImap($boxname, $message, $flags = '')
     {
-        $boxname = $this->fixPrefix(preg_replace('|"(.*)"|', "$1", $boxname), 1);
-
-        // send an append command
-        $mailcommand = sprintf('APPEND "%s" (%s) {%d}', $boxname, $flags, strlen($message));
-        $this->mailSendCommand($mailcommand);
-
-        // wait for a "+ Something" here and not after the msg sent!!
-        $buffer = $this->mailReadResponse();
-        if ($buffer[0] != '+') {
-            return false;    // problem appending
-        }
-
-        // send the msg
-        $mailcommand = "$message";
-        $this->mailSendCommand($mailcommand, ['addtag' => false]);    // don't send the session id here!
-
-        $buffer = $this->mailReadResponse();
-
-        if (!preg_match("|^(".$this->_getSid()." OK)|i", $buffer)) {
+        $imap = $this->_imapReady();
+        if (!$imap) {
             return false;
         }
-        return true;
+        $names = [];
+        foreach ($this->flags as $name => $flag) {
+            if (stripos($flags, $flag) !== false) {
+                $names[] = $name;
+            }
+        }
+        $box = $this->_imapName($boxname);
+        $ok = $imap->append($box, $message, $names)
+            || ($imap->createFolder($box) && $imap->append($box, $message, $names));
+        $this->makeStale($boxname);
+        return $ok;
     }
 
     /**
@@ -1568,9 +1537,7 @@ class Telaen extends Telaen_core
     public function mailSaveMessage($boxname, $message, $flags = '')
     {
         if ($this->mail_protocol == IMAP) {
-            if (!$this->_mailSaveMessageImap($boxname, $message, $flags)) {
-                return false;
-            }
+            return $this->_mailSaveMessageImap($boxname, $message, $flags);
         }
         $email = $this->fetchStructure($message);
         $email['header'] = trim($email['header']);
@@ -1591,10 +1558,7 @@ class Telaen extends Telaen_core
         $content = $email['header']."\r\n\r\n".$this->blob($email['body'], false);
         $msg['size'] = strlen($content);
         unset($email);
-        $this->saveFile($filename, $content);
-        $this->tdb->newMessage($msg, true);
-
-        return true;
+        return $this->saveFile($filename, $content) && $this->tdb->newMessage($msg, true);
     }
 
     /**
@@ -1605,34 +1569,6 @@ class Telaen extends Telaen_core
      */
     public function isFlagSet($msg, $flag) {
         return stristr($msg['flags'], $this->flags[$flag]) !== false;
-    }
-
-    private function _mailSetFlagImap(&$msg, $flagname, $flagtype = '+')
-    {
-        $lflagname = strtolower($flagname);
-        if (!isset($this->flags[$lflagname])) {
-            $this->triggerError("unknown flag: $flagname", __FUNCTION__, __LINE__);
-            return false;
-        }
-        $flagname = $this->flags[$flagname];
-
-        if ($this->_current_folder != $msg['folder']) {
-            $this->mailSelectBox($msg['folder']);
-        }
-
-        if ($flagtype != '+') {
-            $flagtype = '-';
-        }
-        $this->mailSendCommand('STORE '.$msg['mnum'].':'.$msg['mnum'].' '.$flagtype."FLAGS ($flagname)");
-        $buffer = $this->mailReadResponse();
-
-        while (!preg_match("/^(".$this->_getSid()." (OK|NO|BAD))/i", $buffer)) {
-            $buffer = $this->mailReadResponse();
-        }
-        if ($this->mailNokResp($buffer)) {
-            return false;
-        }
-        return true;
     }
 
     /**
@@ -1658,8 +1594,9 @@ class Telaen extends Telaen_core
             return true;
         }
 
-        if ($this->mail_protocol == IMAP) {
-            if (!$this->_mailSetFlagImap($msg, $lflagname, $flagtype)) {
+        if ($this->mail_protocol == IMAP && !$msg['islocal']) {
+            $imap = $this->_imapFor($msg);
+            if (!$imap || !$imap->setFlag($this->_imapName($msg['folder']), (int) $msg['uid'], $lflagname, $flagtype == '+')) {
                 return false;
             }
         }
@@ -1719,39 +1656,18 @@ class Telaen extends Telaen_core
     {
         if ($this->mailConnected()) {
             if ($this->mail_protocol == IMAP) {
-                if ($this->_require_expunge) {
-                    $this->mailExpunge();
-                }
-                $this->mailSendCommand('LOGOUT', ['autolog' => false]);
-                $this->mailReadResponse();
-            } else {
-                $this->mailSendCommand('QUIT', ['autolog' => false]);
-                $this->mailReadResponse();
+                $this->mailExpunge();
+                $this->_imap->close();
+                $this->_imap = null;
+                $this->_authenticated = false;
+                return true;
             }
-            fclose($this->_mail_connection);
-            $this->_mail_connection = null;
-            $this->_authenticated = false;
-            //usleep(500);
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-    /**
-     * Disconnect/logout from Email server
-     * @return boolean
-     */
-    public function mailDisconnectForce()
-    {
-        if ($this->mailConnected()) {
-            $this->mailSendCommand('FORCEDQUIT', ['autolog' => false]);
+            $this->mailSendCommand('QUIT', ['autolog' => false]);
             $this->mailReadResponse();
             fclose($this->_mail_connection);
             $this->_mail_connection = null;
             $this->_authenticated = false;
-            // Sleep to make it possible that the server can resume.
-            sleep(1);
+            //usleep(500);
             return true;
         } else {
             return false;
@@ -1764,17 +1680,13 @@ class Telaen extends Telaen_core
      */
     public function mailExpunge()
     {
-        if ($this->mail_protocol == IMAP) {
-            $this->mailSendCommand('EXPUNGE');
-            $buffer = $this->mailReadResponse();
-            if ($this->mailNokResp($buffer)) {
-                return false;
-            }
-            while (!$this->mailOkResp($buffer)) {
-                $buffer = $this->mailReadResponse();
-            }
+        $ok = true;
+        foreach ($this->_imap_deleted as $box => $uids) {
+            $imap = $this->_imapReady();
+            $ok = $imap && $imap->expunge($box, $uids) && $ok;
         }
-        return true;
+        $this->_imap_deleted = [];
+        return $ok;
     }
 
     /*
@@ -1802,25 +1714,6 @@ class Telaen extends Telaen_core
         return $capa;
     }
 
-    protected function _mailCapaImap()
-    {
-        $capa = [];
-        $this->mailSendCommand('cp01 CAPABILITY', ['autolog' => false, 'addtag' => false]);
-        while (!self::_feof($this->_mail_connection)) {
-            $buffer = trim($this->mailReadResponse());
-            $a = preg_split('|\s+|', $buffer);
-            if ($a[0] == 'cp01') {
-                break;
-            }
-            if ($a[0] == '*') {
-                foreach ($a as $val) {
-                    $capa[$val] = 1;
-                }
-            }
-        }
-        return $capa;
-    }
-
     /**
      * Load CAPA(BILITY) output of POP3/IMAP server
      * @return void ($this->capabilities[] is loaded)
@@ -1833,7 +1726,8 @@ class Telaen extends Telaen_core
             $close = true;
         }
         if ($this->mail_protocol == IMAP) {
-            $capa = $this->_mailCapaImap();
+            $imap = $this->_imapReady();
+            $capa = $imap ? array_fill_keys($imap->capabilities(), 1) : [];
         } else {
             $capa = $this->_mailCapaPop();
         }
@@ -1924,22 +1818,13 @@ class Telaen extends Telaen_core
     public function cleanupDirs($userfolder, $logout = false)
     {
         if (!empty($this->prefs['keep_on_server'])) {
-            // inbox is always cleaned up
-            $cleanme = $userfolder.'inbox/';
-            self::cleanupDir($cleanme);
-            if ($this->mail_protocol == IMAP) {
-                /*
-                 * For IMAP, this determines whether we simply
-                 * cache what's on the IMAP server, or we exclusively
-                 * store email. If we simply cache, clean up whatever
-                 * data still exists locally.
-                 */
-                foreach ($this->tdb->folders as $folder) {
-                    if ($folder != $this->tdb->udatafolder) {
-                        $cleanme = $userfolder.$folder['dirname'].'/';
-                        self::cleanupDir($cleanme);
-                    }
-                }
+            /*
+             * What we hold of the server's mail is only a cache. With POP3
+             * that is the inbox; with IMAP it is every folder.
+             */
+            $folders = $this->mail_protocol == IMAP ? array_keys($this->tdb->folders) : ['inbox'];
+            foreach ($folders as $folder) {
+                $this->_dropCache($folder);
             }
         }
 
@@ -1948,29 +1833,45 @@ class Telaen extends Telaen_core
                 if (!$this->mailConnect()) $this->redirectAndExit('index.php?err=1', true);
                 if (!$this->mailAuth()) $this->redirectAndExit('index.php?err=0');
             }
-            if ($this->prefs['empty_trash']) {
-                $trash = $this->tdb->getMessages('trash');
-                if (count($trash) > 0) {
-                    foreach ($trash as $msg) {
-                        $this->mailDeleteMsg($msg);
-                    }
-                    $this->mailExpunge();
-                }
-            }
-
-            if ($this->prefs['empty_spam']) {
-                if (!$this->mailConnect()) $this->redirectAndExit('index.php?err=1', true);
-                if (!$this->mailAuth()) $this->redirectAndExit('index.php?err=0');
-                $trash = $this->tdb->getMessages('spam');
-                if (count($trash) > 0) {
-                    foreach ($trash as $msg) {
-                        $this->mailDeleteMsg($msg);
-                    }
-                    $this->mailExpunge();
+            foreach (['empty_trash' => 'trash', 'empty_spam' => 'spam'] as $pref => $folder) {
+                if (!empty($this->prefs[$pref])) {
+                    $this->emptyFolder($folder);
                 }
             }
             $this->mailDisconnect();
         }
+    }
+
+    /**
+     * Forget the messages of a folder that are still on the server
+     * Those that live only here (islocal) stay.
+     */
+    protected function _dropCache($folder)
+    {
+        foreach ($this->tdb->getMessages($folder, true) as $msg) {
+            if (!$msg['islocal'] && $msg['iscached']) {
+                $this->_dropLocal($msg);
+            }
+        }
+        $this->tdb->delCached($folder);
+        $this->makeStale($folder);
+    }
+
+    /**
+     * Delete every message in a folder
+     * @param string $folder
+     * @return boolean
+     */
+    public function emptyFolder($folder)
+    {
+        if ($this->mail_protocol == IMAP) {
+            $this->makeStale($folder);
+        }
+        $ok = true;
+        foreach ($this->mailListMsgs($folder) as $msg) {
+            $ok = $this->mailDeleteMsg($msg) && $ok;
+        }
+        return $this->mailExpunge() && $ok;
     }
 
     /**
@@ -2018,6 +1919,11 @@ class Telaen extends Telaen_core
      * @param string $folder Folder to check
      * @return bool
      */
+    public function makeStale($folder)
+    {
+        $this->tdb->updateFolderField($folder, 'refreshed', 0);
+    }
+
     public function unStale($folder)
     {
         $this->tdb->folders[$folder]['refreshed'] = $this->_now;

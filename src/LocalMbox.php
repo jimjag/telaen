@@ -43,7 +43,7 @@ class LocalMbox extends \SQLite3
         'unread' => 'INT DEFAULT 0',
         'refreshed' => 'INT DEFAULT 0', // time() of last refresh from server
         'version' => 'INT DEFAULT 0', // Have we read old messages?
-        'prefix' => 'TEXT DEFAULT ""',
+        'prefix' => 'TEXT DEFAULT ""', // IMAP: name on the server, where it differs from ours
         'table_name' => 'TEXT DEFAULT ""',
         'dirname' => 'TEXT NOT NULL',
     ];
@@ -174,6 +174,8 @@ class LocalMbox extends \SQLite3
         $exists = is_writable($this->db);
         parent::__construct($this->db, SQLITE3_OPEN_READWRITE | SQLITE3_OPEN_CREATE);
         //$this->open($this->db, SQLITE3_OPEN_READWRITE| SQLITE3_OPEN_CREATE);
+        // another request of the same user may be writing
+        $this->busyTimeout(5000);
         $this->query('PRAGMA synchronous = 0;');
         $this->query('PRAGMA journal_mode = MEMORY;');
         if (!$exists || $force_new) {
@@ -493,6 +495,23 @@ class LocalMbox extends \SQLite3
     }
 
     /**
+     * A directory for a new folder: never hidden, never one of ours, and not
+     * shared with another folder, also on a disk that ignores upper and lower case
+     */
+    private function _newDirname($name)
+    {
+        if (in_array($name, $this->_folders, true)) {
+            return $name;
+        }
+        $dir = self::fsSafeFile($name);
+        $taken = array_map('strtolower', array_merge($this->_folders, array_column($this->folders, 'dirname')));
+        if (!preg_match('/^[A-Za-z0-9]/', $dir) || in_array(strtolower($dir), $taken, true)) {
+            $dir = 'f_'.self::getKey($name);
+        }
+        return $dir;
+    }
+
+    /**
      * Add new folder/emailbox to DB
      * @param array $folder
      * @param boolean $calc_size
@@ -508,7 +527,7 @@ class LocalMbox extends \SQLite3
          * create the local directory, we use the same name. :/
          */
         if (empty($folder['dirname'])) {
-            $folder['dirname'] = self::fsSafeFile($folder['name']);
+            $folder['dirname'] = $this->_newDirname($folder['name']);
         }
         if ($calc_size && is_dir($this->userfolder.$folder['dirname'])) {
             $folder['size'] = $this->calcFolderSize($this->userfolder.$folder['dirname']);
@@ -548,6 +567,7 @@ class LocalMbox extends \SQLite3
      */
     public function delFolder($folder)
     {
+        $this->syncMessages();
         $query = 'DROP TABLE '.self::_get_table_name($folder).' ;';
         if ($this->exec($query)) {
             $stmt = $this->prepare("DELETE FROM folders WHERE name=:name ;");
@@ -558,7 +578,7 @@ class LocalMbox extends \SQLite3
             }
             $stmt->bindValue(':name', $folder);
             if ($stmt->execute()) {
-                unset($this->folders[$folder]);
+                unset($this->folders[$folder], $this->_folder_need_sync[$folder]);
                 $stmt->close();
                 return true;
             }
@@ -705,6 +725,113 @@ class LocalMbox extends \SQLite3
     }
 
     /**
+     * Record that our copy of a message is now the only one
+     * @return boolean False if another request has removed the message
+     */
+    public function makeLocal($msg)
+    {
+        $this->syncMessages();
+        return $this->_change('UPDATE %s SET islocal=1, iscached=1 WHERE uidl=:uidl;', $msg, true);
+    }
+
+    /**
+     * Delete the row of a message, unless it has become local in the meantime
+     * @return boolean Whether it was deleted
+     */
+    public function dropCachedMessage($msg)
+    {
+        $this->syncMessages();
+        return $this->_change('DELETE FROM %s WHERE uidl=:uidl AND islocal=0;', $msg, false);
+    }
+
+    private function _change($query, $msg, $local)
+    {
+        $stmt = @$this->prepare(sprintf($query, self::_get_table_name($msg['folder'])));
+        if (!$stmt) {
+            return false;
+        }
+        $stmt->bindValue(':uidl', $msg['uidl']);
+        $ok = @$stmt->execute() && $this->changes() == 1;
+        $stmt->close();
+        if ($this->current_folder == $msg['folder']) {
+            $this->getMessages($msg['folder'], true);
+        }
+        return $ok;
+    }
+
+    /**
+     * Give a local message a new id, because the server now uses its id for another
+     */
+    public function renameMessage($msg, $uidl, $localname)
+    {
+        $this->syncMessages();
+        $table = self::_get_table_name($msg['folder']);
+        $ok = @$this->exec('BEGIN IMMEDIATE;');
+        foreach (["UPDATE $table SET uidl=:new, localname=:name WHERE uidl=:uidl;",
+            'UPDATE attachs SET uidl=:new WHERE uidl=:uidl AND folder=:folder;'] as $query) {
+            $stmt = $ok ? $this->prepare($query) : false;
+            $ok = $stmt && $stmt->bindValue(':new', $uidl) && $stmt->bindValue(':uidl', $msg['uidl']);
+            if ($ok) {
+                @$stmt->bindValue(':name', $localname);
+                @$stmt->bindValue(':folder', $msg['folder']);
+                $ok = (bool) @$stmt->execute();
+            }
+        }
+        $ok ? $this->exec('COMMIT;') : @$this->exec('ROLLBACK;');
+        $this->getMessages($msg['folder'], true);
+        return $ok;
+    }
+
+    /**
+     * Note something as seen
+     * @param string[] $keys
+     * @return string[] Those that had not been seen before
+     */
+    public function firstSeen($keys)
+    {
+        $new = [];
+        $this->exec('BEGIN IMMEDIATE;');
+        $this->exec('CREATE TABLE IF NOT EXISTS seen (id TEXT PRIMARY KEY);');
+        foreach ($keys as $key) {
+            $stmt = $this->prepare('INSERT OR IGNORE INTO seen (id) VALUES (:id);');
+            $stmt->bindValue(':id', $key);
+            $stmt->execute();
+            if ($this->changes() == 1) {
+                $new[] = $key;
+            }
+            $stmt->close();
+        }
+        $this->exec('COMMIT;');
+        return $new;
+    }
+
+    /**
+     * Delete the rows of all messages that are not local
+     * @param string $folder
+     */
+    public function delCached($folder)
+    {
+        $this->syncMessages();
+        $this->exec(sprintf('DELETE FROM %s WHERE islocal=0;', self::_get_table_name($folder)));
+        $this->getMessages($folder, true);
+        $this->recount($folder);
+    }
+
+    /**
+     * Set a folder's size, count and unread fields from its messages
+     * @param string $folder
+     */
+    public function recount($folder)
+    {
+        $this->syncMessages();
+        $row = $this->querySingle(sprintf('SELECT COUNT(*) AS count, COALESCE(SUM(size), 0) AS size,
+            COALESCE(SUM(unread), 0) AS unread FROM %s;', self::_get_table_name($folder)), true);
+        foreach ($row as $field => $val) {
+            $this->updateFolderField($folder, $field, $val);
+        }
+    }
+
+    /**
      * Get count of all email message headers in folder/emailbox
      * $this->headers is NOT changed!
      * @param string $folder
@@ -810,12 +937,32 @@ class LocalMbox extends \SQLite3
     }
 
     /**
+     * What the database fills in for fields a new message does not have
+     * @return array
+     */
+    private function _defaults()
+    {
+        $row = [];
+        foreach ($this->mschema as $field => $type) {
+            if (preg_match('/^(INT|TEXT) DEFAULT "?([^"]*)/', $type, $m)) {
+                $row[$field] = $m[1] == 'INT' ? (int) $m[2] : $m[2];
+            }
+        }
+        foreach ($this->_m_serialize as $field) {
+            $row[$field] = [];
+        }
+        return $row;
+    }
+
+    /**
      * Add or update this->messages with the msg
      * @param array $msg Message msg
      * @param array $keys List of fields to update (empty if we want to figure it out)
      */
     public function doMessage($msg, $keys = [])
     {
+        // $this->messages has to be the list this message is in
+        $this->getMessages($msg['folder']);
         if (isset($this->m_idx[$msg['uidl']])) {
             /* This is an UPDATE */
             $idx = $this->m_idx[$msg['uidl']];
@@ -843,6 +990,7 @@ class LocalMbox extends \SQLite3
             }
         } else {
             /* This is an INSERT */
+            $msg += $this->_defaults();
             $this->messages[] = $msg;
             end($this->messages);
             $index = key($this->messages);
@@ -925,8 +1073,9 @@ class LocalMbox extends \SQLite3
      */
     public function delMessage($msg)
     {
+        // or a row still waiting to be added would come back
+        $this->syncMessages();
         $this->_ok = true;
-        $idx = $msg['idx'];
         $query = sprintf("DELETE FROM %s WHERE uidl=:uidl ;", self::_get_table_name($msg['folder']));
         $isactive = ($msg['folder'] == $this->current_folder ? true : false);
         $stmt = $this->prepare($query);
@@ -950,8 +1099,9 @@ class LocalMbox extends \SQLite3
             }
         }
         /* If we deleted from the active folder, then update our array */
-        if ($isactive) {
-                unset($this->m_idx[$this->messages[$idx]['uidl']]);
+        $idx = $isactive ? ($this->m_idx[$msg['uidl']] ?? null) : null;
+        if ($idx !== null) {
+                unset($this->m_idx[$msg['uidl']]);
                 unset($this->messages[$idx]);
         }
         $stmt->close();
@@ -966,31 +1116,47 @@ class LocalMbox extends \SQLite3
      * @param boolean $adj Adjust folder settings?
      * @return bool
      */
-    public function moveMessage(&$msg, $to, $adj = true)
+    public function moveMessage(&$msg, $to)
     {
-        $oldmsg = $msg;
-        $this->delMessage($oldmsg);
-        $msg['folder'] = $to;
-        $this->newMessage($msg, $adj);
-        if ($this->countAttachments($oldmsg) > 0) {
-            $stmt = $this->prepare('UPDATE attachs SET folder=:nfolder WHERE uidl=:uidl AND folder=:folder ;');
-            if (!$stmt) {
-                $this->_ok = false;
-                $this->_log[] = "prepare failed: UPDATE attachs";
-                return false;
-            }
-            $stmt->bindValue(':folder', $oldmsg['folder']);
-            $stmt->bindValue(':uidl', $oldmsg['uidl']);
-            $stmt->bindValue(':nfolder', $msg['folder']);
-            if ($stmt->execute()) {
-                $stmt->close();
-                return true;
-            } else {
-                $this->_ok = false;
-                $this->_log[] = "execute failed: ";
-                return false;
-            }
+        $this->syncMessages();
+        $from = $msg['folder'];
+        if (!isset($this->folders[$to]) || $to == $from) {
+            return false;
         }
+        $new = $msg;
+        $new['folder'] = $to;
+        if (!@$this->exec('BEGIN IMMEDIATE;')) {
+            return false;
+        }
+        $ok = @$this->newMessage($new);
+        $queries = [
+            'DELETE FROM '.self::_get_table_name($from).' WHERE uidl=:uidl;' => [],
+            'UPDATE attachs SET folder=:to WHERE uidl=:uidl AND folder=:from;' => [':to' => $to, ':from' => $from],
+        ];
+        foreach ($queries as $query => $values) {
+            $stmt = $ok ? $this->prepare($query) : false;
+            if (!$stmt) {
+                $ok = false;
+                break;
+            }
+            foreach ($values + [':uidl' => $msg['uidl']] as $name => $value) {
+                $stmt->bindValue($name, $value);
+            }
+            $ok = (bool) $stmt->execute();
+            $stmt->close();
+        }
+        if (!$ok || !$this->exec('COMMIT;')) {
+            $this->exec('ROLLBACK;');
+            $this->_ok = false;
+            $this->_log[] = "could not move {$msg['uidl']} from $from to $to";
+            return false;
+        }
+        if ($this->current_folder == $from || $this->current_folder == $to) {
+            $this->getMessages($this->current_folder, true);
+        }
+        $this->recount($from);
+        $this->recount($to);
+        $msg = $new;
         return true;
     }
 

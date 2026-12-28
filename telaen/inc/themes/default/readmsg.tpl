@@ -1,4 +1,4 @@
-{include file=$headerTemplate pageTitle=$smCCList|escape:"html"}
+{include file=$headerTemplate pageTitle=$smTitle|escape:"html"}
 <table cellspacing="2" cellpadding="0" border="0" align="center" bgcolor="White" width="100%">
     <tr>
 
@@ -24,7 +24,7 @@
       <tr bgcolor=white>
         <td width="20%" height="18" class="headerright">{$smLabel.from_hea} &nbsp;</td>
         <td class="default"> {section name=i loop=$smFromList}
-          &nbsp;<a href="{$smFromList[i].link|escape:"html"}" title="{$smFromList[i].title|escape:"html"}">{$smFromList[i].name|default:#no_sender_text#|escape:"html"}</a> {/section}&nbsp; <a href="javascript:block_addresses()">{* not fully functional <img src="inc/themes/default/images/cross.gif" width="15" height="13" border="0" alt="{$smLabel.block_address}"></a>&nbsp; *}<a href="javascript:catch_addresses()"><img src="inc/themes/default/images/bookmark_it.gif" width="15" height="12" border="0" alt="{$smLabel.catch_address}"></a></td>
+          &nbsp;<a href="{$smFromList[i].link|escape:"html"}" title="{$smFromList[i].title|escape:"html"}">{$smFromList[i].name|default:#no_sender_text#|escape:"html"}</a> {/section}&nbsp; <a href="javascript:block_addresses()"><img src="inc/themes/default/images/cross.gif" width="15" height="13" border="0" alt="{$smLabel.block_address}"></a>&nbsp;<a href="javascript:catch_addresses()"><img src="inc/themes/default/images/bookmark_it.gif" width="15" height="12" border="0" alt="{$smLabel.catch_address}"></a></td>
       </tr>
       <tr bgcolor=white>
         <td height="18" class="headerright">{$smLabel.to_hea} &nbsp;</td>

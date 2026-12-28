@@ -21,10 +21,7 @@ extract(Telaen::pullFromArray($_POST, ['contacts'], 'str'));
 extract(array_fill_keys(['where', 'contacts'], null), EXTR_SKIP);
 
 $filename = $TLN->userdatafolder.'/'.$addressBook;
-$myfile = $TLN->blob($TLN->readFile($filename, false), false);
-if ($myfile != "") {
-    $mab = unserialize(base64_decode($myfile));
-}
+$mab = $TLN->loadAddressBook($filename);
 ksort($mab);
 
 switch ($where) {

@@ -1,0 +1,127 @@
+<?php
+namespace Telaen\Tests;
+
+use PHPUnit\Framework\TestCase;
+use Telaen\ImapClient;
+use Telaen\Telaen;
+
+/** Five messages in a mailbox of its own on a real server, and Telaen pointed at it */
+abstract class MailTestCase extends TestCase
+{
+    use TempDir;
+    use DovecotServer;
+
+    protected string $home;
+    protected string $user;
+    protected ImapClient $server;    // a second client, to see and change the server's side
+
+    public static function setUpBeforeClass(): void
+    {
+        self::startDovecot(__DIR__.'/fixtures/mail');
+    }
+
+    public static function tearDownAfterClass(): void
+    {
+        self::stopDovecot();
+    }
+
+    protected function setUp(): void
+    {
+        $this->user = 'u'.bin2hex(random_bytes(4));
+        $this->home = self::makeTempDir('home').'/';
+        $this->server = new ImapClient(['host' => '127.0.0.1', 'port' => self::$dvPort]);
+        $this->assertTrue($this->server->connect($this->user, 'secret'), $this->server->error());
+        for ($i = 1; $i <= 5; $i++) {
+            $this->server->append('INBOX', "From: a$i@example.org\r\nTo: bob@example.com\r\nSubject: Mail $i\r\n"
+                ."Date: Mon, 02 Mar 2020 10:0$i:00 +0000\r\nMessage-ID: <m$i@example.org>\r\n"
+                .($i == 4 ? "X-TLN-UIDL: ".md5('forged')."\r\n" : '')
+                ."Content-Type: multipart/mixed; boundary=b\r\n\r\n--b\r\nContent-Type: text/plain\r\n\r\nText of mail $i\r\n"
+                ."--b\r\nContent-Type: text/plain; name=\"file$i.txt\"\r\nContent-Disposition: attachment; filename=\"file$i.txt\"\r\n\r\nattached $i\r\n--b--\r\n");
+        }
+    }
+
+    protected function tearDown(): void
+    {
+        $this->server->close();
+        self::removeTree(rtrim($this->home, '/'));
+    }
+
+    public static function protocols(): array
+    {
+        return ['IMAP' => [IMAP], 'POP3' => [POP3]];
+    }
+
+    /** What init.php does for a request */
+    protected function open(int $protocol, array $prefs = [], bool $login = false, string $security = ''): Telaen
+    {
+        $t = new Telaen();
+        $t->config = ['capa_override' => [], 'mail_use_top' => false, 'log_debug' => false, 'log_errors' => false, 'mail_verify_certificate' => false,
+            'display_all_errors' => false, 'allow_html' => true, 'server_timezone_offset' => '-0000',
+            'default_preferences' => ['send_to_trash_default' => true, 'st_only_read_default' => false, 'timezone_default' => '-0000',
+                'refresh_time_default' => 10, 'keep_on_server_default' => true, 'empty_trash_default' => true,
+                'empty_spam_default' => true, 'spamlevel_default' => 0]];
+        $t->mail_protocol = $protocol;
+        $t->mail_server = '127.0.0.1';
+        $t->mail_security = $security;
+        $t->mail_port = self::$dvPort + ($protocol == POP3 ? 2 : 0) + ($security == 'ssl' ? 1 : 0);
+        $t->mail_user = $this->user;
+        $t->mail_pass = 'secret';
+        $t->mail_prefix = '';
+        $this->assertTrue($t->mailConnect());
+        $t->mailCapa();
+        $this->assertTrue($t->mailAuth());
+        $t->userfolder = $this->home;
+        $t->initTdb();
+        $t->userdatafolder = $t->userfolder.$t->tdb->udatafolder;
+        $t->loadPrefs('bob@example.com');
+        $t->prefs = $prefs + $t->prefs;
+        if ($login) {
+            $t->prepLocalDirs();
+            $t->cleanupDirs($t->userfolder);
+        }
+
+        return $t;
+    }
+
+    protected static function close(Telaen $t): void
+    {
+        $t->mailDisconnect();
+        $t->tdb->syncMessages();
+        $t->tdb->close();
+    }
+
+    /** @return array subject => message */
+    protected static function bySubject(Telaen $t, string $folder = 'inbox'): array
+    {
+        return array_column($t->mailListMsgs($folder), null, 'subject');
+    }
+
+    protected function onServer(string $folder = 'INBOX'): array
+    {
+        $heads = $this->server->headers($folder, array_keys($this->server->messages($folder) ?: [])) ?: [];
+        $subjects = array_map(fn ($h) => preg_match('/^Subject: (.*?)\r?$/m', $h, $m) ? $m[1] : '', $heads);
+        sort($subjects);
+
+        return $subjects;
+    }
+
+    protected function text(Telaen $t, array $msg): string
+    {
+        $this->assertNotFalse($t->mailRetrMsg($msg, false), $msg['subject']);
+        $this->assertTrue($t->parseBody($msg));
+
+        return $t->bodyText($msg);
+    }
+
+    protected function files(string $pattern = '/\.(eml|msg|txt)$/'): array
+    {
+        $out = [];
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->home, \FilesystemIterator::SKIP_DOTS)) as $f) {
+            if (preg_match($pattern, $f->getFilename())) {
+                $out[] = substr($f->getPathname(), strlen($this->home));
+            }
+        }
+
+        return $out;
+    }
+}

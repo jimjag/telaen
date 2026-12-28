@@ -18,7 +18,8 @@ $smarty->assign('pageMetas', $pmetas);
 
 extract(Telaen::pullFromArray($_GET, ['nameto', 'mailto'], 'str'));
 extract(Telaen::pullFromArray($_POST, ['to', 'cc', 'bcc', 'subject', 'requireReceipt',
-        'priority', 'body', 'is_html', 'textmode', 'sig', 'todo', 'rtype', 'uidl', ], 'str'));
+        'priority', 'is_html', 'textmode', 'todo', 'rtype', 'uidl', ], 'str'));
+extract(Telaen::pullFromArray($_POST, ['body', 'sig'], 'str', true));
 // Request variables that were not sent exist as null, so isset() still tells them apart.
 extract(array_fill_keys(['nameto', 'mailto', 'to', 'cc', 'bcc', 'subject', 'requireReceipt', 'priority', 'body', 'is_html',
     'textmode', 'sig', 'todo', 'rtype', 'uidl'], null), EXTR_SKIP);
@@ -256,12 +257,12 @@ $haveSig = empty($signature) ? 0 : 1;
 $smarty->assign('smHaveSignature', $haveSig);
 
 $strto = (isset($nameto) && preg_match('|([-a-z0-9_$+.]+@[-a-z0-9_.]+[-a-z0-9_])|i', $mailto)) ?
-"<input class='textbox' style='width : 200px;' type='text' size='20' name='to' value='&quot;".htmlspecialchars(stripslashes($nameto))."&quot; <".htmlspecialchars(stripslashes($mailto)).">' />
-" : "<input class='textbox' style='width : 200px;' type='text' size='20' name='to' value='".htmlspecialchars(stripslashes($to ?? ''))."' />";
+"<input class='textbox' style='width : 200px;' type='text' size='20' name='to' value='&quot;".htmlspecialchars($nameto)."&quot; <".htmlspecialchars($mailto).">' />
+" : "<input class='textbox' style='width : 200px;' type='text' size='20' name='to' value='".htmlspecialchars($to ?? '')."' />";
 
-$strcc = "<input class='textbox' style='width : 200px;' type='text' size='20' name='cc' value='".htmlspecialchars(stripslashes($cc ?? ''))."' />";
-$strbcc = "<input class='textbox' style='width : 200px;' type='text' size='20' name='bcc' value='".htmlspecialchars(stripslashes($bcc ?? ''))."' />";
-$strsubject = "<input class='textbox' style='width : 200px;' type='text' size='20' name='subject' value='".htmlspecialchars(stripslashes($subject ?? ''))."' />";
+$strcc = "<input class='textbox' style='width : 200px;' type='text' size='20' name='cc' value='".htmlspecialchars($cc ?? '')."' />";
+$strbcc = "<input class='textbox' style='width : 200px;' type='text' size='20' name='bcc' value='".htmlspecialchars($bcc ?? '')."' />";
+$strsubject = "<input class='textbox' style='width : 200px;' type='text' size='20' name='subject' value='".htmlspecialchars($subject ?? '')."' />";
 
 /* We use the special _upload/_upload attachments for to-include attachments; clear it */
 $TLN->tdb->delAttachments(['uidl' => '_upload', 'folder' => '_upload']);
@@ -285,10 +286,6 @@ for ($i = 0; $i < $num; $i++) {
     $to = $TLN->getPath($attachs[$i])[0];
     symlink($from, $to);
     $TLN->tdb->addAttachment($attachs[$i]);
-}
-
-if (!$show_advanced) {
-    $body = stripslashes($body);
 }
 
 if (!isset($txtarea)) {

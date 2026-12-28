@@ -117,6 +117,23 @@ class LocalMboxTest extends TestCase
         $this->assertSame('Subject 2', $all[1]['subject']);
     }
 
+    public function testChangingAMessageOfAnotherFolder(): void
+    {
+        $db = new LocalMbox($this->dir);
+        $db->newFolder(['name' => 'work']);
+        $db->doMessage($this->msg('u1', 1));
+        $db->doMessage($this->msg('u2', 2));
+        $msg = $db->getMessages('inbox')[1];
+        $db->getMessages('work');
+        $msg['subject'] = 'changed';
+        $db->doMessage($msg, ['subject']);
+        $db->getMessages('work');
+        $db->delMessage($db->getMessage('u1', 'inbox'));
+        $this->assertSame([['u2', 'changed']], array_map(fn ($m) => [$m['uidl'], $m['subject']], $db->getMessages('inbox', true)));
+        $this->assertSame([], $db->getMessages('work', true));
+        $this->assertSame(1, $db->folders['inbox']['count']);
+    }
+
     public function testShiftMessages(): void
     {
         $db = new LocalMbox($this->dir);

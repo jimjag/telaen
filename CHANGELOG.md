@@ -5,7 +5,7 @@ First of all: Telaen would be nowhere without the effort of many beta
 
 Telaen was originally based on Uebimiau.
 
-LICENSE: Telaen is released under the GPLv2.
+LICENSE: Telaen is released under the GPLv2 or later.
 
 
 CHANGELOG:
@@ -17,14 +17,17 @@ CHANGELOG:
  * Use better HTML sanitizer: *htmLawed*
  * Use better HTML->Txt converter: *Html2Text*
  * More robust MIME Message parsing
- * Drop support for PHP 5.3 and older
+ * Requires PHP 8.2 or later
  * Email message cache no longer stored in Session data
  * Explicit error handler
  * Communication w/ IMAP and POP3 servers now uses PHP streams
- * 3rd party dependencies now located in ./vendor directory for
-   future Composer compatibility
- * Updated *PHPMailer* (5.2.9), *iCalcreator* (2.20.2), *tinymce* (4.1.6),
-   *Smarty* (3.1.21)
+ * 3rd party libraries are installed with Composer
+ * Updated *PHPMailer* (7.5.0), *Smarty* (5.9.5), *tinymce* (4.1.6)
+ * *iCalcreator* replaced by our own code
+ * IMAP now uses the client from *Roundcube*
+ * TLS for IMAP and POP3 can be set in the configuration
+ * Message bodies are sanitized whenever they are shown
+ * Accents, line breaks and backslashes are no longer lost in what users type
 
 1.3.2
 

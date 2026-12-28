@@ -1,0 +1,292 @@
+<?php
+/************************************************************************
+Telaen is a GPL'ed software developed by
+
+ - The Telaen Group
+ - http://jimjag.github.io/telaen/
+
+*************************************************************************/
+
+namespace Telaen;
+
+/**
+ * ImapClient - the IMAP calls Telaen makes, on top of Roundcube's client
+ *
+ * Messages are always addressed by UID. Folder names are UTF-8.
+ */
+class ImapClient
+{
+    /** The flags Telaen uses; Roundcube's client knows how to spell them */
+    private const FLAGS = ['SEEN', 'DELETED', 'ANSWERED', 'DRAFT', 'FLAGGED', 'FORWARDED'];
+
+    public const SECURITY = ['', 'ssl', 'starttls'];
+
+    private \rcube_imap_generic $imap;
+    private array $opt;
+    private bool $refused = false;
+
+    /**
+     * @param array $opt host, port, security ('', 'ssl' or 'starttls'),
+     *                   verify (check the certificate), timeout (seconds)
+     */
+    public function __construct(array $opt)
+    {
+        $this->opt = $opt + ['host' => 'localhost', 'port' => 143, 'security' => '', 'verify' => true, 'timeout' => 15];
+        if (!in_array($this->opt['security'], self::SECURITY, true)) {
+            throw new \InvalidArgumentException("Unknown security setting: {$this->opt['security']}");
+        }
+        $this->imap = new \rcube_imap_generic();
+    }
+
+    public function connect(string $user, string $password): bool
+    {
+        $verify = (bool) $this->opt['verify'];
+        // a failed connection raises a PHP warning; error() has the reason
+        $ok = @$this->imap->connect($this->opt['host'], $user, $password, [
+            'port' => (int) $this->opt['port'],
+            'timeout' => (int) $this->opt['timeout'],
+            'ssl_mode' => ['ssl' => 'ssl', 'starttls' => 'tls'][$this->opt['security']] ?? null,
+            'socket_options' => ['ssl' => [
+                'verify_peer' => $verify,
+                'verify_peer_name' => $verify,
+                'allow_self_signed' => !$verify,
+                'peer_name' => $this->opt['host'],
+            ]],
+            // needs PEAR's Auth_SASL, which Telaen does not ship
+            'disabled_caps' => ['AUTH=DIGEST-MD5'],
+        ]);
+        $this->refused = !$ok && $this->imap->errornum === \rcube_imap_generic::ERROR_NO;
+
+        return $ok;
+    }
+
+    /** Whether connect() failed because of the user name or password */
+    public function loginRefused(): bool
+    {
+        return $this->refused;
+    }
+
+    public function connected(): bool
+    {
+        return $this->imap->connected();
+    }
+
+    public function close(): void
+    {
+        $this->imap->closeConnection();
+    }
+
+    public function error(): string
+    {
+        return (string) $this->imap->error;
+    }
+
+    public function capabilities(): array
+    {
+        [$code, $reply] = $this->imap->execute('CAPABILITY');
+        if ($code !== \rcube_imap_generic::ERROR_OK || !preg_match('/^\* CAPABILITY (.+)/mi', $reply, $m)) {
+            return [];
+        }
+
+        return preg_split('/\s+/', strtoupper(trim($m[1])));
+    }
+
+    /**
+     * @return string[]|false Folders that can hold messages
+     */
+    public function folders(): array|false
+    {
+        $names = $this->imap->listMailboxes('', '*');
+        if ($names === false) {
+            return false;
+        }
+        $names = array_filter($names, function ($name) {
+            $attr = array_map('strtolower', (array) ($this->imap->data['LIST'][$name] ?? []));
+
+            return !in_array('\\noselect', $attr, true) && !in_array('\\nonexistent', $attr, true);
+        });
+
+        return array_values(array_map(fn ($n) => mb_convert_encoding($n, 'UTF-8', 'UTF7-IMAP'), $names));
+    }
+
+    /**
+     * Which folders the server uses for sent mail, trash and so on
+     * @return array<string, string> Telaen's name => name on the server
+     */
+    public function systemFolders(string $prefix = ''): array
+    {
+        $wanted = [
+            'sent' => ['\\sent', 'sent', 'sent items', 'sent messages'],
+            'trash' => ['\\trash', 'trash', 'deleted items', 'deleted messages'],
+            'drafts' => ['\\drafts', 'drafts'],
+            'spam' => ['\\junk', 'junk', 'spam', 'junk e-mail'],
+        ];
+        $this->imap->listMailboxes('', '*', ['SPECIAL-USE']);
+        $names = $this->folders() ?: [];
+        $found = [];
+        foreach ($wanted as $folder => $marks) {
+            $use = array_shift($marks);
+            foreach ($names as $name) {
+                $attr = array_map('strtolower', (array) ($this->imap->data['LIST'][self::box($name)] ?? []));
+                if (in_array($use, $attr, true)) {
+                    $found[$folder] = $name;
+                    continue 2;
+                }
+            }
+            foreach ($marks as $mark) {
+                foreach ($names as $name) {
+                    if (!strcasecmp($name, $prefix.$mark)) {
+                        $found[$folder] = $name;
+                        continue 3;
+                    }
+                }
+            }
+        }
+
+        return $found;
+    }
+
+    public function createFolder(string $folder): bool
+    {
+        $box = self::box($folder);
+
+        return $this->imap->createFolder($box) && ($this->imap->subscribe($box) || true);
+    }
+
+    public function deleteFolder(string $folder): bool
+    {
+        $box = self::box($folder);
+        $this->imap->unsubscribe($box);
+
+        return (bool) $this->imap->deleteFolder($box);
+    }
+
+    /**
+     * @return int|false Changes when the server has renumbered the folder
+     */
+    public function uidValidity(string $folder): int|false
+    {
+        return $this->select($folder) ? (int) ($this->imap->data['UIDVALIDITY'] ?? 0) : false;
+    }
+
+    /**
+     * @return array<int, array{size: int, flags: string}>|false uid => size and flags
+     */
+    public function messages(string $folder): array|false
+    {
+        if (!$this->select($folder)) {
+            return false;
+        }
+        if (empty($this->imap->data['EXISTS'])) {
+            return [];
+        }
+        $found = $this->imap->fetch(self::box($folder), '1:*', true, ['UID', 'RFC822.SIZE', 'FLAGS']);
+        if ($found === false) {
+            return false;
+        }
+        $list = [];
+        foreach ($found as $m) {
+            if ($m->uid) {
+                $flags = array_intersect(self::FLAGS, array_keys($m->flags));
+                $list[$m->uid] = [
+                    'size' => (int) $m->size,
+                    'flags' => implode(' ', array_map(fn ($f) => '\\'.$f, $flags)),
+                ];
+            }
+        }
+        ksort($list);
+
+        return $list;
+    }
+
+    /**
+     * @param int[] $uids
+     * @return array<int, string>|false uid => header as sent
+     */
+    public function headers(string $folder, array $uids): array|false
+    {
+        if (!$uids) {
+            return [];
+        }
+        $found = $this->imap->fetch(self::box($folder), $uids, true, ['UID', 'BODY.PEEK[HEADER]']);
+        if ($found === false) {
+            return false;
+        }
+        $headers = [];
+        foreach ($found as $m) {
+            if ($m->uid && isset($m->bodypart['HEADER'])) {
+                $headers[$m->uid] = $m->bodypart['HEADER'];
+            }
+        }
+        ksort($headers);
+
+        return $headers;
+    }
+
+    /**
+     * @return string|false The whole message as sent; false unless all of it arrived
+     */
+    public function message(string $folder, int $uid): string|false
+    {
+        // fetch() fails if the server did not say that it was done
+        $found = $this->imap->fetch(self::box($folder), $uid, true, ['UID', 'BODY.PEEK[]']);
+        foreach ($found ?: [] as $m) {
+            if ($m->uid == $uid && is_string($m->body)) {
+                return $m->body;
+            }
+        }
+
+        return false;
+    }
+
+    public function setFlag(string $folder, int $uid, string $flag, bool $on): bool
+    {
+        $flag = strtoupper($flag);
+        if (!in_array($flag, self::FLAGS, true)) {
+            return false;
+        }
+        $box = self::box($folder);
+
+        return $on ? $this->imap->flag($box, $uid, $flag) : $this->imap->unflag($box, $uid, $flag);
+    }
+
+    public function copy(string $folder, int $uid, string $to): bool
+    {
+        // Servers answer OK also when there is no such message (any more).
+        $box = self::box($folder);
+        if (!$this->imap->fetch($box, $uid, true, ['UID']) || !$this->imap->copy($uid, $box, self::box($to))) {
+            return false;
+        }
+
+        return !$this->imap->getCapability('UIDPLUS') || !empty($this->imap->data['COPYUID']);
+    }
+
+    /**
+     * Remove messages flagged as deleted
+     * @param int[] $uids Only these, if the server can do that
+     */
+    public function expunge(string $folder, array $uids = []): bool
+    {
+        return $this->imap->expunge(self::box($folder), $uids ?: null);
+    }
+
+    public function append(string $folder, string $message, array $flags = []): bool
+    {
+        $flags = array_intersect(self::FLAGS, array_map('strtoupper', $flags));
+
+        return (bool) $this->imap->append(self::box($folder), $message, $flags);
+    }
+
+    /** Select again even if it is the current folder, to hear about new mail */
+    private function select(string $folder): bool
+    {
+        $this->imap->selected = null;
+
+        return $this->imap->select(self::box($folder));
+    }
+
+    private static function box(string $folder): string
+    {
+        return strcasecmp($folder, 'inbox') ? mb_convert_encoding($folder, 'UTF7-IMAP', 'UTF-8') : 'INBOX';
+    }
+}

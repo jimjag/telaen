@@ -45,11 +45,19 @@ for u in $IDS; do
     reject '&lt;script&gt;XSS'
     req "forward-$n" newmsg.php -d rtype=forward -d "uidl=$u" -d folder=inbox; clean
     req "headers-$n" "headers.php?folder=inbox&uidl=$u"; clean
+    req "print-$n" "printmsg.php?folder=inbox&uidl=$u" -D "$WORK/headers.txt"; clean
+    grep -qi "^Content-Security-Policy: script-src 'self' 'nonce-" "$WORK/headers.txt" \
+        || { echo "  MISSING: script policy on the print page"; FAILED=$((FAILED + 1)); }
+    req "catch-$n" "catch.php?folder=inbox&uidl=$u"; clean
+    req "block-$n" "block_address.php?folder=inbox&uidl=$u"; clean
 done
 set -- $IDS
 req evil-attachment "download.php?folder=inbox&uidl=$2&name=evil.html" -D "$WORK/headers.txt"
 grep -qi '^Content-Disposition: attachment' "$WORK/headers.txt" && grep -qi '^X-Content-Type-Options: nosniff' "$WORK/headers.txt" \
     || { echo "  MISSING: HTML attachment is not forced to download"; FAILED=$((FAILED + 1)); }
+
+req search search.php -d srcSubject=t --data-urlencode "srcFrom='\"><xss8>" -d srcBody=e; clean
+expect 'Hdr'
 
 # request parameters that are echoed back
 X="%27%22%3E%3Cxss8%3E"

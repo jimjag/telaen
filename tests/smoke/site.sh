@@ -1,6 +1,7 @@
 #!/bin/sh
 # Build a throwaway web root that mirrors telaen/ through symlinks but has
-# its own config, then start the mail simulator and PHP's built-in server.
+# its own config, then start the mail servers and PHP's built-in server.
+# IMAP is a private Dovecot; POP3 and SMTP come from mailsim.php.
 #
 #   site.sh start <workdir> <pop3|imap>     site.sh stop <workdir>
 set -eu
@@ -11,6 +12,7 @@ PHP=${PHP:-php}
 HTTP=${TLN_HTTP_PORT:-8143}; POP3=${TLN_POP3_PORT:-8110}; IMAP=${TLN_IMAP_PORT:-8144}; SMTP=${TLN_SMTP_PORT:-8125}
 
 stop() {
+    "$HERE/dovecot.sh" stop "$WORK"
     for p in "$WORK"/*.pid; do
         [ -f "$p" ] && kill "$(cat "$p")" 2>/dev/null || true
     done
@@ -37,13 +39,17 @@ defined('I_AM_TELAEN') or die('Direct access not permitted');
 \$config['default_mail_server'] = '127.0.0.1';
 \$config['default_protocol'] = '$PROTO';
 \$config['default_port'] = '$MPORT';
+\$config['default_security'] = '${TLN_SECURITY:-}';
+\$config['mail_verify_certificate'] = false;
 \$config['one_for_all_login_type'] = '%user%';
 \$config['mailer_type'] = 'smtp';
 \$config['smtp_server'] = '127.0.0.1:$SMTP';
 \$config['redirects_are_relative'] = true;
 CONF
 
-"$PHP" "$HERE/mailsim.php" "$POP3" "$IMAP" "$SMTP" "${TLN_FIXTURES:-$ROOT/tests/fixtures/mail}" "$WORK/spool" 2>"$WORK/mailsim.log" &
+FIXTURES=${TLN_FIXTURES:-$ROOT/tests/fixtures/mail}
+[ "$PROTO" = imap ] && "$HERE/dovecot.sh" start "$WORK" "$IMAP" "$FIXTURES"
+"$PHP" "$HERE/mailsim.php" "$POP3" "$SMTP" "$FIXTURES" "$WORK/spool" 2>"$WORK/mailsim.log" &
 echo $! > "$WORK/mailsim.pid"
 : > "$WORK/php-error.log"
 # Buffer output so a displayed warning cannot break a later header().

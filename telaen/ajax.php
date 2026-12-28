@@ -61,8 +61,8 @@ if (isset($_POST['action'])) {
             $mail->AddReplyTo($TLN->prefs['reply-to'], $mail->encodeHeader($TLN->prefs['real-name']));
             $mail->AddAddress($recipient);
 
-            $mail->Subject = $mail->encodeHeader(stripslashes($receiptSubj));
-            $mail->Body = stripslashes($receiptText ?? '');
+            $mail->Subject = $mail->encodeHeader($receiptSubj);
+            $mail->Body = $receiptText ?? '';
 
             // send
             if ($mail->Send() === true) {

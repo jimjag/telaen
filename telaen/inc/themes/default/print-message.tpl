@@ -1,18 +1,8 @@
-{include file=$popupHeaderTemplate pageTitle=$smCCList|escape:"html"}
+{include file=$popupHeaderTemplate pageTitle=$smTitle|escape:"html"}
 
 <body>
-<div id="popup"> {literal} 
-  <script language="JavaScript" type="text/javascript">
-function printIt() {
-	try {
-		self.print();
-	} catch(err) {
-		//
-	}
-}
-</script> 
-  {/literal}
-  <body bgcolor="White" text="White" link="White" vlink="White" alink="White" onLoad="printIt()" leftmargin=5 topmargin=5 marginwidth=5 marginheigth=5>
+<div id="popup"> 
+  <script type="text/javascript" nonce="{$smNonce}">window.onload = function() {literal}{ self.print(); }{/literal};</script>
   <table cellspacing=2 cellpadding=0 border=0 align=center bgcolor=White width="760">
       <tr>
 
@@ -30,16 +20,16 @@ function printIt() {
         <tr bgcolor=white>
           <td width="20%" height="18" class="headerright">{$smLabel.from_hea} &nbsp;</td>
           <td class="default"> {section name=i loop=$smFromList}
-            &nbsp;<a href="{$smFromList[i].link}" title="{$smFromList[i].title|escape:"html"}">{$smFromList[i].name|default:#no_sender_text#|escape:"html"}</a> {/section} </td>
+            &nbsp;<a href="{$smFromList[i].link|escape:"html"}" title="{$smFromList[i].title|escape:"html"}">{$smFromList[i].name|default:#no_sender_text#|escape:"html"}</a> {/section} </td>
         </tr>
         <tr bgcolor=white>
           <td height="18" class="headerright">{$smLabel.to_hea} &nbsp;</td>
-          <td class="default"> {section name=i loop=$smTOList}{if $firstto eq "no"};{/if}&nbsp;<a href="{$smTOList[i].link}" title="{$smTOList[i].title|escape:"html"}">{$smTOList[i].name|escape:"html"}</a>{assign var="firstto" value="no"}{sectionelse}&nbsp;{$smLabel.no_recipient_text}{/section} </td>
+          <td class="default"> {section name=i loop=$smTOList}{if $firstto eq "no"};{/if}&nbsp;<a href="{$smTOList[i].link|escape:"html"}" title="{$smTOList[i].title|escape:"html"}">{$smTOList[i].name|escape:"html"}</a>{assign var="firstto" value="no"}{sectionelse}&nbsp;{$smLabel.no_recipient_text}{/section} </td>
         </tr>
         {if $smHaveCC eq 1}
         <tr bgcolor=white>
           <td height="18" class="headerright">{$smLabel.cc_hea} &nbsp;</td>
-          <td class="default"> {section name=i loop=$smCCList}{if $firstcc eq "no"};{/if}&nbsp;<a href="{$smCCList[i].link}" title="{$smCCList[i].title|escape:"html"}">{$smCCList[i].name|escape:"html"}</a>{assign var="firstcc" value="no"}{/section} </td>
+          <td class="default"> {section name=i loop=$smCCList}{if $firstcc eq "no"};{/if}&nbsp;<a href="{$smCCList[i].link|escape:"html"}" title="{$smCCList[i].title|escape:"html"}">{$smCCList[i].name|escape:"html"}</a>{assign var="firstcc" value="no"}{/section} </td>
         </tr>
         {/if}
         <tr bgcolor=white>
@@ -61,9 +51,9 @@ function printIt() {
               <td class="headers">&nbsp;<b>{$smLabel.attch_type_hea}</b></td>
               {section name=i loop=$smAttachList}
             <tr bgcolor=white>
-              <td class="default">&nbsp;<a href="{$smAttachList[i].normlink}" target=_blank>{$smAttachList[i].name|truncate:30:"...":true|escape:"html"}</a> <a href="{$smAttachList[i].downlink}" target=_blank><img src="inc/themes/default/images/download.gif" width="12" height="12" border="0" alt=""></a></td>
+              <td class="default">&nbsp;<a href="{$smAttachList[i].normlink|escape:"html"}" target=_blank>{$smAttachList[i].name|truncate:30:"...":true|escape:"html"}</a> <a href="{$smAttachList[i].downlink|escape:"html"}" target=_blank><img src="inc/themes/default/images/download.gif" width="12" height="12" border="0" alt=""></a></td>
               <td class="right">{$smAttachList[i].size} &nbsp;</td>
-              <td class="default">&nbsp;{$smAttachList[i].type}</td>
+              <td class="default">&nbsp;{$smAttachList[i].type|escape:"html"}</td>
               {/section}
               </td>
 
@@ -76,7 +66,7 @@ function printIt() {
         <tr>
           <td colspan=2 class="default"><table width="100%" border=0 cellspacing=1 cellpadding=0>
               <tr bgcolor=white>
-                <td width="60%"{$smBackImg}{$smBackColor}><font color=black>{$smMessageBody}</font></td>
+                <td width="60%"><font color=black>{$smMessageBody}</font></td>
               </tr>
             </table></td>
         </tr>

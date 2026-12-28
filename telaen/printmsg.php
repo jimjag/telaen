@@ -13,100 +13,46 @@ use Telaen\Telaen;
 require './inc/init.php';
 /* @var $TLN Telaen */
 
-if (!isset($folder) || !isset($ix)) {
+if (!isset($folder) || !isset($uidl)) {
     die('Expected parameters');
 }
-$mail_info = $mbox['headers'][$folder][$ix];
+$msg = $TLN->tdb->getMessage($uidl, $folder);
+if (empty($msg) || $TLN->mailRetrMsg($msg, false) === false || !$TLN->parseBody($msg)) {
+    die('Message not found');
+}
 
+// The message is part of this page, not in a frame of its own: let only our script run.
+$nonce = base64_encode(random_bytes(16));
+if ($TLN->sanitize) {
+    header("Content-Security-Policy: script-src 'self' 'nonce-$nonce'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'");
+}
+$smarty->assign('smNonce', $nonce);
 $smarty->assign('pageMetas', $pmetas);
+$smarty->assign('smMessageBody', $TLN->renderBody($msg));
 
-$path = $TLN->getPath($mail_info)[0];
-if (!file_exists($path)) {
-    die('File not found');
-}
-$email = $TLN->readFile($path);
+$smarty->assign('smFromList', $TLN->addressLinks($msg['headers']['from'] ?? ''));
+$smarty->assign('smTOList', $TLN->addressLinks($msg['headers']['to'] ?? ''));
+$cc = $TLN->addressLinks($msg['headers']['cc'] ?? '');
+$smarty->assign('smHaveCC', $cc ? 1 : 0);
+$smarty->assign('smCCList', $cc);
+$smarty->assign('smTitle', $msg['subject']);
+$smarty->assign('smSubject', $msg['subject']);
+$smarty->assign('smDate', $msg['date']);
 
-$TLN->displayimages = $TLN->prefs['display_images'];
-$TLN->sanitize = ($TLN->config['sanitize_html'] || !$TLN->config['allow_scripts']);
-
-$email = $TLN->parseBody($email);
-$body = $email['body'];
-
-//cleanning bad tags to show
-if (preg_match('|<[ ]*body.*background[ ]*=[ ]*["\']?([A-Za-z0-9._&?=:/{}%+-]+)["\']?.*>|i', $body, $regs)) {
-    $backimg =    " background=\"".$regs[1]."\"";
-}
-$smarty->assign('smBackImg', $backimg);
-if (preg_match('|<[ ]*body[A-Z0-9._&?=:/"\' -]*bgcolor=["\']?([A-Z0-9#]+)["\']?[A-Z0-9._&?=:/"\' -]*>|i', $body, $regs)) {
-    $backcolor = " bgcolor=\"".$regs[1]."\"";
-}
-$smarty->assign('smBackColor', $backcolor);
-
-$body = preg_replace('|<body|i', '<telaen_body_not_alowed', $body);
-$body = preg_replace('/a:(link|visited|hover)/i', '.'.$TLN->uniqID(), $body);
-$body = preg_replace('|(body)[ ]?\\{|i', '.'.$TLN->uniqID(), $body);
-
-$smarty->assign('smMessageBody', $body);
-
-$ARFrom = $email['from'];
-$useremail = $auth['email'];
-// from
-$name = $ARFrom[0]['name'];
-$thismail = $ARFrom[0]['mail'];
-$ARFrom[0]['link'] = 'newmsg.php?nameto='.urlencode($name)."&mailto=$thismail";
-$ARRom[0]['title'] = "$name <$thismail>";
-
-$smarty->assign('smFromList', $ARFrom);
-
-// To
-$ARTo = $email['to'];
-
-for ($i = 0;$i<count($ARTo);$i++) {
-    $name = $ARTo[$i]['name'];
-    $thismail = $ARTo[$i]['mail'];
-    $link = 'newmsg.php?nameto='.urlencode($name)."&mailto=$thismail";
-    $ARTo[$i]['link'] = $link;
-    $ARTo[$i]['title'] = "$name <$thismail>";
-    $smarty->assign('smTOList', $ARTo);
-}
-
-// CC
-$ARCC = $email['cc'];
-if (count($ARCC) > 0) {
-    $smarty->assign('smHaveCC', 1);
-    for ($i = 0;$i<count($ARCC);$i++) {
-        $name = $ARCC[$i]['name'];
-        $thismail = $ARCC[$i]['mail'];
-        $link = 'newmsg.php?nameto='.urlencode($name)."&mailto=$thismail";
-        $ARCC[$i]['link'] = $link;
-        $ARCC[$i]['title'] = "$name <$thismail>";
+$attachlist = [];
+foreach ($TLN->tdb->getAttachments($msg) as $a) {
+    if ($a['disposition'] != 'inline') {
+        $link = 'download.php?folder='.urlencode($folder).'&uidl='.$msg['uidl'].'&name='.urlencode($a['name']);
+        $attachlist[] = [
+            'name' => $a['name'],
+            'normlink' => $link,
+            'downlink' => $link.'&down=1',
+            'size' => Telaen::bytes2bkmg($a['size']),
+            'type' => $a['type'].'/'.$a['subtype'],
+        ];
     }
-    $smarty->assign('smCCList', $ARCC);
 }
-
-$smarty->assign('smCCList', $email['subject']);
-
-$smarty->assign('smSubject', $email['subject']);
-$smarty->assign('smDate', $email['date']);
-
-$anexos = $email['attachments'];
-
-$haveattachs = (count($anexos) > 0) ? 1 : 0;
-$smarty->assign('smHaveAttachments', $haveattachs);
-
-if (count($anexos) > 0) {
-    for ($i = 0;$i<count($anexos);$i++) {
-        $safefname = rawurlencode($anexos[$i]['name']);
-        $link1 = "download.php?folder=$folder&ix=$ix&mnum=$mnum&bound=".base64_encode($anexos[$i]['boundary']).'&part='.$anexos[$i]['part']."";
-        $link2 = "$link1&down=1";
-        $anexos[$i]['normlink'] = "$link1&fname=$safefname";
-        $anexos[$i]['downlink'] = "$link2&fname=$safefname";
-        $anexos[$i]['size'] = Telaen::bytes2bkmg($anexos[$i]['size']);
-        $anexos[$i]['type'] = trim($anexos[$i]['content-type']);
-    }
-    $smarty->assign('smAttachList', $anexos);
-}
-
-unset($TLN);
+$smarty->assign('smHaveAttachments', $attachlist ? 1 : 0);
+$smarty->assign('smAttachList', $attachlist);
 
 $smarty->display("$themez/print-message.tpl");

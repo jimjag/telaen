@@ -8,71 +8,52 @@ Telaen is a GPL'ed software developed by
 *************************************************************************/
 define('I_AM_TELAEN', basename($_SERVER['SCRIPT_NAME']));
 
+use PHPMailer\PHPMailer\PHPMailer;
+
 require './inc/init.php';
 /* @var $TLN Telaen */
 
-if (!isset($ix) || !isset($folder)) {
-    $TLN->redirectAndExit('index.php?err=3', true);
+$msg = isset($uidl) ? $TLN->tdb->getMessage($uidl, $folder) : null;
+if (empty($msg)) {
+    die('Message not found');
 }
 
-$filename = $TLN->userdatafolder.'/filters.ucf';
-$myfile = $TLN->readFile($filename);
-$filters = array();
-
-if ($myfile != "") {
-    $filters = unserialize(base64_decode($myfile));
+$filters = $TLN->loadFilters();
+$blocked = [];
+foreach ($filters as $f) {
+    if ($f['type'] == FL_TYPE_DELETE && $f['field'] == FL_FIELD_FROM) {
+        $blocked[strtolower($f['match'])] = true;
+    }
 }
 
-function is_in_filter($email)
-{
-    global $filters;
-    foreach ($filters as $filter) {
-        if ($filter['type'] == FL_TYPE_DELETE && $filter['match'] == $email) {
-            return true;
+$emails = [];
+foreach ($TLN->getNames($msg['headers']['from'] ?? '') as $from) {
+    // anything else would be matched as part of an address, and could hit everyone
+    if (PHPMailer::validateAddress($from['mail']) && !isset($blocked[strtolower($from['mail'])])) {
+        $from['index'] = count($emails);
+        $emails[] = $from;
+    }
+}
+
+if (isset($_POST['fFilter'])) {
+    foreach ((array) $_POST['fFilter'] as $i) {
+        if (isset($emails[$i])) {
+            $filters[] = [
+                'type' => FL_TYPE_DELETE,
+                'field' => FL_FIELD_FROM,
+                'match' => $emails[$i]['mail'],
+                'moveto' => '',
+            ];
         }
     }
-
-    return false;
-}
-
-$mail_info = $mbox['headers'][$folder][$ix];
-
-$emails = array();
-$from = $mail_info['from'];
-$to = $mail_info['to'];
-$cc = $mail_info['cc'];
-
-for ($i = 0;$i<count($from);$i++) {
-    if (!is_in_filter($from[$i]['mail'])) {
-        $from[$i]['index'] = $i;
-        $emails[] = $from[$i];
-    }
-}
-$aval = array();
-
-if (isset($fFilter)) {
-    for ($i = 0;$i<count($fFilter);$i++) {
-        $filters[] = array(
-                    'type'        => 2,
-                    'field'        => 1,
-                    'match'        =>    $emails[$fFilter[$i]]['mail'],
-                    );
-    }
-
-    $TLN->saveFile($filename, base64_encode(serialize($filters)));
-
-    echo("
-	<script language=javascript>
-		self.close();
-	</script>
-	");
+    $TLN->saveFilters($filters);
+    echo '<script type="text/javascript">self.close();</script>';
     exit;
-} else {
-    $smarty->assign('smFolder', $folder);
-    $smarty->assign('smIx', $ix);
-    $smarty->assign('smAvailableAddresses', count($emails));
-
-    $smarty->assign('smAddressList', $emails);
-
-    $smarty->display("$themez/block-address.tpl");
 }
+
+$smarty->assign('pageMetas', $pmetas);
+$smarty->assign('smFolder', $folder);
+$smarty->assign('smUidl', $msg['uidl']);
+$smarty->assign('smAvailableAddresses', count($emails));
+$smarty->assign('smAddressList', $emails);
+$smarty->display("$themez/block-address.tpl");

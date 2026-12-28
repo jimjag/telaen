@@ -12,6 +12,12 @@ uidl_of() {
         | sed -E "s/readmsg\(([0-9]+),'([0-9a-f]+)'\)/\1 \2/"
 }
 
+# grab_uidl <subject>: uidl of a message in the last listing of Projects
+grab_uidl() {
+    perl -0pe 's/\n/ /g; s/<tr/\n<tr/g' "$OUT"/*-moved.html | LC_ALL=C grep -F -- "$1" \
+        | sed -nE "s/.*readmsg\([0-9]+,'([0-9a-f]+)'\).*/\1/p" | head -1
+}
+
 req login-page index.php
 expect 'name="f_pass"'
 req login-bad-page 'index.php?err=1&lng=1&tem=0'
@@ -60,9 +66,15 @@ expect 'Lunch on Friday?'
 req reply-all newmsg.php -d rtype=replyall -d "uidl=$U2" -d folder=inbox
 req forward newmsg.php -d rtype=forward -d "uidl=$U2" -d folder=inbox
 req send newmsg.php -d todo=send -d 'to=alice@example.org' -d 'cc=Carol <carol@example.net>' -d bcc= \
-    -d 'subject=Smoke test Zoë' -d 'body=Hello from the smoke test.' -d priority=3 -d folder=inbox
+    -d 'subject=Smoke test Zoë' --data-urlencode 'body=Hello from the smoke test.
+Second line: Zoë, C:\dir' -d priority=3 -d folder=inbox
 [ -f "$WORK/spool/001.eml" ] && grep -q 'Hello from the smoke test' "$WORK/spool/001.eml" \
     || { echo "  MISSING: message did not reach the SMTP spool"; FAILED=$((FAILED + 1)); }
+perl -MEncode -MMIME::QuotedPrint -MMIME::Base64 -0777 -ne '
+    my ($s) = /^Subject: (.*)$/m; $s = decode("MIME-Header", $s); my ($h, $b) = split /\r\n\r\n/, $_, 2;
+    $b = decode_qp($b) if $h =~ /quoted-printable/i; $b = decode_base64($b) if $h =~ /Encoding: base64/i;
+    exit !($s =~ /Zo\x{eb}/ && $b =~ /test\.\r?\nSecond line: Zo\xc3\xab, C:\\dir/)' "$WORK/spool/001.eml" \
+    || { echo "  MISSING: accents, line breaks or backslashes were lost in the sent message"; FAILED=$((FAILED + 1)); }
 req send-html newmsg.php -d todo=send -d 'to=alice@example.org' -d cc= -d bcc= -d is_html=true \
     -d 'subject=HTML mail' -d 'body=<p>Hello <b>bold</b></p>' -d priority=1 -d requireReceipt=1 -d folder=inbox
 [ -f "$WORK/spool/002.eml" ] || { echo "  MISSING: HTML message did not reach the SMTP spool"; FAILED=$((FAILED + 1)); }
@@ -83,17 +95,59 @@ req unmark process.php -d decision=unmark -d start_pos=0 -d end_pos=20 -d "msg_$
 # st_only_read is on, so only a message marked read goes to the trash
 req mark-again process.php -d decision=mark -d start_pos=0 -d end_pos=20 -d "msg_$U1=1" -d folder=inbox
 req delete process.php -d decision=delete -d start_pos=0 -d end_pos=20 -d "msg_$U1=1" -d folder=inbox
-# The file moves to trash/ on disk, but no row is added to the trash table,
-# so the trash listing stays empty. Check the file.
-[ -n "$(find "$WORK/data" -path '*/trash/*' -name '*.eml')" ] \
-    || { echo "  MISSING: deleted message is not in the trash directory"; FAILED=$((FAILED + 1)); }
 req trash 'messages.php?folder=trash'
-req folder-del 'folders.php?delfolder=Projects'
+expect 'Lunch on Friday?'
+req block "block_address.php?folder=Projects&uidl=$(grab_uidl 'You have won')"
+expect 'win@spam.example'
+req block-save block_address.php -d folder=Projects -d "uidl=$(grab_uidl 'You have won')" -d 'fFilter[]=0'
+expect 'self.close'
+req block-again "block_address.php?folder=Projects&uidl=$(grab_uidl 'You have won')"
+reject 'win@spam.example'
+req block-listed preferences.php
+expect 'win@spam.example'
+req empty-no-token 'folders.php?empty=trash&folder=inbox&goback=true'
+req not-emptied 'messages.php?folder=trash'
+expect 'Lunch on Friday?'
+TOKEN=$(grep -oE 'token=[0-9a-f]{32}' "$LAST" | head -1)
+req empty-folder "folders.php?empty=trash&folder=inbox&goback=true&$TOKEN"
+req emptied 'messages.php?folder=trash'
+reject 'Lunch on Friday?'
+req folder-del-no-token 'folders.php?delfolder=Projects'
+expect 'Projects'
+req folder-del "folders.php?delfolder=Projects&$TOKEN"
+reject 'delfolder=Projects'
 req refresh 'process.php?refr=true&folder=inbox&pag=1'
 req sort 'process.php?folder=inbox&pag=1&sortby=subject&sortorder=ASC'
 
 
+req search search.php
+expect 'name=srcFrom'
+req search-from search.php -d srcFrom=zoe@example.org
+expect 'sum'
+expect "readmsg('"
+reject 'You have won'
+req search-subject search.php --data-urlencode 'srcSubject=photo résumé'
+expect 'photo'
+req search-words search.php -d 'srcSubject=photo lunch'
+reject "href=\"javascript:readmsg('"
+req search-body search.php --data-urlencode 'srcBody=MON voilà'
+expect 'photo'
+
+req print "printmsg.php?folder=inbox&uidl=$U2" -D "$WORK/headers.txt"
+expect 'mon <b>'
+expect 'notes.txt'
+reject '<script>alert'
+grep -qi "^Content-Security-Policy: script-src 'self' 'nonce-" "$WORK/headers.txt" \
+    || { echo "  MISSING: script policy on the print page"; FAILED=$((FAILED + 1)); }
+
+req catch "catch.php?folder=inbox&uidl=$U2"
+expect 'zoe@example.org'
+req catch-save catch.php -d folder=inbox -d "uidl=$U2" -d 'ckaval[]=0'
+expect 'self.close'
+req catch-again "catch.php?folder=inbox&uidl=$U2"
+reject 'zoe@example.org'
 req ab addressbook.php
+expect 'zoe@example.org'
 req ab-new 'addressbook.php?opt=new'
 req ab-add 'addressbook.php?opt=add' -d 'name=Ann Lee' -d 'email=ann@example.com' -d 'street=1 Main St' -d city=Springfield \
     -d state=IL -d country=USA -d work=Acme -d phone=555-1 -d cell=555-2 -d 'note=met at conf' -d fax=
@@ -105,9 +159,22 @@ expect 'ann@example.com'
 req ab-edit "addressbook.php?opt=edit&id=$ABID"
 req ab-save "addressbook.php?opt=save&id=$ABID" -d 'name=Ann B. Lee' -d 'email=ann@example.com' -d 'street=2 Main St' \
     -d city=Springfield -d state=IL -d country=USA -d work=Acme -d phone=555-1 -d cell=555-2 -d note= -d fax=
+req ab-expo "addressbook.php?opt=expo&id=$ABID"
+expect 'BEGIN:VCARD'
+expect 'ann@example.com'
+reject '<html'
+printf '%s' "$("${PHP:-php}" -r 'echo base64_encode(serialize([["name"=>"Old Pal","email"=>"old@example.com"]]));')" \
+    > "$(find "$WORK/data" -type d -name _infos)/addressbook.ucf"
+req ab-import addressbook.php
+expect 'old@example.com'
+expect 'ann@example.com'
 req quick 'quick_address.php?where=to'
 expect 'ann@example.com'
-req ab-dele "addressbook.php?opt=dele&id=$ABID"
+req ab-dele-no-token "addressbook.php?opt=dele&id=$ABID"
+expect 'ann@example.com'
+req ab-dele "addressbook.php?opt=dele&id=$ABID&$TOKEN"
+req ab-gone addressbook.php
+reject 'ann@example.com'
 
 DAY=d_$(date +%Y%m)15
 req event "event.php?edate=$DAY"
@@ -121,11 +188,18 @@ expect "class='evt'"
 req ping ajax.php -d action=pingSession
 req receipt ajax.php -d action=sendReceipt -d recipient=alice@example.org -d 'receipt_subj=Read: Lunch' -d 'receipt_msg=Your message was read.'
 
-# Not walked: printmsg.php, catch.php, block_address.php, search.php and
-# folders.php?empty= still depend on the 1.x $mbox structure, and
-# addressbook.php?opt=expo passes a vCard string where an array is expected.
-
 req logout logout.php
 req after-logout 'messages.php?folder=inbox'
 expect 'name="f_pass"'
+
+# a second login: the cache was cleared, the mail is still on the server
+req login-2 process.php -d 'f_email=bob@example.com' -d 'f_pass=secret' -d 'f_doing_login=1'
+req messages-2 'messages.php?folder=inbox'
+expect 'sum'
+reject 'Lunch on Friday?'
+U=$(LC_ALL=C grep -oE "readmsg\([0-9]+,'[0-9a-f]+'\)" "$LAST" | head -1 | sed -E "s/.*'([0-9a-f]+)'.*/\1/")
+req read-2 "readmsg.php?folder=inbox&uidl=$U"
+expect 'pixel.png'
+req body-2 "show_body.php?folder=inbox&uidl=$U"
+expect 'mon <b>'
 report

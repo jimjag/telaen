@@ -32,7 +32,6 @@ if (!$messagecount
     || isset($mlist)) {
 
     $expunge = false;
-    $require_update = false;
     $reg_pp = $TLN->prefs['rpp'];
 
     if (isset($pag) && isset($mlist) && !isset($start_pos)) {
@@ -72,10 +71,6 @@ if (!$messagecount
         }
     }
     if (!empty($mlist)) {
-        $TLN->mailListMsgs($folder, $start_pos, $reg_pp);
-        require './apply_filters.php';
-    }
-    if ($require_update) {
         $TLN->mailListMsgs($folder, $start_pos, $reg_pp);
     }
 

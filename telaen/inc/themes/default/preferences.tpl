@@ -190,7 +190,7 @@
             <td class="default"> {if $filterList[filter].field eq 1}{$smLabel.filter_field_from}
               {elseif $filterList[filter].field eq 2}{$smLabel.filter_field_subject}
               {elseif $filterList[filter].field eq 4}{$smLabel.filter_field_to}{/if} </td>
-            <td class="default">{$filterList[filter].match}</td>
+            <td class="default">{$filterList[filter].match|escape:"html"}</td>
             <td class="default"> {if $filterList[filter].type eq 1}{$smLabel.filter_type_move}
               {elseif $filterList[filter].type eq 2}{$smLabel.filter_type_delete}
               {elseif $filterList[filter].type eq 4}{$smLabel.filter_type_mark}{/if} </td>

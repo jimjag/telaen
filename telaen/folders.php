@@ -25,28 +25,16 @@ if ($TLN->isValidFname($newfolder)) {
 }
 
 // check and delete the especified folder: system folders can not be deleted
-if ($TLN->isValidFname($delfolder)) {
+if ($has_token && $TLN->isValidFname($delfolder)) {
     $TLN->mailDeleteBox($delfolder);
 }
 
 // require './folder_list.php';
 
-if (isset($empty)) {
-    $headers = $mbox['headers'][$empty];
-    for ($i = 0;$i<count($headers);$i++) {
-        $TLN->mailDeleteMsg($headers[$i]);
-        $expunge = true;
-    }
-    if ($expunge) {
-        $TLN->mailExpunge();
-        unset($mbox['headers'][$empty]);
-        /* ops.. you have sent anything to trash, then you need refresh it */
-        if ($TLN->prefs['send_to_trash']) {
-            unset($mbox['headers']['trash']);
-        }
-    }
+if ($has_token && isset($empty) && isset($tdb->folders[$empty])) {
+    $TLN->emptyFolder($empty);
     if (isset($goback)) {
-        $TLN->redirectAndExit('process.php?folder='.urlencode($folder)."");
+        $TLN->redirectAndExit('process.php?folder='.urlencode($folder));
     }
 }
 
@@ -76,7 +64,7 @@ $totalused = 0;
 foreach ($boxes as $entry => $f) {
     // prep vars
     if (!$TLN->isSystemFolder($entry)) {
-        $delete = '<a href="folders.php?delfolder='.urlencode($entry).'&folder='.urlencode($folder).'">OK</a>';
+        $delete = '<a href="folders.php?delfolder='.urlencode($entry).'&folder='.urlencode($folder).'&token='.$auth['token'].'">OK</a>';
     } else {
         $delete = '&nbsp;';
     }
@@ -95,7 +83,7 @@ foreach ($boxes as $entry => $f) {
         $system[$scounter]['del'] = $delete;
         $system[$scounter]['boxsize'] = Telaen::bytes2bkmg($f['size']);
         $system[$scounter]['chlink'] = 'process.php?folder='.urlencode($entry)."";
-        $system[$scounter]['emptylink'] = 'folders.php?empty='.urlencode($entry).'&folder='.urlencode($entry)."";
+        $system[$scounter]['emptylink'] = 'folders.php?empty='.urlencode($entry).'&folder='.urlencode($entry).'&token='.$auth['token'];
         $scounter++;
     } else {
         $personal[$pcounter]['entry'] = $entry;
@@ -104,7 +92,7 @@ foreach ($boxes as $entry => $f) {
         $personal[$pcounter]['del'] = $delete;
         $personal[$pcounter]['boxsize'] = Telaen::bytes2bkmg($f['size']);
         $personal[$pcounter]['chlink'] = 'process.php?folder='.urlencode($entry)."";
-        $personal[$pcounter]['emptylink'] = 'folders.php?empty='.urlencode($entry).'&folder='.urlencode($entry)."";
+        $personal[$pcounter]['emptylink'] = 'folders.php?empty='.urlencode($entry).'&folder='.urlencode($entry).'&token='.$auth['token'];
         $pcounter++;
     }
     $totalused += $f['size'];

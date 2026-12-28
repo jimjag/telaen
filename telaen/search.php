@@ -19,7 +19,8 @@ extract(array_fill_keys(['srcFrom', 'srcSubject', 'srcBody'], null), EXTR_SKIP);
 
 $smarty->assign('pageMetas', $pmetas);
 
-$jsquota = ($exceeded) ? 'true' : 'false';
+$used = array_sum(array_column($tdb->getFolders(), 'size'));
+$jsquota = ($quota_limit && $used >= $quota_limit) ? 'true' : 'false';
 
 eval('$jssource = "' . $commonJS . '";');
 $jssource .= "
@@ -27,11 +28,11 @@ $jssource .= "
 //<![CDATA[
 no_quota = $jsquota;
 quota_msg = '".preg_replace("/'/", "\\'", $lang['quota_exceeded'])."';
-function readmsg(ix,folder) {
+function readmsg(uidl,folder) {
 	if(no_quota)
 		alert(quota_msg)
 	else
-		location = 'readmsg.php?folder='+folder+'&ix='+ix+'';
+		location = 'readmsg.php?folder='+folder+'&uidl='+uidl;
 }
 //]]>
 </script>
@@ -43,156 +44,76 @@ $smarty->assign('smInputFrom', $srcFrom);
 $smarty->assign('smInputSubject', $srcSubject);
 $smarty->assign('smInputBody', $srcBody);
 
-if ($srcFrom != "" || $srcSubject != "" || $srcBody != "") {
-    $boxes = $mbox['folders'];
-
-    for ($n = 0;$n<count($boxes);$n++) {
-        $entry = $boxes[$n]['name'];
-        if (!is_array($mbox['headers'][$entry])) {
-            if (!$TLN->mailConnected()) {
-                if (!$TLN->mailConnect()) $TLN->redirectAndExit('index.php?err=1', true);
-                if (!$TLN->mailAuth()) $TLN->redirectAndExit('index.php?err=0');
-            }
-            $retbox = $TLN->mailListMsgs($entry);
-            $mbox['headers'][$entry] = $retbox[0];
-            $thisbox = $retbox[0];
-        } else {
-            $thisbox = $mbox['headers'][$entry];
+/** Whether every word asked for is in the text */
+function has_words($text, $words)
+{
+    foreach ($words as $word) {
+        if (mb_stripos($text, $word) === false) {
+            return false;
         }
     }
-    if ($TLN->mailConnected()) {
-        $TLN->mailDisconnect();
-        $UserMbox->Save($mbox);
-    }
+    return count($words) > 0;
+}
 
-    $boxlist = $mbox['headers'];
+$find = array_map(
+    fn ($text) => preg_split('/\s+/', $text ?? '', -1, PREG_SPLIT_NO_EMPTY),
+    ['from' => $srcFrom, 'subject' => $srcSubject, 'body' => $srcBody]
+);
 
-    function build_regex($strSearch)
-    {
-        $strSearch = trim($strSearch);
-        if ($strSearch != "") {
-            $strSearch = quotemeta($strSearch);
-            $arSearch = explode(' ', $strSearch);
-            $strSearch = join(')(', $arSearch);
-         }
+if ($find['from'] || $find['subject'] || $find['body']) {
+    $messagelist = [];
+    foreach (array_keys($tdb->folders) as $box) {
+        foreach ($TLN->mailListMsgs($box) as $msg) {
+            $from = $TLN->getNames($msg['headers']['from'] ?? '')[0] ?? ['name' => '', 'mail' => ''];
+            $to = $TLN->getNames($msg['headers']['to'] ?? '')[0] ?? ['name' => '', 'mail' => ''];
 
-        return '|('.$strSearch.')|i';
-    }
-
-    if (trim($srcBody) != "") {
-        $get_body = 1;
-    }
-    $search_results = array();
-    $start = $TLN->getMicrotime();
-    $TLN->config['allow_html'] = false;
-
-    if ($srcFrom != "") {
-        $srcFrom = build_regex($srcFrom);
-    }
-    if ($srcSubject != "") {
-        $srcSubject = build_regex($srcSubject);
-    }
-    if ($srcBody != "") {
-        $srcBody = build_regex($srcBody);
-    }
-
-    foreach ($boxlist as $current_folder => $messages) {
-
-        for ($z = 0;$z<count($messages);$z++) {
-            $email = $messages[$z];
-            $localname = $TLN->getPath($email)[0];
-
-            if ($get_body && file_exists($localname)) {
-                $thisfile = $TLN->readFile($localname);
-                $email = $TLN->parseBody($thisfile);
-                unset($thisfile);
+            // The body only of what is already here: anything else would have to be downloaded first.
+            $found = has_words($from['name'].' '.$from['mail'], $find['from'])
+                || has_words($msg['subject'], $find['subject'])
+                || ($find['body'] && file_exists($TLN->getPath($msg)[0]) && $TLN->parseBody($msg)
+                    && has_words($TLN->bodyText($msg), $find['body']));
+            if (!$found) {
+                continue;
             }
 
-            $found = false;
-
-            if ($srcFrom != "") {
-                $from = $email['from'];
-                $srcString = $from[0]['name'].' '.$from[0]['mail'];
-                if (preg_match($srcFrom, $srcString)) {
-                    $found = true;
-                }
+            $read = $TLN->isFlagSet($msg, 'seen');
+            if (!$read) {
+                $msg_img = './images/msg_unread.gif';
+            } elseif ($TLN->isFlagSet($msg, 'answered')) {
+                $msg_img = './images/msg_answered.gif';
+            } else {
+                $msg_img = './images/msg_read.gif';
             }
-
-            if ($srcSubject != "" && !$found) {
-                $srcString = $email['subject'];
-                if (preg_match($srcSubject, $srcString)) {
-                    $found = true;
-                }
-            }
-
-            if ($srcBody != "" && !$found) {
-                $srcString = strip_tags($email['body']);
-                if (preg_match($srcBody, $srcString)) {
-                    $found = true;
-                }
-            }
-
-            if ($found) {
-                $messages[$z]['ix'] = $z;
-                $headers[] = $messages[$z];
-            }
-        }
-    }
-
-    $messagelist = array();
-
-    for ($i = 0;$i<count($headers);$i++) {
-        $read = ($TLN->isFlagSet($headers[$i], 'seen')) ? 'true' : 'false';
-
-        $readlink = "javascript:readmsg(".$headers[$i]['ix'].",$read,'".urlencode($headers[$i]['folder'])."')";
-        $composelink = "newmsg.php?folder=$folder&nameto=".htmlspecialchars($headers[$i]['from'][0]['name']).'&mailto='.htmlspecialchars($headers[$i]['from'][0]['mail'])."";
-        $composelinksent = "newmsg.php?folder=$folder&nameto=".htmlspecialchars($headers[$i]['to'][0]['name']).'&mailto='.htmlspecialchars($headers[$i]['to'][0]['name'])."";
-        $folderlink = 'messages.php?folder='.urlencode($headers[$i]['folder'])."";
-
-        $from = $headers[$i]['from'][0]['name'];
-        $to = $headers[$i]['to'][0]['name'];
-        $subject = $headers[$i]['subject'];
-        if (!$TLN->isFlagSet($headers[$i], 'seen')) {
-            $msg_img = './images/msg_unread.gif';
-        } elseif ($TLN->isFlagSet($headers[$i], 'answered')) {
-            $msg_img = './images/msg_answered.gif';
-        } else {
-            $msg_img = './images/msg_read.gif';
-        }
-        $prior = $headers[$i]['priority'];
-        if ($prior == 1 || $prior == 2) {
-            $img_prior = '&nbsp;<img src="./images/prior_high.gif" width=5 height=11 border=0 alt="">';
-        } elseif ($prior == 4 || $prior == 5) {
-            $img_prior = '&nbsp;<img src="./images/prior_low.gif" width=5 height=11 border=0 alt="">';
-        } else {
+            $prior = (int) ($msg['headers']['priority'] ?? 3);
             $img_prior = '';
+            if ($prior == 1 || $prior == 2) {
+                $img_prior = '&nbsp;<img src="./images/prior_high.gif" width=5 height=11 border=0 alt="">';
+            } elseif ($prior == 4 || $prior == 5) {
+                $img_prior = '&nbsp;<img src="./images/prior_low.gif" width=5 height=11 border=0 alt="">';
+            }
+            $compose = 'newmsg.php?folder='.urlencode($box);
+            $messagelist[] = [
+                'read' => $read ? 'true' : 'false',
+                'readlink' => "javascript:readmsg('{$msg['uidl']}','".rawurlencode(rawurlencode($box))."')",
+                'composelink' => $compose.'&nameto='.urlencode($from['name']).'&mailto='.urlencode($from['mail']),
+                'composelinksent' => $compose.'&nameto='.urlencode($to['name']).'&mailto='.urlencode($to['mail']),
+                'folderlink' => 'messages.php?folder='.urlencode($box),
+                'from' => $from['name'],
+                'to' => $to['name'],
+                'subject' => $msg['subject'],
+                'date' => $msg['date'],
+                'statusimg' => "&nbsp;<img src=\"$msg_img\" width=14 height=14 border=0 alt=\"\">",
+                'attachimg' => $msg['attach'] ? '&nbsp;<img src="images/attach.gif" border="0" alt="">' : '',
+                'priorimg' => $img_prior,
+                'size' => ceil($msg['size'] / 1024),
+                'folder' => $box,
+                'foldername' => extended_name($box),
+            ];
         }
-        $msg_img = "&nbsp;<img src=\"$msg_img\" width=14 height=14 border=0 alt=\"\">";
-        $checkbox = "<input type=\"checkbox\" name=\"msg_$i\" value=1>";
-        $attachimg = ($headers[$i]['attach']) ? "&nbsp;<img src=images/attach.gif border=0>" : "";
-        $date = $headers[$i]['date'];
-        $size = ceil($headers[$i]['size']/1024);
-        $index = count($messagelist);
-        $boxname = extended_name($headers[$i]['folder']);
-        $messagelist[$index]['read'] = $read;
-        $messagelist[$index]['readlink'] = $readlink;
-        $messagelist[$index]['composelink'] = $composelink;
-        $messagelist[$index]['composelinksent'] = $composelinksent;
-        $messagelist[$index]['folderlink'] = $folderlink;
-        $messagelist[$index]['from'] = $from;
-        $messagelist[$index]['to'] = $to;
-        $messagelist[$index]['subject'] = $subject;
-        $messagelist[$index]['date'] = $date;
-        $messagelist[$index]['statusimg'] = $msg_img;
-        $messagelist[$index]['checkbox'] = $checkbox;
-        $messagelist[$index]['attachimg'] = $attachimg;
-        $messagelist[$index]['priorimg'] = $img_prior;
-        $messagelist[$index]['size'] = $size;
-        $messagelist[$index]['folder'] = $headers[$i]['folder'];
-        $messagelist[$index]['foldername'] = $boxname;
     }
+    $TLN->mailDisconnect();
+    Telaen::arrayQsort2int($messagelist, 'date', 'DESC');
     $smarty->assign('smMessageList', $messagelist);
-    unset($headers);
     $smarty->assign('smDoSearch', 1);
 } else {
     $smarty->assign('smDoSearch', 0);

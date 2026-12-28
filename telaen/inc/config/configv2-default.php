@@ -110,7 +110,18 @@ $config['quota_limits'] = array(
 # pop3 -> 110
 # imap -> 143
 # IMAP is fastest, but all functions of Telaen work with POP3
+#
+# SECURITY
+# 'ssl'      TLS from the start (pop3 -> 995, imap -> 993)
+# 'starttls' start on the normal port, then switch to TLS
+# ''         no encryption: only for a server on this machine, or a
+#            network you trust, since passwords are sent as they are
 */
+
+/*
+# Set to false only if your mail server has a self-signed certificate
+*/
+$config['mail_verify_certificate'] = true;
 
 $config['mail_server_type'] = 'ONE-FOR-ALL';
 
@@ -124,6 +135,7 @@ $config['mail_detect_login_type'] = '%user%@%domain%';
 $config['mail_detect_protocol'] = 'pop3';
 $config['mail_detect_port'] = '110';
 $config['mail_detect_folder_prefix'] = "";
+$config['mail_detect_security'] = '';
 
 /*
 # TYPE: ONE-FOR-EACH
@@ -142,7 +154,8 @@ $config['mail_servers'][] = array(
     'login_type' => '%user%',
     'protocol' => 'pop3',
     'port' => '110',
-    'folder_prefix' => ""
+    'folder_prefix' => "",
+    'security' => ''
 );
 
 
@@ -168,6 +181,7 @@ $config['one_for_all_login_type'] = '%user%@%domain%';
 $config['default_protocol'] = 'pop3';
 $config['default_port'] = '110';
 $config['default_folder_prefix'] = "";
+$config['default_security'] = '';
 
 /*
 # In some POP3 servers, if you send a 'RETR' command, your

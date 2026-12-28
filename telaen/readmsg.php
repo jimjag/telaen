@@ -114,7 +114,7 @@ if (count($ARCC) > 0) {
     $smarty->assign('smCCList', $ARCC);
 }
 
-$smarty->assign('smCCList', $TLN->convertCharset($msg['subject'], $TLN->ucharset));
+$smarty->assign('smTitle', $msg['subject']);
 
 eval('$jssource = "' . $commonJS . '";');
 $jssource .= "

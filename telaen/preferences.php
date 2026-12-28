@@ -32,13 +32,7 @@ function dis() {
 $smarty->assign('smJS', $jssource);
 
 // load filters
-$filename = $TLN->userdatafolder.'/filters.ucf';
-$myfile = $TLN->blob($TLN->readFile($filename, false), false);
-$filters = array();
-
-if ($myfile != "") {
-    $filters = unserialize(base64_decode($myfile));
-}
+$filters = $TLN->loadFilters();
 
 // we have to do something...
 if (isset($_POST['action'])) {
@@ -46,20 +40,22 @@ if (isset($_POST['action'])) {
     switch ($action) {
 
     case 'savePrefs':
-        // pick the new settings and save
+        // pick the new settings and save; what the form does not show stays as it is
+        $myprefs = $TLN->prefs;
         $myprefs['real-name'] = htmlspecialchars($_POST['real_name']);
         $myprefs['reply-to'] = htmlspecialchars($_POST['reply_to']);
-        $myprefs['send_to_trash'] = (boolean)$_POST['save_trash'];
-        $myprefs['st_only_read'] = (boolean)$_POST['st_only_read'];
+        $myprefs['send_to_trash'] = !empty($_POST['save_trash']);
+        $myprefs['st_only_read'] = !empty($_POST['st_only_read']);
         $myprefs['empty_trash'] = !empty($_POST['empty_trash_on_exit']);
         $myprefs['empty_spam'] = !empty($_POST['empty_spam_on_exit']);
+        $myprefs['empty_chosen'] = true;    // see loadPrefs()
         $myprefs['unmark_read'] = !empty($_POST['unmark_read_on_exit']);
-        $myprefs['save_to_sent'] = (boolean)$_POST['save_sent'];
+        $myprefs['save_to_sent'] = !empty($_POST['save_sent']);
         $myprefs['rpp'] = intval($_POST['rpp']);
-        $myprefs['add_signature'] = (boolean)$_POST['add_sig'];
+        $myprefs['add_signature'] = !empty($_POST['add_sig']);
         $myprefs['signature'] = htmlspecialchars($_POST['sig']);
         $myprefs['timezone'] = intval($_POST['timezone']);
-        $myprefs['display_images'] = (boolean)$_POST['display_images'];
+        $myprefs['display_images'] = !empty($_POST['display_images']);
         $myprefs['editor_mode'] = ($_POST['editor_mode'] == "text" ? "text" : "html");
         $myprefs['refresh_time'] = intval($_POST['refresh_time']);
         if ($myprefs['refresh_time'] < 5) $myprefs['refresh_time'] = 5;
@@ -109,8 +105,7 @@ if (isset($_POST['action'])) {
         array_push($filters, $newFilter);
 
         // save the file
-        $content = base64_encode(serialize($filters));
-        $TLN->saveFile($filename, $content);
+        $TLN->saveFilters($filters);
 
         $smarty->assign('message', '4');
 
@@ -135,8 +130,7 @@ if (isset($_POST['action'])) {
         $filters = $newFilters;
 
         // save the file
-        $content = base64_encode(serialize($filters));
-        $TLN->saveFile($filename, $content);
+        $TLN->saveFilters($filters);
 
         $smarty->assign('message', '5');
 
@@ -147,7 +141,7 @@ if (isset($_POST['action'])) {
 $smarty->assign('filterList', $filters);
 
 // load prefs
-$TLN->loadPrefs();
+$TLN->loadPrefs($auth['email']);
 
 // name & reply to
 $smarty->assign('realName', $TLN->prefs['real-name']);
