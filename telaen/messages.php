@@ -92,7 +92,7 @@ $newmsgs = $folders[$folder]['unread'];
 $end_pos = (($start_pos+$reg_pp) > $nummsg) ? $nummsg : $start_pos+$reg_pp;
 
 if (($start_pos >= $end_pos) && ($pag != 1)) {
-    $TLN->redirectAndExit("messages.php?folder=$folder&pag=".($pag-1)."");
+    $TLN->redirectAndExit('messages.php?folder='.urlencode($folder).'&pag='.($pag-1));
 }
 
 $jsquota = ($exceeded) ? 'true' : 'false';
@@ -243,7 +243,7 @@ if ($newmsgs == 0) {
 } else {
     $wlcmessage .= "<b>$newmsgs</b> ".$lang['msg_more_unread']." ";
 }
-$wlcmessage .= $lang['msg_in_the_folder']." <b><i>$display</i></b>";
+$wlcmessage .= $lang['msg_in_the_folder'].' <b><i>'.htmlspecialchars($display).'</i></b>';
 
 $smarty->assign('smWelcomeMessage2', $wlcmessage);
 
@@ -268,7 +268,7 @@ if ($nummsg > 0) {
         } elseif ($pag == $i) {
             $navigation .= "[<b>$i</b>] ";
         } else {
-            $navigation .= "<a href='messages.php?folder=$folder&pag=$i' class='navigation'>$i</a> ";
+            $navigation .= "<a href='messages.php?folder=".urlencode($folder)."&pag=$i' class='navigation'>$i</a> ";
         }
     }
     if ($i < $totPages) {

@@ -62,8 +62,9 @@ class MparserTest extends TestCase
         [$decoded, $a] = $this->analyze('02-multipart.eml');
         // headers are left MIME-encoded here; Telaen_core decodes them
         $this->assertSame('=?ISO-8859-1?Q?R=E9sum=E9_and_photo?=', $decoded['Headers']['subject:']);
-        $this->assertSame('multipart', $a['Type']);
-        $this->assertSame('mixed', $a['SubType']);
+        // the type of the part shown as the body, not of the container
+        $this->assertSame('text', $a['Type']);
+        $this->assertSame('html', $a['SubType']);
         $this->assertSame('HTML message', $a['Description']);
         $this->assertSame('utf-8', $a['Encoding']);
         $html = file_get_contents($a['DataFile']);

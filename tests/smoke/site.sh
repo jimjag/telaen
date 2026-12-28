@@ -20,11 +20,7 @@ if [ "$CMD" = stop ]; then stop; exit 0; fi
 PROTO=${3:-pop3}
 [ "$PROTO" = imap ] && MPORT=$IMAP || MPORT=$POP3
 
-stop
-mkdir -p "$WORK"
-for d in site data spool; do
-    [ -e "$WORK/$d" ] && trash "$WORK/$d"
-done
+[ -e "$WORK/site" ] && { echo "$WORK is already in use; give a new directory" >&2; exit 1; }
 mkdir -p "$WORK/site/inc/config" "$WORK/data" "$WORK/spool"
 for f in "$ROOT"/telaen/*; do
     [ "$(basename "$f")" = inc ] || ln -s "$f" "$WORK/site/"
@@ -47,7 +43,7 @@ defined('I_AM_TELAEN') or die('Direct access not permitted');
 \$config['redirects_are_relative'] = true;
 CONF
 
-"$PHP" "$HERE/mailsim.php" "$POP3" "$IMAP" "$SMTP" "$ROOT/tests/fixtures/mail" "$WORK/spool" 2>"$WORK/mailsim.log" &
+"$PHP" "$HERE/mailsim.php" "$POP3" "$IMAP" "$SMTP" "${TLN_FIXTURES:-$ROOT/tests/fixtures/mail}" "$WORK/spool" 2>"$WORK/mailsim.log" &
 echo $! > "$WORK/mailsim.pid"
 : > "$WORK/php-error.log"
 # Buffer output so a displayed warning cannot break a later header().

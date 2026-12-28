@@ -82,7 +82,7 @@ extract(Telaen::pullFromArray($_POST, ['name', 'email', 'street', 'city', 'state
 extract(array_fill_keys(['opt', 'id', 'name', 'email', 'street', 'city', 'state', 'country', 'work', 'phone', 'cell', 'note',
     'fax', 'pobox', 'extended', 'pcode'], null), EXTR_SKIP);
 
-$id = urldecode($id ?? '');
+$id = $id ?? '';
 switch ($opt) {
     // save an edited contact
 

@@ -5,8 +5,8 @@
       {include file=$calendarTemplate}			
       {include file=$newsTemplate} </td>
     <td bgcolor="white" valign="top"><form name="form1" method="post" action="addressbook.php">
-        <input type="hidden" name="id" value="{$smAddrID}">
-        <input type="hidden" name="opt" value="{$smOpt}">
+        <input type="hidden" name="id" value="{$smAddrID|escape:"html"}">
+        <input type="hidden" name="opt" value="{$smOpt|escape:"html"}">
         <table width="500" border="0" cellspacing="1" cellpadding="0">
           <tr>
             <td class="headerright" size="20%">{$smLabel.adr_name} &nbsp;</td>

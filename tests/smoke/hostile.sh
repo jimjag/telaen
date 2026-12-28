@@ -1,0 +1,72 @@
+#!/bin/sh
+# Open every hostile message through the pages that show it, and fail when a
+# payload reaches the browser unescaped. Start the site first with
+# TLN_FIXTURES=tests/fixtures/hostile.
+#   hostile.sh <workdir> [base-url]
+set -u
+HERE=$(cd "$(dirname "$0")" && pwd)
+WORK=$1; BASE=${2:-http://127.0.0.1:${TLN_HTTP_PORT:-8143}}
+. "$HERE/lib.sh"
+
+# clean: no payload tag, handler or script survived in the last response
+clean() {
+    for bad in '<xss' '<script>XSS' 'onclick="XSS' 'href="javascript:XSS' "');XSSJS()"; do
+        reject "$bad"
+    done
+}
+
+req login process.php -d 'f_email=bob@example.com' -d 'f_pass=secret' -d 'f_doing_login=1'
+req prefs-save preferences.php -d action=savePrefs -d real_name=Bob -d reply_to=bob@example.com \
+    -d save_trash=1 -d st_only_read=1 -d save_sent=1 -d rpp=20 -d add_sig=1 -d sig=x -d timezone=0 \
+    -d display_images=1 -d editor_mode=html -d refresh_time=10 -d spamlevel=0
+req messages 'messages.php?folder=inbox'
+expect 'MultiHtml'
+clean
+IDS=$(LC_ALL=C grep -oE "readmsg\([0-9]+,'[0-9a-f]+'\)" "$LAST" | sed -E "s/.*'([0-9a-f]+)'.*/\1/" | uniq)
+[ "$(echo "$IDS" | wc -l)" -eq 6 ] || { echo "  expected 6 messages"; FAILED=$((FAILED + 1)); }
+n=0
+for u in $IDS; do
+    n=$((n + 1))
+    req "read-$n" "readmsg.php?folder=inbox&uidl=$u"; clean
+    req "body-$n" "show_body.php?folder=inbox&uidl=$u" -D "$WORK/headers.txt"; clean
+    grep -qi "^Content-Security-Policy:.*script-src 'none'" "$WORK/headers.txt" \
+        || { echo "  MISSING: script-blocking policy on the body page"; FAILED=$((FAILED + 1)); }
+    case $n in
+        1) expect '<b>there</b>'; reject 'css-text'; reject 'Ttl' ;;
+        2) expect '&lt;script&gt;XSSBODY' ;;
+        4) expect 'download.php?folder=inbox'; reject 'cid:'
+           for img in $(LC_ALL=C grep -oE 'src="download[^"]+"' "$LAST" | sed 's/^src="//; s/"$//; s/&amp;/\&/g'); do
+               req inline-image "$img" -D "$WORK/headers.txt"
+               grep -qi '^Content-Type: image/png' "$WORK/headers.txt" && grep -qi '^Content-Disposition: inline' "$WORK/headers.txt" \
+                   || { echo "  MISSING: inline image was not served as one"; FAILED=$((FAILED + 1)); }
+           done ;;
+    esac
+    req "reply-$n" newmsg.php -d rtype=reply -d "uidl=$u" -d folder=inbox; clean
+    reject '&lt;script&gt;XSS'
+    req "forward-$n" newmsg.php -d rtype=forward -d "uidl=$u" -d folder=inbox; clean
+    req "headers-$n" "headers.php?folder=inbox&uidl=$u"; clean
+done
+set -- $IDS
+req evil-attachment "download.php?folder=inbox&uidl=$2&name=evil.html" -D "$WORK/headers.txt"
+grep -qi '^Content-Disposition: attachment' "$WORK/headers.txt" && grep -qi '^X-Content-Type-Options: nosniff' "$WORK/headers.txt" \
+    || { echo "  MISSING: HTML attachment is not forced to download"; FAILED=$((FAILED + 1)); }
+
+# request parameters that are echoed back
+X="%27%22%3E%3Cxss8%3E"
+req param-uidl "newmsg.php?folder=inbox&uidl=$X"; clean
+req param-read "readmsg.php?folder=inbox&uidl=$X"; clean
+req param-id "addressbook.php?opt=edit&id=$X"; clean
+req param-textmode newmsg.php -d "textmode=$X"; clean
+req param-sort "messages.php?folder=inbox&sortby=date%27%3BXSSJS%28%29%3B%2F%2F"
+reject "date';XSSJS()"
+req param-user "index.php?f_user=$X&f_email=$X&err=$X"; clean
+
+# a folder name, wherever it is shown
+req folder-new folders.php -d "newfolder=f$X"; clean
+req folder-move process.php -d decision=move -d "aval_folders=f$X" -d start_pos=0 -d end_pos=20 -d "msg_$2=1" -d folder=inbox; clean
+req folder-list "messages.php?folder=f$X"; clean
+expect 'MixedPlain'
+req folder-compose "newmsg.php?folder=f$X"; clean
+req folder-prefs preferences.php; clean
+req folder-read "readmsg.php?folder=inbox&uidl=$1"; clean
+report

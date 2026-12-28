@@ -73,7 +73,7 @@ foreach ($attch as $a) {
     <tr>
      <td width='50%' class='default'>".urlencode($a['name'])."</td>
      <td width='10%' class='right'>".Telaen::bytes2bkmg($a['size'])."</td>
-     <td width='30%' class='default' align='center'>".$a['type'].'/'.$a['subtype']."</td>
+     <td width='30%' class='default' align='center'>".htmlspecialchars($a['type'].'/'.$a['subtype'])."</td>
      <td width='10%' class='default' align='center'><a href='javascript:void(0)' onclick='delatt2(\"".urlencode($a['name'])."\")'>OK</a></td>
      </tr>
 ";

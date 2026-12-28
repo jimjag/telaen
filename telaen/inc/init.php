@@ -276,8 +276,8 @@ require_once './inc/folder_list.php';
 // Sort rules
 
 $need_save = false;
-if (!isset($sortby) || !preg_match('/(subject|fromname|date|size|toname)/', $sortby)) {
-    if (isset($TLN->prefs['sortby']) && preg_match('/(subject|fromname|date|size|toname)/', $TLN->prefs['sortby'])) {
+if (!isset($sortby) || !preg_match('/^(subject|fromname|date|size|toname)$/D', $sortby)) {
+    if (isset($TLN->prefs['sortby']) && preg_match('/^(subject|fromname|date|size|toname)$/D', $TLN->prefs['sortby'])) {
         $sortby = $TLN->prefs['sortby'];
     } else {
         $sortby = $TLN->config['default_sortby'];
@@ -287,8 +287,8 @@ if (!isset($sortby) || !preg_match('/(subject|fromname|date|size|toname)/', $sor
     $TLN->prefs['sortby'] = $sortby;
 }
 
-if (!isset($sortorder) || !preg_match('/ASC|DESC/', $sortorder)) {
-    if (isset($TLN->prefs['sortorder']) && preg_match('/ASC|DESC/', $TLN->prefs['sortorder'])) {
+if (!isset($sortorder) || !preg_match('/^(ASC|DESC)$/D', $sortorder)) {
+    if (isset($TLN->prefs['sortorder']) && preg_match('/^(ASC|DESC)$/D', $TLN->prefs['sortorder'])) {
         $sortorder = $TLN->prefs['sortorder'];
     } else {
         $sortorder = $TLN->config['default_sortorder'];

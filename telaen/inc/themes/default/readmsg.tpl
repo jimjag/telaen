@@ -16,24 +16,24 @@
       {$smReplyForm}
       <tr>
         <td class=default colspan=2  height="18">&nbsp; 
-          {if $smHavePrevious eq 1} <a class="menu" href="{$smPreviousLink}" title="{$smPreviousSubject}">{$smLabel.previous_mnu}</a> ::
+          {if $smHavePrevious eq 1} <a class="menu" href="{$smPreviousLink}" title="{$smPreviousSubject|escape:"html"}">{$smLabel.previous_mnu}</a> ::
           {/if}
-          {if $smHaveNext eq 1} <a class="menu" href="{$smNextLink}" title="{$smNextSubject}">{$smLabel.next_mnu}</a> ::
+          {if $smHaveNext eq 1} <a class="menu" href="{$smNextLink}" title="{$smNextSubject|escape:"html"}">{$smLabel.next_mnu}</a> ::
           {/if} <a class="menu" href="javascript:goback()">{$smLabel.back_mnu}</a> :: <a class="menu" href="javascript:reply()">{$smLabel.reply_mnu}</a> :: <a class="menu" href="javascript:replyall()">{$smLabel.reply_all_mnu}</a> :: <a class="menu" href="javascript:forward()">{$smLabel.forward_mnu}</a> :: <a class="menu" href="javascript:printit()">{$smLabel.print_mnu}</a> :: <a class="menu" href="javascript:headers()">{$smLabel.headers_mnu}</a> :: <a class="menu" href="{$downloadLink}">{$smLabel.download_mnu}</a></td>
       </tr>
       <tr bgcolor=white>
         <td width="20%" height="18" class="headerright">{$smLabel.from_hea} &nbsp;</td>
         <td class="default"> {section name=i loop=$smFromList}
-          &nbsp;<a href="{$smFromList[i].link}" title="{$smFromList[i].title|escape:"html"}">{$smFromList[i].name|default:#no_sender_text#|escape:"html"}</a> {/section}&nbsp; <a href="javascript:block_addresses()">{* not fully functional <img src="inc/themes/default/images/cross.gif" width="15" height="13" border="0" alt="{$smLabel.block_address}"></a>&nbsp; *}<a href="javascript:catch_addresses()"><img src="inc/themes/default/images/bookmark_it.gif" width="15" height="12" border="0" alt="{$smLabel.catch_address}"></a></td>
+          &nbsp;<a href="{$smFromList[i].link|escape:"html"}" title="{$smFromList[i].title|escape:"html"}">{$smFromList[i].name|default:#no_sender_text#|escape:"html"}</a> {/section}&nbsp; <a href="javascript:block_addresses()">{* not fully functional <img src="inc/themes/default/images/cross.gif" width="15" height="13" border="0" alt="{$smLabel.block_address}"></a>&nbsp; *}<a href="javascript:catch_addresses()"><img src="inc/themes/default/images/bookmark_it.gif" width="15" height="12" border="0" alt="{$smLabel.catch_address}"></a></td>
       </tr>
       <tr bgcolor=white>
         <td height="18" class="headerright">{$smLabel.to_hea} &nbsp;</td>
-        <td class="default"> {section name=i loop=$smTOList}{if $firstto eq "no"}; {/if} &nbsp;<a href="{$smTOList[i].link}" title="{$smTOList[i].title|escape:"html"}">{$smTOList[i].name|escape:"html"}</a>{assign var="firstto" value="no"}{sectionelse}&nbsp;{$smLabel.no_recipient_text}{/section} </td>
+        <td class="default"> {section name=i loop=$smTOList}{if $firstto eq "no"}; {/if} &nbsp;<a href="{$smTOList[i].link|escape:"html"}" title="{$smTOList[i].title|escape:"html"}">{$smTOList[i].name|escape:"html"}</a>{assign var="firstto" value="no"}{sectionelse}&nbsp;{$smLabel.no_recipient_text}{/section} </td>
       </tr>
       {if $smHaveCC}
       <tr bgcolor=white>
         <td height="18" class="headerright">{$smLabel.cc_hea} &nbsp;</td>
-        <td class="default"> {section name=i loop=$smCCList}{if $firstcc eq "no"}; {/if} <a href="{$smCCList[i].link}" title="{$smCCList[i].title|escape:"html"}">{$smCCList[i].name|escape:"html"}</a>{assign var="firstcc" value="no"}{/section} </td>
+        <td class="default"> {section name=i loop=$smCCList}{if $firstcc eq "no"}; {/if} <a href="{$smCCList[i].link|escape:"html"}" title="{$smCCList[i].title|escape:"html"}">{$smCCList[i].name|escape:"html"}</a>{assign var="firstcc" value="no"}{/section} </td>
       </tr>
       {/if}
       <tr bgcolor=white>
@@ -58,7 +58,7 @@
           <tr bgcolor=white>
             <td class="default">&nbsp;{$smAttachList[i].normlink}{$smAttachList[i].name|truncate:30:"...":true|escape:"html"}</a> &nbsp;&nbsp;&nbsp;&nbsp;{$smAttachList[i].downlink}<img src="inc/themes/default/images/download.gif" width="12" height="12" border="0" alt=""></a></td>
             <td class="right">{$smAttachList[i].size} &nbsp;</td>
-            <td class="default">&nbsp;{$smAttachList[i].type}</td>
+            <td class="default">&nbsp;{$smAttachList[i].type|escape:"html"}</td>
           </tr>
             {/section}
         </table>

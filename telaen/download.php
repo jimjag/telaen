@@ -44,7 +44,6 @@ if (!isset($name)) {
 } else {
     $attach = $TLN->tdb->getAttachments($msg);
     $cattachs = count($attach);
-    $name = urldecode($name);
     $i = 0;
     for ($i = 0; $i < $cattachs; $i++) {
         if ($attach[$i]['name'] == $name) {
@@ -58,13 +57,18 @@ if (!isset($name)) {
 
     $sourceFile = $TLN->getPath($attach[$i], '_attachments')[0];
     if (!file_exists($sourceFile)) {
-        $TLN->triggerError("Couldn't find attachment for {$folder}:{$uidl} at: $sourcefile");
+        $TLN->triggerError("Couldn't find attachment for {$folder}:{$uidl} at: $sourceFile");
         $TLN->redirectAndExit('messages.php?err=2&folder='.urlencode($folder)."&refr=true");
     }
 
     $size = filesize($sourceFile);
-    $disposition = (!$down) ? 'inline' : 'attachment';
-    $type = $attach[$i]['type'].'/'.$attach[$i]['subtype'];
+    $type = strtolower($attach[$i]['type'].'/'.$attach[$i]['subtype']);
+    // Anything else could run as script in Telaen's own origin.
+    $inline = in_array($type, ['image/png', 'image/jpeg', 'image/gif', 'image/webp'], true);
+    $disposition = (!$down && $inline) ? 'inline' : 'attachment';
+    if (!preg_match('|^[a-z0-9][a-z0-9.+_-]*/[a-z0-9][a-z0-9.+_-]*$|D', $type)) {
+        $type = 'application/octet-stream';
+    }
     $dlfname = $name;
 }
 
@@ -74,7 +78,9 @@ header('Cache-Control: must-revalidate, post-check=0, pre-check=0');
 header('Cache-Control: public');
 header('Content-Description: File Transfer');
 header("Content-Type: $type");
-header("Content-Disposition: $disposition; filename=\"$dlfname\";");
+header("Content-Disposition: $disposition; filename=\"".preg_replace('/[\x00-\x1F\x7F"\\\\]/', '_', $dlfname).'"');
+header('X-Content-Type-Options: nosniff');
+header("Content-Security-Policy: default-src 'none'");
 header('Content-Transfer-Encoding: binary');
 header("Content-Length: $size");
 

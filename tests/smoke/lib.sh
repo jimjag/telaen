@@ -1,6 +1,7 @@
 # Helpers for the smoke drivers. Source after setting WORK and BASE.
 OUT="$WORK/out"; JAR="$WORK/cookies.txt"
-[ -e "$OUT" ] && trash "$OUT"; mkdir -p "$OUT"; : > "$JAR"
+mkdir -p "$OUT"; : > "$JAR"
+curl -s -o /dev/null "$BASE/index.php" || { echo "no site at $BASE" >&2; exit 1; }
 N=0; FAILED=0
 
 # req <name> <path> [curl args...]: fetch, follow redirects, keep the body

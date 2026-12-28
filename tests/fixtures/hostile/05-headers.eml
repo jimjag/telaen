@@ -1,0 +1,22 @@
+From: "N <xss1>" <"><xss2>@example.org>
+To: "T" <"><xss3>@example.org>
+Cc: "C" <"><xss4>@example.org>
+Subject: Hdr </title><xss5>"'
+Date: Thu, 05 Mar 2020 10:00:00 +0000
+Message-ID: <h5@example.org>
+Disposition-Notification-To: <x');XSSJS();//@example.org>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="b"
+
+--b
+Content-Type: text/plain
+
+header tests
+
+--b
+Content-Type: image/<xss6>; name="a<xss7>.png"
+Content-Disposition: attachment; filename="a<xss7>.png"
+
+x
+
+--b--

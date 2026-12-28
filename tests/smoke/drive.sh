@@ -40,8 +40,8 @@ expect 'pixel.png'
 expect 'notes.txt'
 req body-multipart "show_body.php?folder=inbox&ix=$IX2&uidl=$U2"
 expect 'sum'
-# No reject for the <script> in this fixture: HTML inside a multipart message
-# is not sanitized yet (parseBody only sanitizes a top-level text/html).
+reject '<script>'
+reject 'onclick'
 req read-html "readmsg.php?folder=inbox&ix=$IX3&uidl=$U3"
 expect 'You have won'
 req body-html "show_body.php?folder=inbox&ix=$IX3&uidl=$U3"

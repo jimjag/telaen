@@ -14,8 +14,8 @@
         </tr>
         {section name=i loop=$smAddressList}
         <tr>
-          <td class="default">&nbsp;<a class="menu" href="{$smAddressList[i].viewlink}">{$smAddressList[i].name}</a></td>
-          <td class="default">&nbsp;<a class="menu" href="{$smAddressList[i].composelink}">{$smAddressList[i].email}</a></td>
+          <td class="default">&nbsp;<a class="menu" href="{$smAddressList[i].viewlink}">{$smAddressList[i].name|escape:"html"}</a></td>
+          <td class="default">&nbsp;<a class="menu" href="{$smAddressList[i].composelink}">{$smAddressList[i].email|escape:"html"}</a></td>
           <td class="default">&nbsp;<a class="menu" href="{$smAddressList[i].editlink}">OK</a></td>
           <!---
 										<td class="default"> &nbsp;<a class="menu" href="{$smAddressList[i].exportlink}">OK</a></td>

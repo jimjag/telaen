@@ -156,7 +156,7 @@
 
 						{section name=i loop=$smPersonalFolders}
 
-                <option value="{$smPersonalFolders[i].name}">{$smPersonalFolders[i].name}</option>
+                <option value="{$smPersonalFolders[i].name|escape:"html"}">{$smPersonalFolders[i].name|escape:"html"}</option>
 
 						{/section}
 

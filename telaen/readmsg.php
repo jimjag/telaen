@@ -18,9 +18,13 @@ $msgs = $TLN->tdb->getMessages($folder);
 if (!isset($ix) && !isset($uidl)) {
     $TLN->redirectAndExit('index.php?err=3', true);
 } elseif (!isset($uidl)) {
-    $uidl = $msgs[$ix]['uidl'];
+    $uidl = $msgs[$ix]['uidl'] ?? '';
 }
 $msg = $TLN->tdb->getMessage($uidl, $folder);
+if (empty($msg)) {
+    $TLN->redirectAndExit('messages.php?err=2&folder='.urlencode($folder)."&refr=true");
+}
+$uidl = $msg['uidl'];
 $ix = $msg['idx'];
 
 $is_attached = false;
@@ -80,7 +84,7 @@ $useremail = $auth['email'];
 // from
 $name = $ARFrom[0]['name'];
 $thismail = $ARFrom[0]['mail'];
-$ARFrom[0]['link'] = 'newmsg.php?nameto='.urlencode($name)."&mailto=$thismail";
+$ARFrom[0]['link'] = 'newmsg.php?nameto='.urlencode($name)."&mailto=".urlencode($thismail);
 $ARFrom[0]['title'] = "$name <$thismail>";
 
 $smarty->assign('smFromList', $ARFrom);
@@ -90,7 +94,7 @@ $ARTo = $TLN->getNames($msg['headers']['to']);
 for ($i = 0;$i<count($ARTo);$i++) {
     $name = $ARTo[$i]['name'];
     $thismail = $ARTo[$i]['mail'];
-    $link = 'newmsg.php?nameto='.urlencode($name)."&mailto=$thismail";
+    $link = 'newmsg.php?nameto='.urlencode($name)."&mailto=".urlencode($thismail);
     $ARTo[$i]['link'] = $link;
     $ARTo[$i]['title'] = "$name <$thismail>";
     $smarty->assign('smTOList', $ARTo);
@@ -103,7 +107,7 @@ if (count($ARCC) > 0) {
     for ($i = 0;$i<count($ARCC);$i++) {
         $name = $ARCC[$i]['name'];
         $thismail = $ARCC[$i]['mail'];
-        $link = 'newmsg.php?nameto='.urlencode($name)."&mailto=$thismail";
+        $link = 'newmsg.php?nameto='.urlencode($name)."&mailto=".urlencode($thismail);
         $ARCC[$i]['link'] = $link;
         $ARCC[$i]['title'] = "$name <$thismail>";
     }
@@ -140,7 +144,7 @@ function openwin(targetUrl) { window.open(targetUrl); }
 <script type='text/javascript'>
 //<![CDATA[
 function sendReceipt(subj, msg) {
-    $.post('ajax.php', {action: 'sendReceipt', recipient: '".$msg['headers']['x-receipt-to']."', receipt_subj: subj, receipt_msg: msg});
+    $.post('ajax.php', {action: 'sendReceipt', recipient: ".json_encode((string) ($msg['headers']['x-receipt-to'] ?? ''), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE).", receipt_subj: subj, receipt_msg: msg});
     return false;
 }
 //]]>

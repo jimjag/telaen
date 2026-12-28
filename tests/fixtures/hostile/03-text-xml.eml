@@ -1,0 +1,9 @@
+From: Eve <eve@example.org>
+To: bob@example.com
+Subject: XmlType
+Date: Thu, 05 Mar 2020 10:00:00 +0000
+Message-ID: <h3@example.org>
+MIME-Version: 1.0
+Content-Type: text/xml; charset=utf-8
+
+<html xmlns="http://www.w3.org/1999/xhtml"><script>XSSBODY()</script></html>

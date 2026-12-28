@@ -1210,6 +1210,13 @@ class Mparser
         return true;
     }
 
+    /** Whether an analyzed part is text that can be the body of a message */
+    private function isShowable($part)
+    {
+        return isset($part['DataFile']) && ($part['Type'] ?? '') == 'text'
+            && in_array($part['SubType'] ?? '', ['plain', 'html'], true);
+    }
+
     public function Analyze($message, &$results)
     {
         $results = [];
@@ -1246,10 +1253,19 @@ class Mparser
                 }
                 switch ($sub_type) {
                     case 'alternative':
-                        $p = $lp;
-                        $results = $parts[--$p];
-                        for (--$p; $p >= 0; --$p) {
-                            $results['Alternative'][] = $parts[$p];
+                        // the last one we can show; a calendar or the like stays available as a file
+                        $best = $lp - 1;
+                        for ($p = $lp - 1; $p >= 0; --$p) {
+                            if ($this->isShowable($parts[$p])) {
+                                $best = $p;
+                                break;
+                            }
+                        }
+                        $results = $parts[$best];
+                        for ($p = $lp - 1; $p >= 0; --$p) {
+                            if ($p != $best) {
+                                $results[$this->isShowable($parts[$p]) ? 'Alternative' : 'Attachments'][] = $parts[$p];
+                            }
                         }
 
                         break;
@@ -1262,45 +1278,6 @@ class Mparser
 
                         break;
 
-                    case 'mixed':
-                        $results = $parts[0];
-                        for ($p = 1; $p < $lp; ++$p) {
-                            $results['Attachments'][] = $parts[$p];
-                        }
-
-                        break;
-
-                    case 'report':
-                        if (IsSet($parameters['report-type'])) {
-                            switch ($parameters['report-type']) {
-                                case 'delivery-status':
-                                    for ($p = 1; $p < $lp; ++$p) {
-                                        if (!strcmp($parts[$p]['Type'], $parameters['report-type'])) {
-                                            $results = $parts[$p];
-                                            break;
-                                        }
-                                    }
-                                    if (!$this->ReadMessageBody($parts[0], $body, 'Data')) {
-                                        return false;
-                                    }
-
-                                    if (strlen($body)) {
-                                        $results['Response'] = $body;
-                                    }
-
-                                    break;
-                                default:
-                                    $this->SetError('the report type is ' . $parameters['report-type'] . ' is not yet supported');
-                                    $results['Response'] = $this->error;
-                                    $this->error = '';
-                                    break;
-                            }
-                            $results['Type'] = $parameters['report-type'];
-                        } else {
-                            return ($this->SetError('this ' . $content_type . ' message is not well formed because it does not define the report type'));
-                        }
-
-                        break;
 
                     case 'signed':
                         if ($lp != 2) {
@@ -1346,6 +1323,23 @@ class Mparser
                                 continue;
                             }
                             $results['FormData'][$name] = $parts[$p];
+                        }
+                        break;
+
+                    // mixed, and what RFC 2046 says to treat like it: report, parallel, digest, ...
+                    default:
+                        $body = 0;
+                        for ($p = 0; $p < $lp; ++$p) {
+                            if ($this->isShowable($parts[$p]) && ($parts[$p]['FileDisposition'] ?? '') != 'attachment') {
+                                $body = $p;
+                                break;
+                            }
+                        }
+                        $results = $parts[$body];
+                        for ($p = 0; $p < $lp; ++$p) {
+                            if ($p != $body) {
+                                $results['Attachments'][] = $parts[$p];
+                            }
                         }
                         break;
                 }
@@ -1494,7 +1488,6 @@ class Mparser
                             }
                             $results['Recipients'] = $recipients;
                         }
-                        $copy_body = 0;
                         break;
                     case 'rfc822':
                         $results['Type'] = 'message';
@@ -1506,9 +1499,11 @@ class Mparser
                 $tolerate_unrecognized = 0;
                 break;
         }
-        /* Use normal */
-        $results['Type'] = $type;
-        $results['SubType'] = $sub_type;
+        /* Use normal. A multipart keeps the type of the part that holds its body. */
+        if ($type != 'multipart' || !isset($results['SubType'])) {
+            $results['Type'] = $type;
+            $results['SubType'] = $sub_type;
+        }
         if (!IsSet($results['Type'])) {
             if (IsSet($this->custom_mime_types[$content_type])) {
                 $results['Type'] = $this->custom_mime_types[$content_type]['Type'];
@@ -1519,7 +1514,7 @@ class Mparser
                 $this->error = '';
             }
         }
-        if (IsSet($parameters['charset'])) {
+        if ($type != 'multipart' && IsSet($parameters['charset'])) {
             $results['Encoding'] = strtolower($parameters['charset']);
         }
 

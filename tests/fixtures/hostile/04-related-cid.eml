@@ -1,0 +1,28 @@
+From: Eve <eve@example.org>
+To: bob@example.com
+Subject: RelatedCid
+Date: Thu, 05 Mar 2020 10:00:00 +0000
+Message-ID: <h4@example.org>
+MIME-Version: 1.0
+Content-Type: multipart/related; boundary="r"
+
+--r
+Content-Type: text/html; charset=utf-8
+
+<p>pic <img src="cid:pic1@x"> and <img src="cid:nofile@x"></p>
+
+--r
+Content-Type: image/png; name="p 1.png"
+Content-ID: <pic1@x>
+Content-Transfer-Encoding: base64
+
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==
+
+--r
+Content-Type: image/png
+Content-ID: <nofile@x>
+Content-Transfer-Encoding: base64
+
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==
+
+--r--

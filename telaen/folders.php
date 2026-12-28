@@ -19,9 +19,6 @@ extract(Telaen::pullFromArray($_GET, ['empty', 'goback', 'nameto', 'mailto', 'de
 extract(Telaen::pullFromArray($_POST, ['newfolder'], 's'));
 // Request variables that were not sent exist as null, so isset() still tells them apart.
 extract(array_fill_keys(['empty', 'goback', 'nameto', 'mailto', 'delfolder', 'newfolder'], null), EXTR_SKIP);
-if (isset($delfolder)) {
-    $delfolder = urldecode($delfolder);
-}
 
 if ($TLN->isValidFname($newfolder)) {
     $TLN->mailCreateBox($newfolder);

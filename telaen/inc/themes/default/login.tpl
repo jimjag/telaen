@@ -25,12 +25,12 @@
           {if $smServerType neq "ONE-FOR-EACH"}
           <tr>
             <td align=right class="right" width="30%"><b>{$smLabel.lng_user_email}</b>: &nbsp;</td>
-            <td class="default"><input id="user" tabindex="1" type="text" size="35" name="f_email" value="{$smEmail}" class="textbox" style="width:140px;"></td>
+            <td class="default"><input id="user" tabindex="1" type="text" size="35" name="f_email" value="{$smEmail|escape:"html"}" class="textbox" style="width:140px;"></td>
           </tr>
           {else}
           <tr>
             <td align=right class="right" width="30%"><b>{$smLabel.lng_user_name}</b>: &nbsp;</td>
-            <td class="default"><input id="user" tabindex="1" type="text" size="35" name="f_user" value="{$smUser}" class="textbox" style="width:80px;">
+            <td class="default"><input id="user" tabindex="1" type="text" size="35" name="f_user" value="{$smUser|escape:"html"}" class="textbox" style="width:80px;">
               {if $smAvailableServers neq 0} <b>{$smServer}</b>{/if}</td>
           </tr>
           {/if}

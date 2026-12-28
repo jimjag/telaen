@@ -591,7 +591,12 @@ class Telaen_core
      */
     static public function convertCharset($string, $to, $from = 'UTF-8')
     {
-        return mb_convert_encoding($string, $to, $from);
+        try {
+            return mb_convert_encoding($string, $to, $from);
+        } catch (\ValueError $e) {
+            // a charset PHP does not know, or one the sender made up
+            return mb_convert_encoding($string, $to, 'Windows-1252');
+        }
     }
 
     /**
@@ -601,14 +606,21 @@ class Telaen_core
      */
     static public function sanitizeHTML($html)
     {
+        // htmLawed drops these tags but would leave their content behind as text
+        // and it takes a tag name with a broken UTF-8 byte in it for a harmless one.
+        $html = mb_scrub((string) $html, 'UTF-8');
+        foreach (['#<!--.*?-->#s', '#<(script|style|title)\b[^>]*>.*?</\1\s*>#is'] as $re) {
+            $html = preg_replace($re, '', $html) ?? $html;
+        }
         $config = [
             'safe' => 1,
+            'any_custom_element' => 0,
             'comment' => 1,
             'cdata' => 1,
             'css_expression' => 1,
             'deny_attribute' => 'on*,style',
             'unique_ids' => 0,
-            'elements' => '*-applet-form-input-textarea-iframe-script-style-embed-object',
+            'elements' => '*-applet-base-embed-form-iframe-input-link-meta-object-script-style-textarea-title',
             'keep_bad' => 0,
             'schemes' => 'classid:clsid; href: aim, feed, file, ftp, gopher, http, https, irc, mailto, news, nntp, sftp, ssh, telnet; style: nil; *:file, http, https', // clsid allowed in class
             'valid_xhtml' => 0,
@@ -617,6 +629,52 @@ class Telaen_core
         ];
 
         return \htmLawed($html, $config);
+    }
+
+    /**
+     * The body of a parsed message as HTML that is safe to print
+     * @param array $msg Email message
+     * @return string
+     */
+    public function renderBody($msg)
+    {
+        $body = $this->blob($this->mailRetrPbody($msg), false);
+        // Before 2.0 was finished, multipart messages were stored under their outer type.
+        $is_html = !strcasecmp($msg['type'], 'multipart')
+            || (!strcasecmp($msg['type'], 'text') && !strcasecmp($msg['subtype'], 'html'));
+        if (!$is_html || !$this->config['allow_html']) {
+            $text = $is_html ? self::html2Text(self::sanitizeHTML($body)) : $body;
+            return "<div class='ptext'>".$this->returnTextBody($text).'</div>';
+        }
+        foreach ($this->tdb->getAttachments($msg) as $a) {
+            if ($a['cid'] == '') {
+                continue;
+            }
+            $url = 'download.php?folder='.urlencode($msg['folder']).'&uidl='.$msg['uidl'].'&name='.urlencode($a['name']);
+            $body = preg_replace_callback(
+                '/\bcid:(?:'.preg_quote($a['cid'], '/').'|'.preg_quote(rawurlencode($a['cid']), '/').')(?=["\'\s>)])/i',
+                fn () => htmlspecialchars($url),
+                $body
+            ) ?? $body;
+        }
+
+        return $this->sanitize ? self::sanitizeHTML($body) : $body;
+    }
+
+    /**
+     * The body of a parsed message as plain text. NOT safe to print as HTML.
+     * @param array $msg Email message
+     * @return string
+     */
+    public function bodyText($msg)
+    {
+        $body = $this->blob($this->mailRetrPbody($msg), false);
+        if (!strcasecmp($msg['type'], 'multipart')
+            || (!strcasecmp($msg['type'], 'text') && !strcasecmp($msg['subtype'], 'html'))) {
+            return self::html2Text(self::sanitizeHTML($body));
+        }
+
+        return $body;
     }
 
     /**
@@ -874,6 +932,7 @@ class Telaen_core
                     $temp .= $thischar;
                 }
             }
+            $armail ??= $temp;
         } else {
             $armail = $strmail;
         }
@@ -1200,15 +1259,28 @@ class Telaen_core
              * et.al. which are the sizable bits (we hope!)
              * TODO: Chunk this somehow
              */
-            $data = file_get_contents($a['DataFile']);
-            unlink($a['DataFile']);
+            // Nothing to show, such as a message that is only an image: offer it as a file.
+            if (isset($a['DataFile']) && ($a['Type'] ?? '') != 'text') {
+                $a['Attachments'][] = array_diff_key($a, ['Attachments' => 1, 'Alternative' => 1, 'Related' => 1]);
+                unset($a['DataFile'], $a['Encoding']);
+                $a['Type'] = 'text';
+                $a['SubType'] = 'plain';
+            }
+            $data = '';
+            if (isset($a['DataFile'])) {
+                $data = file_get_contents($a['DataFile']);
+                unlink($a['DataFile']);
+            }
             foreach ($a['Alternative'] ?? [] as $x) {
-                if (is_file($x['DataFile'])) {
+                if (is_file($x['DataFile'] ?? '')) {
                     unlink($x['DataFile']);
                 }
             }
             if (isset($a['Encoding']) && strcasecmp($a['Encoding'], $this->charset)) {
                 $data = self::convertCharset($data, $this->charset, $a['Encoding']);
+            }
+            if (!mb_check_encoding($data, 'UTF-8')) {
+                $data = self::convertCharset($data, $this->charset, 'Windows-1252');
             }
             /*
              * Now scan thru CIDs ('Related')
@@ -1216,12 +1288,18 @@ class Telaen_core
             $cids = [];
             $i = 0;
             $tag = substr($this->uniqID(), 3, 6);
-            foreach ($a['Related'] ?? [] as $b) {
-                $filename = trim(basename($b['FileName']));
+            foreach ($a['Related'] ?? [] as $n => $b) {
+                if (!isset($b['DataFile'])) {
+                    continue;
+                }
+                $filename = trim(basename($b['FileName'] ?? ''));
+                if ($filename == '') {
+                    $filename = 'inline-'.($n + 1);
+                }
                 $safefilename = self::fsSafeFile($filename);
                 $cids[$i]['name'] = $filename;
                 $cids[$i]['size'] = intval($b['DataLength']);
-                $cids[$i]['cid'] = $b['ContentID'];
+                $cids[$i]['cid'] = $b['ContentID'] ?? '';
                 $cids[$i]['localname'] = $msg['uidl'].'_'.$tag.'_'.$safefilename;
                 $cids[$i]['type'] = $b['Type'];
                 $cids[$i]['subtype'] = $b['SubType'];
@@ -1244,8 +1322,14 @@ class Telaen_core
             /*
              * TODO: Should we worry about $msg['attach'] ?
              */
-            foreach ($a['Attachments'] ?? [] as $b) {
-                $filename = trim(basename($b['FileName']));
+            foreach ($a['Attachments'] ?? [] as $n => $b) {
+                if (!isset($b['DataFile'])) {
+                    continue;
+                }
+                $filename = trim(basename($b['FileName'] ?? ''));
+                if ($filename == '') {
+                    $filename = 'attachment-'.($n + 1);
+                }
                 $safefilename = self::fsSafeFile($filename);
                 $attachments[$i]['name'] = $filename;
                 $attachments[$i]['size'] = intval($b['DataLength']);
@@ -1263,20 +1347,11 @@ class Telaen_core
                 $this->tdb->addAttachment($attachments[$i]);
                 $i++;
             }
-            if ($a['Type'] == 'text' && $a['SubType'] == 'html') {
-                if ($this->sanitize) {
-                    $data = $this->sanitizeHTML($data);
-                }
-                foreach ($cids as $cid) {
-                    $rep = '${1}=${2}download.php?folder='.urlencode($cid['folder']).'&uidl='.$cid['uidl'].'&name='.urlencode($cid['name'].'${3}');
-                    $pat = '(...)\s*=\s*(.)cid:'.$cid['cid'].'(.)';
-                    $data = preg_replace('|'.preg_quote($pat, '|').'|i', $rep, $data);
-                }
-            }
+            // Saved as received: renderBody() makes it safe each time it is shown.
             $this->saveFile($path, $data);
             $msg['bparsed'] = true;
-            $msg['type'] = $a['Type'];
-            $msg['subtype'] = $a['SubType'];
+            $msg['type'] = $a['Type'] ?? 'text';
+            $msg['subtype'] = $a['SubType'] ?? 'plain';
             $this->tdb->doMessage($msg, ['bparsed', 'type', 'subtype']);
         }
         return true;

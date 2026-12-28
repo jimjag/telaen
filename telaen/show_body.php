@@ -20,23 +20,10 @@ $msg = $TLN->tdb->getMessage($uidl, $folder);
 if (empty($msg)) {
     exit;
 }
-$body = $TLN->mailRetrPbody($msg);
-if (!$TLN->config['allow_html']) {
-    $body = $TLN->html2Text($body);
+// Second line of defence, should something get past the sanitizer
+if ($TLN->sanitize) {
+    header("Content-Security-Policy: script-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'");
 }
-
-//$body = preg_replace('|target=["\']?[a-zA-Z_]+["\']?|i', "target='blank'", $body);
-//$body = preg_replace('|href="http([s]?)://|i', "target='_blank' href='$redir_path?http$1://", $body);
-//$body = preg_replace('|href=["\']mailto:|i', "target='_top' href='newmsg.php?to=", $body);
-
-
-//$meta_charset = "<meta http-equiv=\"Content-Type\" content=\"text/html; charset=".$lang['default_char_set']."\">";
+header('X-Content-Type-Options: nosniff');
 echo($pmetas);
-//echo($meta_charset);
-if ($msg['type'] == 'text' && $msg['subtype'] == 'plain') {
-    $TLN->myEcho("<div class='ptext'>");
-    $TLN->myEcho($TLN->returnTextBody($body));
-    $TLN->myEcho("</div>");
-} else {
-    $TLN->myEcho($body);
-}
+$TLN->myEcho($TLN->renderBody($msg));

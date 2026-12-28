@@ -14,12 +14,12 @@ foreach ($mfolders as $entry) {
         $boxname = extended_name($entry);
         $system[$scounter]['systemname'] = $entry;
         $system[$scounter]['name'] = $boxname;
-        $system[$scounter]['link'] = "process.php?folder=$entry";
+        $system[$scounter]['link'] = 'process.php?folder='.urlencode($entry);
         $scounter++;
     } else {
         $personal[$pcounter]['systemname'] = $entry;
         $personal[$pcounter]['name'] = $boxname;
-        $personal[$pcounter]['link'] = "process.php?folder=$entry";
+        $personal[$pcounter]['link'] = 'process.php?folder='.urlencode($entry);
         $pcounter++;
     }
 }

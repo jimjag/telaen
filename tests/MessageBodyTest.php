@@ -1,0 +1,227 @@
+<?php
+namespace Telaen\Tests;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Telaen\Telaen;
+use Telaen\Telaen_core;
+
+class MessageBodyTest extends TestCase
+{
+    use TempDir;
+
+    private string $dir;
+    private Telaen $tln;
+
+    protected function setUp(): void
+    {
+        $this->dir = self::makeTempDir('body').'/';
+        $this->tln = new Telaen();
+        $this->tln->userfolder = $this->dir;
+        $this->tln->config['allow_html'] = true;
+        $this->tln->config['log_debug'] = false;
+        $this->tln->sanitize = true;
+        $this->tln->initTdb();
+        mkdir($this->dir.'inbox');
+        mkdir($this->dir.'_tmp');
+    }
+
+    protected function tearDown(): void
+    {
+        self::removeTree(rtrim($this->dir, '/'));
+    }
+
+    /** Store a message the way a mail fetch leaves it, then parse it */
+    private function parsed(string $file): array
+    {
+        $uidl = md5($file);
+        copy($file, $this->dir.'inbox/'.$uidl.'.eml');
+        $msg = ['uidl' => $uidl, 'folder' => 'inbox', 'localname' => $uidl.'.eml', 'flat' => true,
+                'bparsed' => false, 'type' => 'text', 'subtype' => 'plain', 'size' => 1, 'headers' => []];
+        $this->tln->tdb->newMessage($msg);
+        $msg = $this->tln->tdb->getMessage($uidl, 'inbox');
+        $this->assertTrue($this->tln->parseBody($msg));
+
+        return $msg;
+    }
+
+    private static function hostile(string $name): string
+    {
+        return __DIR__.'/fixtures/hostile/'.$name;
+    }
+
+    public function testMultipartHtmlIsSanitized(): void
+    {
+        $msg = $this->parsed(self::hostile('01-multipart-html.eml'));
+        $this->assertSame(['text', 'html'], [$msg['type'], $msg['subtype']]);
+        $html = $this->tln->renderBody($msg);
+        $this->assertStringContainsString('<b>there</b>', $html);
+        foreach (['<script', 'onclick', 'css-text', 'Ttl'] as $bad) {
+            $this->assertStringNotContainsString($bad, $html);
+        }
+        $this->assertStringNotContainsString('href="javascript:', $html);
+    }
+
+    public function testPlainPartOfMultipartIsEscaped(): void
+    {
+        $msg = $this->parsed(self::hostile('02-mixed-plain.eml'));
+        $this->assertSame(['text', 'plain'], [$msg['type'], $msg['subtype']]);
+        $html = $this->tln->renderBody($msg);
+        $this->assertStringContainsString('&lt;script&gt;XSSBODY()', $html);
+        $this->assertStringNotContainsString('<script', $html);
+        $this->assertStringContainsString('<script>XSSBODY()</script>', $this->tln->bodyText($msg));
+    }
+
+    public function testUnknownTypeIsShownAsText(): void
+    {
+        $html = $this->tln->renderBody($this->parsed(self::hostile('03-text-xml.eml')));
+        $this->assertStringContainsString('&lt;script&gt;', $html);
+        $this->assertStringNotContainsString('<script', $html);
+    }
+
+    public function testBodyCachedByAnOlderVersionIsSanitizedWhenShown(): void
+    {
+        $msg = $this->parsed(self::hostile('01-multipart-html.eml'));
+        file_put_contents($this->dir.'inbox/'.$msg['localname'].'.msg', '<b>old</b><script>XSSBODY()</script>');
+        $msg['type'] = 'multipart';
+        $msg['subtype'] = 'alternative';
+        $html = $this->tln->renderBody($msg);
+        $this->assertStringContainsString('<b>old</b>', $html);
+        $this->assertStringNotContainsString('<script', $html);
+    }
+
+    public function testInlineImagesPointAtTheAttachment(): void
+    {
+        $msg = $this->parsed(self::hostile('04-related-cid.eml'));
+        $html = $this->tln->renderBody($msg);
+        $this->assertStringNotContainsString('cid:', $html);
+        $this->assertSame(2, preg_match_all('/src="(download\.php\?[^"]+)"/', $html, $m));
+        $names = array_column($this->tln->tdb->getAttachments($msg), 'name');
+        $this->assertCount(2, array_unique($names));
+        foreach ($m[1] as $i => $url) {
+            parse_str(parse_url(html_entity_decode($url), PHP_URL_QUERY), $q);
+            $this->assertSame([$msg['uidl'], 'inbox'], [$q['uidl'], $q['folder']]);
+            $this->assertContains($q['name'], $names);
+        }
+    }
+
+    public function testAllowHtmlOffShowsText(): void
+    {
+        $this->tln->config['allow_html'] = false;
+        $html = $this->tln->renderBody($this->parsed(self::hostile('01-multipart-html.eml')));
+        $this->assertStringContainsString('Hello', $html);
+        $this->assertStringNotContainsString('<b>', $html);
+    }
+
+    public function testAdminCanStillTurnSanitizingOff(): void
+    {
+        $this->tln->sanitize = false;
+        $html = $this->tln->renderBody($this->parsed(self::hostile('01-multipart-html.eml')));
+        $this->assertStringContainsString('<script>', $html);
+    }
+
+    public static function hostileHtml(): array
+    {
+        return array_map(fn ($h) => [$h], [
+            '<p onclick=x()>a</p>', '<img src=x onerror=x()>', '<svg onload=x()></svg>',
+            '<svg><script>x()</script></svg>', '<base href="http://evil/">',
+            '<meta http-equiv=refresh content="0;url=http://evil">', '<link rel=stylesheet href=http://evil/x.css>',
+            '<style>p{}</style>', '<STYLE type=x>p{}</STYLE >', '<title><script>x()</script></title>',
+            '<scr<script></script>ipt>x()</script>', '<style><img src=x onerror=x()>', '<iframe src=x></iframe>',
+            '<form action=http://evil><input name=p></form>', '<div style="position:fixed">d</div>',
+        ]);
+    }
+
+    #[DataProvider('hostileHtml')]
+    public function testSanitizerDropsActiveContent(string $in): void
+    {
+        $out = Telaen_core::sanitizeHTML($in);
+        $this->assertDoesNotMatchRegularExpression(
+            '/<\s*(script|style|link|meta|base|iframe|form|input|svg|title)\b|<[^>]+\s(on\w+|style)\s*=/i',
+            $out
+        );
+    }
+
+    public function testSanitizerKeepsOrdinaryMarkup(): void
+    {
+        $this->assertSame(
+            '<table><tr><td><a href="https://example.org/?a=1&amp;b=2">x</a></td></tr></table>',
+            trim(Telaen_core::sanitizeHTML('<html><head><style>td{color:red}</style></head><body><table><tr><td><a href="https://example.org/?a=1&b=2">x</a></td></tr></table></body></html>'))
+        );
+        $this->assertSame('', Telaen_core::sanitizeHTML(''));
+    }
+
+    /** A message given as text, parsed */
+    private function parsedText(string $raw): array
+    {
+        $file = $this->dir.'_tmp/raw'.bin2hex(random_bytes(4));
+        file_put_contents($file, "From: a@b.c\nSubject: s\nMIME-Version: 1.0\n".$raw);
+
+        return $this->parsed($file);
+    }
+
+    public static function brokenBytes(): array
+    {
+        return [["<svg/onload=x()//-\xff>"], ["<img/src=\"x\"onerror=\"x()\"/x-\xff>"], ["<script/x-\xff>x()</script/x-\xff>"],
+            ["<meta/http-equiv=\"refresh\"content=\"0;url=//evil\"/x-\xff>"], ['<x-y onclick=x()>a</x-y>']];
+    }
+
+    #[DataProvider('brokenBytes')]
+    public function testSanitizerIsNotFooledByBrokenUtf8(string $in): void
+    {
+        $this->assertDoesNotMatchRegularExpression('/<\s*(svg|img[^>]*onerror|script|meta|x-y)/i', Telaen_core::sanitizeHTML($in));
+    }
+
+    public function testSanitizerCommentsAndSize(): void
+    {
+        $out = Telaen_core::sanitizeHTML('<p>one</p><!-- <style> --><p>two</p><style>a{}</style><p>three</p>');
+        $this->assertSame('<p>one</p><p>two</p><p>three</p>', $out);
+        $big = Telaen_core::sanitizeHTML('<style>'.str_repeat('a', 1200000).'</style><p>end</p>');
+        $this->assertStringContainsString('<p>end</p>', $big);
+    }
+
+    public static function awkwardMessages(): array
+    {
+        $part = fn ($type, $text) => "--b\nContent-Type: $type\n\n$text\n\n";
+        $multi = fn ($sub, ...$parts) => "Content-Type: multipart/$sub; boundary=b\n\n".implode('', $parts)."--b--\n";
+        return [
+            'bounce' => [$multi('report; report-type=delivery-status', $part('text/plain', 'Not delivered'),
+                $part('message/delivery-status', 'Status: 5.1.1'), $part('message/rfc822', "Subject: orig\n\noriginal")), 'Not delivered', 2],
+            'read receipt' => [$multi('report; report-type=disposition-notification', $part('text/plain', 'Was read'),
+                $part('message/disposition-notification', 'Disposition: displayed')), 'Was read', 1],
+            'encrypted' => [$multi('encrypted', $part('application/pgp-encrypted', 'Version: 1'),
+                $part('application/octet-stream', 'secret stuff')), '', 2],
+            'parallel' => [$multi('parallel', $part('text/plain', 'side by side'), $part('text/plain', 'other')), 'side by side', 1],
+            'invitation' => [$multi('alternative', $part('text/plain', 'plain'), $part('text/html', '<p>You are invited</p>'),
+                $part('text/calendar', 'BEGIN:VCALENDAR')), 'You are invited', 1],
+            'image only' => ["Content-Type: image/png; name=x.png\nContent-Transfer-Encoding: base64\n\niVBORw0KGgo=\n", '', 1],
+            'image first' => [$multi('mixed', $part('image/png; name=x.png', 'binary'), $part('text/plain', 'after it')), 'after it', 1],
+            'unknown charset' => ["Content-Type: text/plain; charset=x-made-up\n\nhello\n", 'hello', 0],
+            'undeclared latin-1' => ["Content-Type: text/html\n\n<p>caf\xe9</p>\n", "caf\u{e9}", 0],
+            'charset on the outside' => ["Content-Type: multipart/mixed; charset=iso-8859-1; boundary=b\n\n"
+                .$part('text/plain; charset=utf-8', "caf\u{e9}")."--b--\n", "caf\u{e9}", 0],
+            'no content at all' => ["\n", '', 0],
+        ];
+    }
+
+    #[DataProvider('awkwardMessages')]
+    public function testAwkwardMessagesAreShown(string $raw, string $text, int $attachments): void
+    {
+        $msg = $this->parsedText($raw);
+        $this->assertStringContainsString($text, $this->tln->bodyText($msg));
+        $this->assertStringContainsString($text, html_entity_decode($this->tln->renderBody($msg)));
+        $this->assertStringNotContainsString('PNG', $this->tln->bodyText($msg));
+        $files = $this->tln->tdb->getAttachments($msg);
+        $this->assertCount($attachments, $files);
+        foreach ($files as $a) {
+            $this->assertNotSame('', $a['name']);
+            $this->assertFileExists($this->tln->getPath($a, '_attachments')[0]);
+        }
+    }
+
+    public function testFirstNameWithASeparatorInsideTheAddress(): void
+    {
+        $this->assertSame("x');y", $this->tln->getFirstOfNames("<x');y>")[0]['mail']);
+        $this->assertSame('a@b.c', $this->tln->getFirstOfNames('a@b.c, d@e.f')[0]['mail']);
+    }
+}

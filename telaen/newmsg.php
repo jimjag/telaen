@@ -17,12 +17,6 @@ require './inc/init.php';
 $smarty->assign('pageMetas', $pmetas);
 
 extract(Telaen::pullFromArray($_GET, ['nameto', 'mailto'], 'str'));
-if (isset($nameto)) {
-    $nameto = urldecode($nameto);
-}
-if (isset($mailto)) {
-    $mailto = urldecode($mailto);
-}
 extract(Telaen::pullFromArray($_POST, ['to', 'cc', 'bcc', 'subject', 'requireReceipt',
         'priority', 'body', 'is_html', 'textmode', 'sig', 'todo', 'rtype', 'uidl', ], 'str'));
 // Request variables that were not sent exist as null, so isset() still tells them apart.
@@ -59,10 +53,10 @@ $smarty->assign('requireReceipt', $rr);
 // hidden inputs ---- Note: these should be moved into template...
 $forms = "<input type='hidden' name='todo' value='create' />
 <input type='hidden' name='is_html' value='$js_advanced' />
-<input type='hidden' name='folder' value='$folder' />
-<input type='hidden' name='uidl' value='$uidl' />
+<input type='hidden' name='folder' value='".htmlspecialchars($folder)."' />
+<input type='hidden' name='uidl' value='".htmlspecialchars($uidl ?? '')."' />
 <input type='hidden' name='sig' value='".htmlspecialchars($signature)."' />
-<input type='hidden' name='textmode' value='$textmode' />
+<input type='hidden' name='textmode' value='".htmlspecialchars($textmode ?? '')."' />
 ";
 $smarty->assign('smForms', $forms);
 
@@ -103,7 +97,7 @@ if (isset($rtype)) {
     if (!file_exists($filename)) {
         $TLN->redirectAndExit('messages.php?err=2&folder='.urlencode($folder)."&pag={$pag}&refr=true");
     }
-    $tmpbody = stream_get_contents($TLN->mailRetrPbody($msg));
+    $tmpbody = $show_advanced ? $TLN->renderBody($msg) : $TLN->bodyText($msg);
     $subject = $msg['subject'];
     $ARReplyTo = $TLN->getNames($msg['headers']['reply-to'] ?? '');
     $ARFrom = $TLN->getNames($msg['headers']['from']);
@@ -198,7 +192,6 @@ if (isset($rtype)) {
         $linebreak = '<br>';
     } else {
         $linebreak = '';
-        $tmpbody = strip_tags($tmpbody);
         $quote_string = '> ';
         $tmpbody = $quote_string.preg_replace('|\n|', "\n$quote_string", $tmpbody);
     }
