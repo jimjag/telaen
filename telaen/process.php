@@ -8,7 +8,7 @@ Telaen is a GPL'ed software developed by
 *************************************************************************/
 define('I_AM_TELAEN', basename($_SERVER['SCRIPT_NAME']));
 
-use Telaen\Telaen\Telaen;
+use Telaen\Telaen;
 
 // @ini_set('output_buffering',      1024);
 // @ob_start();
@@ -20,6 +20,8 @@ extract(Telaen::pullFromArray($_GET, ['refr', 'mlist'], true));
 extract(Telaen::pullFromArray($_POST, ['decision', 'aval_folders'], 'str'));
 extract(Telaen::pullFromArray($_POST, ['start_pos', 'end_pos'], 1));
 extract(Telaen::pullFromArray($_POST, ['back'], true));
+// Request variables that were not sent exist as null, so isset() still tells them apart.
+extract(array_fill_keys(['decision', 'refr', 'mlist', 'aval_folders', 'start_pos', 'end_pos', 'back'], null), EXTR_SKIP);
 
 $headers = $tdb->getMessages($folder);
 $messagecount = count($headers);
@@ -69,7 +71,7 @@ if (!$messagecount
             $back_to = $start_pos;
         }
     }
-    if ($mlist) {
+    if (!empty($mlist)) {
         $TLN->mailListMsgs($folder, $start_pos, $reg_pp);
         require './apply_filters.php';
     }
@@ -100,7 +102,7 @@ if ($TLN->prefs['version'] != $TLN->appversion) {
     }
 }
 if ((!$same_version) ||
-    ($TLN->config['check_first_login'] && !$TLN->prefs['first-login'])) {
+    ($TLN->config['check_first_login'] && empty($TLN->prefs['first-login']))) {
     $TLN->prefs['first-login'] = 1;
     $TLN->savePrefs($TLN->prefs);
     $TLN->redirectAndExit('preferences.php?folder='.urlencode($folder));

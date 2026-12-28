@@ -1,0 +1,63 @@
+#!/bin/sh
+# Build a throwaway web root that mirrors telaen/ through symlinks but has
+# its own config, then start the mail simulator and PHP's built-in server.
+#
+#   site.sh start <workdir> <pop3|imap>     site.sh stop <workdir>
+set -eu
+HERE=$(cd "$(dirname "$0")" && pwd)
+ROOT=$(cd "$HERE/../.." && pwd)
+CMD=$1; WORK=$2
+PHP=${PHP:-php}
+HTTP=${TLN_HTTP_PORT:-8143}; POP3=${TLN_POP3_PORT:-8110}; IMAP=${TLN_IMAP_PORT:-8144}; SMTP=${TLN_SMTP_PORT:-8125}
+
+stop() {
+    for p in "$WORK"/*.pid; do
+        [ -f "$p" ] && kill "$(cat "$p")" 2>/dev/null || true
+    done
+}
+
+if [ "$CMD" = stop ]; then stop; exit 0; fi
+PROTO=${3:-pop3}
+[ "$PROTO" = imap ] && MPORT=$IMAP || MPORT=$POP3
+
+stop
+mkdir -p "$WORK"
+for d in site data spool; do
+    [ -e "$WORK/$d" ] && trash "$WORK/$d"
+done
+mkdir -p "$WORK/site/inc/config" "$WORK/data" "$WORK/spool"
+for f in "$ROOT"/telaen/*; do
+    [ "$(basename "$f")" = inc ] || ln -s "$f" "$WORK/site/"
+done
+for f in "$ROOT"/telaen/inc/*; do
+    [ "$(basename "$f")" = config ] || ln -s "$f" "$WORK/site/inc/"
+done
+ln -s "$ROOT/telaen/inc/config/configv2-default.php" "$WORK/site/inc/config/"
+cat > "$WORK/site/inc/config/configv2.php" <<CONF
+<?php
+defined('I_AM_TELAEN') or die('Direct access not permitted');
+\$config['display_all_errors'] = true;
+\$config['temporary_directory'] = '$WORK/data/';
+\$config['default_mail_server'] = '127.0.0.1';
+\$config['default_protocol'] = '$PROTO';
+\$config['default_port'] = '$MPORT';
+\$config['one_for_all_login_type'] = '%user%';
+\$config['mailer_type'] = 'smtp';
+\$config['smtp_server'] = '127.0.0.1:$SMTP';
+\$config['redirects_are_relative'] = true;
+CONF
+
+"$PHP" "$HERE/mailsim.php" "$POP3" "$IMAP" "$SMTP" "$ROOT/tests/fixtures/mail" "$WORK/spool" 2>"$WORK/mailsim.log" &
+echo $! > "$WORK/mailsim.pid"
+: > "$WORK/php-error.log"
+# Buffer output so a displayed warning cannot break a later header().
+"$PHP" -d display_errors=1 -d error_reporting=-1 -d output_buffering=4194304 \
+    -d log_errors=1 -d error_log="$WORK/php-error.log" -d session.save_path="$WORK/data" \
+    -S "127.0.0.1:$HTTP" -t "$WORK/site" >"$WORK/http.log" 2>&1 &
+echo $! > "$WORK/http.pid"
+i=0
+until curl -s -o /dev/null "http://127.0.0.1:$HTTP/index.php"; do
+    i=$((i + 1)); [ $i -gt 50 ] && { echo "web server did not start" >&2; exit 1; }
+    sleep 0.1
+done
+echo "http://127.0.0.1:$HTTP"

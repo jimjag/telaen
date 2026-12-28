@@ -8,7 +8,7 @@ Telaen is a GPL'ed software developed by
 *************************************************************************/
 define('I_AM_TELAEN', basename($_SERVER['SCRIPT_NAME']));
 
-use Telaen\Telaen\Telaen;
+use Telaen\Telaen;
 
 //defines
 require './inc/init.php';
@@ -70,7 +70,7 @@ $body = "<iframe src='show_body.php?folder=".urlencode($folder)."&uidl=$uidl' wi
 $smarty->assign('smMessageBody', $body);
 
 // look if the msg needs a receipt
-if ($email['receipt-to']) {
+if (!empty($email['receipt-to'])) {
     $smarty->assign('receiptRequired', true);
 }
 
@@ -97,7 +97,7 @@ for ($i = 0;$i<count($ARTo);$i++) {
 }
 
 // CC
-$ARCC = $TLN->getNames($msg['headers']['cc']);
+$ARCC = $TLN->getNames($msg['headers']['cc'] ?? '');
 if (count($ARCC) > 0) {
     $smarty->assign('smHaveCC', 1);
     for ($i = 0;$i<count($ARCC);$i++) {
@@ -178,7 +178,7 @@ if ($haveattachs) {
         $link2 = "$link1&down=1";
 
         if ($anexos[$i]['disposition'] != 'inline') {
-            if ($attachAr[$i]['content-type'] == 'message/rfc822') {
+            if (($attachAr[$i]['content-type'] ?? null) == 'message/rfc822') {
                 $attachAr[$i]['normlink'] = "<a href='javascript:openmessage('".urlencode($anexos[$i]['name'])."')'>";
             } else {
                 $attachAr[$i]['normlink'] = "<a href='$link1' target='_new'>";

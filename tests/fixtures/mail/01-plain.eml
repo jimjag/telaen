@@ -1,0 +1,21 @@
+Return-Path: <alice@example.org>
+Received: from mx.example.org (mx.example.org [192.0.2.1])
+	by mail.example.com with ESMTP id abc123
+	for <bob@example.com>; Mon, 02 Mar 2020 10:15:00 +0000
+From: Alice Example <alice@example.org>
+To: Bob <bob@example.com>
+Cc: carol@example.net
+Subject: Lunch on Friday?
+Date: Mon, 02 Mar 2020 10:15:00 +0000
+Message-ID: <plain-1@example.org>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=us-ascii
+Content-Transfer-Encoding: 7bit
+
+Hi Bob,
+
+Are you free for lunch on Friday?
+See http://example.org/menu for the menu.
+
+-- 
+Alice

@@ -14,17 +14,6 @@ defined('I_AM_TELAEN') or die('Direct access not permitted');
 # Load in the version information
 */
 /*
-# Location of the Smarty template installation.
-# We bundle Smarty, but you can point it to your
-# locally installed version if you like. Not matter
-# what, make sure Smarty is not located under your
-# public web-space. DO NOT USE THE BUNDLED VERSION
-# AS IS WITHOUT MOVING IT TO A SAFE LOCATION
-*/
-
-$config['SMARTY_DIR'] = '/some/place/safe/smarty/';
-
-/*
 # Read in $systemNews (not required)
 */
 

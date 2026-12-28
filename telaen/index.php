@@ -9,21 +9,28 @@ Telaen is a GPL'ed software developed by
 define('I_AM_TELAEN', basename($_SERVER['SCRIPT_NAME']));
 
 require_once './inc/preinit.php';
+
+use Telaen\Telaen;
+use Smarty\Smarty;
+
 $TLN = new Telaen();
 $TLN->loadConfig();
 require_once './inc/errorhandler.php';
 
 extract(Telaen::pullFromArray($_GET, ['f_email', 'f_user', 'lng', 'tem', 'six'], 's'));
+// Request variables that were not sent exist as null, so isset() still tells them apart.
+extract(array_fill_keys(['f_email', 'f_user', 'lng', 'tem', 'six'], null), EXTR_SKIP);
 require_once './inc/user_tl.php';
 
-require_once $TLN->config['SMARTY_DIR'].'Smarty.class.php';
 $smarty = new Smarty();
 $smarty_compile_dir  = $TLN->config['temporary_directory'].'/smarty_ct/';
 $smarty->setCompileDir($smarty_compile_dir);
 $smarty->setConfigDir('./inc/langs');
 $smarty->setTemplateDir('./inc/themes');
 
-$smarty->use_sub_dirs = true;
+$smarty->setUseSubDirs(true);
+// Smarty 3 let templates read unassigned variables quietly; keep that.
+$smarty->muteUndefinedOrNullWarnings();
 if (!is_dir($smarty_compile_dir)) {
     mkdir($smarty_compile_dir, (isset($TLN->config['dirperm']) ? $TLN->config['dirperm'] : "0755"));
 }
@@ -110,9 +117,9 @@ switch ($mail_server_type) {
         die("Bad mail_server_type: {$mail_server_type}");
 }
 
-$smarty->assign('smEmail', $f_email);
-$smarty->assign('smUser', $f_user);
-$smarty->assign('smPass', $f_pass);
+$smarty->assign('smEmail', $f_email ?? '');
+$smarty->assign('smUser', $f_user ?? '');
+$smarty->assign('smPass', $f_pass ?? '');
 $smarty->assign('smJS', $jssource);
 
 if (count($TLN->config['languages']) == 0) {

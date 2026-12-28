@@ -1,12 +1,20 @@
 Sources for vendor libs
 =======================
+Bundled here:
+
+* [jquery](https://jquery.com)
+* [CKEditor](http://ckeditor.com)
+* [TinyMCE](https://www.tiny.cloud)
+
+Installed by Composer (see composer.json):
+
 * [PHPMailer](https://github.com/jimjag/PHPMailer)
-* [iCalcreator](https://github.com/jimjag/iCalcreator)
-* [vCard](https://github.com/jimjag/vCard-parser)
 * [html2text](https://github.com/jimjag/html2text.git)
 * [HTMLawed](https://github.com/jimjag/HTMLawed)
-* [jquery](https://jquery.com)
 * [smarty](https://github.com/jimjag/smarty)
-* [CKEditor](http://ckeditor.com)
+
+Now part of Telaen (src/VCard.php):
+
+* [vCard](https://github.com/jimjag/vCard-parser)
 
 --

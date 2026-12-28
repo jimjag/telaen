@@ -10,8 +10,8 @@ folders, both POP3 and IMAP, is SPAM aware and incorporates WYSIWYG editors
 for Email composition. It supports multiple languages as well as
 multiple themes (or "skins").
 
-Telaen 1.3.x is compatible with PHP4 and PHP5. Starting with Telaen
-2.x, we require PHP 5.4 and later.
+Telaen 1.3.x is compatible with PHP4 and PHP5. Telaen 2.x requires
+PHP 8.2 or later.
 
 We recommend that you read the other documents in the docs/ subdirectory,
 especially the CHANGELOG.txt and INSTALL.txt files.
@@ -82,17 +82,21 @@ You'll find some basic user-level docs in the docs folder
 ## Dependencies
 
 Telaen is designed to work with as a vanilla, bare-bones build of PHP as
-possible. The below external dependencies are bundled for convenience:
+possible. It needs the mbstring, openssl and sqlite3 extensions.
+
+Composer installs these libraries into `vendor/`:
 
 - Smarty
-- TinyMCE
 - PHPMailer
-- iCalCreator (https://github.com/jimjag/iCalcreator.git fork)
-- vCard-parser (https://github.com/jimjag/vCard-parser fork)
-- Html2Text.php
+- html2text
+- htmLawed
 
-Telaen is designed to work with both the bundled as well as the system-provided
-versions of these tools.
+Release tarballs ship with `vendor/` already filled in. From a git
+checkout, run `composer install --no-dev`.
+
+TinyMCE, CKEditor and jQuery are bundled under `telaen/inc/vendor/`.
+The vCard parser (from https://github.com/jimjag/vCard-parser) is now
+part of Telaen itself.
 
 No external database is required.
 

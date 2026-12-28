@@ -8,7 +8,7 @@ Telaen is a GPL'ed software developed by
 *************************************************************************/
 define('I_AM_TELAEN', basename($_SERVER['SCRIPT_NAME']));
 
-use Telaen\Telaen\Telaen;
+use Telaen\Telaen;
 
 require './inc/init.php';
 /* @var $TLN Telaen */
@@ -16,7 +16,9 @@ require './inc/init.php';
 $smarty->assign('pageMetas', $pmetas);
 
 extract(Telaen::pullFromArray($_POST, ['rem'], 'str'));
-$userfile = $_FILES['userfile'];
+// Request variables that were not sent exist as null, so isset() still tells them apart.
+extract(array_fill_keys(['rem'], null), EXTR_SKIP);
+$userfile = $_FILES['userfile'] ?? null;
 
 if (isset($rem) && $rem != "") {
     $rem = urldecode($rem);

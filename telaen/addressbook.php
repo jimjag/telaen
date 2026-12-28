@@ -9,11 +9,11 @@ Telaen is a GPL'ed software developed by
 
 define('I_AM_TELAEN', basename($_SERVER['SCRIPT_NAME']));
 
-use Telaen\Telaen\Telaen;
+use Telaen\Telaen;
+use Telaen\VCard;
 
 // load session management
 require './inc/init.php';
-require './inc/vendor/vCard.php';
 /* @var $TLN Telaen */
 
 // meta assigned to smarty
@@ -36,7 +36,7 @@ if (file_exists($ofilename)) {
             $newbook = [];
             // Old format of addressbook. xfer to vCard format
             foreach ($obook as $a) {
-                $v = new vCard();
+                $v = new VCard();
                 $v->fn($a['name']);
                 $v->email($a['email'], 'internet', 'pref');
                 $v->tel($a['phone'], 'pref', 'voice');
@@ -78,14 +78,17 @@ $smarty->assign('smGoBack', 'addressbook.php');
 extract(Telaen::pullFromArray($_GET, ['opt', 'id'], 'str'));
 extract(Telaen::pullFromArray($_POST, ['name', 'email', 'street', 'city', 'state', 'country', 'work', 'phone',
     'cell', 'note', 'fax', 'opt', 'id'], 'str'));
+// Request variables that were not sent exist as null, so isset() still tells them apart.
+extract(array_fill_keys(['opt', 'id', 'name', 'email', 'street', 'city', 'state', 'country', 'work', 'phone', 'cell', 'note',
+    'fax', 'pobox', 'extended', 'pcode'], null), EXTR_SKIP);
 
-$id = urldecode($id);
+$id = urldecode($id ?? '');
 switch ($opt) {
     // save an edited contact
 
     case 'save':
         try {
-            $v = new vCard(false, $mab[$id]);
+            $v = new VCard(false, $mab[$id] ?? false);
         }
         catch (Exception $e) {
             $smarty->assign('smOpt', -1);
@@ -118,7 +121,7 @@ switch ($opt) {
 
     // add a new contact
     case 'add':
-        $v = new vCard();
+        $v = new VCard();
         $v->fn($name);
         $v->email($email, 'internet', 'pref');
         $v->adr('adr', 'pref', 'home');
@@ -157,7 +160,7 @@ switch ($opt) {
     case 'edit':
         $templatename = 'address-form.tpl';
         try {
-            $v = new vCard(false, $mab[$id]);
+            $v = new VCard(false, $mab[$id] ?? false);
         }
         catch (Exception $e) {
             $smarty->assign('smOpt', -1);
@@ -172,19 +175,19 @@ switch ($opt) {
                 $phone = $p['value'];
             }
         }
-        $smarty->assign('smAddrName', $v->fn[0]);
-        $smarty->assign('smAddrEmail', $v->email[0]['value']);
-        $smarty->assign('smAddrPObox', $v->adr[0]['pobox']);
-        $smarty->assign('smAddrExtended', $v->adr[0]['extendedaddress']);
-        $smarty->assign('smAddrStreet', $v->adr[0]['streetaddress']);
-        $smarty->assign('smAddrCity', $v->adr[0]['locality']);
-        $smarty->assign('smAddrState', $v->adr[0]['region']);
-        $smarty->assign('smAddrPCode', $v->adr[0]['postalcode']);
-        $smarty->assign('smAddrCountry', $v->adr[0]['country']);
-        $smarty->assign('smAddrWork', $v->x_work[0]);
+        $smarty->assign('smAddrName', $v->fn[0] ?? '');
+        $smarty->assign('smAddrEmail', $v->email[0]['value'] ?? '');
+        $smarty->assign('smAddrPObox', $v->adr[0]['pobox'] ?? '');
+        $smarty->assign('smAddrExtended', $v->adr[0]['extendedaddress'] ?? '');
+        $smarty->assign('smAddrStreet', $v->adr[0]['streetaddress'] ?? '');
+        $smarty->assign('smAddrCity', $v->adr[0]['locality'] ?? '');
+        $smarty->assign('smAddrState', $v->adr[0]['region'] ?? '');
+        $smarty->assign('smAddrPCode', $v->adr[0]['postalcode'] ?? '');
+        $smarty->assign('smAddrCountry', $v->adr[0]['country'] ?? '');
+        $smarty->assign('smAddrWork', $v->x_work[0] ?? '');
         $smarty->assign('smAddrPhone', $phone);
         $smarty->assign('smAddrCell', $cell);
-        $smarty->assign('smAddrNote', $v->note[0]);
+        $smarty->assign('smAddrNote', $v->note[0] ?? '');
 
         $smarty->assign('smOpt', 'save');
         $smarty->assign('smAddrID', $id);
@@ -195,7 +198,7 @@ switch ($opt) {
     case 'display':
         $templatename = 'address-display.tpl';
         try {
-            $v = new vCard(false, $mab[$id]);
+            $v = new VCard(false, $mab[$id] ?? false);
         }
         catch (Exception $e) {
             $smarty->assign('smOpt', -1);
@@ -210,19 +213,19 @@ switch ($opt) {
                 $phone = $p['value'];
             }
         }
-        $smarty->assign('smAddrName', $v->fn[0]);
-        $smarty->assign('smAddrEmail', $v->email[0]['value']);
-        $smarty->assign('smAddrPObox', $v->adr[0]['pobox']);
-        $smarty->assign('smAddrExtended', $v->adr[0]['extendedaddress']);
-        $smarty->assign('smAddrStreet', $v->adr[0]['streetaddress']);
-        $smarty->assign('smAddrCity', $v->adr[0]['locality']);
-        $smarty->assign('smAddrState', $v->adr[0]['region']);
-        $smarty->assign('smAddrPCode', $v->adr[0]['postalcode']);
-        $smarty->assign('smAddrCountry', $v->adr[0]['country']);
-        $smarty->assign('smAddrWork', $v->x_work[0]);
+        $smarty->assign('smAddrName', $v->fn[0] ?? '');
+        $smarty->assign('smAddrEmail', $v->email[0]['value'] ?? '');
+        $smarty->assign('smAddrPObox', $v->adr[0]['pobox'] ?? '');
+        $smarty->assign('smAddrExtended', $v->adr[0]['extendedaddress'] ?? '');
+        $smarty->assign('smAddrStreet', $v->adr[0]['streetaddress'] ?? '');
+        $smarty->assign('smAddrCity', $v->adr[0]['locality'] ?? '');
+        $smarty->assign('smAddrState', $v->adr[0]['region'] ?? '');
+        $smarty->assign('smAddrPCode', $v->adr[0]['postalcode'] ?? '');
+        $smarty->assign('smAddrCountry', $v->adr[0]['country'] ?? '');
+        $smarty->assign('smAddrWork', $v->x_work[0] ?? '');
         $smarty->assign('smAddrPhone', $phone);
         $smarty->assign('smAddrCell', $cell);
-        $smarty->assign('smAddrNote', $v->note[0]);
+        $smarty->assign('smAddrNote', $v->note[0] ?? '');
 
         $smarty->assign('smAddrID', $id);
 
@@ -260,6 +263,7 @@ switch ($opt) {
             $TLN->redirectAndExit("addressbook.php?pag=".($pag-1)."");
         }
 
+        $navigation = '';
         if ($nummsg > 0) {
             if ($pag > 1) {
                 $smarty->assign('smFirstLink', "addressbook.php?pag=1");
@@ -289,19 +293,19 @@ switch ($opt) {
         foreach ($mab as $k => $a) {
             $k = urlencode($k);
             try {
-                $v = new vCard(false, $a);
+                $v = new VCard(false, $a);
             }
             catch (Exception $e) {
                 continue;
             }
 
             $addresslist[$i]['viewlink'] = "addressbook.php?opt=display&id=$k";
-            $addresslist[$i]['composelink'] = "newmsg.php?nameto=".urlencode($v->fn)."&mailto=".urlencode($v->email[0]['value'])."";
+            $addresslist[$i]['composelink'] = "newmsg.php?nameto=".urlencode($v->fn[0] ?? '')."&mailto=".urlencode($v->email[0]['value'] ?? '')."";
             $addresslist[$i]['editlink'] = "addressbook.php?opt=edit&id=$k";
             $addresslist[$i]['dellink'] = "addressbook.php?opt=dele&id=$k";
 
-            $addresslist[$i]['name'] = $v->fn[0];
-            $addresslist[$i]['email'] = $v->email[0]['value'];
+            $addresslist[$i]['name'] = $v->fn[0] ?? '';
+            $addresslist[$i]['email'] = $v->email[0]['value'] ?? '';
             $i++;
         }
         $templatename = 'address-list.tpl';

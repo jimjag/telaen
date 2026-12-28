@@ -8,12 +8,14 @@ Telaen is a GPL'ed software developed by
 *************************************************************************/
 define('I_AM_TELAEN', basename($_SERVER['SCRIPT_NAME']));
 
-use Telaen\Telaen\Telaen;
+use Telaen\Telaen;
 
 require './inc/init.php';
 /* @var $TLN Telaen */
 
 extract(Telaen::pullFromArray($_POST, ['srcFrom', 'srcSubject', 'srcBody'], 'str'));
+// Request variables that were not sent exist as null, so isset() still tells them apart.
+extract(array_fill_keys(['srcFrom', 'srcSubject', 'srcBody'], null), EXTR_SKIP);
 
 $smarty->assign('pageMetas', $pmetas);
 
@@ -94,7 +96,7 @@ if ($srcFrom != "" || $srcSubject != "" || $srcBody != "") {
         $srcBody = build_regex($srcBody);
     }
 
-    while (list($current_folder, $messages) = each($boxlist)) {
+    foreach ($boxlist as $current_folder => $messages) {
 
         for ($z = 0;$z<count($messages);$z++) {
             $email = $messages[$z];

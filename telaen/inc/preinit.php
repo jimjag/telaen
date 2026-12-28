@@ -17,14 +17,13 @@ Telaen is a GPL'ed software developed by
 
 defined('I_AM_TELAEN') or die('Direct access not permitted');
 
-require_once './inc/class/class.Telaen.php';
-require_once './inc/class/class.MyMonth.php';
-require_once './inc/class/class.Session.php';
+require_once __DIR__.'/../../vendor/autoload.php';
 
-use Telaen\Telaen\Telaen;
+use Telaen\Telaen;
+use PHPMailer\PHPMailer\PHPMailer;
 
-if (version_compare(PHP_VERSION, "5.4.0", "<")) {
-    die('PHP version 5.4 and and greater are required');
+if (version_compare(PHP_VERSION, '8.2.0', '<')) {
+    die('PHP version 8.2 or greater is required');
 }
 /*
  * "emulate" register_globals ON: These are semi-global
@@ -35,11 +34,14 @@ extract(Telaen::pullFromArray($_GET, ['pag', 'err', 'ix'], 1));
 extract(Telaen::pullFromArray($_GET, ['folder', 'sortby', 'sortorder', 'lng', 'tem', 'uidl'], 's'));
 extract(Telaen::pullFromArray($_POST, ['pag', 'six'], 1));
 extract(Telaen::pullFromArray($_POST, ['folder', 'f_email', 'f_user', 'f_pass', 'lng', 'tem', 'uidl'], 's'));
+// Request variables that were not sent exist as null, so isset() still tells them apart.
+extract(array_fill_keys(['pag', 'err', 'ix', 'folder', 'sortby', 'sortorder', 'lng', 'tem', 'uidl', 'six', 'f_email',
+    'f_user', 'f_pass'], null), EXTR_SKIP);
 
 /*
  * Clean up user login info
  */
-$pag = (abs($pag) > 1 ? abs($pag) : 1);
+$pag = (isset($pag) && abs($pag) > 1) ? abs($pag) : 1;
 if (isset($err)) $err = abs($err);
 if (isset($ix)) $ix = abs($ix);
 if (isset($lng)) $lng = trim($lng);

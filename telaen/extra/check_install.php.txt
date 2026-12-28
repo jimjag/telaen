@@ -153,8 +153,8 @@ body,td,th {
 </span>
     <h2>Checking PHP version:</h2>
 <?php
-        if (version_compare(PHP_VERSION, "5.4.0", "<")) {
-            echo('<span class="fail">!! FAILED !!</span><br/>Talaen requires at least version 5.4.x; you are running {$phpver} <br/>');
+        if (version_compare(PHP_VERSION, "8.2.0", "<")) {
+            echo('<span class="fail">!! FAILED !!</span><br/>Talaen requires at least version 8.2; you are running ' . phpversion() . ' <br/>');
             $error = true;
         } else
             echo('<span class="pass">PASSED</span> (Running PHP version ' . phpversion() . ')');
@@ -266,7 +266,6 @@ if (count($config) == 0) {
         $nconfig['capa_override']['ATOP'] = $mail_use_atop;
         $nconfig['capa_override']['UIDL'] = $mail_use_uidl;
         $nconfig['capa_override']['APOP'] = $mail_use_apop;
-        $nconfig['SMARTY_DIR'] = SMARTY_DIR;
         $fp = @fopen('/tmp/configv2.php.new', 'w');
         if ($fp) {
             fwrite($fp, "<?php\n");
@@ -407,56 +406,41 @@ if (count($config) == 0) {
         echo('<span class="pass">PASSED</span>');
     }
 
-    echo("<hr><hr><h2>- Testing your Smarty installation...</h2>");
+    echo("<hr><hr><h2>- Testing your Composer packages...</h2>");
 
-    // Now check to make sure that Smarty is not under here as well.
-    $smartyrelative = SMARTY_DIR;
-    $smartypathdefined = realpath(SMARTY_DIR);
-    $smartypathold = realpath('./smarty/');
-    $smartypathnew = realpath('./smarty_move_me/');
-
-    echo("<hr><h4>- Testing your Smarty libs location (SMARTY_DIR:$smartyrelative -> $smartypathdefined)...</h4>");
-    if (substr($smartypathdefined, 0, strlen($localpath)) == $localpath) {
-        echo('<span class="warn">&lt; WARNING &gt;</span>
-		<br/>The path given in SMARTY_DIR points to a folder inside the main folder<br/>
-		Eg. main folder is /var/html/telaen and temp folder is /var/html/telaen/tmp<br/>
-		There are security issues using this configuration, please choose a non-shared folder to store temporary files<br/>
-		/var/telaen is a good choice');
-        $warn = true;
+    // The libraries are installed by Composer in ../vendor, beside the web root.
+    $autoload = realpath(__DIR__.'/../../vendor/autoload.php');
+    echo("<hr><h4>- Looking for vendor/autoload.php...</h4>");
+    if (!$autoload) {
+        echo('<span class="fail">!! FAILED !!</span>
+		<br/>Cannot find vendor/autoload.php. Run <span class="codish">composer install --no-dev</span> in the folder above this one.');
+        $error = true;
     } else {
         echo('<span class="pass">PASSED</span>');
-    }
-
-    echo("<hr><h4>-- Now checking that ./smarty/ is not here as well... </h4>");
-    if (is_readable($smartypathold)) {
-        echo('<span class="warn">&lt; WARNING &gt;</span>
-		<br/>There is a Smarty libs installation here in your public space. It should be removed!');
-    } else {
-        echo('<span class="pass">PASSED</span>');
-    }
-
-    echo("<hr><h4>-- Now checking that ./smarty_move_me/ is not here as well... </h4>");
-    if (is_readable($smartypathnew)) {
-        echo('<span class="warn">&lt; WARNING &gt;</span>
-		<br/>There is a Smarty libs installation here in your public space. It should be removed!');
-    } else {
-        echo('<span class="pass">PASSED</span>');
-    }
-
-    echo("<hr><h4>-- Now checking that you are using Smarty3... </h4>");
-    // There should be an easier way
-    $smarty3 = false;
-    $smarty = fopen(SMARTY_DIR.'/Smarty.class.php', 'r');
-    while ($line = fgets($smarty)) {
-        if (preg_match('|\s+@version\s+3\.\d+\.\d+|', $line)) {
-            $smarty3 = true;
-            break;
+        require_once $autoload;
+        echo("<hr><h4>-- Now checking that the libraries load... </h4>");
+        $missing = [];
+        foreach (['Smarty\\Smarty', 'PHPMailer\\PHPMailer\\PHPMailer', 'Html2Text\\Html2Text', 'Telaen\\Telaen'] as $class) {
+            if (!class_exists($class)) {
+                $missing[] = $class;
+            }
+        }
+        if (!function_exists('htmLawed')) {
+            $missing[] = 'htmLawed()';
+        }
+        if ($missing) {
+            echo('<span class="fail">!! FAILED !!</span><br/>Not found: '.htmlspecialchars(implode(', ', $missing)));
+            $error = true;
+        } else {
+            echo('<span class="pass">PASSED</span>');
         }
     }
-    if (!$smarty3) {
-        echo('<span class="fail">!! FAILED !!</span>
-		<br/>Not using Smarty3, or I cannot determine what version you are running.');
-        $error = true;
+
+    echo("<hr><h4>-- Now checking that vendor/ is not inside your public space... </h4>");
+    if (is_readable('./vendor/') || is_readable('./smarty/') || is_readable('./smarty_move_me/')) {
+        echo('<span class="warn">&lt; WARNING &gt;</span>
+		<br/>There is a library folder (vendor, smarty or smarty_move_me) here in your public space. It should be removed!');
+        $warn = true;
     } else {
         echo('<span class="pass">PASSED</span>');
     }

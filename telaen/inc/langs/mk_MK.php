@@ -9,7 +9,7 @@ $lang = array();
 // %d = day, %m = month, %y = year, %H = hour, %M = minutes
 // for a complete list, see http://www.php.net/strftime
 //
-$lang['date_format'] = '% m /% d /% Y% H:% M';
+$lang['date_format'] = '%m/%d/%Y %H:%M';
 
 // CharSet
 $lang['default_char_set'] = 'UTF-8';

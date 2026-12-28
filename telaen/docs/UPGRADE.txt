@@ -24,6 +24,13 @@ need to remove the class.*.php files that are left over from the
 older version and live in ./inc/ (eg: ./inc/lib.php). In
 both cases, the check_install.php script will warn you.
 
+Starting with Telaen 2.0, PHP 8.2 or later is required and the
+libraries are installed by Composer in ./vendor/, beside the
+'telaen' folder. Remove the old ./inc/class/ and ./inc/language/
+directories, the PHP files in ./inc/vendor/, ./inc/htmlfilter.php
+and your old Smarty directory, and drop SMARTY_DIR from your
+configuration. Users will need to log in again after the upgrade.
+
 Finally, be SURE that the ./inc/ directory is disabled, ala:
 
 <Location /webmail/inc>

@@ -8,6 +8,8 @@ Telaen is a GPL'ed software developed by
 *************************************************************************/
 define('I_AM_TELAEN', basename($_SERVER['SCRIPT_NAME']));
 
+use Telaen\Telaen;
+
 @ini_set('output_buffering',      1024);
 @ob_start();
 
@@ -30,6 +32,8 @@ if (empty($msg)) {
 
 // check if we are downloading an attachment or the entire message
 extract(Telaen::pullFromArray($_GET, array('name', 'down'), 'str'));
+// Request variables that were not sent exist as null, so isset() still tells them apart.
+extract(array_fill_keys(['name', 'down'], null), EXTR_SKIP);
 
 if (!isset($name)) {
     $sourceFile = $TLN->getPath($msg)[0];

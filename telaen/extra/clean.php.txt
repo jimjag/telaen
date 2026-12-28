@@ -65,7 +65,7 @@ function GetLastModifiedR($location) {
 
 if(isset($apagar)) {
 	if(is_array($folderList)) {
-		while(list($key,$folder) = each($folderList)) {
+		foreach($folderList as $key => $folder) {
 			echo("Removendo $folder ... "); RmdirR($folder); echo("OK<br>");
 		}
 	}

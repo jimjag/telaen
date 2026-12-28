@@ -8,15 +8,20 @@ Telaen is a GPL'ed software developed by
 *************************************************************************/
 define('I_AM_TELAEN', basename($_SERVER['SCRIPT_NAME']));
 
+use Telaen\Telaen;
+use Telaen\MyMonth;
+
 require './inc/init.php';
 /* @var $TLN Telaen */
 
 extract(Telaen::pullFromArray($_GET, ['edate'], 'str'));
 extract(Telaen::pullFromArray($_POST, ['eventn', 'edate', 'evsave', 'evdelete', 'starthour', 'stophour', 'startmin', 'stopmin'], 'str'));
+// Request variables that were not sent exist as null, so isset() still tells them apart.
+extract(array_fill_keys(['edate', 'eventn', 'evsave', 'evdelete', 'starthour', 'stophour', 'startmin', 'stopmin'], null), EXTR_SKIP);
 
-$etext = Telaen::caster($_POST["etext_{$eventn}"], "s");
+$etext = Telaen::caster($_POST["etext_{$eventn}"] ?? null, "s");
 
-list(, $foo, $dayuid) = explode('_', $edate);
+list(, $foo, $dayuid) = array_pad(explode('_', $edate ?? ''), 3, '');
 $year = intval(substr($foo, 0, 4));
 $month = intval(substr($foo, 4, 2));
 $day = intval(substr($foo, 6, 2));
@@ -52,7 +57,7 @@ if ($year > 2009 && $year < 2050 && $month > 0 && $month <  13 && $day > 0 && $d
     $actionDone = true;
 }
 
-$jssource .= <<<EOT
+$jssource = ($jssource ?? '').<<<EOT
 	<script type="text/javascript" src="./inc/js/calendar.js"></script>
 	<script type="text/javascript" src="inc/editors/tinymce/tinymce.gzip.js"></script>
 	<script type="text/javascript" src="inc/editors/tinymce/tiny_e_init.js"></script>

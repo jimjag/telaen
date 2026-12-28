@@ -12,9 +12,10 @@ Telaen is a GPL'ed software developed by
  */
 defined('I_AM_TELAEN') or die('Direct access not permitted');
 
-use Telaen\Telaen\Telaen;
-use Telaen\Session\Session;
-use Telaen\MyMonth\MyMonth;
+use Telaen\Telaen;
+use Telaen\Session;
+use Telaen\MyMonth;
+use Smarty\Smarty;
 
 @date_default_timezone_set(@date_default_timezone_get());
 
@@ -32,7 +33,7 @@ $TLN = new Telaen();
 $AuthSession = new Session($sid);
 $auth = &$AuthSession->Load('telaen_sess');
 $TLN->AuthSession = $AuthSession;
-if ($auth['auth'] && isset($auth['config'])) {
+if (!empty($auth['auth']) && isset($auth['config'])) {
     $TLN->config = $auth['config'];
 } else {
     $TLN->loadConfig();
@@ -46,15 +47,15 @@ umask($TLN->config['default_umask']);
 
 require_once './inc/errorhandler.php';
 
-define('SMARTY_RESOURCE_CHAR_SET', 'UTF-8');
-require_once $TLN->config['SMARTY_DIR'].'Smarty.class.php';
 $smarty = new Smarty();
 $smarty_compile_dir  = $TLN->config['temporary_directory'].'/smarty_ct/';
 $smarty->setCompileDir($smarty_compile_dir);
 $smarty->setConfigDir('./inc/langs');
 $smarty->setTemplateDir('./inc/themes');
 
-$smarty->use_sub_dirs = true;
+$smarty->setUseSubDirs(true);
+// Smarty 3 let templates read unassigned variables quietly; keep that.
+$smarty->muteUndefinedOrNullWarnings();
 if (!is_dir($smarty_compile_dir)) {
     mkdir($smarty_compile_dir, (isset($TLN->config['dirperm']) ? $TLN->config['dirperm'] : "0755"));
 }
@@ -62,7 +63,7 @@ $initial_login = false;
 
 
 // Only process.php is allowed to be run with expired sessions (for login)
-if ((I_AM_TELAEN != 'process.php') && (!$auth['auth'])) {
+if ((I_AM_TELAEN != 'process.php') && empty($auth['auth'])) {
     $TLN->redirectAndExit('index.php?err=4', true);
 }
 
@@ -173,7 +174,7 @@ if (!empty($f_pass)) {
     $refr = 1;
 
     $quota_limit = Telaen::bkmg2bytes($TLN->config['quota_limit']); // ensure bytes
-    if (is_array($TLN->config['quota_limits'])) {
+    if (isset($TLN->config['quota_limits']) && is_array($TLN->config['quota_limits'])) {
         foreach ($TLN->config['quota_limits'] as $quota) {
             if (preg_match($quota[0], $TLN->mail_user)) {
                 $quota_limit = Telaen::bkmg2bytes($quota[1]);
@@ -182,7 +183,7 @@ if (!empty($f_pass)) {
         }
     }
     $auth['quota_limit'] = $quota_limit;
-} elseif ($auth['auth'] && (($TLN->now() - $start) < ($TLN->config['idle_timeout'] * 60))) {
+} elseif (!empty($auth['auth']) && (($TLN->now() - $start) < ($TLN->config['idle_timeout'] * 60))) {
     $TLN->mail_user = $f_user = $auth['user'];
     $TLN->mail_pass = $f_pass = $auth['pass'];
     $TLN->mail_server = $f_server = $auth['server'];
@@ -195,7 +196,7 @@ if (!empty($f_pass)) {
     $TLN->capabilities = $auth['capabilities'];
 
     $quota_limit = $auth['quota_limit'];
-} elseif ($auth['auth']) {
+} elseif (!empty($auth['auth'])) {
     $AuthSession->Kill();
     $TLN->redirectAndExit('index.php?err=4');
 } else {
@@ -214,7 +215,7 @@ if (isset($TLN->config['dirperm']) && $TLN->config['dirperm'] != 0000) {
     $TLN->dirperm = $TLN->config['dirperm'];
 }
 
-$TLN->initTdb(($TLN->mail_protocol == IMAP) && $TLN->prefs['keep_on_server'] && $initial_login);
+$TLN->initTdb(($TLN->mail_protocol == IMAP) && !empty($TLN->prefs['keep_on_server']) && $initial_login);
 $tdb = &$TLN->tdb;
 $TLN->userdatafolder = $TLN->userfolder.$tdb->udatafolder;
 $TLN->loadPrefs();
@@ -227,7 +228,7 @@ $TLN->sanitize = ($TLN->config['sanitize_html'] || !$TLN->config['allow_scripts'
  * their exclusive email client
  * TODO: Does this *really* make sense??
  */
-if (($TLN->mail_protocol == POP3) && $TLN->prefs['keep_on_server'] && $initial_login) {
+if (($TLN->mail_protocol == POP3) && !empty($TLN->prefs['keep_on_server']) && $initial_login) {
     $tdb->delFolder('inbox');
     $tdb->newFolder(['name' => 'inbox', 'dirname' => 'inbox']);
 }

@@ -8,12 +8,16 @@ Telaen is a GPL'ed software developed by
 *************************************************************************/
 define('I_AM_TELAEN', basename($_SERVER['SCRIPT_NAME']));
 
+use Telaen\MyMonth;
+
 /**
  * This file provides a support for ajax calls
  * All parameters must be sended via POST and the 'action' is mandatory
  */
 require './inc/init.php';
 /* @var $TLN Telaen */
+
+use PHPMailer\PHPMailer\PHPMailer;
 
 // cheking for main param
 if (isset($_POST['action'])) {
@@ -32,13 +36,12 @@ if (isset($_POST['action'])) {
 
             // init mailer
             $mail = new PHPMailer();
-            $mail->SetLanguage('en', 'langs/');
             $mail->CharSet = $TLN->ucharset;
             $mail->Hostname = $TLN->getServerName();;
             $mail->Host = $TLN->config['smtp_server'];
             $mail->WordWrap = 76;
             $mail->Priority = 3;
-            $mail->SMTPDebug = false;
+            $mail->SMTPDebug = 0;
             $mail->Mailer = $TLN->config['mailer_type'];
             if ($TLN->config['phpmailer_sendmail'] != "") {
                 $mail->Sendmail = $TLN->config['phpmailer_sendmail'];
@@ -59,7 +62,7 @@ if (isset($_POST['action'])) {
             $mail->AddAddress($recipient);
 
             $mail->Subject = $mail->encodeHeader(stripslashes($receiptSubj));
-            $mail->Body = stripslashes($receiptText);
+            $mail->Body = stripslashes($receiptText ?? '');
 
             // send
             if ($mail->Send() === true) {

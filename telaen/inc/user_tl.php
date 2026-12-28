@@ -17,7 +17,7 @@ defined('I_AM_TELAEN') or die('Direct access not permitted');
 $themez = $tid = $TLN->config['default_theme'];
 $langz = $lid = $TLN->config['default_language'];
 
-if (isset($auth) && is_array($auth) && $auth['thm_lang_inited']) {
+if (isset($auth) && is_array($auth) && !empty($auth['thm_lang_inited'])) {
     $themez = $tid = $auth['tid'];
     $langz = $lid = $auth['lid'];
 }

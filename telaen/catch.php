@@ -8,14 +8,20 @@ Telaen is a GPL'ed software developed by
 *************************************************************************/
 define('I_AM_TELAEN', basename($_SERVER['SCRIPT_NAME']));
 
+use Telaen\Telaen;
+
 require './inc/init.php';
 /* @var $TLN Telaen */
+
+use PHPMailer\PHPMailer\PHPMailer;
 
 if (!isset($uidl) || !isset($folder)) {
     $TLN->redirectAndExit('index.php?err=3', true);
 }
 
 extract(Telaen::pullFromArray($_POST, array('ckaval'), 1));
+// Request variables that were not sent exist as null, so isset() still tells them apart.
+extract(array_fill_keys(['ckaval'], null), EXTR_SKIP);
 
 $filename = $TLN->userdatafolder.'/addressbook.ucf';
 $myfile = $tln->blob($TLN->readFile($filename, false), false);

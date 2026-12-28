@@ -10,11 +10,15 @@ Telaen is a GPL'ed software developed by
 // load session management
 define('I_AM_TELAEN', basename($_SERVER['SCRIPT_NAME']));
 
+use Telaen\Telaen;
+
 require './inc/init.php';
 /* @var $TLN Telaen */
 
 extract(Telaen::pullFromArray($_GET, ['empty', 'goback', 'nameto', 'mailto', 'delfolder'], 's'));
 extract(Telaen::pullFromArray($_POST, ['newfolder'], 's'));
+// Request variables that were not sent exist as null, so isset() still tells them apart.
+extract(array_fill_keys(['empty', 'goback', 'nameto', 'mailto', 'delfolder', 'newfolder'], null), EXTR_SKIP);
 if (isset($delfolder)) {
     $delfolder = urldecode($delfolder);
 }

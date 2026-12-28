@@ -1,0 +1,43 @@
+From: =?UTF-8?B?Wm/DqyBNw7xsbGVy?= <zoe@example.org>
+To: bob@example.com
+Subject: =?ISO-8859-1?Q?R=E9sum=E9_and_photo?=
+Date: Tue, 03 Mar 2020 08:00:00 +0100
+Message-ID: <multi-2@example.org>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="outer-b0"
+
+This is a multi-part message in MIME format.
+--outer-b0
+Content-Type: multipart/alternative; boundary="inner-b1"
+
+--inner-b1
+Content-Type: text/plain; charset=ISO-8859-1
+Content-Transfer-Encoding: quoted-printable
+
+Voil=E0 mon r=E9sum=E9.
+
+--inner-b1
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: quoted-printable
+
+<html><body><p onclick=3D"evil()">Voil=C3=A0 mon <b>r=C3=A9sum=C3=A9</b>.</=
+p><script>alert(1)</script><img src=3D"http://tracker.example/x.gif"></body=
+></html>
+
+--inner-b1--
+--outer-b0
+Content-Type: image/png; name="pixel.png"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="pixel.png"
+
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6
+kgAAAABJRU5ErkJggg==
+
+--outer-b0
+Content-Type: text/plain; name="notes.txt"
+Content-Disposition: attachment; filename="notes.txt"
+Content-Transfer-Encoding: 7bit
+
+attached notes
+
+--outer-b0--

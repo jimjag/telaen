@@ -8,6 +8,8 @@ Telaen is a GPL'ed software developed by
 *************************************************************************/
 define('I_AM_TELAEN', basename($_SERVER['SCRIPT_NAME']));
 
+use Telaen\Telaen;
+
 require './inc/init.php';
 /* @var $TLN Telaen */
 
@@ -23,6 +25,9 @@ if (isset($mailto)) {
 }
 extract(Telaen::pullFromArray($_POST, ['to', 'cc', 'bcc', 'subject', 'requireReceipt',
         'priority', 'body', 'is_html', 'textmode', 'sig', 'todo', 'rtype', 'uidl', ], 'str'));
+// Request variables that were not sent exist as null, so isset() still tells them apart.
+extract(array_fill_keys(['nameto', 'mailto', 'to', 'cc', 'bcc', 'subject', 'requireReceipt', 'priority', 'body', 'is_html',
+    'textmode', 'sig', 'todo', 'rtype', 'uidl'], null), EXTR_SKIP);
 
 if ($todo == 'send') {
     require './inc/send.php';
@@ -100,12 +105,12 @@ if (isset($rtype)) {
     }
     $tmpbody = stream_get_contents($TLN->mailRetrPbody($msg));
     $subject = $msg['subject'];
-    $ARReplyTo = $TLN->getNames($msg['headers']['reply-to']);
+    $ARReplyTo = $TLN->getNames($msg['headers']['reply-to'] ?? '');
     $ARFrom = $TLN->getNames($msg['headers']['from']);
     $useremail = $auth['email'];
 
     // From
-    if ($ARReplyTo[0]['mail'] != "") {
+    if (($ARReplyTo[0]['mail'] ?? '') != "") {
         $name = $ARReplyTo[0]['name'];
         $thismail = $ARReplyTo[0]['mail'];
     } else {
@@ -139,7 +144,7 @@ if (isset($rtype)) {
     }
 
     // CC
-    $ARCC = $msg['headers']['cc'];
+    $ARCC = $TLN->getNames($msg['headers']['cc'] ?? '');
     for ($i = 0;$i<count($ARCC);$i++) {
         $name = $ARCC[$i]['name'];
         $thismail = $ARCC[$i]['mail'];
@@ -156,8 +161,9 @@ if (isset($rtype)) {
         }
     }
 
+    $toreply = $toreply ?? '';
     $allreply = $TLN->clearNames($fromreply.', '.$toreply);
-    $ccreply = $TLN->clearNames($ccreply);
+    $ccreply = $TLN->clearNames($ccreply ?? '');
     $fromreply = $TLN->clearNames($fromreply);
 
     $msgsubject = $msg['subject'];
@@ -191,6 +197,7 @@ if (isset($rtype)) {
         $msgsubject_quote = htmlspecialchars($msgsubject_quote);
         $linebreak = '<br>';
     } else {
+        $linebreak = '';
         $tmpbody = strip_tags($tmpbody);
         $quote_string = '> ';
         $tmpbody = $quote_string.preg_replace('|\n|', "\n$quote_string", $tmpbody);
@@ -208,7 +215,7 @@ if (isset($rtype)) {
 
     $body .= "$linebreak
 {$lang['reply_subject_hea']} ".$msgsubject_quote."$linebreak
-{$lang['reply_date_hea']} ".@strftime($lang['date_format'], $msg['date'])."$linebreak
+{$lang['reply_date_hea']} ".Telaen::formatDate($lang['date_format'], $msg['date'])."$linebreak
 $linebreak
 $tmpbody";
 
@@ -257,11 +264,11 @@ $smarty->assign('smHaveSignature', $haveSig);
 
 $strto = (isset($nameto) && preg_match('|([-a-z0-9_$+.]+@[-a-z0-9_.]+[-a-z0-9_])|i', $mailto)) ?
 "<input class='textbox' style='width : 200px;' type='text' size='20' name='to' value='&quot;".htmlspecialchars(stripslashes($nameto))."&quot; <".htmlspecialchars(stripslashes($mailto)).">' />
-" : "<input class='textbox' style='width : 200px;' type='text' size='20' name='to' value='".htmlspecialchars(stripslashes($to))."' />";
+" : "<input class='textbox' style='width : 200px;' type='text' size='20' name='to' value='".htmlspecialchars(stripslashes($to ?? ''))."' />";
 
-$strcc = "<input class='textbox' style='width : 200px;' type='text' size='20' name='cc' value='".htmlspecialchars(stripslashes($cc))."' />";
-$strbcc = "<input class='textbox' style='width : 200px;' type='text' size='20' name='bcc' value='".htmlspecialchars(stripslashes($bcc))."' />";
-$strsubject = "<input class='textbox' style='width : 200px;' type='text' size='20' name='subject' value='".htmlspecialchars(stripslashes($subject))."' />";
+$strcc = "<input class='textbox' style='width : 200px;' type='text' size='20' name='cc' value='".htmlspecialchars(stripslashes($cc ?? ''))."' />";
+$strbcc = "<input class='textbox' style='width : 200px;' type='text' size='20' name='bcc' value='".htmlspecialchars(stripslashes($bcc ?? ''))."' />";
+$strsubject = "<input class='textbox' style='width : 200px;' type='text' size='20' name='subject' value='".htmlspecialchars(stripslashes($subject ?? ''))."' />";
 
 /* We use the special _upload/_upload attachments for to-include attachments; clear it */
 $TLN->tdb->delAttachments(['uidl' => '_upload', 'folder' => '_upload']);

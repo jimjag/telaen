@@ -15,7 +15,7 @@ if ($log_fname[0] == '/') {
     $elog = $TLN->config['temporary_directory'].'/'.$log_fname;
 }
 
-function errorHandler($errno, $errmsg, $filename, $linenum, $vars)
+function errorHandler($errno, $errmsg, $filename, $linenum)
 {
     global $elog;
     $dt = date('Ymd H:i:s T');
@@ -32,14 +32,16 @@ function errorHandler($errno, $errmsg, $filename, $linenum, $vars)
         E_USER_ERROR => 'User Error',
         E_USER_WARNING => 'User Warning',
         E_USER_NOTICE => 'User Notice',
-        E_STRICT => 'Runtime Notice',
+        E_DEPRECATED => 'Deprecated',
+        E_USER_DEPRECATED => 'User Deprecated',
         E_RECOVERABLE_ERROR => 'Catchable Fatal Error',
     ];
     $errmsg = preg_replace_callback(
             '|([^[:print:]])|',
             function ($match) { return '\x{'.dechex(ord($match[1])).'}'; },
             $errmsg);
-    $err = "$dt: [$errno/{$etype[$errno]}] ($filename:$linenum): $errmsg\n";
+    $name = $etype[$errno] ?? 'Unknown';
+    $err = "$dt: [$errno/$name] ($filename:$linenum): $errmsg\n";
 
     error_log($err, 3, $elog);
 }

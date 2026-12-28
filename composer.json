@@ -1,0 +1,119 @@
+{
+    "name": "jimjag/telaen",
+    "description": "A full-featured yet simple web-based e-mail client",
+    "type": "project",
+    "license": "GPL-2.0-or-later",
+    "homepage": "http://jimjag.github.io/telaen/",
+    "require": {
+        "php": ">=8.2",
+        "ext-mbstring": "*",
+        "ext-openssl": "*",
+        "ext-sqlite3": "*",
+        "phpmailer/phpmailer": "dev-master",
+        "smarty/smarty": "dev-master",
+        "html2text/html2text": "dev-master",
+        "htmlawed/htmlawed": "dev-master"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5",
+        "phpstan/phpstan": "^2.0"
+    },
+    "repositories": [
+        {
+            "type": "package",
+            "package": {
+                "name": "phpmailer/phpmailer",
+                "version": "dev-master",
+                "dist": {
+                    "type": "zip",
+                    "url": "https://github.com/jimjag/PHPMailer/archive/e4caf1f3867fb9c1e1c729994d521730d1318c94.zip",
+                    "reference": "e4caf1f3867fb9c1e1c729994d521730d1318c94"
+                },
+                "require": {
+                    "php": ">=5.5.0",
+                    "ext-ctype": "*",
+                    "ext-filter": "*",
+                    "ext-hash": "*"
+                },
+                "autoload": {
+                    "psr-4": {
+                        "PHPMailer\\PHPMailer\\": "src/"
+                    }
+                }
+            }
+        },
+        {
+            "type": "package",
+            "package": {
+                "name": "smarty/smarty",
+                "version": "dev-master",
+                "dist": {
+                    "type": "zip",
+                    "url": "https://github.com/jimjag/smarty/archive/9ec3f10379582ca3623859c64f99ff978a49fa96.zip",
+                    "reference": "9ec3f10379582ca3623859c64f99ff978a49fa96"
+                },
+                "require": {
+                    "php": "^7.2 || ^8.0",
+                    "symfony/polyfill-mbstring": "^1.27"
+                },
+                "autoload": {
+                    "psr-4": {
+                        "Smarty\\": "src/"
+                    },
+                    "files": [
+                        "src/functions.php"
+                    ]
+                }
+            }
+        },
+        {
+            "type": "package",
+            "package": {
+                "name": "html2text/html2text",
+                "version": "dev-master",
+                "dist": {
+                    "type": "zip",
+                    "url": "https://github.com/jimjag/html2text/archive/3b443cbe302b52eb5806a21a9dbd79524203970a.zip",
+                    "reference": "3b443cbe302b52eb5806a21a9dbd79524203970a"
+                },
+                "autoload": {
+                    "psr-4": {
+                        "Html2Text\\": "src/"
+                    }
+                }
+            }
+        },
+        {
+            "type": "package",
+            "package": {
+                "name": "htmlawed/htmlawed",
+                "version": "dev-master",
+                "dist": {
+                    "type": "zip",
+                    "url": "https://github.com/jimjag/HTMLawed/archive/76cfddd6877f4afd395cb0a70ca246d525d2837a.zip",
+                    "reference": "76cfddd6877f4afd395cb0a70ca246d525d2837a"
+                },
+                "autoload": {
+                    "files": [
+                        "htmLawed.php"
+                    ]
+                }
+            }
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "Telaen\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Telaen\\Tests\\": "tests/"
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "config": {
+        "sort-packages": true
+    }
+}

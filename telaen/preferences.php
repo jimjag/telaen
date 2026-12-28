@@ -51,9 +51,9 @@ if (isset($_POST['action'])) {
         $myprefs['reply-to'] = htmlspecialchars($_POST['reply_to']);
         $myprefs['send_to_trash'] = (boolean)$_POST['save_trash'];
         $myprefs['st_only_read'] = (boolean)$_POST['st_only_read'];
-        $myprefs['empty_trash'] = (boolean)$_POST['empty_trash_on_exit'];
-        $myprefs['empty_spam'] = (boolean)$_POST['empty_spam_on_exit'];
-        $myprefs['unmark_read'] = (boolean)$_POST['unmark_read_on_exit'];
+        $myprefs['empty_trash'] = !empty($_POST['empty_trash_on_exit']);
+        $myprefs['empty_spam'] = !empty($_POST['empty_spam_on_exit']);
+        $myprefs['unmark_read'] = !empty($_POST['unmark_read_on_exit']);
         $myprefs['save_to_sent'] = (boolean)$_POST['save_sent'];
         $myprefs['rpp'] = intval($_POST['rpp']);
         $myprefs['add_signature'] = (boolean)$_POST['add_sig'];
@@ -65,7 +65,7 @@ if (isset($_POST['action'])) {
         if ($myprefs['refresh_time'] < 5) $myprefs['refresh_time'] = 5;
         $myprefs['first-login'] = 1;
         $myprefs['spamlevel'] = intval($_POST['spamlevel']);
-        $myprefs['require_receipt'] = (boolean)$_POST['require_receipt'];
+        $myprefs['require_receipt'] = !empty($_POST['require_receipt']);
         $myprefs['version'] = $TLN->appversion;
         $TLN->savePrefs($myprefs);
         unset($myprefs);

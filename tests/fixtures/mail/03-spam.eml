@@ -1,0 +1,10 @@
+From: "Prize Dept" <win@spam.example>
+To: bob@example.com
+Subject: You have won
+Date: Wed, 04 Mar 2020 23:59:59 -0500
+Message-ID: <spam-3@spam.example>
+X-Spam-Level: ********
+X-Spam-Status: Yes
+Content-Type: text/html; charset=utf-8
+
+<html><body><h1>Click <a href="http://spam.example/claim">here</a></h1></body></html>

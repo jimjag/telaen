@@ -1,7 +1,9 @@
 <?php
 define('I_AM_TELAEN', basename($_SERVER['SCRIPT_NAME']));
 exit;
-require './inc/class/class.Telaen_core.php';
+require __DIR__.'/../vendor/autoload.php';
+
+use Telaen\Telaen_core;
 
 // very bad method to get params... the url is passed without the param name...
 $url = Telaen_core::createAbsUrl($_SERVER['QUERY_STRING']);

@@ -8,6 +8,8 @@ Telaen is a GPL'ed software developed by
 *************************************************************************/
 define('I_AM_TELAEN', basename($_SERVER['SCRIPT_NAME']));
 
+use Telaen\Telaen;
+
 require './inc/init.php';
 /* @var $TLN Telaen */
 
@@ -82,11 +84,11 @@ $smarty->assign('smDateArrow', $date_arrow);
 $smarty->assign('smSizeArrow', $size_arrow);
 
 $tdb->getMessages($folder, true, $sortby, $sortorder);
-$headers = $TLN->mailListMsgs($folder, $start_pos, $end_pos);
-$nummsg = $folders[$folder]['count'];
-$newmsgs = $folders[$folder]['unread'];
 $reg_pp = $TLN->prefs['rpp'];
 $start_pos = ($pag-1)*$reg_pp;
+$headers = $TLN->mailListMsgs($folder, $start_pos, $reg_pp);
+$nummsg = $folders[$folder]['count'];
+$newmsgs = $folders[$folder]['unread'];
 $end_pos = (($start_pos+$reg_pp) > $nummsg) ? $nummsg : $start_pos+$reg_pp;
 
 if (($start_pos >= $end_pos) && ($pag != 1)) {
@@ -168,7 +170,7 @@ if ($nummsg > 0) {
     for ($i = $start_pos;$i<$end_pos;$i++) {
         $from = $TLN->getNames($headers[$i]['headers']['from'])[0]['name'];
         $to = $TLN->getNames($headers[$i]['headers']['to'])[0]['name'];
-        $email = $TLN->getNames($headers[$i]['from'])[0]['mail'];
+        $email = $TLN->getNames($headers[$i]['headers']['from'])[0]['mail'];
         $subject = $headers[$i]['subject'];
 
         $readlink = "javascript:readmsg($i,'{$headers[$i]['uidl']}')";

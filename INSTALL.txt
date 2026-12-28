@@ -5,15 +5,20 @@ INSTALL
 
 - Unpack the package (.tar.gz or .zip file) into temporary directory.
 
-- Move the 'telaen' folder to where you want it under your
-  public webspace.
-  eg /home/httpd/webmail (*unix) or c:\inetpub\wwwroot\webmail (Win32).
+- Telaen needs PHP 8.2 or later with the mbstring, openssl and sqlite3
+  extensions.
+
+- Keep 'telaen', 'src' and 'vendor' side by side, and make only the
+  'telaen' folder public webspace.
+  eg /home/httpd/webmail/telaen (*unix) or
+  c:\inetpub\wwwroot\webmail\telaen (Win32).
+  The 'src' and 'vendor' folders must not be web-shared.
+
+- If there is no 'vendor' folder (eg: a git checkout), run
+  "composer install --no-dev" in the folder that holds composer.json.
 
 - Make a non web-shared folder (users cannot see this folder through a web
   browser), eg. /home/telaen or c:\winnt\temp\telaen
-
-- IMPORTANT: If using the bundled Smarty package, move the ./smarty_move_me/
-  directory to a non web-shared folder.
 
 - The user which the webserver is running (nobody, apache, IUSR_machine,etc)
   need permission to write on this folder. It is best to make
@@ -25,8 +30,8 @@ INSTALL
   local changes, but if you prefer to just copy configv2.php.default
   to configv2.php and make your edits there, that is fine too.
   All instructions are commented on in this file; pay attention to
-  the $config['temporary_folder'] variable and the SMARTY_DIR define!
-  Set them according your above folder names.
+  the $config['temporary_directory'] variable!
+  Set it according your above folder name.
 
 - Check your installation setup by performing the following
   tasks:

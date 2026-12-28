@@ -9,6 +9,8 @@ Telaen is a GPL'ed software developed by
 
 defined('I_AM_TELAEN') or die('Direct access not permitted');
 
+use PHPMailer\PHPMailer\PHPMailer;
+
 $mail = new PHPMailer();
 
 if ($TLN->config['phpmailer_sendmail'] != "") {
@@ -36,9 +38,6 @@ $htmlFoot = "
 $msg = $TLN->tdb->getMessage($uidl, $folder);
 // build the email
 if ((count($ARTo)+count($ARCc)+count($ARBcc)) > 0) {
-    // set lang for error messages, english for now
-    $mail->SetLanguage('en', 'inc/language/');
-
     // for password authenticated servers
     $mail->SMTPAuth = $TLN->config['use_password_for_smtp'];
 
@@ -75,18 +74,18 @@ if ((count($ARTo)+count($ARCc)+count($ARBcc)) > 0) {
     $mail->Priority = $priority;
 
     if ($TLN->config['smtp_debug']) {
-        $mail->SMTPDebug = true;
+        $mail->SMTPDebug = 2;
     }
 
     // add an header for keep a track of client IP
     $mail->AddCustomHeader('X-Originating-IP: '.getenv('REMOTE_ADDR'));
     // Now keep threading info intact (or create as needed)
     $mail->MessageID = "<{$TLN->uniqID('tln.')}@{$mail->Hostname}>";
-    $mid = '<'.$msg['message-id'].'>';
+    $mid = '<'.($msg['message-id'] ?? '').'>';
     if (!empty($msg) && $mid != '<>') {
-        if ($msg['headers']['references'] != '') {
+        if (($msg['headers']['references'] ?? '') != '') {
             $mail->AddCustomHeader('References: '.$msg['headers']['references'].$mid);
-        } elseif ($msg['headers']['in-reply-to'] != '') {
+        } elseif (($msg['headers']['in-reply-to'] ?? '') != '') {
             $mail->AddCustomHeader('References: '.$msg['headers']['in-reply-to'].$mid);
         }
         $mail->AddCustomHeader('In-Reply-To: '.$mid);
