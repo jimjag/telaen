@@ -267,7 +267,27 @@ class ImapClient
      */
     public function expunge(string $folder, array $uids = []): bool
     {
-        return $this->imap->expunge(self::box($folder), $uids ?: null);
+        $box = self::box($folder);
+        // What the library knows may date from before login, and without UIDPLUS
+        // it removes every deleted message.
+        if ($uids && !$this->imap->getCapability('UIDPLUS')) {
+            $can = $this->capabilities();
+            if (!$can) {
+                return false;
+            }
+            if (in_array('UIDPLUS', $can, true)) {
+                if (!$this->imap->select($box) || empty($this->imap->data['READ-WRITE'])) {
+                    return false;
+                }
+                $code = $this->imap->execute('UID EXPUNGE', [\rcube_imap_generic::compressMessageSet($uids)],
+                    \rcube_imap_generic::COMMAND_NORESPONSE);
+                $this->imap->selected = null;
+
+                return $code === \rcube_imap_generic::ERROR_OK;
+            }
+        }
+
+        return $this->imap->expunge($box, $uids ?: null);
     }
 
     public function append(string $folder, string $message, array $flags = []): bool
