@@ -1139,6 +1139,13 @@ class rcube_imap_generic
                     | @\STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT;
             }
 
+            // Anything already buffered was sent in the clear and would be read as if it came over TLS
+            if (stream_get_meta_data($this->fp)['unread_bytes'] > 0) {
+                $this->setError(self::ERROR_BAD, 'Unexpected data before TLS negotiation');
+                $this->closeConnection();
+                return false;
+            }
+
             if (!stream_socket_enable_crypto($this->fp, true, $crypto_method)) {
                 $this->setError(self::ERROR_BAD, 'Unable to negotiate TLS');
                 $this->closeConnection();

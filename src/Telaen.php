@@ -404,8 +404,11 @@ class Telaen extends Telaen_core
             }
             $this->mailSendCommand('STLS', ['autolog' => false]);
             // Stop here if TLS fails, or the password would go out in the clear.
+            // Anything already buffered was sent in the clear and would be read as if it came over TLS.
             if (!$this->mailOkResp()
+                || stream_get_meta_data($this->_mail_connection)['unread_bytes'] > 0
                 || @stream_socket_enable_crypto($this->_mail_connection, true, STREAM_CRYPTO_METHOD_TLS_CLIENT) !== true) {
+                $this->_popDrop();
                 $this->triggerError("STLS failure", __FUNCTION__, __LINE__);
                 return false;
             }
