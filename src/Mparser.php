@@ -807,11 +807,10 @@ class Mparser
                         $this->body_buffer_position = 0;
                         $this->body_offset += $position;
                     } elseif (IsSet($this->headers['Base64'])) {
-                        // a part's parser may never hear the end, so nothing is held back: an unfinished
-                        // group goes out now, and is decoded again to skip what is already out
-                        $data = $this->base64_rest . preg_replace('~[^A-Za-z0-9+/]+~', '', substr($this->body_buffer, $this->body_buffer_position));
-                        $part['Data'] = substr(base64_decode($data), max(0, strlen($this->base64_rest) - 1));
-                        $this->base64_rest = substr($data, strlen($data) - strlen($data) % 4);
+                        // a line can be huge, so it goes a slice at a time to keep the copies small
+                        for ($part['Data'] = '', $at = $this->body_buffer_position; $at < strlen($this->body_buffer); $at += 1048576) {
+                            $part['Data'] .= $this->DecodeBase64(substr($this->body_buffer, $at, 1048576));
+                        }
                         $this->body_offset += strlen($this->body_buffer) - $this->body_buffer_position;
                         $this->body_buffer_position = 0;
                         $this->body_buffer = '';
@@ -825,6 +824,29 @@ class Mparser
         }
         $this->parts[] = $part;
         return true;
+    }
+
+    /** The bytes that $piece adds to a base64 body, which may be split anywhere */
+    private function DecodeBase64($piece)
+    {
+        // nothing is held back, as a part's parser may never hear the end: an unfinished
+        // group goes out now, and is decoded again next time to skip what is already out
+        $data = $this->base64_rest . preg_replace('~[^A-Za-z0-9+/=]+~', '', $piece);
+        $decoded = $block = $group = '';
+        for ($at = 0; $at < strlen($data); $at += $chars + $pads) {
+            $chars = strcspn($data, '=', $at);
+            $pads = strspn($data, '=', $at + $chars);
+            $block .= substr($data, $at, $chars);
+            $group = substr(substr($block, strlen($block) - strlen($block) % 4) . substr($data, $at + $chars, $pads), 0, 4);
+            // padding as an encoder writes it ends a block, any other "=" is skipped
+            if (base64_encode(base64_decode($group)) === $group) {
+                $decoded .= base64_decode($block);
+                $block = $group = '';
+            }
+        }
+        $out = substr($decoded . base64_decode($block), strlen(base64_decode($this->base64_rest)));
+        $this->base64_rest = $group;
+        return $out;
     }
 
     private function DecodeStream($parameters, $position, &$end_of_message, &$decoded)

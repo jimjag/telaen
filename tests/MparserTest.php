@@ -122,7 +122,8 @@ class MparserTest extends TestCase
     public static function whereABodyEnds(): array
     {
         $open = fn ($b) => "Content-Type: multipart/mixed; boundary=$b\r\n\r\n--$b\r\n";
-        $part = fn ($b64) => self::BASE64.chunk_split($b64, 70);
+        // a body that already has its own lines is used as it is
+        $part = fn ($b64) => self::BASE64.(str_contains($b64, "\n") ? $b64 : chunk_split($b64, 70));
 
         return [
             'top level, one line' => [fn ($b64) => self::BASE64.$b64],
@@ -136,26 +137,74 @@ class MparserTest extends TestCase
         ];
     }
 
+    /** @return array the reads of the first leaf that do not give $file */
+    private function wrongReads(\Closure $message, string $body, string $file): array
+    {
+        $wrong = [];
+        foreach (['CRLF' => "\r\n", 'LF' => "\n", 'CR' => "\r"] as $ending => $eol) {
+            $raw = str_replace("\r\n", $eol, $message($body));
+            for ($piece = 1; $piece <= strlen($raw); $piece++) {
+                $leaf = $this->decoded(new Mparser(), $raw, $piece)[0];
+                while (!empty($leaf['Parts'])) {
+                    $leaf = $leaf['Parts'][0];
+                }
+                if (($leaf['Body'] ?? null) !== $file || ($leaf['BodyLength'] ?? null) !== strlen($file)) {
+                    $wrong[] = strlen($file)." bytes, $ending, pieces of $piece";
+                }
+            }
+        }
+
+        return $wrong;
+    }
+
     #[DataProvider('whereABodyEnds')]
     public function testBase64IsTheSameWhereverItIsSplit(\Closure $message): void
     {
         $wrong = [];
         foreach ([90, 91, 92] as $length) {
             $file = self::bytes($length);
-            foreach (['CRLF' => "\r\n", 'LF' => "\n", 'CR' => "\r"] as $ending => $eol) {
-                $raw = str_replace("\r\n", $eol, $message(base64_encode($file)));
-                for ($piece = 1; $piece <= strlen($raw); $piece++) {
-                    $leaf = $this->decoded(new Mparser(), $raw, $piece)[0];
-                    while (!empty($leaf['Parts'])) {
-                        $leaf = $leaf['Parts'][0];
-                    }
-                    if (($leaf['Body'] ?? null) !== $file || ($leaf['BodyLength'] ?? null) !== $length) {
-                        $wrong[] = "$length bytes, $ending, pieces of $piece";
-                    }
-                }
+            array_push($wrong, ...$this->wrongReads($message, base64_encode($file), $file));
+        }
+        $this->assertSame([], array_slice($wrong, 0, 5), count($wrong).' reads are wrong');
+    }
+
+    /** As when a mailing list adds its footer as a block of its own */
+    #[DataProvider('whereABodyEnds')]
+    public function testBlocksEncodedOneByOneAreAllRead(\Closure $message): void
+    {
+        $footers = ["\r\n-- \r\nfooter.\r\n", "end\r\n"];
+        $wrong = [];
+        foreach ([90, 91, 92] as $length) {
+            $file = self::bytes($length);
+            $blocks = array_map('base64_encode', [$file, ...$footers]);
+            foreach ([implode('', array_map(fn ($b) => chunk_split($b, 70), $blocks)), implode('', $blocks)] as $body) {
+                array_push($wrong, ...$this->wrongReads($message, $body, $file.implode('', $footers)));
             }
         }
         $this->assertSame([], array_slice($wrong, 0, 5), count($wrong).' reads are wrong');
+    }
+
+    public static function equalsSigns(): array
+    {
+        return [
+            'padding on two lines' => ["QQ=\r\n=\r\nREVG", 'ADEF'],
+            'more padding than needed' => ["QQ=====\r\nREVG", 'ADEF'],
+            // none of these is padding, so they are skipped
+            'between groups' => ['QUJD=REVG', 'ABCDEF'],
+            'after one of a group' => ['QUJDR=EVG', 'ABCDEF'],
+            'one where two would be needed' => ['QUJDRE=VG', 'ABCDEF'],
+            'two that leave bits over' => ['QUJDRE==VG', 'ABCDEF'],
+            'one that leaves bits over' => ['QUJDREV=G', 'ABCDEF'],
+        ];
+    }
+
+    #[DataProvider('equalsSigns')]
+    public function testOnlyRealPaddingEndsABlock(string $body, string $text): void
+    {
+        $raw = self::BASE64.$body;
+        foreach (range(1, strlen($raw)) as $piece) {
+            $this->assertSame($text, $this->decoded(new Mparser(), $raw, $piece)[0]['Body'], "pieces of $piece");
+        }
     }
 
     /** Padding or junk in the middle: the same as decoding the whole body at once */
@@ -168,10 +217,34 @@ class MparserTest extends TestCase
         }
     }
 
+    public static function longLines(): array
+    {
+        $file = str_repeat('x', 6000001);                   // so its base64 ends in padding
+        $line = '!'.base64_encode($file);                   // "!" is junk, to shift where slices end
+
+        return ['alone' => [$line, $file], 'with a footer' => [$line."\r\n".base64_encode('footer'), $file.'footer']];
+    }
+
+    /** A part on one unbroken line arrives whole, so every copy of it counts */
+    #[DataProvider('longLines')]
+    public function testALongLineIsDecodedWithoutLargeCopies(string $body, string $file): void
+    {
+        $path = "$this->dir/long.eml";
+        file_put_contents($path, "Content-Type: multipart/mixed; boundary=o\r\n\r\n--o\r\n".self::BASE64."$body\r\n--o--\r\n");
+        $parser = new Mparser();
+        $parser->message_buffer_length = 2097152;
+        $decoded = [];
+        memory_reset_peak_usage();
+        $before = memory_get_usage();
+        $this->assertTrue((bool) $parser->Decode(['File' => $path, 'SaveBody' => $this->dir], $decoded));
+        $this->assertLessThan(4 * strlen($body), memory_get_peak_usage() - $before);
+        $this->assertSame(sha1($file), sha1_file($decoded[0]['Parts'][0]['BodyFile']));
+    }
+
     public function testEachMessageOfAnMboxStartsFresh(): void
     {
         $file = self::bytes(200);
-        $one = "From a@b.c Mon Jan  1 00:00:00 2024\r\n".self::BASE64.chunk_split(base64_encode($file), 70)."\r\n";
+        $one = "From a@b.c Mon Jan  1 00:00:00 2024\r\n".self::BASE64.chunk_split(rtrim(base64_encode($file), '='), 70)."\r\n";
         $parser = new Mparser();
         $parser->mbox = 1;
         $messages = $this->decoded($parser, str_repeat($one, 3), 4096);
