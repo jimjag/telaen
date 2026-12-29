@@ -28,6 +28,7 @@ CHANGELOG:
  * TLS for IMAP and POP3 can be set in the configuration
  * Message bodies are sanitized whenever they are shown
  * Accents, line breaks and backslashes are no longer lost in what users type
+ * A signature written as HTML in 1.x now shows its tags in the HTML editor
 
 1.3.2
 
