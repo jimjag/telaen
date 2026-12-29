@@ -60,6 +60,7 @@ class Mparser
     private $body_parser_state = MIME_PARSER_BODY_DONE;
     private $body_buffer = '';
     private $body_buffer_position = 0;
+    private $whole_lines = false;   // set for a part's parser: it is only ever given whole lines
     private $body_offset = 0;
     private $current_header = '';
     private $file;
@@ -455,9 +456,10 @@ class Mparser
                 } else {
                     if (strlen($this->buffer) - $this->buffer_position) {
                         $data = substr($this->buffer, $this->buffer_position, strlen($this->buffer) - $this->buffer_position);
-                        // unless the data ends here, a "\r" at its end may be half of "\r\n"
+                        // unless the data ends here, a "\r" at its end may be half of "\r\n". A part's
+                        // parser must not wait to see: with no closing boundary it never hears the end
                         $last = substr($data, -1);
-                        $end_line = $last === "\n" || ($end && $last === "\r");
+                        $end_line = $last === "\n" || (($end || $this->whole_lines) && $last === "\r");
                         if ($end && !$end_line) {
                             $data .= "\n";
                             $end_line = 1;
@@ -663,6 +665,7 @@ class Mparser
                                         $this->body_parser = new Mparser();
                                         $this->body_parser->decode_bodies = 1;
                                         $this->body_parser->mbox = 0;
+                                        $this->body_parser->whole_lines = true;
                                         $this->body_parser_state = MIME_PARSER_BODY_DATA;
                                         $this->body_buffer = substr($this->body_buffer, $next);
                                         $this->body_offset += $next;
@@ -735,6 +738,7 @@ class Mparser
                                         $this->body_parser = new Mparser();
                                         $this->body_parser->decode_bodies = 1;
                                         $this->body_parser->mbox = 0;
+                                        $this->body_parser->whole_lines = true;
                                         $this->body_buffer = substr($this->body_buffer, $next);
                                         $this->body_buffer_position = 0;
                                         $this->body_offset += $next;

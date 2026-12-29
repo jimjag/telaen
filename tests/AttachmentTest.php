@@ -324,6 +324,31 @@ class AttachmentTest extends TestCase
         $this->assertSame([], $differ, 'piece sizes that read differently');
     }
 
+    public static function unclosed(): array
+    {
+        $lines = "first\r\n".str_repeat("a line that ends in a bare CR\r", 50);
+        $inner = fn (string $body, string $headers) => "Content-Type: multipart/mixed; boundary=i\r\n\r\n--i\r\n"
+            ."Content-Type: application/octet-stream\r\n{$headers}Content-Disposition: attachment; filename=x.log\r\n\r\n$body";
+
+        return [
+            'lines that end in CR' => [$inner($lines, ''), $lines],
+            'base64 whose last line ends in CR' => [$inner(rtrim(chunk_split(base64_encode(str_repeat('B', 300)), 40, "\r\n"), "\n"),
+                "Content-Transfer-Encoding: base64\r\n"), str_repeat('B', 300)],
+        ];
+    }
+
+    /** A part whose closing boundary is missing ends at the boundary of the one around it */
+    #[DataProvider('unclosed')]
+    public function testNothingIsDroppedFromAnUnclosedPart(string $inner, string $content): void
+    {
+        // the body's last "\r" is all that is between it and the outer boundary
+        $msg = $this->parsed("Content-Type: multipart/mixed; boundary=o\r\n\r\n--o\r\n".self::text()
+            ."\r\n--o\r\n".$inner."--o--\r\n");
+        $files = $this->tln->tdb->getAttachments($msg);
+        $this->assertSame(['x.log'], array_column($files, 'name'));
+        $this->assertSame(rtrim($content), rtrim(file_get_contents($this->tln->getPath($files[0], '_attachments')[0])));
+    }
+
     public function testAnAttachmentKeepsItsNameWhenTheReadEndsInsideALineEnding(): void
     {
         $content = self::multi('mixed', self::text(), self::file('late.pdf', 'PDF', 'application/pdf'));
