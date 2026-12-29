@@ -777,8 +777,13 @@ class Telaen extends Telaen_core
         if (!$this->_popFind($msg)) {
             return false;
         }
-        $sent = $this->_popSend('TOP '.$msg['mnum'].' 0');
-        $reply = $sent && $this->mailOkResp() ? $this->_popMultiline() : false;
+        return $this->_popHeader($msg['mnum']);
+    }
+
+    /** The header that message number $num has now, or false */
+    protected function _popHeader($num)
+    {
+        $reply = $this->_popSend("TOP $num 0") && $this->mailOkResp() ? $this->_popMultiline() : false;
         return $reply ? rtrim($this->_readHeader($reply)) : false;
     }
 
@@ -827,13 +832,19 @@ class Telaen extends Telaen_core
         return empty($this->config['mail_use_top']) ? "RETR $num" : "TOP $num $size";
     }
 
-    /** A message less what a server or Telaen adds to its header, to tell two apart */
+    /** A header less what a server or Telaen adds to it, to tell two messages apart */
+    protected function _popBare($header)
+    {
+        return $this->_markHeader(preg_replace('/^(X-)?Status:.*\R?/mi', '', $header), '');
+    }
+
+    /** The same for a whole message */
     protected function _popDigest($stream)
     {
         rewind($stream);
-        $header = preg_replace('/^(X-)?Status:.*\R?/mi', '', $this->_readHeader($stream));
+        $header = $this->_popBare($this->_readHeader($stream));
         $hash = hash_init('sha1');
-        hash_update($hash, $this->_markHeader($header, ''));
+        hash_update($hash, $header);
         hash_update_stream($hash, $stream);
         return hash_final($hash);
     }
@@ -881,7 +892,31 @@ class Telaen extends Telaen_core
      */
     protected function _popDelete($msg)
     {
-        return $this->_popFind($msg) && $this->_popSend('DELE '.$msg['mnum']) && $this->mailOkResp();
+        if (!$this->_popFind($msg)) {
+            return false;
+        }
+        // The id may be another message's by now, one of the very same size even.
+        if (!empty($msg['header'])) {
+            $now = $this->_popHeader($msg['mnum']);
+            if ($now === false) {
+                return false;
+            }
+            if ($this->_popBare($now) !== $this->_popBare($msg['header'])) {
+                $this->_popForget($msg);
+                return false;
+            }
+        }
+        return $this->_popSend('DELE '.$msg['mnum']) && $this->mailOkResp();
+    }
+
+    /** Stop listing a message whose id is another's now, so that the other one gets listed */
+    protected function _popForget($msg)
+    {
+        $have = $this->tdb->getMessage($msg['uidl'], 'inbox');
+        if ($have && !$have['islocal']) {
+            $this->_dropLocal($have);
+        }
+        $this->makeStale('inbox');
     }
 
     /**
@@ -1095,8 +1130,17 @@ class Telaen extends Telaen_core
             if ($this->tdb->messageExists($msg)) {
                 $have = $this->tdb->getMessage($msg['uidl'], $boxname);
                 if (!$have['islocal']) {
-                    if ((int) $have['size'] === $size) {
-                        $this->tdb->doMessage($msg, ['mnum']);
+                    $same = (int) $have['size'] === $size;
+                    if (!$same && !empty($have['header'])) {
+                        $now = $this->_popHeader($num);
+                        if ($now === false) {
+                            continue;
+                        }
+                        // a server may only have marked it
+                        $same = $this->_popBare($now) === $this->_popBare($have['header']);
+                    }
+                    if ($same) {
+                        $this->tdb->doMessage($msg + ['size' => $size], ['mnum', 'size']);
                         continue;
                     }
                     // the server has given the id to another message

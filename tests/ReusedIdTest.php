@@ -116,6 +116,55 @@ class ReusedIdTest extends MailTestCase
         $this->assertSame(0, $this->onBox());
     }
 
+    public static function openedOrNot(): array
+    {
+        return ['never opened, for good' => [false, false], 'opened, to the trash' => [true, null]];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('openedOrNot')]
+    public function testDeletingAListedMessageSparesAnotherOfTheSameSize(bool $open, ?bool $trash): void
+    {
+        $this->put('Old subject', 'the first one');
+        $this->page([], true, fn ($t, $msgs) => $open && $this->texts($t, $msgs));
+
+        $this->put('New subject', 'the other one');
+        // the listing is from before the change, as when it happens between two clicks
+        $t = $this->open(POP3);
+        $msg = $t->tdb->getMessages('inbox')[0];
+        $this->assertSame('Old subject', $msg['subject']);
+        $this->assertFalse($t->mailDeleteMsg($msg, $trash));
+        self::close($t);
+        $this->assertSame(1, $this->onBox(), 'removed unseen');
+        $this->page([], false, fn ($t, $msgs) => $this->assertSame(['New subject'], array_column($msgs, 'subject')));
+    }
+
+    public function testAStatusHeaderDoesNotStopADelete(): void
+    {
+        $this->put('Daily report', 'the first one');
+        $this->page([], true, fn ($t, $msgs) => $this->assertCount(1, $msgs));
+        $this->put('Daily report', 'the first one', "Status: RO\r\n");
+        $t = $this->open(POP3);
+        $msg = $t->tdb->getMessages('inbox')[0];
+        $this->assertTrue($t->mailDeleteMsg($msg, false));
+        self::close($t);
+        $this->assertSame(0, $this->onBox());
+    }
+
+    public function testAMessageThatOnlyChangedSizeKeepsItsMarks(): void
+    {
+        $this->put('Daily report', 'the first one');
+        $this->page([], true, function ($t, $msgs) {
+            $this->texts($t, $msgs);
+            $this->assertTrue($t->mailSetFlag($msgs[0], 'seen', '+'));
+        });
+        $this->put('Daily report', 'the first one', "Status: RO\r\n");
+        $this->page([], false, function ($t, $msgs) {
+            $this->assertCount(1, $msgs);
+            $this->assertStringContainsString('\\SEEN', strtoupper($msgs[0]['flags']));
+            $this->assertFileExists($t->getPath($msgs[0])[0]);
+        });
+    }
+
     public function testAListedMessageThatGaveWayToAnotherIsShownAsNew(): void
     {
         $this->put('Old subject', 'the first one');
