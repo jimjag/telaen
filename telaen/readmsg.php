@@ -173,29 +173,22 @@ $smarty->assign('smJS', $jssource);
 $smarty->assign('smSubject', $msg['subject']);
 $smarty->assign('smDate', $msg['date']);
 
-$anexos = $TLN->tdb->getAttachments($msg);
-$haveattachs = count($anexos);
-if ($haveattachs) {
-    $attachAr = [];
-    for ($i = 0; $i < $haveattachs; $i++) {
-        $link1 = "download.php?folder=".urlencode($folder)."&uidl={$msg['uidl']}&name=".urlencode($anexos[$i]['name'])."";
-        $link2 = "$link1&down=1";
-
-        if ($anexos[$i]['disposition'] != 'inline') {
-            if (($attachAr[$i]['content-type'] ?? null) == 'message/rfc822') {
-                $attachAr[$i]['normlink'] = "<a href='javascript:openmessage('".urlencode($anexos[$i]['name'])."')'>";
-            } else {
-                $attachAr[$i]['normlink'] = "<a href='$link1' target='_new'>";
-            }
-            $attachAr[$i]['name'] = $anexos[$i]['name'];
-            $attachAr[$i]['downlink'] = "<a href='$link2'>";
-            $attachAr[$i]['size'] = $TLN->bytes2bkmg($anexos[$i]['size']);
-            $attachAr[$i]['type'] = $anexos[$i]['type'].'/'.$anexos[$i]['subtype'];
-        }
+$attachAr = [];
+foreach ($TLN->tdb->getAttachments($msg) as $a) {
+    if ($a['disposition'] == 'inline') {
+        continue;       // shown in the body
     }
-    $smarty->assign('smHaveAttachments', $haveattachs);
-    $smarty->assign('smAttachList', $attachAr);
+    $link = "download.php?folder=".urlencode($folder)."&uidl={$msg['uidl']}&name=".urlencode($a['name']);
+    $attachAr[] = [
+        'name' => $a['name'],
+        'normlink' => "<a href='$link' target='_new'>",
+        'downlink' => "<a href='$link&down=1'>",
+        'size' => $TLN->bytes2bkmg($a['size']),
+        'type' => $a['type'].'/'.$a['subtype'],
+    ];
 }
+$smarty->assign('smHaveAttachments', count($attachAr));
+$smarty->assign('smAttachList', $attachAr);
 
 $avalfolders = [];
 reset($folders);
