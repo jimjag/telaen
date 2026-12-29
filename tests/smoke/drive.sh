@@ -40,6 +40,12 @@ echo "  uidls: $U1 $U2 $U3"
 
 req read-plain "readmsg.php?folder=inbox&ix=$IX1&uidl=$U1"
 expect 'Lunch on Friday?'
+expect 'Send one to alice@example.org?'
+req read-plain-again "readmsg.php?folder=inbox&uidl=$U1"
+reject 'sendReceipt'
+req unread-plain process.php -d decision=unmark -d start_pos=0 -d end_pos=20 -d "msg_$U1=1" -d folder=inbox
+req read-plain-unread "readmsg.php?folder=inbox&uidl=$U1"
+reject 'sendReceipt'
 req body-plain "show_body.php?folder=inbox&ix=$IX1&uidl=$U1"
 expect 'Are you free for lunch on Friday?'
 req read-multipart "readmsg.php?folder=inbox&ix=$IX2&uidl=$U2"
@@ -98,6 +104,18 @@ req send-missing newmsg.php -d todo=send -d 'to=alice@example.org' -d cc= -d bcc
     -d body=x -d priority=3 -d folder=inbox
 expect 'notes.txt'
 [ ! -f "$WORK/spool/003.eml" ] || { echo "  UNEXPECTED: sent without its files"; FAILED=$((FAILED + 1)); }
+# the receipt goes to the address in the message, whatever else is posted
+req receipt ajax.php -d action=sendReceipt -d folder=inbox -d "uidl=$U1" -d recipient=mallory@example.net \
+    -d 'receipt_subj=Buy' -d 'receipt_msg=spam'
+expect 'success'
+grep -q '^To: alice@example.org' "$WORK/spool/003.eml" && grep -q 'Lunch on Friday' "$WORK/spool/003.eml" \
+    && grep -qi '^Auto-Submitted: auto-replied' "$WORK/spool/003.eml" \
+    && ! grep -qE 'mallory|Buy|spam\b' "$WORK/spool/003.eml" \
+    && grep -qi 'charset=utf-8' "$WORK/spool/003.eml" \
+    || { echo "  MISSING: a read receipt to the sender"; FAILED=$((FAILED + 1)); }
+req receipt-twice ajax.php -d action=sendReceipt -d folder=inbox -d "uidl=$U1"
+reject 'success'
+[ ! -f "$WORK/spool/004.eml" ] || { echo "  UNEXPECTED: a second receipt"; FAILED=$((FAILED + 1)); }
 req upload-page upload.php
 printf 'smoke attachment\n' > "$WORK/att.txt"
 req compose-again newmsg.php
@@ -110,11 +128,16 @@ req upload-remove upload.php -d "rem=$TWIN"
 reject "$TWIN"
 [ "$(grep -c '>att.txt<' "$LAST")" -eq 1 ] || { echo "  MISSING: the other file of that name should remain"; FAILED=$((FAILED + 1)); }
 req sent 'messages.php?folder=sent'
+OWN=$(perl -0pe 's/\n/ /g; s/<tr/\n<tr/g' "$LAST" | LC_ALL=C grep -F 'HTML mail' | sed -nE "s/.*readmsg\([0-9]+,'([0-9a-f]+)'\).*/\1/p" | head -1)
 
 req folders folders.php
 req folder-new folders.php -d newfolder=Projects
 expect 'Projects'
 req folder-list 'messages.php?folder=Projects'
+req own-moved process.php -d decision=move -d aval_folders=Projects -d start_pos=0 -d end_pos=20 -d "msg_$OWN=1" -d folder=sent
+req own-read "readmsg.php?folder=Projects&uidl=$OWN"
+expect 'HTML mail'
+reject 'sendReceipt'
 req move process.php -d decision=move -d aval_folders=Projects -d start_pos=0 -d end_pos=20 -d "msg_$U3=1" -d folder=inbox
 req moved 'messages.php?folder=Projects'
 expect 'You have won'
@@ -304,7 +327,6 @@ reject '<script>x()'
 req cal ajax.php -d action=replaceCal -d "cal_year=$(date +%Y)" -d "cal_month=$(date +%m)"
 expect "class='evt'"
 req ping ajax.php -d action=pingSession
-req receipt ajax.php -d action=sendReceipt -d recipient=alice@example.org -d 'receipt_subj=Read: Lunch' -d 'receipt_msg=Your message was read.'
 
 # an image in an email can name any of these; none may end the session
 for stray in logout.php 'logout.php?token=0' readmsg.php download.php 'messages.php?folder=nowhere'; do

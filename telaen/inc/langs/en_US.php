@@ -342,5 +342,9 @@ $lang['evt_delete'] = 'Delete';
 $lang['evt_stop'] = 'Stop time';
 $lang['evt_start'] = 'Start time';
 $lang['load_remote_images'] = 'Load remote images';
+$lang['send_receipt_confirm'] = 'The sender asks for a read receipt. Send one to %s?';
+$lang['receipt_subject'] = 'Read:';
+$lang['receipt_failed'] = 'The receipt was not sent.';
+$lang['receipt_body'] = 'Your message "%s" was opened.';
 $lang['attachment_missing'] = 'Not sent. These files are no longer here:';
 

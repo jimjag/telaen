@@ -708,6 +708,31 @@ class Telaen_core
         ], array_values($this->getNames($header)));
     }
 
+    /** Kept with the user's own files: POP3 lists a message as unread again after each login */
+    public function hasReceiptMark(array $msg, string $mark): bool
+    {
+        $file = $this->userdatafolder.'/receipts';
+
+        return is_file($file) && in_array($this->_receiptLine($msg, $mark), file($file, FILE_IGNORE_NEW_LINES), true);
+    }
+
+    public function markReceipt(array $msg, string $mark): bool
+    {
+        return (bool) file_put_contents($this->userdatafolder.'/receipts',
+            $this->_receiptLine($msg, $mark)."\n", FILE_APPEND | LOCK_EX);
+    }
+
+    private function _receiptLine(array $msg, string $mark): string
+    {
+        return $mark.' '.self::md5(($msg['message-id'] ?? '') ?: $msg['uidl']);
+    }
+
+    /** Text from a message header, fit to be quoted in mail of our own */
+    static public function shortLine(string $text): string
+    {
+        return mb_substr((string) preg_replace('/[\s\p{Cc}]+/u', ' ', mb_scrub($text, 'UTF-8')), 0, 100, 'UTF-8');
+    }
+
     /**
      * @return array The user's mail filters
      */

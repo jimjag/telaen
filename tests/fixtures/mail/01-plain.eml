@@ -6,6 +6,7 @@ From: Alice Example <alice@example.org>
 To: Bob <bob@example.com>
 Cc: carol@example.net
 Subject: Lunch on Friday?
+Disposition-Notification-To: alice@example.org
 Date: Mon, 02 Mar 2020 10:15:00 +0000
 Message-ID: <plain-1@example.org>
 MIME-Version: 1.0

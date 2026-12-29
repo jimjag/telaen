@@ -9,6 +9,7 @@ Telaen is a GPL'ed software developed by
 define('I_AM_TELAEN', basename($_SERVER['SCRIPT_NAME']));
 
 use Telaen\MyMonth;
+use Telaen\Telaen;
 
 /**
  * This file provides a support for ajax calls
@@ -26,17 +27,23 @@ if (isset($_POST['action'])) {
 
         // send a read receipt
         case 'sendReceipt':
-            if (!isset($_POST['recipient'])) {
+            // the address and the text come from the message, not from the request
+            $msg = $TLN->tdb->getMessage((string) ($_POST['uidl'] ?? ''), $folder);
+            $recipient = (string) ($msg['headers']['x-receipt-to'] ?? '');
+            if (!PHPMailer::validateAddress($recipient)) {
+                echo 'error: no receipt was asked for';
                 break;
             }
 
-            $recipient = $_POST['recipient'];
-            $receiptSubj = $_POST['receipt_subj'];
-            $receiptMsg = $_POST['receipt_msg'];
+            // marked before sending: a request that dies half way is not repeated
+            if ($TLN->hasReceiptMark($msg, 'sent') || !$TLN->markReceipt($msg, 'sent')) {
+                echo 'error: a receipt was already sent or tried';
+                break;
+            }
 
             // init mailer
             $mail = new PHPMailer();
-            $mail->CharSet = $TLN->ucharset;
+            $mail->CharSet = 'UTF-8';      // as the stored subject is
             $mail->Hostname = $TLN->getServerName();;
             $mail->Host = $TLN->config['smtp_server'];
             $mail->WordWrap = 76;
@@ -52,8 +59,13 @@ if (isset($_POST['action'])) {
 
             // for password authenticated servers
             $mail->SMTPAuth = $TLN->config['use_password_for_smtp'];
-            $mail->Username = $auth['user'];
-            $mail->Password = $auth['pass'];
+            if ($TLN->config['smtp_static_auth']) {
+                $mail->Username = $TLN->config['smtp_static_user'];
+                $mail->Password = $TLN->config['smtp_static_password'];
+            } else {
+                $mail->Username = $auth['user'];
+                $mail->Password = $auth['pass'];
+            }
 
             // build the email
             $mail->From = ($TLN->config['allow_modified_from'] && !empty($TLN->prefs['reply-to'])) ? $TLN->prefs['reply-to'] : $auth['email'];
@@ -61,8 +73,10 @@ if (isset($_POST['action'])) {
             $mail->AddReplyTo($TLN->prefs['reply-to'], $mail->encodeHeader($TLN->prefs['real-name']));
             $mail->AddAddress($recipient);
 
-            $mail->Subject = $mail->encodeHeader($receiptSubj);
-            $mail->Body = $receiptText ?? '';
+            $subject = Telaen::shortLine($msg['subject']);
+            $mail->Subject = ($lang['receipt_subject'] ?? 'Read:').' '.$subject;
+            $mail->Body = str_replace('%s', $subject, $lang['receipt_body'] ?? 'Your message "%s" was opened.');
+            $mail->addCustomHeader('Auto-Submitted: auto-replied');
 
             // send
             if ($mail->Send() === true) {

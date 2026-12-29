@@ -9,6 +9,7 @@ Telaen is a GPL'ed software developed by
 define('I_AM_TELAEN', basename($_SERVER['SCRIPT_NAME']));
 
 use Telaen\Telaen;
+use PHPMailer\PHPMailer\PHPMailer;
 
 //defines
 require './inc/init.php';
@@ -33,6 +34,13 @@ $arAttachment = array();
 if (!($TLN->mailRetrMsg($msg, false))) {
     $TLN->redirectAndExit('messages.php?err=2&folder='.urlencode($folder)."&refr=true");
 }
+
+// Offer a receipt once, and never to ourselves: our own sent mail asks for one too.
+$receiptTo = (string) ($msg['headers']['x-receipt-to'] ?? '');
+$own = array_map('strtolower', [$auth['email'], htmlspecialchars_decode($TLN->prefs['reply-to'] ?? '')]);
+$askReceipt = $msg['unread'] && !in_array($folder, ['sent', 'drafts', 'spam', 'trash'], true)
+    && PHPMailer::validateAddress($receiptTo) && !in_array(strtolower($receiptTo), $own, true)
+    && !$TLN->hasReceiptMark($msg, 'asked') && $TLN->markReceipt($msg, 'asked');
 
 if ($msg['unread']) {
     if (!$TLN->mailSetFlag($msg, 'seen', '+')) {
@@ -77,11 +85,6 @@ if (preg_match('~<[^>]+\s(?:src|srcset|background)="\s*(?:https?:|//)~i', $TLN->
     $body = "<a href='$bodyLink&images=1' target='msgbody'>$label</a><br>$body";
 }
 $smarty->assign('smMessageBody', $body);
-
-// look if the msg needs a receipt
-if (!empty($email['receipt-to'])) {
-    $smarty->assign('receiptRequired', true);
-}
 
 $ARFrom = $TLN->getNames($msg['headers']['from']);
 $useremail = $auth['email'];
@@ -146,15 +149,28 @@ function openwin(targetUrl) { window.open(targetUrl); }
 
 //]]>
 </script>
+";
+
+if ($askReceipt) {
+    $js = fn ($s) => json_encode((string) $s, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE);
+    $question = str_replace('%s', $receiptTo, $lang['send_receipt_confirm'] ?? 'The sender asks for a read receipt. Send one to %s?');
+    $jssource .= "
 <script type='text/javascript'>
 //<![CDATA[
-function sendReceipt(subj, msg) {
-    $.post('ajax.php', {action: 'sendReceipt', recipient: ".json_encode((string) ($msg['headers']['x-receipt-to'] ?? ''), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE).", receipt_subj: subj, receipt_msg: msg});
-    return false;
-}
+$(function () {
+    if (confirm(".$js($question).")) {
+        $.post('ajax.php', {action: 'sendReceipt', folder: ".$js($folder).", uidl: ".$js($uidl)."}, function (reply) {
+            if (reply.indexOf('success') !== 0) {
+                // anything else is a page, as when the session has ended
+                alert(reply.indexOf('error') === 0 ? reply : ".$js($lang['receipt_failed'] ?? 'The receipt was not sent.').");
+            }
+        });
+    }
+});
 //]]>
 </script>
 ";
+}
 
 $smDeleteForm = "<input type='hidden' name='decision' value='move' />
 <input type='hidden' name='folder' value='".htmlspecialchars($folder)."' />

@@ -40,6 +40,7 @@ for u in $IDS; do
     case $n in
         1) expect '<b>there</b>'; reject 'css-text'; reject 'Ttl' ;;
         2) expect '&lt;script&gt;XSSBODY' ;;
+        5) reject 'sendReceipt' ;;    # not an address, so no receipt is offered
         4) expect 'download.php?folder=inbox'; reject 'cid:'
            for img in $(LC_ALL=C grep -oE 'src="download[^"]+"' "$LAST" | sed 's/^src="//; s/"$//; s/&amp;/\&/g'); do
                req inline-image "$img" -D "$WORK/headers.txt"
