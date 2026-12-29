@@ -276,6 +276,7 @@ $commonJS = <<<'EOD'
 	function newmsg() { location = 'newmsg.php'; }
 	function folderlist() { location = 'folders.php?folder=".urlencode($folder)."'; }
 	function emptytrash() { location = 'folders.php?empty=trash&folder=".urlencode($folder)."&goback=true&token=".$auth['token']."'; }
+	function goend() { location = 'logout.php?token=".$auth['token']."'; }
 	function search() { location = 'search.php?folder=".urlencode($folder)."'; }
 	//]]>
 	</script>
@@ -324,5 +325,9 @@ if ($initial_login) {
 }
 $folders = $TLN->mailListBoxes();
 if (empty($folders[$folder])) {
-    $TLN->redirectAndExit('logout.php');
+    // an image in an email can ask for any folder, which must not end the session
+    if ($folder != 'inbox') {
+        $TLN->redirectAndExit('messages.php');
+    }
+    $TLN->redirectAndExit('index.php?err=3', true);
 }

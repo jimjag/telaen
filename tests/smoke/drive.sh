@@ -229,7 +229,15 @@ expect "class='evt'"
 req ping ajax.php -d action=pingSession
 req receipt ajax.php -d action=sendReceipt -d recipient=alice@example.org -d 'receipt_subj=Read: Lunch' -d 'receipt_msg=Your message was read.'
 
-req logout logout.php
+# an image in an email can name any of these; none may end the session
+for stray in logout.php 'logout.php?token=0' readmsg.php download.php 'messages.php?folder=nowhere'; do
+    req stray "$stray"
+    req still-in 'messages.php?folder=inbox'
+    reject 'name="f_pass"'
+    expect "logout.php?$TOKEN"
+done
+
+req logout "logout.php?$TOKEN"
 req after-logout 'messages.php?folder=inbox'
 expect 'name="f_pass"'
 
@@ -266,7 +274,10 @@ PHP
     }
     server make
     # the folder list is read at login
-    req spaced-logout logout.php
+    req spaced-page folders.php
+    TOKEN=$(grep -oE 'token=[0-9a-f]{32}' "$LAST" | head -1)
+    req spaced-logout "logout.php?$TOKEN"
+    expect 'name="f_pass"'
     req spaced-login process.php -d 'f_email=bob@example.com' -d 'f_pass=secret' -d 'f_doing_login=1'
     req spaced-list folders.php
     TOKEN=$(grep -oE 'token=[0-9a-f]{32}' "$LAST" | head -1)

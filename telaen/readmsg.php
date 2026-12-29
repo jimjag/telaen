@@ -16,7 +16,7 @@ require './inc/init.php';
 
 $msgs = $TLN->tdb->getMessages($folder);
 if (!isset($ix) && !isset($uidl)) {
-    $TLN->redirectAndExit('index.php?err=3', true);
+    $TLN->redirectAndExit('messages.php');
 } elseif (!isset($uidl)) {
     $uidl = $msgs[$ix]['uidl'] ?? '';
 }

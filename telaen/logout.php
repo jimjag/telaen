@@ -11,6 +11,11 @@ define('I_AM_TELAEN', basename($_SERVER['SCRIPT_NAME']));
 require './inc/init.php';
 /* @var $TLN Telaen */
 
+// so that a link or an image in an email cannot log the user out
+if (!$has_token) {
+    $TLN->redirectAndExit('messages.php');
+}
+
 $TLN->cleanupDirs($TLN->userfolder, 1);
 
 $AuthSession->Kill();

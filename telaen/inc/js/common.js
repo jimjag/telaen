@@ -2,7 +2,6 @@
 function goinbox()   { window.location = 'messages.php?folder=inbox'; }
 function addresses() { window.location = 'addressbook.php'; }
 function prefs()     { window.location = 'preferences.php'; }
-function goend()     { window.location = 'logout.php'; }
 
 /**
  * This set an action (if needed) and submit the form

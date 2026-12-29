@@ -21,7 +21,7 @@ if (!$auth['auth']) {
    $TLN->redirectAndExit('index.php?err=4', true);
 }
 if (!isset($uidl) || !isset($folder)) {
-    $TLN->redirectAndExit('index.php?err=3', true);
+    $TLN->redirectAndExit('messages.php');
 }
 
 // ensure we have email infos
