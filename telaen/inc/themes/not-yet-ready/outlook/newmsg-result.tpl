@@ -40,7 +40,7 @@
                         <td><table width="100%" cellspacing="0" cellpadding="10" align="center">
                           <tr>
                             <td valign='top' width="50" align="center"><img src="inc/themes/outlook/images/msg_error.gif"></td>
-                            <td valign='top'><font class=xx-normal> {$smErrorMessage} </font></td>
+                            <td valign='top'><font class=xx-normal> {$smErrorMessage|escape:"html"} </font></td>
                           </tr>
                           <tr>
                             <td align=center colspan=2>

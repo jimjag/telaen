@@ -22,7 +22,7 @@
         <tr>
           <td class="cent"> {$smLabel.result_error}<br />
             <br />
-            <font color="red">{$smErrorMessage}</font><br />
+            <font color="red">{$smErrorMessage|escape:"html"}</font><br />
             <br />
             <center>
               <table class="buttonTable" cellspacing="0" >

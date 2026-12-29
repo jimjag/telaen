@@ -15,7 +15,7 @@
         <tr>
           <td class=cent> {$smLabel.result_error}<br>
             <br>
-            <font color=red>{$smErrorMessage}</font><br>
+            <font color=red>{$smErrorMessage|escape:"html"}</font><br>
             <br>
             <a href="javascript:history.go(-1)">{$smLabel.nav_back}</a></td>
         </tr>
