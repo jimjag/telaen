@@ -1917,6 +1917,9 @@ ENDOFREDIRECT;
                 }
             }
         }
+        // It was once saved as a number. -1200 as one came from a form with nothing selected.
+        $zone = $this->prefs['timezone'] ?? 0;
+        $this->prefs['timezone'] = sprintf('%+05d', $zone === -1200 ? 0 : intval($zone));
     }
 
     /**

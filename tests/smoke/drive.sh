@@ -24,8 +24,9 @@ req login-bad-page 'index.php?err=1&lng=1&tem=0'
 req login process.php -d 'f_email=bob@example.com' -d 'f_pass=secret' -d 'f_doing_login=1'
 req prefs preferences.php
 expect 'name="real_name"'
+expect '<option value="+0000" selected="selected">'
 req prefs-save preferences.php -d action=savePrefs -d 'real_name=Bob Tester' -d 'reply_to=bob@example.com' \
-    -d save_trash=1 -d st_only_read=1 -d save_sent=1 -d rpp=20 -d add_sig=1 -d 'sig=-- Bob' -d timezone=0 \
+    -d save_trash=1 -d st_only_read=1 -d save_sent=1 -d rpp=20 -d add_sig=1 -d 'sig=-- Bob' -d timezone=-0300 \
     -d display_images=1 -d editor_mode=text -d refresh_time=10 -d spamlevel=0
 req messages 'messages.php?folder=inbox'
 expect 'Lunch on Friday?'
@@ -132,6 +133,7 @@ req block-again "block_address.php?folder=Projects&uidl=$(grab_uidl 'You have wo
 reject 'win@spam.example'
 req block-listed preferences.php
 expect 'win@spam.example'
+expect '<option value="-0300" selected="selected">'
 req empty-no-token 'folders.php?empty=trash&folder=inbox&goback=true'
 req not-emptied 'messages.php?folder=trash'
 expect 'Lunch on Friday?'

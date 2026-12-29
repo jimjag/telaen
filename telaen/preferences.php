@@ -54,7 +54,7 @@ if (isset($_POST['action'])) {
         $myprefs['rpp'] = intval($_POST['rpp']);
         $myprefs['add_signature'] = !empty($_POST['add_sig']);
         $myprefs['signature'] = htmlspecialchars($_POST['sig']);
-        $myprefs['timezone'] = intval($_POST['timezone']);
+        $myprefs['timezone'] = sprintf('%+05d', intval($_POST['timezone']));
         $myprefs['display_images'] = !empty($_POST['display_images']);
         $myprefs['editor_mode'] = ($_POST['editor_mode'] == "text" ? "text" : "html");
         $myprefs['refresh_time'] = intval($_POST['refresh_time']);
