@@ -169,14 +169,16 @@ printf($textout);
 
 if ($nummsg > 0) {
     for ($i = $start_pos;$i<$end_pos;$i++) {
-        $from = $TLN->getNames($headers[$i]['headers']['from'])[0]['name'];
-        $to = $TLN->getNames($headers[$i]['headers']['to'])[0]['name'];
-        $email = $TLN->getNames($headers[$i]['headers']['from'])[0]['mail'];
+        $sender = $TLN->getNames($headers[$i]['headers']['from'] ?? '')[0] ?? ['name' => '', 'mail' => ''];
+        $recipient = $TLN->getNames($headers[$i]['headers']['to'] ?? '')[0] ?? ['name' => '', 'mail' => ''];
+        $from = $sender['name'];
+        $to = $recipient['name'];
         $subject = $headers[$i]['subject'];
 
         $readlink = "javascript:readmsg($i,'{$headers[$i]['uidl']}')";
-        $composelink = "newmsg.php?folder=".urlencode($folder)."&nameto=".htmlspecialchars($from)."&mailto=".htmlspecialchars($email);
-        $composelinksent = "newmsg.php?folder=".urlencode($folder)."&nameto=".htmlspecialchars($to)."&mailto=".htmlspecialchars($to);
+        $compose = "newmsg.php?folder=".urlencode($folder);
+        $composelink = $compose."&nameto=".urlencode($from)."&mailto=".urlencode($sender['mail']);
+        $composelinksent = $compose."&nameto=".urlencode($to)."&mailto=".urlencode($recipient['mail']);
 
         if ($headers[$i]['unread']) {
             $msg_img = './images/msg_unread.gif';

@@ -402,6 +402,38 @@ req typed-restore preferences.php -d action=savePrefs -d 'real_name=Bob Tester' 
     -d save_trash=1 -d st_only_read=1 -d save_sent=1 -d rpp=20 -d add_sig=1 -d 'sig=-- Bob' -d timezone=-0300 \
     -d display_images=1 -d editor_mode=text -d refresh_time=10 -d spamlevel=0
 
+# a name in the list links to a new message for exactly that name and address
+# linked <subject>: where the address in that row leads, read as a browser reads it
+linked() {
+    perl -0pe 's/\n/ /g; s/<tr/\n<tr/g' "$LAST" | LC_ALL=C grep -F -- "$1" | sed -nE 's/.*href="(newmsg\.php[^"]*)".*/\1/p' | head -1 \
+        | "${PHP:-php}" -r 'echo str_replace(" ", "%20", html_entity_decode(trim((string) fgets(STDIN)), ENT_QUOTES));'
+}
+NASTY='value='\''&quot;Smith &amp; Sons #1&quot; <bob+tag@example.org>'\'
+req link-as preferences.php -d action=savePrefs --data-urlencode 'real_name=Smith & Sons #1' \
+    --data-urlencode 'reply_to=bob+tag@example.org' -d save_trash=1 -d st_only_read=1 -d save_sent=1 -d rpp=20 -d add_sig=1 \
+    -d 'sig=-- Bob' -d timezone=-0300 -d display_images=1 -d editor_mode=text -d refresh_time=10 -d spamlevel=0
+req link-send newmsg.php -d todo=send --data-urlencode 'to="Smith & Sons #1" <bob+tag@example.org>' -d cc= -d bcc= \
+    -d subject=Both-ways -d body=x -d priority=3 -d folder=inbox
+req link-send-odd newmsg.php -d todo=send --data-urlencode 'to="old@work.example" <new@home.example>' -d cc= -d bcc= \
+    -d subject=Name-like-address -d body=x -d priority=3 -d folder=inbox
+req link-sent 'messages.php?folder=sent'
+TO=$(linked Both-ways); ODD=$(linked Name-like-address)
+L=$(perl -0pe 's/\n/ /g; s/<tr/\n<tr/g' "$LAST" | LC_ALL=C grep -F Both-ways | sed -nE "s/.*readmsg\([0-9]+,'([0-9a-f]+)'\).*/\1/p" | head -1)
+req link-to "${TO:-no-link}"
+expect "$NASTY"
+req link-to-odd "${ODD:-no-link}"
+expect 'value='\''&quot;old@work.example&quot; <new@home.example>'\'
+# outside Sent the list shows, and links, the sender
+req link-folder folders.php -d newfolder=Linked
+req link-move process.php -d decision=move -d aval_folders=Linked -d start_pos=0 -d end_pos=20 -d "msg_$L=1" -d folder=sent
+req link-moved 'messages.php?folder=Linked'
+FROM=$(linked Both-ways)
+req link-from "${FROM:-no-link}"
+expect "$NASTY"
+req link-restore preferences.php -d action=savePrefs -d 'real_name=Bob Tester' -d 'reply_to=bob@example.com' \
+    -d save_trash=1 -d st_only_read=1 -d save_sent=1 -d rpp=20 -d add_sig=1 -d 'sig=-- Bob' -d timezone=-0300 \
+    -d display_images=1 -d editor_mode=text -d refresh_time=10 -d spamlevel=0
+
 # an image in an email can name any of these; none may end the session
 for stray in logout.php 'logout.php?token=0' readmsg.php download.php 'messages.php?folder=nowhere'; do
     req stray "$stray"
