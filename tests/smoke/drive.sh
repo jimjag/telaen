@@ -119,6 +119,12 @@ reject 'delfolder=Projects'
 req refresh 'process.php?refr=true&folder=inbox&pag=1'
 req sort 'process.php?folder=inbox&pag=1&sortby=subject&sortorder=ASC'
 
+# a "+" stays a "+" in links
+req plus-new folders.php --data-urlencode newfolder=A+B
+req plus-open 'messages.php?folder=A%2BB'
+expect 'folder=A%2BB'
+req plus-del "folders.php?delfolder=A%2BB&$TOKEN"
+reject 'delfolder=A%2BB'
 
 req search search.php
 expect 'name=srcFrom'
@@ -202,4 +208,51 @@ req read-2 "readmsg.php?folder=inbox&uidl=$U"
 expect 'pixel.png'
 req body-2 "show_body.php?folder=inbox&uidl=$U"
 expect 'mon <b>'
+
+# IMAP folder names may end in a space, and "Work " is not "Work"
+if grep -q "'imap'" "$WORK/site/inc/config/configv2.php"; then
+    cat > "$WORK/folders-cli.php" <<'PHP'
+<?php
+// make: the folders below, one message each. Always: print "[name]:messages" for every folder
+require $argv[1];
+$c = new Telaen\ImapClient(['host' => '127.0.0.1', 'port' => (int) $argv[2]]);
+$c->connect('bob', 'secret') || exit("no login\n");
+foreach (($argv[3] ?? '') == 'make' ? ['Work', 'Work ', 'Only '] : [] as $f) {
+    $c->createFolder($f);
+    $c->append($f, "From: a@example.org\r\nTo: bob@example.com\r\nSubject: in [$f]\r\nDate: Mon, 02 Mar 2020 10:00:00 +0000\r\n\r\ntext\r\n");
+}
+foreach ($c->folders() as $f) {
+    echo "[$f]:", count($c->messages($f) ?: []), "\n";
+}
+PHP
+    server() {  # what the server holds, for expect and reject
+        LAST="$OUT/server.txt"
+        "${PHP:-php}" "$WORK/folders-cli.php" "$HERE/../bootstrap.php" "${TLN_IMAP_PORT:-8144}" "$@" > "$LAST"
+    }
+    server make
+    # the folder list is read at login
+    req spaced-logout logout.php
+    req spaced-login process.php -d 'f_email=bob@example.com' -d 'f_pass=secret' -d 'f_doing_login=1'
+    req spaced-list folders.php
+    TOKEN=$(grep -oE 'token=[0-9a-f]{32}' "$LAST" | head -1)
+    req spaced-open 'messages.php?folder=Work+'
+    expect 'in [Work ]'
+    expect "name='folder' value='Work '"
+    UW=$(LC_ALL=C grep -oE "readmsg\([0-9]+,'[0-9a-f]+'\)" "$LAST" | head -1 | sed -E "s/.*'([0-9a-f]+)'.*/\1/")
+    req spaced-filter preferences.php -d action=addFilter -d filter_type=1 -d filter_field=1 \
+        -d filter_match=no-such-sender -d filter_folder=Only+
+    expect 'no-such-sender'
+    req spaced-move process.php -d decision=move -d aval_folders=Only+ -d start_pos=0 -d end_pos=20 -d "msg_$UW=1" -d folder=Work+
+    server
+    expect '[Work ]:0'
+    expect '[Only ]:2'
+    req spaced-empty "folders.php?empty=Only+&folder=inbox&$TOKEN"
+    server
+    expect '[Only ]:0'
+    expect '[Work]:1'
+    req spaced-del "folders.php?delfolder=Work+&$TOKEN"
+    server
+    expect '[Work]:1'
+    reject '[Work ]'
+fi
 report

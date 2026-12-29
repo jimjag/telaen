@@ -152,7 +152,7 @@ function sendReceipt(subj, msg) {
 ";
 
 $smDeleteForm = "<input type='hidden' name='decision' value='move' />
-<input type='hidden' name='folder' value='".urlencode($folder)."' />
+<input type='hidden' name='folder' value='".htmlspecialchars($folder)."' />
 <input type='hidden' name='pag' value='$pag' />
 <input type='hidden' name='start_pos' value='$ix' />
 <input type='hidden' name='end_pos' value='".($ix+1)."' />
@@ -161,7 +161,7 @@ $smDeleteForm = "<input type='hidden' name='decision' value='move' />
 
 $smReplyForm = "<form name='msg' action='newmsg.php' method='post'>
 	<input type='hidden' name='rtype' value='reply' />
-	<input type='hidden' name='folder' value='".urlencode($folder)."' />
+	<input type='hidden' name='folder' value='".htmlspecialchars($folder)."' />
 	<input type='hidden' name='uidl' value='{$msg['uidl']}' />
 </form>
 ";

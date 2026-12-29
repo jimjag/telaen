@@ -31,12 +31,13 @@ if (version_compare(PHP_VERSION, '8.2.0', '<')) {
  */
 
 extract(Telaen::pullFromArray($_GET, ['pag', 'err', 'ix'], 1));
-extract(Telaen::pullFromArray($_GET, ['folder', 'sortby', 'sortorder', 'lng', 'tem', 'uidl'], 's'));
+extract(Telaen::pullFromArray($_GET, ['sortby', 'sortorder', 'lng', 'tem', 'uidl'], 's'));
 extract(Telaen::pullFromArray($_POST, ['pag', 'six'], 1));
-extract(Telaen::pullFromArray($_POST, ['folder', 'f_email', 'f_user', 'f_pass', 'lng', 'tem', 'uidl'], 's'));
+extract(Telaen::pullFromArray($_POST, ['f_email', 'f_user', 'f_pass', 'lng', 'tem', 'uidl'], 's'));
 // Request variables that were not sent exist as null, so isset() still tells them apart.
-extract(array_fill_keys(['pag', 'err', 'ix', 'folder', 'sortby', 'sortorder', 'lng', 'tem', 'uidl', 'six', 'f_email',
+extract(array_fill_keys(['pag', 'err', 'ix', 'sortby', 'sortorder', 'lng', 'tem', 'uidl', 'six', 'f_email',
     'f_user', 'f_pass'], null), EXTR_SKIP);
+$folder = Telaen::folderName($_POST['folder'] ?? $_GET['folder'] ?? null) ?? 'inbox';
 
 /*
  * Clean up user login info
@@ -48,10 +49,6 @@ if (isset($lng)) $lng = trim($lng);
 if (isset($tem)) $tem = trim($tem);
 if (isset($uidl)) $uidl = trim($uidl);
 if (isset($six)) $six = abs($six);
-if (isset($folder))
-    $folder = urldecode($folder);
-else
-    $folder = 'inbox';
 
 if (isset($f_email)) {
     if (!PHPMailer::validateAddress($f_email)) {

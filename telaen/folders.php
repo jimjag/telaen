@@ -15,10 +15,12 @@ use Telaen\Telaen;
 require './inc/init.php';
 /* @var $TLN Telaen */
 
-extract(Telaen::pullFromArray($_GET, ['empty', 'goback', 'nameto', 'mailto', 'delfolder'], 's'));
+extract(Telaen::pullFromArray($_GET, ['goback', 'nameto', 'mailto'], 's'));
 extract(Telaen::pullFromArray($_POST, ['newfolder'], 's'));
 // Request variables that were not sent exist as null, so isset() still tells them apart.
-extract(array_fill_keys(['empty', 'goback', 'nameto', 'mailto', 'delfolder', 'newfolder'], null), EXTR_SKIP);
+extract(array_fill_keys(['goback', 'nameto', 'mailto', 'newfolder'], null), EXTR_SKIP);
+$empty = Telaen::folderName($_GET['empty'] ?? null);
+$delfolder = Telaen::folderName($_GET['delfolder'] ?? null);
 
 if ($TLN->isValidFname($newfolder)) {
     $TLN->mailCreateBox($newfolder);

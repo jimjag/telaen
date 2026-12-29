@@ -1890,6 +1890,16 @@ ENDOFREDIRECT;
     }
 
     /**
+     * The name of an existing folder, as a request gave it. Not trimmed: another
+     * folder can differ by nothing but a space at the end.
+     * @return string|null
+     */
+    static public function folderName($name)
+    {
+        return is_string($name) && !preg_match('/[\x00-\x1F\x7F]/', $name) ? mb_scrub($name, 'UTF-8') : null;
+    }
+
+    /**
      * Force variable to a specific type
      * @param mixed $var Variable to cast
      * @param mixed $cast Type to cast $var to

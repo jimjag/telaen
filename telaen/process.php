@@ -17,11 +17,12 @@ require './inc/init.php';
 
 extract(Telaen::pullFromArray($_GET, ['decision'], 'str'));
 extract(Telaen::pullFromArray($_GET, ['refr', 'mlist'], true));
-extract(Telaen::pullFromArray($_POST, ['decision', 'aval_folders'], 'str'));
+extract(Telaen::pullFromArray($_POST, ['decision'], 'str'));
 extract(Telaen::pullFromArray($_POST, ['start_pos', 'end_pos'], 1));
 extract(Telaen::pullFromArray($_POST, ['back'], true));
 // Request variables that were not sent exist as null, so isset() still tells them apart.
-extract(array_fill_keys(['decision', 'refr', 'mlist', 'aval_folders', 'start_pos', 'end_pos', 'back'], null), EXTR_SKIP);
+extract(array_fill_keys(['decision', 'refr', 'mlist', 'start_pos', 'end_pos', 'back'], null), EXTR_SKIP);
+$aval_folders = Telaen::folderName($_POST['aval_folders'] ?? null);
 
 $headers = $tdb->getMessages($folder);
 $messagecount = count($headers);

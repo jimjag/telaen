@@ -152,7 +152,7 @@ if (isset($msg)) {
 }
 
 $forms = "<input type='hidden' name='decision' value='delete' />
-<input type='hidden' name='folder' value='".urlencode($folder)."' />
+<input type='hidden' name='folder' value='".htmlspecialchars($folder)."' />
 <input type='hidden' name='pag' value='".$pag."' />
 <input type='hidden' name='start_pos' value='".$start_pos."' />
 <input type='hidden' name='end_pos' value='".$end_pos."' />";

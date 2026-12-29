@@ -82,7 +82,7 @@ if (isset($_POST['action'])) {
         // set the folder only for move
         $destFolder = "";
         if (intval($_POST['filter_type']) == FL_TYPE_MOVE) {
-            $destFolder = trim($_POST['filter_folder']);
+            $destFolder = (string) Telaen\Telaen::folderName($_POST['filter_folder']);
             // Check if the user entered a valid folder
             if (empty($TLN->tdb->folders[$destFolder])) {
                 break;
