@@ -652,6 +652,17 @@ class Telaen_core
     const VIEWABLE_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'text/plain'];
 
     /**
+     * The charset to show a text file in, judged by its start: the file can be
+     * far larger than the memory there is
+     */
+    static public function textCharset($path)
+    {
+        $head = (string) file_get_contents($path, false, null, 0, 65536);
+        // without the character that the read may have cut in two
+        return mb_check_encoding(mb_strcut($head, 0, 65530, 'UTF-8'), 'UTF-8') ? 'utf-8' : 'windows-1252';
+    }
+
+    /**
      * Have the browser load pictures from Telaen only: a remote one can tell
      * the sender that the mail was opened
      */

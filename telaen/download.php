@@ -69,7 +69,7 @@ if (!isset($name)) {
         $type = 'application/octet-stream';
     } elseif ($type == 'text/plain') {
         // the file keeps the sender's bytes, and the browser cannot guess well
-        $type .= '; charset='.(mb_check_encoding(file_get_contents($sourceFile), 'UTF-8') ? 'utf-8' : 'windows-1252');
+        $type .= '; charset='.Telaen::textCharset($sourceFile);
     }
     $dlfname = $name;
 }
