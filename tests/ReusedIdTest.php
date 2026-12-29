@@ -1,0 +1,113 @@
+<?php
+namespace Telaen\Tests;
+
+use Telaen\Telaen;
+
+/** A POP3 server that gives the id of one message to another */
+class ReusedIdTest extends MailTestCase
+{
+    private const OFF = ['keep_on_server' => false, 'send_to_trash' => false];
+
+    private string $box;
+    private $pop;
+    private int $dovecotPort;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        mkdir($this->box = rtrim($this->home, '/').'-box');
+        $s = stream_socket_server('tcp://127.0.0.1:0');
+        $port = (int) substr(strrchr(stream_socket_get_name($s, false), ':'), 1);
+        fclose($s);
+        $this->pop = proc_open([PHP_BINARY, __DIR__.'/smoke/dirpop.php', (string) $port, $this->box], [], $pipes);
+        for ($i = 0; $i < 50 && !($c = @stream_socket_client("tcp://127.0.0.1:$port")); $i++) {
+            usleep(50000);
+        }
+        fclose($c);
+        // open() finds POP3 two ports above Dovecot's
+        [$this->dovecotPort, self::$dvPort] = [self::$dvPort, $port - 2];
+    }
+
+    protected function tearDown(): void
+    {
+        self::$dvPort = $this->dovecotPort;
+        proc_terminate($this->pop);
+        proc_close($this->pop);
+        array_map('unlink', glob("$this->box/*"));
+        rmdir($this->box);
+        parent::tearDown();
+    }
+
+    private function put(string $subject, string $body, string $header = ''): void
+    {
+        file_put_contents("$this->box/1.id1",
+            "From: a@example.org\r\nTo: bob@example.com\r\nSubject: $subject\r\n$header\r\n$body\r\n");
+    }
+
+    /** One page view; after the first, with a refresh of the listing */
+    private function page(array $prefs, bool $login, callable $do): void
+    {
+        $t = $this->open(POP3, $prefs, $login);
+        if (!$login) {
+            $t->makeStale('inbox');
+        }
+        $do($t, $t->mailListMsgs('inbox'));
+        self::close($t);
+    }
+
+    private function texts(Telaen $t, array $msgs): string
+    {
+        $all = '';
+        foreach ($msgs as $msg) {
+            $this->assertNotFalse($t->mailRetrMsg($msg, false));
+            $all .= file_get_contents($t->getPath($msg)[0]);
+        }
+
+        return $all;
+    }
+
+    private function onBox(): int
+    {
+        clearstatcache();
+
+        return count(glob("$this->box/*"));
+    }
+
+    public function testANewMessageIsNotRemovedBecauseItsIdWasUsedBefore(): void
+    {
+        $this->put('Daily report', 'the first one');
+        $this->page(self::OFF, true, fn ($t, $msgs) => $this->texts($t, $msgs));
+        $this->assertSame(0, $this->onBox());
+
+        $this->put('Daily report', 'the second one, never seen');
+        $this->page(self::OFF, false, function ($t, $msgs) {
+            $this->assertCount(2, $msgs);
+            $this->assertSame(1, $this->onBox(), 'removed unseen');
+            $all = $this->texts($t, $msgs);
+            $this->assertStringContainsString('the first one', $all);
+            $this->assertStringContainsString('the second one', $all);
+        });
+    }
+
+    public function testAMessageTheServerKeptAfterAllIsRemovedLater(): void
+    {
+        $this->put('Daily report', 'the first one');
+        $this->page(self::OFF, true, fn ($t, $msgs) => $this->texts($t, $msgs));
+        // the delete did not take, and the server has marked it as read
+        $this->put('Daily report', 'the first one', "Status: RO\r\n");
+        $this->page(self::OFF, false, fn ($t, $msgs) => $this->assertCount(1, $msgs));
+        $this->assertSame(0, $this->onBox());
+    }
+
+    public function testAListedMessageThatGaveWayToAnotherIsShownAsNew(): void
+    {
+        $this->put('Old subject', 'the first one');
+        $this->page([], true, fn ($t, $msgs) => $this->texts($t, $msgs));
+
+        $this->put('New subject', 'the second one, which is longer');
+        $this->page([], false, function ($t, $msgs) {
+            $this->assertSame(['New subject'], array_column($msgs, 'subject'));
+            $this->assertStringContainsString('the second one', $this->texts($t, $msgs));
+        });
+    }
+}

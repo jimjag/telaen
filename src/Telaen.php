@@ -822,6 +822,17 @@ class Telaen extends Telaen_core
         return $this->_dropLocal($msg);
     }
 
+    /** A message less what a server or Telaen adds to its header, to tell two apart */
+    protected function _popDigest($stream)
+    {
+        rewind($stream);
+        $header = preg_replace('/^(X-)?Status:.*\R?/mi', '', $this->_readHeader($stream));
+        $hash = hash_init('sha1');
+        hash_update($hash, $this->_markHeader($header, ''));
+        hash_update_stream($hash, $stream);
+        return hash_final($hash);
+    }
+
     /**
      * A message that is only here has the id of one on the server. Either it
      * was not removed there, or the server has given its id to a new message.
@@ -829,23 +840,26 @@ class Telaen extends Telaen_core
      */
     protected function _popIsAnother($have, $num)
     {
-        $top = $this->_popSend("TOP $num 0") && $this->mailOkResp() ? $this->_popMultiline() : false;
-        if (!$top) {
-            return false;
+        $path = $this->getPath($have)[0];
+        // All of it: a sender can use a Message-ID and a subject a second time.
+        $theirs = $this->_popSend("RETR $num") && $this->mailOkResp() ? $this->_popMultiline() : false;
+        $ours = is_file($path) ? @fopen($path, 'rb') : false;
+        if (!$theirs || !$ours) {
+            return false;       // nothing is removed unless we can tell
         }
-        $theirs = $this->parseHeaders(rtrim($this->_readHeader($top)));
-        if ($theirs['message-id'] === $have['message-id'] && $theirs['subject'] === $have['subject']) {
+        $same = $this->_popDigest($theirs) === $this->_popDigest($ours);
+        fclose($ours);
+        if ($same) {
             if (empty($this->prefs['keep_on_server']) && $this->_popSend("DELE $num")) {
                 $this->mailOkResp();
             }
             return false;
         }
-        $path = $this->getPath($have)[0];
         $now = ['uidl' => self::md5($have['uidl'].self::uniqID())] + $have;
         $now['localname'] = $this->_createLocalFname($now);
         list($new, $dir) = $this->getPath($now);
         $this->_mkdir($dir);
-        if (!is_file($path) || !@copy($path, $new) || filesize($path) !== filesize($new)
+        if (!@copy($path, $new) || filesize($path) !== filesize($new)
             || !$this->tdb->renameMessage($have, $now['uidl'], $now['localname'])) {
             @unlink($new);
             return false;
@@ -1076,10 +1090,15 @@ class Telaen extends Telaen_core
             if ($this->tdb->messageExists($msg)) {
                 $have = $this->tdb->getMessage($msg['uidl'], $boxname);
                 if (!$have['islocal']) {
-                    $this->tdb->doMessage($msg, ['mnum']);
-                    continue;
-                }
-                if (!$this->_popIsAnother($have, $num)) {
+                    if ((int) $have['size'] === $size) {
+                        $this->tdb->doMessage($msg, ['mnum']);
+                        continue;
+                    }
+                    // the server has given the id to another message
+                    if (!$this->_dropLocal($have)) {
+                        continue;
+                    }
+                } elseif (!$this->_popIsAnother($have, $num)) {
                     continue;
                 }
             }
