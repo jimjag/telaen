@@ -259,7 +259,7 @@ if ($show_advanced) {
 $haveSig = empty($signature) ? 0 : 1;
 $smarty->assign('smHaveSignature', $haveSig);
 
-$strto = (isset($nameto) && preg_match('|([-a-z0-9_$+.]+@[-a-z0-9_.]+[-a-z0-9_])|i', $mailto)) ?
+$strto = (isset($nameto) && preg_match('|\S@\S|', $mailto)) ?
 "<input class='textbox' style='width : 200px;' type='text' size='20' name='to' value='&quot;".htmlspecialchars($nameto)."&quot; <".htmlspecialchars($mailto).">' />
 " : "<input class='textbox' style='width : 200px;' type='text' size='20' name='to' value='".htmlspecialchars($to ?? '')."' />";
 

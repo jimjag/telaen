@@ -111,19 +111,9 @@ function check_mail(strmail) {
         thismail = armail[i];
         strPat = /(.*)<(.*)>/;
         matchArray = thismail.match(strPat);
-        if (matchArray != null) strEmail = matchArray[2];
-        else {
-            strPat = /([-a-zA-Z0-9_$+.]+@[-a-zA-Z0-9_.]+[-a-zA-Z0-9_]+)((.*))/;
-            matchArray = thismail.match(strPat);
-            if (matchArray != null) strEmail = matchArray[1];
-            else strEmail = thismail;
-        }
-        if (strEmail.charAt(0) == '\"' && strEmail.charAt(strEmail.length - 1) == '\"') strEmail = strEmail.substring(1, strEmail.length - 1)
-        if (strEmail.charAt(0) == '<' && strEmail.charAt(strEmail.length - 1) == '>') strEmail = strEmail.substring(1, strEmail.length - 1)
-
-        strPat = /([-a-zA-Z0-9_$+.]+@[-a-zA-Z0-9_.]+[-a-zA-Z0-9_]+)((.*))/;
-        matchArray = strEmail.match(strPat);
-        if (matchArray == null)
+        strEmail = matchArray != null ? matchArray[2] : thismail;
+        // only catches what has no address at all, the server judges the rest
+        if (!/\S@\S/.test(strEmail))
             error_msg[error_msg.length] = strEmail;
     }
 }

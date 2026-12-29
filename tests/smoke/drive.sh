@@ -549,6 +549,67 @@ else
     reject 'images/arrow_up.gif'
 fi
 
+# a bare address goes to exactly that address
+req bare-send newmsg.php -d todo=send --data-urlencode "to=pat.o'neil@example.com" \
+    --data-urlencode 'cc=a&b@example.com' -d bcc= -d subject=Bare-addresses -d body=x -d priority=3 -d folder=inbox
+spooled "To: pat.o'neil@example.com"
+spooled "Cc: a&b@example.com"
+req bare-sent 'messages.php?folder=sent'
+UB=$(row_uidl Bare-addresses)
+req bare-read "readmsg.php?folder=sent&uidl=$UB"
+req bare-reply-all newmsg.php -d rtype=replyall -d "uidl=$UB" -d folder=sent
+expect "name='to' value='&quot;Bob Tester&quot; &lt;bob@example.com&gt;, pat.o&#039;neil@example.com'"
+expect "name='cc' value='a&amp;b@example.com'"
+# one recipient that cannot be sent to keeps the whole message back
+sent_count() { ls "$WORK"/spool/*.eml | wc -l | tr -d ' '; }
+SENT=$(sent_count)
+# refused <name> <to> [cc]
+refused() {
+    req "$1" newmsg.php -d todo=send --data-urlencode "to=$2" -d "cc=${3-carol@example.net}" -d bcc= \
+        -d subject=Refused -d body=x -d priority=3 -d folder=inbox
+    expect "(to): "
+    [ "$(sent_count)" = "$SENT" ] || { echo "  UNEXPECTED: $1 was sent"; FAILED=$((FAILED + 1)); SENT=$(sent_count); }
+}
+refused refused-two 'alice@example.org bob@example.org'
+expect '(to): alice@example.org bob@example.org'
+# PHPMailer only checks an address at a domain like this while it sends
+refused refused-idn 'a..b@bücher.example'
+expect '(to): a..b@'
+# it is named when nobody else is left to send to, too
+refused refused-alone 'alice@example.org bob@example.org' ''
+expect '(to): alice@example.org bob@example.org'
+refused refused-idn-alone 'a..b@bücher.example' ''
+expect '(to): a..b@'
+req twice-send newmsg.php -d todo=send -d 'to=alice@example.org, alice@example.org' -d cc=alice@example.org -d bcc= \
+    -d subject=Twice -d body=x -d priority=3 -d folder=inbox
+[ "$(sent_count)" = "$((SENT + 1))" ] || { echo "  MISSING: a message to one address given twice"; FAILED=$((FAILED + 1)); }
+spooled "To: alice@example.org"
+# an empty place in a list loses nobody
+req gap-send newmsg.php -d todo=send -d 'to=alice@example.org, , bob@example.org' \
+    -d 'cc=carol@example.net, , dan@example.net' -d 'bcc=erin@example.net, , fay@example.net' -d subject=Gaps -d body=x \
+    -d priority=3 -d folder=inbox
+spooled "To: alice@example.org, bob@example.org"
+spooled "Cc: carol@example.net, dan@example.net"
+# a link to an address with accents fills the To field
+req accent-to 'newmsg.php?nameto=Jos%C3%A9&mailto=jos%C3%A9@example.com'
+expect "value='&quot;José&quot; <josé@example.com>'"
+# the browser's own check lets through what can be sent
+if command -v node >/dev/null; then
+    cat > "$WORK/check-mail.js" <<'JS'
+const page = require('fs').readFileSync(process.argv[2], 'utf8');
+const check = page.match(/function check_mail\(strmail\) \{[\s\S]*?\n\}/)[0];
+const [good, bad] = [["josé@example.com", "o'@example.com", "bob@münchen.de", "Bob <a&b@example.com>",
+    "pat.o'neil@example.com, bob@example.com (Bob)", 'Team: a@example.org, b@example.org'], ['bob', '@example.com', 'bob @example.com']];
+const errors = new Function('list', 'var error_msg = []; ' + check + ' list.forEach(check_mail); return error_msg;');
+if (errors(good).length) console.log('refused: ' + errors(good).join(' | '));
+for (const b of bad) if (!errors([b]).length) console.log('accepted: ' + b);
+console.log('done');
+JS
+    req check-mail newmsg.php
+    GOT=$(node "$WORK/check-mail.js" "$LAST" 2>&1)
+    [ "$GOT" = done ] || { echo "  UNEXPECTED from check_mail: $GOT"; FAILED=$((FAILED + 1)); }
+fi
+
 # IMAP folder names may end in a space, and "Work " is not "Work"
 if grep -q "'imap'" "$WORK/site/inc/config/configv2.php"; then
     cat > "$WORK/folders-cli.php" <<'PHP'
@@ -557,9 +618,10 @@ if grep -q "'imap'" "$WORK/site/inc/config/configv2.php"; then
 require $argv[1];
 $c = new Telaen\ImapClient(['host' => '127.0.0.1', 'port' => (int) $argv[2]]);
 $c->connect('bob', 'secret') || exit("no login\n");
-foreach (($argv[3] ?? '') == 'make' ? ['Work', 'Work ', 'Only '] : [] as $f) {
+foreach (($argv[3] ?? '') == 'make' ? ['Work', 'Work ', 'Only ', 'Receipts'] : [] as $f) {
     $c->createFolder($f);
-    $c->append($f, "From: a@example.org\r\nTo: bob@example.com\r\nSubject: in [$f]\r\nDate: Mon, 02 Mar 2020 10:00:00 +0000\r\n\r\ntext\r\n");
+    $ask = $f == 'Receipts' ? "Disposition-Notification-To: pat.o'neil@example.com\r\n" : '';
+    $c->append($f, "From: a@example.org\r\nTo: bob@example.com\r\n{$ask}Subject: in [$f]\r\nDate: Mon, 02 Mar 2020 10:00:00 +0000\r\n\r\ntext\r\n");
 }
 foreach ($c->folders() as $f) {
     echo "[$f]:", count($c->messages($f) ?: []), "\n";
@@ -578,6 +640,13 @@ PHP
     req spaced-login process.php -d 'f_email=bob@example.com' -d 'f_pass=secret' -d 'f_doing_login=1'
     req spaced-list folders.php
     TOKEN=$(grep -oE 'token=[0-9a-f]{32}' "$LAST" | head -1)
+    # a read receipt asked for by a bare address goes to all of it
+    req receipts 'messages.php?folder=Receipts'
+    UR=$(LC_ALL=C grep -oE "readmsg\([0-9]+,'[0-9a-f]+'\)" "$LAST" | head -1 | sed -E "s/.*'([0-9a-f]+)'.*/\1/")
+    req receipts-read "readmsg.php?folder=Receipts&uidl=$UR"
+    req receipts-send ajax.php -d action=sendReceipt -d folder=Receipts -d "uidl=$UR"
+    expect 'success'
+    spooled "To: pat.o'neil@example.com"
     req spaced-open 'messages.php?folder=Work+'
     expect 'in [Work ]'
     expect "name='folder' value='Work '"

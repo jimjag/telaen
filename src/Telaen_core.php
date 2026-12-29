@@ -922,6 +922,31 @@ class Telaen_core
     }
 
     /**
+     * One part of an address list that has no angle brackets
+     * @return array{string, string} The address, or the whole part if it does not hold exactly one, and the text after it
+     */
+    protected static function bareAddress(string $part): array
+    {
+        $text = preg_replace('~^\'(.*)\'$~', '$1', $part);
+        // blank out the comments, so that offsets into $text still hold
+        $seen = preg_replace_callback('~"[^"]*+"(*SKIP)(*F)|(\((?:[^()]++|(?1))*+\))~',
+            fn ($m) => str_repeat(' ', strlen($m[0])), $text) ?? $text;
+        // A quoted local part and an IP literal may hold the characters that otherwise end an address.
+        // A space is listed rather than \s, which may match a byte inside a UTF-8 letter.
+        preg_match_all('~(?:"[^"]*+"(?=[@.])|@\[[^][ ]*+\]|[^ ()<>,;:"])++~', $seen, $tokens, PREG_OFFSET_CAPTURE);
+        $found = array_values(array_filter($tokens[0], fn ($t) => preg_match('~.@.~', $t[0])));
+        if (count($found) != 1) {
+            return [$part, ''];
+        }
+        [$token, $at] = $found[0];
+        $email = rtrim(preg_replace('~^\'(.*)\'$~', '$1', rtrim($token, '.')), '.');
+        // one quote left over from a quoted list
+        $email = preg_replace('~^\'([^\']+@[^\']+)$~', '$1', $email);
+
+        return [$email, substr($text, $at + strlen($token))];
+    }
+
+    /**
      * Try to extract all names in a specified field (from, to, cc)
      * In order to guess what is the format (the RFC support 3), it will
      * try different ways to get an array with name and email
@@ -979,12 +1004,7 @@ class Telaen_core
                     $email = trim($regs[2]);
                     $name = trim($regs[1]);
                 } else {
-                    if (preg_match('|([-a-z0-9_$+.]+@[-a-z0-9_.]+[-a-z0-9_]+)((.*))|i', $thisPart, $regs)) {
-                        $email = $regs[1];
-                        $name = $regs[2];
-                    } else {
-                        $email = $thisPart;
-                    }
+                    [$email, $name] = self::bareAddress($thisPart);
                 }
 
                 $email = preg_replace('|<(.*)\\>|', "$1", $email);
@@ -1087,12 +1107,7 @@ class Telaen_core
                 $email = trim($regs[2]);
                 $name = trim($regs[1]);
             } else {
-                if (preg_match('|([-a-z0-9_$+.]+@[-a-z0-9_.]+[-a-z0-9_]+)((.*))|i', $thisPart, $regs)) {
-                    $email = $regs[1];
-                    $name = $regs[2];
-                } else {
-                    $email = $thisPart;
-                }
+                [$email, $name] = self::bareAddress($thisPart);
             }
 
             $email = preg_replace('|<(.*)\\>|', "$1", $email);

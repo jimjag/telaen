@@ -11,7 +11,16 @@ defined('I_AM_TELAEN') or die('Direct access not permitted');
 
 use PHPMailer\PHPMailer\PHPMailer;
 
-$mail = new PHPMailer();
+$mail = new class () extends PHPMailer {
+    /** ErrorInfo keeps the last error only, and preSend() puts "no recipients" over a refused one */
+    public $firstError = '';
+
+    protected function setError($msg)
+    {
+        $this->firstError = $this->firstError ?: $msg;
+        parent::setError($msg);
+    }
+};
 
 if ($TLN->config['phpmailer_sendmail'] != "") {
     $mail->Sendmail = $TLN->config['phpmailer_sendmail'];
@@ -20,9 +29,10 @@ if ($TLN->config['phpmailer_timeout'] != 0) {
     $mail->Timeout = $TLN->config['phpmailer_timeout'];
 }
 
-$ARTo = $TLN->getNames($to);
-$ARCc = $TLN->getNames($cc);
-$ARBcc = $TLN->getNames($bcc);
+// an empty place in a list leaves a gap in the keys, which are counted through below
+$ARTo = array_values($TLN->getNames($to));
+$ARCc = array_values($TLN->getNames($cc));
+$ARBcc = array_values($TLN->getNames($bcc));
 
 // html head and foot to add, the editor can do it, but causes some problems with sign and footer
 $htmlHead = "
@@ -97,6 +107,7 @@ if ((count($ARTo)+count($ARCc)+count($ARBcc)) > 0) {
     }
 
     // add recipients
+    $mail->firstError = '';     // from here on, an address that PHPMailer refuses
     if (count($ARTo) != 0) {
         for ($i = 0;$i<count($ARTo);$i++) {
             $name = $ARTo[$i]['name'];
@@ -147,14 +158,18 @@ if ((count($ARTo)+count($ARCc)+count($ARBcc)) > 0) {
     $mail->Body = $body;
     $mail->Mailer = $TLN->config['mailer_type'];
 
+    // not send(): an address at a non-ASCII domain is only checked by preSend()
+    $ready = !$missing && $mail->preSend();
+    $error = $mail->firstError;
+
     if ($missing) {
         // better not sent than sent without them
         $smarty->assign('smMailSent', false);
         $smarty->assign('smErrorMessage', ($lang['attachment_missing'] ?? 'Not sent. These files are no longer here:')
             .' '.implode(', ', $missing));
-    } elseif (($mail->Send()) === false) {
+    } elseif (!$ready || $error != '' || !$mail->postSend()) {
         $smarty->assign('smMailSent', false);
-        $smarty->assign('smErrorMessage', $mail->ErrorInfo);
+        $smarty->assign('smErrorMessage', $error ?: $mail->ErrorInfo);
     } else {
         $smarty->assign('smMailSent', true);
 
