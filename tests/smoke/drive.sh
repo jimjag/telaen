@@ -192,20 +192,46 @@ reject 'zoe@example.org'
 req ab addressbook.php
 expect 'zoe@example.org'
 req ab-new 'addressbook.php?opt=new'
-req ab-add 'addressbook.php?opt=add' -d 'name=Ann Lee' -d 'email=ann@example.com' -d 'street=1 Main St' -d city=Springfield \
+# an image in an email can send a GET, which must not write to the book
+req ab-add-no-token 'addressbook.php?opt=add' -d name=Eve -d email=eve@example.net
+reject 'eve@example.net'
+req ab-add "addressbook.php?opt=add&$TOKEN" -d 'name=Ann Lee' -d 'email=ann@example.com' -d 'street=1 Main St' -d city=Springfield \
     -d state=IL -d country=USA -d work=Acme -d phone=555-1 -d cell=555-2 -d 'note=met at conf' -d fax=
 req ab-list addressbook.php
 expect 'Ann Lee'
+reject 'eve@example.net'
 ABID=$(LC_ALL=C grep -o 'opt=display&id=[^"'"'"' ]*' "$LAST" | head -1 | sed 's/.*id=//')
 req ab-display "addressbook.php?opt=display&id=$ABID"
 expect 'ann@example.com'
 req ab-edit "addressbook.php?opt=edit&id=$ABID"
-req ab-save "addressbook.php?opt=save&id=$ABID" -d 'name=Ann B. Lee' -d 'email=ann@example.com' -d 'street=2 Main St' \
-    -d city=Springfield -d state=IL -d country=USA -d work=Acme -d phone=555-1 -d cell=555-2 -d note= -d fax=
+expect "action=\"addressbook.php?$TOKEN\""
+expect 'name="phone" value="555-1"'
+expect 'name="cell" value="555-2"'
+req ab-save-no-token "addressbook.php?opt=save&id=$ABID"
+req ab-untouched "addressbook.php?opt=expo&id=$ABID"
+expect 'ann@example.com'
+expect '1 Main St'
+# the edit form has no country field, so none is posted
+req ab-save "addressbook.php?opt=save&id=$ABID&$TOKEN" -d 'name=Ann B. Lee' -d 'email=ann@example.com' -d 'street=2 Main St' \
+    -d city=Springfield -d state=IL -d work=Acme -d phone=555-1 -d cell=555-2 -d note= -d fax=
+req ab-renamed addressbook.php
+expect 'Ann B. Lee'
+ABID=$(LC_ALL=C grep -o 'opt=display&id=[^"'"'"' ]*' "$LAST" | head -1 | sed 's/.*id=//')
 req ab-expo "addressbook.php?opt=expo&id=$ABID"
 expect 'BEGIN:VCARD'
 expect 'ann@example.com'
+expect 'Ann B. Lee'
+expect '2 Main St'
+reject '1 Main St'
+reject 'met at conf'
+expect '555-1'
+expect '555-2'
+expect 'USA'
 reject '<html'
+req ab-namesake "addressbook.php?opt=add&$TOKEN" -d 'name=Ann B. Lee' -d 'email=other@example.org'
+req ab-both addressbook.php
+expect 'ann@example.com'
+expect 'other@example.org'
 printf '%s' "$("${PHP:-php}" -r 'echo base64_encode(serialize([["name"=>"Old Pal","email"=>"old@example.com"]]));')" \
     > "$(find "$WORK/data" -type d -name _infos)/addressbook.ucf"
 req ab-import addressbook.php
@@ -218,6 +244,55 @@ expect 'ann@example.com'
 req ab-dele "addressbook.php?opt=dele&id=$ABID&$TOKEN"
 req ab-gone addressbook.php
 reject 'ann@example.com'
+
+# a contact edited before 2.0 holds each value twice over, and the first is the right one
+"${PHP:-php}" -r 'echo base64_encode(serialize(["Old Card" => "BEGIN:VCARD\nVERSION:3.0\nFN:Old Card\n"
+    ."TEL;TYPE=PREF,VOICE:555-1\nTEL;TYPE=CELL,VOICE:\nTEL;TYPE=PREF,VOICE:\nTEL;TYPE=CELL,VOICE:\nEND:VCARD\n"]));' \
+    > "$(find "$WORK/data" -type d -name _infos)/addressbook.vcf"
+req ab-old 'addressbook.php?opt=edit&id=Old+Card'
+expect 'name="phone" value="555-1"'
+req ab-odd "addressbook.php?opt=save&id=Old+Card&$TOKEN" -d 'name=Old Card' -d email=old@card.example \
+    -d 'street=1 Main; Apt 2' -d city=Springfield -d state=IL -d work=Acme= -d phone=555-9 -d cell= -d note=
+req ab-odd-edit 'addressbook.php?opt=edit&id=Old+Card'
+expect 'value="1 Main, Apt 2"'
+expect 'name="city" value="Springfield"'
+expect 'name="work" value="Acme="'
+expect 'name="phone" value="555-9"'
+# the old form stored empty numbers first, and added the real ones after them
+"${PHP:-php}" -r 'echo base64_encode(serialize([
+    "Dan" => "BEGIN:VCARD\nVERSION:3.0\nFN:Dan\nTEL;TYPE=PREF,VOICE:\nTEL;TYPE=CELL,VOICE:\n"
+        ."TEL;TYPE=PREF,VOICE:555-1\nTEL;TYPE=CELL,VOICE:555-2\nEND:VCARD\n",
+    "Karl" => "BEGIN:VCARD\nVERSION:3.0\nFN:Karl\nEMAIL;TYPE=INTERNET,PREF:karl@example.org\n"
+        ."ADR;TYPE=PREF,HOME:;;K\xf6nigstr. 1;K\xf6ln;;;\nNOTE:gr\xfc\xdfe\nEND:VCARD\n"]));' \
+    > "$(find "$WORK/data" -type d -name _infos)/addressbook.vcf"
+req ab-dan 'addressbook.php?opt=edit&id=Dan'
+expect 'name="phone" value="555-1"'
+expect 'name="cell" value="555-2"'
+# a 1.x book is not UTF-8, so the form cannot show these; saving it must keep them
+req ab-karl "addressbook.php?opt=save&id=Karl&$TOKEN" -d name=Karl -d email=karl@example.org -d street= -d city= \
+    -d state= -d work= -d phone= -d cell= -d note=
+req ab-karl-expo 'addressbook.php?opt=expo&id=Karl'
+for text in 'K\366nigstr. 1' 'K\366ln' 'gr\374\337e'; do
+    LC_ALL=C grep -qF -- "$(printf "$text")" "$LAST" || { echo "  MISSING: accented text of an old contact"; FAILED=$((FAILED + 1)); }
+done
+# a form for a contact that is gone must not make a new one
+req ab-stale "addressbook.php?opt=save&id=Nobody&$TOKEN" -d name=Ghost -d email=ghost@example.org
+expect 'addressbook.php?opt=new'      # the list, not an empty result page
+req ab-no-ghost addressbook.php
+reject 'ghost@example.org'
+# a namesake keeps its place when the first one goes
+req ab-zed "addressbook.php?opt=add&$TOKEN" -d name=Zed -d email=zed1@example.org
+req ab-zed2 "addressbook.php?opt=add&$TOKEN" -d name=Zed -d email=zed2@example.org
+req ab-zed-dele "addressbook.php?opt=dele&id=Zed&$TOKEN"
+req ab-zed-save "addressbook.php?opt=save&id=Zed+%3Czed2%40example.org%3E&$TOKEN" -d name=Zed -d email=zed2@example.org
+req ab-zed-list addressbook.php
+expect 'id=Zed+%3Czed2%40example.org%3E'
+# a second contact without a name can still be opened
+req ab-anon "addressbook.php?opt=add&$TOKEN" -d name= -d email=anon1@example.org
+req ab-anon2 "addressbook.php?opt=add&$TOKEN" -d name= -d email=anon2@example.org
+req ab-anon-list addressbook.php
+expect 'anon2@example.org'
+reject 'id=+%3C'
 
 DAY=d_$(date +%Y%m)15
 req event "event.php?edate=$DAY"

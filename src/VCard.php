@@ -151,8 +151,10 @@
 				$this -> RawData = preg_replace('{(\n\s.+)=(\n)}', '$1-base64=-$2', $this -> RawData);
 
 				// Joining multiple lines that are split with a hard wrap and indicated by an equals sign at the end of line
-				// (quoted-printable-encoded values in v2.1 vCards)
-				$this -> RawData = str_replace("=\n", '', $this -> RawData);
+				// (quoted-printable-encoded values in v2.1 vCards). Only those: another value may end in "="
+				do {
+					$this -> RawData = preg_replace('{^([^:\n]*QUOTED-PRINTABLE[^\n]*)=\n}im', '$1', $this -> RawData, -1, $Joined);
+				} while ($Joined);
 
 				// Joining multiple lines that are split with a soft wrap (space or tab on the beginning of the next line
 				$this -> RawData = str_replace(array("\n ", "\n\t"), '-wrap-', $this -> RawData);
@@ -372,6 +374,11 @@
 			$Key = strtolower($Key);
 			$val = $this->$Key;
 			return isset($val);
+		}
+
+		/** Drop every value of one kind, so that it can be set anew */
+		public function __unset($Key) {
+			unset($this -> Data[strtolower($Key)]);
 		}
 
 		/**

@@ -12,6 +12,24 @@ define('I_AM_TELAEN', basename($_SERVER['SCRIPT_NAME']));
 use Telaen\Telaen;
 use Telaen\VCard;
 
+/** The first number of each kind: the old edit form stored empty ones, and only appended */
+function phoneAndCell(VCard $v)
+{
+    $phone = $cell = null;
+    foreach ($v->tel as $p) {
+        if (($p['value'] ?? '') === '') {
+            continue;
+        }
+        // a cell number is typed "voice" too
+        if (in_array('cell', $p['type'])) {
+            $cell ??= $p['value'];
+        } elseif (in_array('voice', $p['type'])) {
+            $phone ??= $p['value'];
+        }
+    }
+    return [$phone, $cell];
+}
+
 // load session management
 require './inc/init.php';
 /* @var $TLN Telaen */
@@ -76,6 +94,7 @@ function refreshlist() { location = 'addressbook.php' }
 
 $smarty->assign('smJS', $jssource);
 $smarty->assign('smGoBack', 'addressbook.php');
+$smarty->assign('smToken', $auth['token']);
 
 extract(Telaen::pullFromArray($_GET, ['opt', 'id'], 'str'));
 extract(Telaen::pullFromArray($_POST, ['name', 'email', 'street', 'city', 'state', 'country', 'work', 'phone',
@@ -85,18 +104,53 @@ extract(array_fill_keys(['opt', 'id', 'name', 'email', 'street', 'city', 'state'
     'fax', 'pobox', 'extended', 'pcode'], null), EXTR_SKIP);
 
 $id = $id ?? '';
+// the card cannot escape ";", which would shift the parts of an address
+foreach (['pobox', 'extended', 'street', 'city', 'state', 'pcode', 'country'] as $part) {
+    if ($$part !== null) {
+        $$part = str_replace(';', ',', $$part);
+    }
+}
 switch ($opt) {
     // save an edited contact
 
     case 'save':
+        if (!$has_token) {
+            $TLN->redirectAndExit('addressbook.php');
+        }
+        // a form for a contact that is gone must not start a new one
+        if (!isset($mab[$id])) {
+            $TLN->redirectAndExit('addressbook.php');
+        }
         try {
-            $v = new VCard(false, $mab[$id] ?? false);
+            $v = new VCard(false, $mab[$id]);
         }
         catch (\Exception $e) {
             $smarty->assign('smOpt', -1);
             $templatename = 'address-results.tpl';
             break;
         }
+        $was = $v->adr[0] ?? [];
+        [$oldPhone, $oldCell] = phoneAndCell($v);
+        // the form shows text that is not UTF-8 (some 1.x books) as blank: keep it, not the blank
+        $keep = fn ($posted, $old) => (string) $posted === '' && is_string($old) && !mb_check_encoding($old, 'UTF-8')
+            ? $old : $posted;
+        $name = $keep($name, $v->fn[0] ?? null);
+        $email = $keep($email, $v->email[0]['value'] ?? null);
+        $street = $keep($street, $was['streetaddress'] ?? null);
+        $city = $keep($city, $was['locality'] ?? null);
+        $state = $keep($state, $was['region'] ?? null);
+        $work = $keep($work, $v->x_work[0] ?? null);
+        $phone = $keep($phone, $oldPhone);
+        $cell = $keep($cell, $oldCell);
+        $note = $keep($note, $v->note[0] ?? null);
+        $renamed = (string) $name !== (string) ($v->fn[0] ?? '');
+        // the form has no field for some parts of an address
+        $pobox ??= $was['pobox'] ?? '';
+        $extended ??= $was['extendedaddress'] ?? '';
+        $pcode ??= $was['postalcode'] ?? '';
+        $country ??= $was['country'] ?? '';
+        // the methods below only add
+        unset($v->fn, $v->email, $v->adr, $v->x_work, $v->tel, $v->note, $v->rev);
         $v->fn($name);
         $v->email($email, 'internet', 'pref');
         $v->adr('adr', 'pref', 'home');
@@ -113,6 +167,14 @@ switch ($opt) {
         $v->note($note);
         $v->rev(date("Ymd") . 'T' . date("His") . 'Z');
 
+        // the book is keyed by name: follow a new one, and keep a namesake apart
+        if ($renamed) {
+            unset($mab[$id]);
+            $id = trim((string) $name);
+            while (isset($mab[$id])) {
+                $id = trim("$id <$email>");     // links to a key are trimmed
+            }
+        }
         $mab[$id] = strval($v);
         $TLN->saveFile($filename, base64_encode(serialize($mab)));
 
@@ -123,6 +185,9 @@ switch ($opt) {
 
     // add a new contact
     case 'add':
+        if (!$has_token) {
+            $TLN->redirectAndExit('addressbook.php');
+        }
         $v = new VCard();
         $v->fn($name);
         $v->email($email, 'internet', 'pref');
@@ -140,7 +205,11 @@ switch ($opt) {
         $v->note($note);
         $v->rev(date("Ymd") . 'T' . date("His") . 'Z');
 
-        $mab[$name] = strval($v);
+        $key = trim((string) $name);
+        while (isset($mab[$key])) {
+            $key = trim("$key <$email>");
+        }
+        $mab[$key] = strval($v);
         $TLN->saveFile($filename, base64_encode(serialize($mab)));
 
         $smarty->assign('smOpt', 2);
@@ -172,14 +241,7 @@ switch ($opt) {
             $templatename = 'address-results.tpl';
             break;
         }
-        foreach ($v->tel as $p) {
-            if (in_array('cell', $p['type'])) {
-                $cell = $p['value'];
-            }
-            if (in_array('voice', $p['type'])) {
-                $phone = $p['value'];
-            }
-        }
+        [$phone, $cell] = phoneAndCell($v);
         $smarty->assign('smAddrName', $v->fn[0] ?? '');
         $smarty->assign('smAddrEmail', $v->email[0]['value'] ?? '');
         $smarty->assign('smAddrPObox', $v->adr[0]['pobox'] ?? '');
@@ -210,14 +272,7 @@ switch ($opt) {
             $templatename = 'address-results.tpl';
             break;
         }
-        foreach ($v->tel as $p) {
-            if (in_array('cell', $p['type'])) {
-                $cell = $p['value'];
-            }
-            if (in_array('voice', $p['type'])) {
-                $phone = $p['value'];
-            }
-        }
+        [$phone, $cell] = phoneAndCell($v);
         $smarty->assign('smAddrName', $v->fn[0] ?? '');
         $smarty->assign('smAddrEmail', $v->email[0]['value'] ?? '');
         $smarty->assign('smAddrPObox', $v->adr[0]['pobox'] ?? '');

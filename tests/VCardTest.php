@@ -29,6 +29,20 @@ class VCardTest extends TestCase
         return $b;
     }
 
+    public function testAValueThatEndsInAnEqualsSignDoesNotTakeTheNextLine(): void
+    {
+        $v = new VCard(false, "BEGIN:VCARD\nVERSION:3.0\nX_WORK:Acme=\nNOTE:met\nEND:VCARD\n");
+        $this->assertSame(['Acme='], $v->x_work);
+        $this->assertSame(['met'], $v->note);
+    }
+
+    public function testQuotedPrintableLinesThatBreakWithAnEqualsSignAreJoined(): void
+    {
+        $v = new VCard(false, "BEGIN:VCARD\nVERSION:2.1\nNOTE;ENCODING=QUOTED-PRINTABLE:one=\ntwo=\nthree\nFN:Ann\nEND:VCARD\n");
+        $this->assertSame('onetwothree', $v->note[0]);
+        $this->assertSame(['Ann'], $v->fn);
+    }
+
     public function testParsesVersion3File(): void
     {
         $v = new VCard(__DIR__.'/fixtures/vcard-3.0.vcf');
