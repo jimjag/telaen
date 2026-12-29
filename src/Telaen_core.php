@@ -759,7 +759,8 @@ class Telaen_core
                 .'&name='.urlencode($a['name']);
             $key = 'https://'.bin2hex(random_bytes(12)).'.invalid/';
             $ours[$key] = htmlspecialchars($url);
-            if (!strcasecmp($a['type'], 'image')) {
+            // one the browser cannot draw is no use shown: list it as a file too
+            if (!strcasecmp($a['type'], 'image') && in_array(strtolower($a['type'].'/'.$a['subtype']), self::VIEWABLE_TYPES, true)) {
                 $pictures[$key] = $a['localname'];
             }
             $body = preg_replace_callback(
@@ -770,12 +771,10 @@ class Telaen_core
         }
 
         $html = $this->sanitize ? self::sanitizeHTML($body) : $body;
-        foreach ($pictures as $key => $localname) {
-            // inside a tag, as htmLawed writes it: a mere mention of it does not show a picture
-            if (preg_match('~<[^<>]*\ssrc="'.preg_quote($key, '~').'"~i', $html)) {
-                $shown[] = $localname;
-            }
-        }
+        // Shown means the src of a tag, as htmLawed writes it: a mere mention does not count.
+        // Found in one pass, as there may be thousands of pictures.
+        preg_match_all('~<[^<>]*\ssrc="(https://[0-9a-f]{24}\.invalid/)"~i', $html, $m);
+        $shown = array_values(array_intersect_key($pictures, array_flip($m[1])));
         return strtr($html, $ours);
     }
 
@@ -1383,7 +1382,7 @@ class Telaen_core
             }
             foreach ($children as $child) {
                 // the other form of the text, or the resource fork of a Mac file
-                $skip = ($child['Type'] ?? '') == 'applefile'
+                $skip = ($kind == 'AppleFileHeader' && ($child['SubType'] ?? '') == 'applefile')
                     || ($kind == 'Alternative' && in_array($child['Type'] ?? '', ['text', 'html']) && empty($child['FileName'])
                         && ($child['FileDisposition'] ?? '') != 'attachment');
                 if (!$skip && isset($child['DataFile'])) {
@@ -1530,13 +1529,12 @@ class Telaen_core
             }
             // in one step: a request that dies here must not leave the files listed twice
             $old = $this->tdb->replaceAttachments($msg, $rows);
+            // whichever set of files is not listed now goes; their names are new every time
+            foreach ($old === false ? $rows : $old as $row) {
+                @unlink($this->getPath($row, '_attachments')[0]);
+            }
             if ($old === false) {
                 return false;
-            }
-            foreach ($old as $row) {
-                if (!in_array($row['localname'], array_column($rows, 'localname'), true)) {
-                    @unlink($this->getPath($row, '_attachments')[0]);
-                }
             }
             // Saved as received: renderBody() makes it safe each time it is shown.
             $this->saveFile($path, $data);

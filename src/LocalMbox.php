@@ -1245,14 +1245,19 @@ class LocalMbox extends \SQLite3
     public function replaceAttachments($msg, $rows)
     {
         $this->syncMessages();
-        $ok = @$this->exec('BEGIN IMMEDIATE;');
+        if (!@$this->exec('BEGIN IMMEDIATE;')) {
+            return false;
+        }
         $old = $this->getAttachments($msg);
-        $this->delAttachments($msg);
+        $ok = $this->delAttachments($msg) !== false;
         foreach ($rows as $row) {
             $ok = $ok && $this->addAttachment($row);
         }
-        $ok ? $this->exec('COMMIT;') : @$this->exec('ROLLBACK;');
-        return $ok ? $old : false;
+        if ($ok && @$this->exec('COMMIT;')) {
+            return $old;
+        }
+        @$this->exec('ROLLBACK;');
+        return false;
     }
 
     public function delAttachments($msg, $folder = null)

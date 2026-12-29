@@ -159,6 +159,63 @@ class AttachmentTest extends TestCase
         $this->assertSame([], $this->listed($msg));
     }
 
+    public function testAPictureTheBrowserCannotDrawIsStillListed(): void
+    {
+        $msg = $this->parsed(self::multi('mixed', self::part('text/html', '<img src="cid:t">'),
+            self::part('image/tiff; name="fax.tif"', 'II', "Content-Disposition: attachment\r\nContent-ID: <t>\r\n")));
+        $this->assertSame(['fax.tif' => 'II'], $this->listed($msg));
+    }
+
+    public static function disguised(): array
+    {
+        $exe = self::file('evil.exe', 'MZ', 'application/octet-stream');
+        $signed = self::multi('signed', self::text(), $exe);
+
+        return [
+            'as a resource fork' => [self::multi('mixed', self::text(), self::file('evil.exe', 'MZ', 'applefile/x'))],
+            'in a signed part inside a signed one' => [self::multi('signed', $signed, self::part('application/pgp-signature', 'SIG'))],
+            'in the header place of two AppleDouble parts' => [self::multi('appledouble',
+                self::part('application/applefile', 'fork'),
+                self::multi('appledouble', $exe, self::text('data')))],
+        ];
+    }
+
+    #[DataProvider('disguised')]
+    public function testAFileCannotBeDisguisedAway(string $content): void
+    {
+        $this->assertSame('MZ', $this->listed($this->parsed($content))['evil.exe'] ?? null);
+    }
+
+    public function testAnUnnamedTextSentAsAFileIsListed(): void
+    {
+        $msg = $this->parsed(self::multi('alternative',
+            self::part('text/plain', 'the file', "Content-Disposition: attachment\r\n"), self::part('text/html', '<p>x</p>')));
+        $this->assertSame(['the file'], array_values($this->listed($msg)));
+    }
+
+    public function testAnEmptyDeliveryReportDoesNotStopTheMessageFromOpening(): void
+    {
+        $msg = $this->parsed(self::multi('report', self::text('Not delivered'),
+            self::part('message/delivery-status', '', "Content-Transfer-Encoding: base64\r\n")));
+        $this->assertStringContainsString('Not delivered', $this->tln->bodyText($msg));
+    }
+
+    public function testALockedDatabaseChangesNothing(): void
+    {
+        $msg = $this->parsed(self::multi('mixed', self::text(), self::file('a.txt', 'A')));
+        $rows = $this->tln->tdb->getAttachments($msg);
+        $files = glob($this->dir.'_attachments/*');
+        $this->assertCount(1, $files);
+        $other = new \SQLite3(glob($this->dir.'_infos/mboxes.db')[0]);
+        $other->exec('BEGIN IMMEDIATE;');       // another request in the middle of writing
+        $msg['bparsed'] = false;
+        $parsed = @$this->tln->parseBody($msg);
+        $other->exec('ROLLBACK;');
+        $this->assertFalse($parsed);
+        $this->assertSame($rows, $this->tln->tdb->getAttachments($msg));
+        $this->assertSame($files, glob($this->dir.'_attachments/*'));
+    }
+
     public function testTwoFilesOfOneNameStayTwo(): void
     {
         $msg = $this->parsed(self::multi('mixed', self::text(), self::file('dup.txt', 'FIRST'), self::file('dup.txt', 'SECOND')));

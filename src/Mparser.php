@@ -922,6 +922,11 @@ class Mparser
                                 }
 
                                 $this->ParseStructuredHeader($value, $type, $header_parameters, $character_sets, $languages);
+                                // also without a name: it still says that this is a file
+                                if (!strcmp($header, 'content-disposition:')) {
+                                    $decoded['FileDisposition'] = $type;
+                                }
+
                                 if (IsSet($header_parameters[$filename])) {
                                     $decoded['FileName'] = $header_parameters[$filename];
                                     if (IsSet($character_sets[$filename]) && strlen($character_sets[$filename])) {
@@ -934,10 +939,6 @@ class Mparser
 
                                     if (!IsSet($decoded['FileNameCharacterSet']) && strlen($encoding)) {
                                         $decoded['FileNameCharacterSet'] = $encoding;
-                                    }
-
-                                    if (!strcmp($header, 'content-disposition:')) {
-                                        $decoded['FileDisposition'] = $type;
                                     }
                                 }
                             }
@@ -1194,7 +1195,7 @@ class Mparser
             }
 
             for ($body = '', $end = 0; !$end;) {
-                if (!($data = @fread($file, $this->message_buffer_length))) {
+                if (($data = @fread($file, $this->message_buffer_length)) === false) {
                     $this->SetPHPError('Could not open the message body file ' . $path, $php_errormsg);
                     //fclose($stream);
                     return false;
@@ -1289,6 +1290,10 @@ class Mparser
                             $this->error = '';
                         }
                         $results = $parts[0];
+                        if (isset($results['Signature'])) {
+                            // signed twice: the inner one must not be lost
+                            $results['Attachments'][] = $results['Signature'];
+                        }
                         $results['Signature'] = $parts[1];
                         break;
 
@@ -1298,6 +1303,9 @@ class Mparser
                             $this->error = '';
                         }
                         $results = $parts[1];
+                        if (isset($results['AppleFileHeader'])) {
+                            $results['Attachments'][] = $results['AppleFileHeader'];
+                        }
                         $results['AppleFileHeader'] = $parts[0];
                         break;
 
