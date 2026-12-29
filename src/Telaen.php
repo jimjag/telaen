@@ -1605,34 +1605,6 @@ class Telaen extends Telaen_core
         }
     }
 
-    protected function _mailOnServerImap($msg)
-    {
-        $imap = $this->_imapReady();
-        return $imap && !empty($imap->headers($this->_imapName($msg['folder']), [(int) $msg['uid']]));
-    }
-
-    protected function _mailOnServerPop(&$msg)
-    {
-        return $msg['folder'] == 'inbox' && $this->_popFind($msg);
-    }
-
-    /**
-     * Check to see if a message is still on the server.
-     * @param array $msg
-     * @return boolean
-     */
-    public function mailOnServer(&$msg)
-    {
-        if ($msg['islocal']) {
-            return false;
-        }
-        if ($this->mail_protocol == IMAP) {
-            return $this->_mailOnServerImap($msg);
-        } else {
-            return $this->_mailOnServerPop($msg);
-        }
-    }
-
     /**
      * Create a specific default emailbox
      * @param  string  $boxname Emailbox name to create
