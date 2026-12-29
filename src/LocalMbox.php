@@ -674,31 +674,13 @@ class LocalMbox extends \SQLite3
      * $this->headers auto-populated with array
      * @param string $folder
      * @param boolean $force TRUE to force a resync
-     * @param string $sortby
-     * @param string $sortorder
      * @return array
      */
-    public function getMessages($folder, $force = false, $sortby = "", $sortorder = "")
+    public function getMessages($folder, $force = false)
     {
         if ($folder != $this->current_folder || $force) {
-            /* keep sorting info between calls */
-            static $ssortby = "";
-            static $ssortorder = "";
-            if ($sortby != $ssortby) {
-                $ssortby = $sortby;
-            }
-            if ($sortorder != $ssortorder) {
-                $ssortorder = $sortorder;
-            }
             $this->syncMessages();
-            $query = sprintf('SELECT * FROM %s ', self::_get_table_name($folder));
-            if ($sortby && isset($this->mschema[$sortby])) {
-                $query .= "ORDER BY '$sortby' ";
-                if ($sortorder == 'ASC' || $sortorder == 'DESC') {
-                    $query .= " $sortorder ";
-                }
-            }
-            $query .= ';';
+            $query = sprintf('SELECT * FROM %s;', self::_get_table_name($folder));
             $result = $this->query($query);
             $this->messages = [];
             $this->_indb = [];

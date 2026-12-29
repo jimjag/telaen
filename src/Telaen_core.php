@@ -974,6 +974,7 @@ class Telaen_core
         for ($i = 0;$i<count($armail);$i++) {
             $thisPart = trim(preg_replace('|^"(.*)"$|iD', "$1", trim($armail[$i])));
             if ($thisPart != "") {
+                $name = '';
                 if (preg_match('|(.*)<(.*)>|i', $thisPart, $regs)) {
                     $email = trim($regs[2]);
                     $name = trim($regs[1]);
@@ -1081,6 +1082,7 @@ class Telaen_core
 
         $thisPart = trim(preg_replace('|^"(.*)"$|iD', "$1", trim($armail)));
         if ($thisPart != "") {
+            $name = '';
             if (preg_match('|(.*)<(.*)>|i', $thisPart, $regs)) {
                 $email = trim($regs[2]);
                 $name = trim($regs[1]);

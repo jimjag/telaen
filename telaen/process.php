@@ -35,13 +35,21 @@ if (!$messagecount
     $expunge = false;
     $reg_pp = $TLN->prefs['rpp'];
 
-    if (isset($pag) && isset($mlist) && !isset($start_pos)) {
-        $start_pos = ($pag-1)*$reg_pp;
-    } else {
-        $start_pos = 0;
+    if (!isset($start_pos)) {
+        $start_pos = (isset($pag) && isset($mlist)) ? ($pag-1)*$reg_pp : 0;
     }
 
     if (isset($start_pos) && isset($end_pos)) { // eg: messages.php or readmsg.php
+        // the message after the one being read, found while that one is still listed
+        if ($back) {
+            $list = $TLN->mailSortMsgs($headers, $folder, $sortby, $sortorder);
+            foreach ($list as $i => $msg) {
+                if (isset($_POST['msg_'.$msg['uidl']])) {
+                    $next_uidl = $list[$i + 1]['uidl'] ?? null;
+                    break;
+                }
+            }
+        }
         foreach (array_keys($_POST) as $key) {
             $matches = [];
             if (preg_match('|msg_([0-9a-fA-F]+)|', $key, $matches)) {
@@ -65,10 +73,6 @@ if (!$messagecount
         }
         if ($expunge) {
             $TLN->mailExpunge();
-        }
-
-        if ($back) {
-            $back_to = $start_pos;
         }
     }
     if (!empty($mlist)) {
@@ -104,10 +108,8 @@ if ((!$same_version) ||
     $TLN->redirectAndExit('preferences.php?folder='.urlencode($folder));
     exit;
 }
-if (isset($back_to)) {
-    if (count($headers) > $back_to) {
-        $TLN->redirectAndExit('readmsg.php?folder='.urlencode($folder)."&pag=$pag&ix=$back_to");
-    }
+if (isset($next_uidl)) {
+    $TLN->redirectAndExit('readmsg.php?folder='.urlencode($folder)."&pag=$pag&uidl=".urlencode($next_uidl));
 }
 
 $refreshurl = 'messages.php?folder='.urlencode($folder)."&pag=$pag";

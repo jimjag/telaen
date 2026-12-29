@@ -27,6 +27,14 @@ reject() {
     fi
 }
 
+# at <text>: the last request must have ended at an address containing it
+at() {
+    case $code in
+        *"$1"*) ;;
+        *) echo "  MISSING in the address of $(basename "$LAST"): $1, not $code"; FAILED=$((FAILED + 1)) ;;
+    esac
+}
+
 # every script served or loaded must parse
 scripts() {
     if ! command -v node >/dev/null; then

@@ -13,8 +13,6 @@ use Telaen\Telaen;
 require './inc/init.php';
 /* @var $TLN Telaen */
 
-$is_inbox_or_spam = ($folder == 'inbox' || $folder == 'spam');
-
 $smarty->assign('smUser', $f_user);
 $refreshurl = 'process.php?folder='.urlencode($folder)."&pag=$pag&refr=true";
 
@@ -28,8 +26,11 @@ $date_arrow = "";
 $size_arrow = "";
 $toname_arrow = "";
 
-if ($TLN->mail_protocol == IMAP || !$is_inbox_or_spam) {
-    switch ($sortby) {
+$column = $TLN->mailSortColumn($folder, $sortby);
+
+// the POP3 inbox is not sorted
+if ($TLN->mail_protocol == IMAP || $folder != 'inbox') {
+    switch ($column) {
         case 'subject':
             $subject_arrow = $arrow;
             break;
@@ -80,13 +81,13 @@ $exceeded = (($quota_limit) && ($totalused >= $quota_limit));
 $smarty->assign('smAttachArrow', $attach_arrow);
 $smarty->assign('smSubjectArrow', $subject_arrow);
 $smarty->assign('smFromArrow', $fromname_arrow);
+$smarty->assign('smToArrow', $toname_arrow);
 $smarty->assign('smDateArrow', $date_arrow);
 $smarty->assign('smSizeArrow', $size_arrow);
 
-$tdb->getMessages($folder, true, $sortby, $sortorder);
 $reg_pp = $TLN->prefs['rpp'];
 $start_pos = ($pag-1)*$reg_pp;
-$headers = $TLN->mailListMsgs($folder, $start_pos, $reg_pp);
+$headers = $TLN->mailSortMsgs($TLN->mailListMsgs($folder, $start_pos, $reg_pp), $folder, $sortby, $sortorder);
 $nummsg = $folders[$folder]['count'];
 $newmsgs = $folders[$folder]['unread'];
 $end_pos = (($start_pos+$reg_pp) > $nummsg) ? $nummsg : $start_pos+$reg_pp;
@@ -135,7 +136,7 @@ function sel() {
             thiselm.checked = !thiselm.checked;
     }
 }
-sort_colum = '$sortby';
+sort_colum = '$column';
 sort_order = '$sortorder';
 
 function sortby(col) {

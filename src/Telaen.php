@@ -1219,6 +1219,52 @@ class Telaen extends Telaen_core
     }
 
     /**
+     * The column a folder is sorted by: the chosen one if the folder has a heading for it, else date
+     * @param  string $boxname
+     * @param  string $sortby
+     * @return string
+     */
+    public function mailSortColumn($boxname, $sortby)
+    {
+        // as in messagelist.tpl: Sent shows To where the others show From
+        $name = $boxname == 'sent' ? 'toname' : 'fromname';
+        return in_array($sortby, ['date', 'size', 'subject', $name], true) ? $sortby : 'date';
+    }
+
+    /**
+     * A folder's messages in the order the list shows them
+     * @param  array  $messages
+     * @param  string $boxname
+     * @param  string $sortby    date, size, subject, fromname or toname
+     * @param  string $sortorder ASC or DESC
+     * @return array
+     */
+    public function mailSortMsgs($messages, $boxname, $sortby, $sortorder)
+    {
+        // the POP3 inbox stays in the server's order
+        if ($this->mail_protocol == POP3 && $boxname == 'inbox') {
+            return array_values($messages);
+        }
+        $sortby = $this->mailSortColumn($boxname, $sortby);
+        $rows = [];
+        foreach ($messages as $msg) {
+            $key = match ($sortby) {
+                'date', 'size' => (int) ($msg[$sortby] ?? 0),
+                'subject' => (string) ($msg['subject'] ?? ''),
+                'fromname' => $this->getFirstOfNames($msg['headers']['from'] ?? '')[0]['name'] ?? '',
+                'toname' => $this->getFirstOfNames($msg['headers']['to'] ?? '')[0]['name'] ?? '',
+            };
+            $rows[] = ['key' => $key, 'msg' => $msg];
+        }
+        if ($sortby == 'date' || $sortby == 'size') {
+            self::arrayQsort2int($rows, 'key', $sortorder);
+        } else {
+            self::arrayQsort2ic($rows, 'key', $sortorder);
+        }
+        return array_column($rows, 'msg');
+    }
+
+    /**
      * List all messages in emailbox
      * @param  string  $boxname       The name of emailbox
      * @param  integer $start

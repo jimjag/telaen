@@ -351,6 +351,71 @@ expect 'pixel.png'
 req body-2 "show_body.php?folder=inbox&uidl=$U"
 expect 'mon <b>'
 
+# sorting, previous/next and deleting from the read page, in a folder of four sizes
+req sized-new folders.php -d newfolder=Sized
+for s in A:1 D:600 B:200 C:400; do
+    req "sized-send-${s%:*}" newmsg.php -d todo=send -d to=alice@example.org -d cc= -d bcc= -d "subject=Sized-${s%:*}" \
+        --data-urlencode "body=$(printf 'padding %.0s' $(seq 1 ${s#*:}))" -d priority=3 -d folder=inbox
+done
+# row_uidl <subject>: uidl of the message in the last listing
+row_uidl() {
+    perl -0pe 's/\n/ /g; s/<tr/\n<tr/g' "$LAST" | LC_ALL=C grep -F -- "$1" \
+        | sed -nE "s/.*readmsg\([0-9]+,'([0-9a-f]+)'\).*/\1/p" | head -1
+}
+# listed <letters>: the Sized messages are listed in this order
+listed() {
+    got=$(LC_ALL=C grep -o 'Sized-[A-D]' "$LAST" | uniq | sed 's/Sized-//' | tr -d '\n')
+    [ "$got" = "$1" ] || { echo "  MISSING in $(basename "$LAST"): order $1, not '$got'"; FAILED=$((FAILED + 1)); }
+}
+req sized-to 'process.php?folder=sent&pag=1&sortby=toname&sortorder=ASC'
+expect 'images/arrow_up.gif'
+set --
+for s in A D B C; do      # stored in neither size order
+    set -- "$@" -d "msg_$(row_uidl "Sized-$s")=1"
+done
+req sized-move process.php -d decision=move -d aval_folders=Sized -d start_pos=0 -d end_pos=20 "$@" -d folder=sent
+req sized-down 'process.php?folder=Sized&pag=1&sortby=size&sortorder=DESC'
+listed DCBA
+req sized-up 'process.php?folder=Sized&pag=1&sortby=size&sortorder=ASC'
+listed ABCD
+expect 'images/arrow_up.gif'
+SA=$(row_uidl Sized-A); SB=$(row_uidl Sized-B); SC=$(row_uidl Sized-C); SD=$(row_uidl Sized-D)
+# rpp <messages per page>
+rpp() {
+    req "rpp-$1" preferences.php -d action=savePrefs -d 'real_name=Bob Tester' -d 'reply_to=bob@example.com' \
+        -d save_trash=1 -d st_only_read=1 -d save_sent=1 -d "rpp=$1" -d add_sig=1 -d 'sig=-- Bob' -d timezone=-0300 \
+        -d display_images=1 -d editor_mode=text -d refresh_time=10 -d spamlevel=0
+}
+# a folder longer than a page is sorted as a whole
+rpp 2
+req sized-page-1 'messages.php?folder=Sized'
+listed AB
+req sized-page-2 'messages.php?folder=Sized&pag=2'
+listed CD
+rpp 20
+# a folder without a To heading sorts by date instead, and shows that
+req sized-no-to 'process.php?folder=Sized&pag=1&sortby=toname&sortorder=ASC'
+expect "sort_colum = 'date';"
+expect "sortby('date')\">Date:&nbsp;<img src=\"images/arrow_up.gif"
+req sized-by-size 'process.php?folder=Sized&pag=1&sortby=size&sortorder=ASC'
+req sized-read "readmsg.php?folder=Sized&uidl=$SB"
+expect "readmsg.php?folder=Sized&uidl=$SA\""
+expect "readmsg.php?folder=Sized&uidl=$SC\""
+req sized-delete process.php -d decision=delete -d back=true -d start_pos=1 -d end_pos=2 -d pag=1 -d "msg_$SB=1" -d folder=Sized
+at "readmsg.php?folder=Sized&pag=1&uidl=$SC"
+req sized-left 'messages.php?folder=Sized'
+listed ACD
+req sized-delete-last process.php -d decision=delete -d back=true -d start_pos=2 -d end_pos=3 -d pag=1 -d "msg_$SD=1" -d folder=Sized
+at 'messages.php?folder=Sized'
+listed AC
+# the POP3 inbox keeps the server's order, so it has no arrow
+req sized-inbox 'process.php?folder=inbox&pag=1&sortby=date&sortorder=ASC'
+if grep -q "'imap'" "$WORK/site/inc/config/configv2.php"; then
+    expect 'images/arrow_up.gif'
+else
+    reject 'images/arrow_up.gif'
+fi
+
 # IMAP folder names may end in a space, and "Work " is not "Work"
 if grep -q "'imap'" "$WORK/site/inc/config/configv2.php"; then
     cat > "$WORK/folders-cli.php" <<'PHP'

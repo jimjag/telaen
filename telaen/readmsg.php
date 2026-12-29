@@ -15,7 +15,7 @@ use PHPMailer\PHPMailer\PHPMailer;
 require './inc/init.php';
 /* @var $TLN Telaen */
 
-$msgs = $TLN->tdb->getMessages($folder);
+$msgs = $TLN->mailSortMsgs($TLN->tdb->getMessages($folder), $folder, $sortby, $sortorder);
 if (!isset($ix) && !isset($uidl)) {
     $TLN->redirectAndExit('messages.php');
 } elseif (!isset($uidl)) {
@@ -26,7 +26,7 @@ if (empty($msg)) {
     $TLN->redirectAndExit('messages.php?err=2&folder='.urlencode($folder)."&refr=true");
 }
 $uidl = $msg['uidl'];
-$ix = $msg['idx'];
+$ix = (int) array_search($uidl, array_column($msgs, 'uidl'), true);
 
 $is_attached = false;
 $arAttachment = array();
@@ -57,7 +57,7 @@ $TLN->tdb->syncMessages();
 if ($ix > 0) {
     $smHavePrevious = 1;
     $smPreviousSubject = $msgs[($ix-1)]['subject'];
-    $smPreviousLink = 'readmsg.php?folder='.urlencode($folder)."&ix=".($ix-1)."";
+    $smPreviousLink = 'readmsg.php?folder='.urlencode($folder).'&uidl='.urlencode($msgs[($ix-1)]['uidl']);
 
     $smarty->assign('smHavePrevious', $smHavePrevious);
     $smarty->assign('smPreviousSubject', $smPreviousSubject);
@@ -67,7 +67,7 @@ if ($ix > 0) {
 if ($ix < (count($msgs)-1)) {
     $smHaveNext = 1;
     $smNextSubject = $msgs[($ix+1)]['subject'];
-    $smNextLink = 'readmsg.php?folder='.urlencode($folder)."&ix=".($ix+1)."";
+    $smNextLink = 'readmsg.php?folder='.urlencode($folder).'&uidl='.urlencode($msgs[($ix+1)]['uidl']);
     $smarty->assign('smHaveNext', $smHaveNext);
     $smarty->assign('smNextSubject', $smNextSubject);
     $smarty->assign('smNextLink', $smNextLink);

@@ -98,4 +98,10 @@ expect 'MixedPlain'
 req folder-compose "newmsg.php?folder=f$X"; clean
 req folder-prefs preferences.php; clean
 req folder-read "readmsg.php?folder=inbox&uidl=$1"; clean
+
+# deleting from the read page goes on to the next message in the list
+req again 'messages.php?folder=inbox'
+set -- $(LC_ALL=C grep -oE "readmsg\([0-9]+,'[0-9a-f]+'\)" "$LAST" | sed -E "s/.*'([0-9a-f]+)'.*/\1/" | uniq)
+req delete-middle process.php -d decision=delete -d back=true -d start_pos=2 -d end_pos=3 -d pag=1 -d "msg_$3=1" -d folder=inbox
+at "readmsg.php?folder=inbox&pag=1&uidl=$4"
 report
