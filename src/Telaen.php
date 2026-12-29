@@ -568,7 +568,8 @@ class Telaen extends Telaen_core
         $start = true;  // fgets() returns a long line in pieces
         $error = 'connection lost';
         while (($line = @fgets($this->_mail_connection, 8192)) !== false) {
-            if ($start && rtrim($line, "\r\n") === '.') {
+            // without its line ending it can be the start of a stuffed line that was cut off
+            if ($start && ($line === ".\r\n" || $line === ".\n")) {
                 rewind($pts);
                 return $pts;
             }

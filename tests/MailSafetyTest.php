@@ -159,6 +159,23 @@ class MailSafetyTest extends MailTestCase
         $this->assertFalse($t->mailConnected());
     }
 
+    public function testACutRightAfterAStuffedDotIsNotTheEndOfTheMessage(): void
+    {
+        $this->append("first\r\n.hidden line\r\nthe rest\r\n", 'Dots');
+        $t = $this->open(POP3, self::OFF, true);
+        $msg = self::bySubject($t)['Dots'];
+        // on the wire the line starts "..": hang up between the two dots
+        $this->assertFalse($this->cutAt('.hidden', $t, fn () => $t->mailRetrMsg($msg, false)));
+        $this->assertFileDoesNotExist($t->getPath($msg)[0]);
+        self::close($t);
+        $this->assertContains('Dots', $this->onServer());
+        $t = $this->open(POP3, self::OFF);
+        $msg = self::bySubject($t)['Dots'];
+        $this->assertNotFalse($t->mailRetrMsg($msg, false));
+        $this->assertStringContainsString("\r\n.hidden line\r\nthe rest\r\n", file_get_contents($t->getPath($msg)[0]));
+        self::close($t);
+    }
+
     public function testHeaderMissingFromTheListingIsFetchedWithTheBody(): void
     {
         $t = $this->open(IMAP, self::OFF, true);
