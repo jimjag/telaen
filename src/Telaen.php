@@ -168,14 +168,22 @@ class Telaen extends Telaen_core
         if (isset($this->_mail_connection) && is_resource($this->_mail_connection)) {
             $sock_status = @socket_get_status($this->_mail_connection);
             if ($sock_status['eof']) {
-                @fclose($this->_mail_connection);
-                $this->_mail_connection = null;
-                $this->_authenticated = false;
+                $this->_popDrop();
                 return false;
             }
             return true;
         }
         return false;
+    }
+
+    /** Forget a POP3 connection that can no longer be used */
+    protected function _popDrop()
+    {
+        if (is_resource($this->_mail_connection)) {
+            @fclose($this->_mail_connection);
+        }
+        $this->_mail_connection = null;
+        $this->_authenticated = false;
     }
 
     /**
@@ -226,7 +234,12 @@ class Telaen extends Telaen_core
      */
     public function mailReadResponse()
     {
-        $buffer = @fgets($this->_mail_connection, 8192);
+        $buffer = $this->_mail_connection ? @fgets($this->_mail_connection, 8192) : false;
+        // Should the answer still come, it would be taken for the next command's.
+        if ($buffer === false || !str_ends_with($buffer, "\n")) {
+            $this->_popDrop();
+            return '';
+        }
         $buffer = preg_replace('|\r?\n|', "\r\n", $buffer);
         $this->debugMsg($buffer, __FUNCTION__, __LINE__);
         return $buffer;
@@ -400,6 +413,9 @@ class Telaen extends Telaen_core
         if (!empty($this->capabilities['CRAM-MD5'])) {
             $this->mailSendCommand('AUTH CRAM-MD5', ['autolog' => false]);
             $buffer = $this->mailReadResponse();
+            if ($buffer === '') {
+                return false;       // the next command would connect again, without TLS
+            }
             if ($buffer[0] == '+') {
                 $challenge = base64_decode(substr($buffer, 2));
                 $challenge_response = $this->_crammd5Response($challenge);
@@ -563,9 +579,7 @@ class Telaen extends Telaen_core
             $start = str_ends_with($line, "\n");
         }
         $this->triggerError($error, __FUNCTION__, __LINE__);
-        @fclose($this->_mail_connection);
-        $this->_mail_connection = null;
-        $this->_authenticated = false;
+        $this->_popDrop();
         return false;
     }
 
@@ -1685,9 +1699,7 @@ class Telaen extends Telaen_core
             }
             $this->mailSendCommand('QUIT', ['autolog' => false]);
             $this->mailReadResponse();
-            fclose($this->_mail_connection);
-            $this->_mail_connection = null;
-            $this->_authenticated = false;
+            $this->_popDrop();
             //usleep(500);
             return true;
         } else {
@@ -1723,7 +1735,7 @@ class Telaen extends Telaen_core
         if ($this->mailOkResp($buffer)) {
             while (!self::_feof($this->_mail_connection)) {
                 $buffer = trim($this->mailReadResponse());
-                if ($buffer[0] == '.') {
+                if ($buffer === '' || $buffer[0] == '.') {
                     break;
                 }
                 $a = preg_split("|\s+|", $buffer);

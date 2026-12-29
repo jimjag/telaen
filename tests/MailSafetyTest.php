@@ -16,13 +16,14 @@ class MailSafetyTest extends MailTestCase
             ."Message-ID: <".md5($body)."@x>\r\nContent-Type: text/plain\r\n\r\n$body");
     }
 
-    /** Run $do with Telaen connected through a proxy that hangs up at $marker */
-    private function cutAt(string $marker, Telaen $t, callable $do): mixed
+    /** Run $do with Telaen connected through a proxy that hangs up at $marker, or is late with it */
+    private function cutAt(string $marker, Telaen $t, callable $do, float $delay = 0): mixed
     {
         $s = stream_socket_server('tcp://127.0.0.1:0');
         $port = (int) substr(strrchr(stream_socket_get_name($s, false), ':'), 1);
         fclose($s);
-        $proc = proc_open([PHP_BINARY, __DIR__.'/smoke/cutproxy.php', (string) $port, (string) $t->mail_port, $marker], [], $pipes);
+        $proc = proc_open([PHP_BINARY, __DIR__.'/smoke/cutproxy.php', (string) $port, (string) $t->mail_port, $marker,
+            (string) $delay], [], $pipes);
         try {
             for ($i = 0; $i < 50 && !($c = @stream_socket_client("tcp://127.0.0.1:$port")); $i++) {
                 usleep(50000);
@@ -101,6 +102,61 @@ class MailSafetyTest extends MailTestCase
         $this->assertTrue($t->mailDeleteMsg($three, false));
         self::close($t);
         $this->assertSame(['Mail 1', 'Mail 2', 'Mail 4', 'Mail 5'], $this->onServer());
+    }
+
+    public function testAReplyThatComesTooLateIsNotReadAsTheNextOne(): void
+    {
+        $this->append("SLOW\r\n", 'Slow');
+        $t = $this->open(POP3, self::OFF, true);
+        $mail = self::bySubject($t);
+        $was = ini_set('default_socket_timeout', '1');
+        try {
+            // "+OK ... octets" is the first line of the answer to RETR
+            $this->cutAt('octets', $t, function () use ($t, $mail) {
+                [$slow, $two] = [$mail['Slow'], $mail['Mail 2']];
+                $this->assertFalse($t->mailRetrMsg($slow, false));
+                $this->assertNotFalse($t->mailRetrMsg($two, false));
+                $this->assertStringContainsString('Text of mail 2', file_get_contents($t->getPath($two)[0]));
+            }, 2.5);
+        } finally {
+            ini_set('default_socket_timeout', $was);
+        }
+        self::close($t);
+        $this->assertSame(['Mail 1', 'Mail 3', 'Mail 4', 'Mail 5', 'Slow'], $this->onServer());
+    }
+
+    public function testALostLoginIsNotCarriedOnOverANewConnection(): void
+    {
+        $t = $this->open(POP3);
+        // the server refuses CRAM-MD5, and the line drops while it says so
+        $this->assertFalse($this->cutAt('Unsupported', $t, function () use ($t) {
+            $t->capabilities['CRAM-MD5'] = 1;
+            return $t->mailConnect() && $t->mailAuth();
+        }));
+    }
+
+    public function testAServerThatIsGoneMakesDeletingFail(): void
+    {
+        $t = $this->open(POP3, [], true);
+        $mail = self::bySubject($t);
+        [$two, $three] = [$mail['Mail 2'], $mail['Mail 3']];
+        $this->assertNotFalse($t->mailRetrMsg($two, false));
+        $hungUp = (new \ReflectionProperty($t, '_mail_connection'))->getValue($t);
+        stream_socket_shutdown($hungUp, STREAM_SHUT_RDWR);
+        $this->assertFalse(fgets($hungUp));
+        [$port, $t->mail_port] = [$t->mail_port, 1];
+        $this->assertFalse(@$t->mailDeleteMsg($three, false));
+        $t->mail_port = $port;
+        self::close($t);
+        $this->assertCount(5, $this->onServer());
+    }
+
+    public function testLoggingOutWithoutAnAnswer(): void
+    {
+        $t = $this->open(POP3);
+        stream_socket_shutdown((new \ReflectionProperty($t, '_mail_connection'))->getValue($t), STREAM_SHUT_RDWR);
+        $this->assertTrue(@$t->mailDisconnect());
+        $this->assertFalse($t->mailConnected());
     }
 
     public function testHeaderMissingFromTheListingIsFetchedWithTheBody(): void
