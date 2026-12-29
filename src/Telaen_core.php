@@ -1437,7 +1437,7 @@ class Telaen_core
         }
         // RFC 2047 words: the space between two is not part of the name, and a character
         // may be split between them, so their bytes are joined before they are converted
-        $pieces = preg_split('/(=\?[^?\s]+\?[bq]\?[^?]*\?=)/i', $name, -1, PREG_SPLIT_DELIM_CAPTURE);
+        $pieces = preg_split('/(=\?[^?*\s][^?\s]*\?[bq]\?[^?]*\?=)/i', $name, -1, PREG_SPLIT_DELIM_CAPTURE);
         $out = $bytes = $of = '';
         $flush = function () use (&$out, &$bytes, &$of) {
             $out .= $bytes === '' ? '' : self::convertCharset($bytes, 'UTF-8', $of);
