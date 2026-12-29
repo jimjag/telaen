@@ -130,7 +130,7 @@ reject 'delfolder=A%2BB'
 req markup-new folders.php --data-urlencode 'newfolder=<u>x'
 req markup-filter preferences.php -d action=addFilter -d filter_type=1 -d filter_field=1 -d filter_match=no-one \
     --data-urlencode 'filter_folder=<u>x'
-expect '&lt;u&gt;x'
+expect '<td class="default">&lt;u&gt;x</td>'      # the filter's row, not the folder list
 reject '<u>x'
 req markup-del "folders.php?delfolder=%3Cu%3Ex&$TOKEN"
 
