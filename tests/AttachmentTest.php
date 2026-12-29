@@ -186,6 +186,80 @@ class AttachmentTest extends TestCase
         $this->assertSame('MZ', $this->listed($this->parsed($content))['evil.exe'] ?? null);
     }
 
+    public static function resourceForks(): array
+    {
+        return ['a real one is left off' => ['application/applefile', []],
+            'a text that claims to be one' => ['text/applefile', ['evil.exe']]];
+    }
+
+    #[DataProvider('resourceForks')]
+    public function testOnlyARealResourceForkIsLeftOff(string $type, array $listed): void
+    {
+        $msg = $this->parsed(self::multi('mixed', self::text(),
+            self::multi('appledouble', self::file('evil.exe', 'MZ', $type), self::text('data'))));
+        $this->assertSame($listed, array_values(array_intersect(['evil.exe'], array_keys($this->listed($msg)))));
+    }
+
+    public function testAFailedDeleteChangesNothing(): void
+    {
+        $msg = $this->parsed(self::multi('mixed', self::text(), self::file('a.txt', 'A')));
+        $rows = $this->tln->tdb->getAttachments($msg);
+        $files = glob($this->dir.'_attachments/*');
+        (new \SQLite3($this->dir.'_infos/mboxes.db'))
+            ->exec("CREATE TRIGGER no_delete BEFORE DELETE ON attachs BEGIN SELECT RAISE(ABORT, 'no'); END;");
+        $msg['bparsed'] = false;
+        $this->assertFalse(@$this->tln->parseBody($msg));
+        $this->assertSame($rows, $this->tln->tdb->getAttachments($msg));
+        $this->assertSame($files, glob($this->dir.'_attachments/*'));
+    }
+
+    public function testAFileThatCannotBeStoredIsTriedAgain(): void
+    {
+        mkdir($this->dir.'_attachments', 0500);
+        $msg = @$this->parsed(self::multi('mixed', self::text(), self::file('a.txt', 'A')));
+        $this->assertSame(['a.txt'], array_column($this->tln->tdb->getAttachments($msg), 'name'));
+        $this->assertFalse((bool) $msg['bparsed']);
+        chmod($this->dir.'_attachments', 0700);
+        $this->assertTrue($this->tln->parseBody($msg));
+        $this->assertTrue((bool) $msg['bparsed']);
+        $this->assertSame(['a.txt' => 'A'], $this->listed($msg));
+        $this->assertCount(1, $this->tln->tdb->getAttachments($msg));
+    }
+
+    public function testASignedMessageThatIsOneFileIsStoredOnce(): void
+    {
+        $msg = $this->parsed(self::multi('signed', self::file('x.bin', 'B', 'application/octet-stream'),
+            self::part('application/pgp-signature', 'SIG')));
+        $this->assertTrue((bool) $msg['bparsed']);
+        $names = array_column($this->tln->tdb->getAttachments($msg), 'name');
+        sort($names);
+        $this->assertCount(2, $names);
+    }
+
+    public static function unfinished(): array
+    {
+        $named = "Content-Type: text/plain\r\nContent-Disposition: attachment; filename=e.txt";
+
+        return [
+            'no blank line after the headers' => [self::multi('mixed', self::text(), $named)],
+            'an empty file' => [self::multi('mixed', self::text(), "$named\r\n")],
+        ];
+    }
+
+    #[DataProvider('unfinished')]
+    public function testAnEmptyFileIsListed(string $content): void
+    {
+        $msg = $this->parsed($content);
+        $this->assertStringContainsString('the body', $this->tln->bodyText($msg));
+        $this->assertSame(['e.txt' => ''], $this->listed($msg));
+    }
+
+    public function testAMessageThatIsOnlyHeadersOpens(): void
+    {
+        $msg = $this->parsed('Content-Type: text/plain');
+        $this->assertSame('', trim($this->tln->bodyText($msg)));
+    }
+
     public function testAnUnnamedTextSentAsAFileIsListed(): void
     {
         $msg = $this->parsed(self::multi('alternative',

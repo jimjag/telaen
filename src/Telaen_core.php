@@ -1382,10 +1382,13 @@ class Telaen_core
             }
             foreach ($children as $child) {
                 // the other form of the text, or the resource fork of a Mac file
-                $skip = ($kind == 'AppleFileHeader' && ($child['SubType'] ?? '') == 'applefile')
+                $skip = ($kind == 'AppleFileHeader' && ($child['Type'] ?? '') == 'application'
+                        && ($child['SubType'] ?? '') == 'applefile')
                     || ($kind == 'Alternative' && in_array($child['Type'] ?? '', ['text', 'html']) && empty($child['FileName'])
                         && ($child['FileDisposition'] ?? '') != 'attachment');
-                if (!$skip && isset($child['DataFile'])) {
+                // an empty file has a name or says that it is one, but has no content
+                if (!$skip && (isset($child['DataFile']) || isset($child['FileName'])
+                        || ($child['FileDisposition'] ?? '') == 'attachment')) {
                     $files[] = $child;
                 }
                 $this->_partFiles($child, $files);
@@ -1485,7 +1488,8 @@ class Telaen_core
              */
             // Nothing to show, such as a message that is only an image: offer it as a file.
             if (isset($a['DataFile']) && ($a['Type'] ?? '') != 'text') {
-                $a['Attachments'][] = array_diff_key($a, ['Attachments' => 1, 'Alternative' => 1, 'Related' => 1]);
+                $a['Attachments'][] = array_diff_key($a, ['Attachments' => 1, 'Alternative' => 1, 'Related' => 1,
+                    'Signature' => 1, 'AppleFileHeader' => 1]);
                 unset($a['DataFile'], $a['Encoding']);
                 $a['Type'] = 'text';
                 $a['SubType'] = 'plain';
@@ -1504,11 +1508,12 @@ class Telaen_core
             $this->_partFiles($a, $files);
             $tag = bin2hex(random_bytes(6));
             $rows = [];
+            $complete = true;       // if not, the next view parses the message again
             foreach ($files as $n => $b) {
                 $filename = self::fileName($b['FileName'] ?? '', $b['FileNameCharacterSet'] ?? '');
                 $row = [
                     'name' => $filename != '' ? $filename : 'attachment-'.($n + 1),
-                    'size' => intval($b['DataLength']),
+                    'size' => intval($b['DataLength'] ?? 0),
                     'cid' => $b['ContentID'] ?? '',
                     'localname' => $msg['uidl'].'_'.$tag.'_'.$n,
                     'type' => $b['Type'],
@@ -1520,10 +1525,11 @@ class Telaen_core
                 ];
                 list($apath, $adir) = $this->getPath($row, '_attachments');
                 $this->_mkdir($adir);
-                $this->debugMsg("Storing attachment: {$b['DataFile']} -> {$apath}");
-                if (!@rename($b['DataFile'], $apath)) {
+                $this->debugMsg("Storing attachment: $apath");
+                if (!(isset($b['DataFile']) ? @rename($b['DataFile'], $apath) : @file_put_contents($apath, '') === 0)) {
+                    // still listed: the user must know that the file is there
                     $this->triggerError("Cannot store attachment $apath", __FUNCTION__, __LINE__);
-                    continue;
+                    $complete = false;
                 }
                 $rows[] = $row;
             }
@@ -1537,8 +1543,7 @@ class Telaen_core
                 return false;
             }
             // Saved as received: renderBody() makes it safe each time it is shown.
-            $this->saveFile($path, $data);
-            $msg['bparsed'] = true;
+            $msg['bparsed'] = $this->saveFile($path, $data) && $complete;
             $msg['type'] = $a['Type'] ?? 'text';
             $msg['subtype'] = $a['SubType'] ?? 'plain';
             $this->tdb->doMessage($msg, ['bparsed', 'type', 'subtype']);

@@ -352,7 +352,8 @@ class Mparser
                                 'Position' => $this->offset + $this->buffer_position,
                             ];
                             $this->buffer_position = $next;
-                            $this->state = MIME_PARSER_END;
+                            // no blank line: the header state still has to say where the body starts
+                            $this->state = MIME_PARSER_HEADER;
                             break;
                         } else {
                             $character = $this->buffer[$next];
@@ -383,7 +384,7 @@ class Mparser
                                 'Position' => $this->offset + $this->buffer_position,
                             ];
                             $this->buffer_position = strlen($this->buffer);
-                            $this->state = MIME_PARSER_END;
+                            $this->state = MIME_PARSER_HEADER;
                             break;
                         }
                     }

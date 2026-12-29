@@ -1282,6 +1282,7 @@ class LocalMbox extends \SQLite3
         if (!$stmt->execute()) {
             $this->_ok = false;
             $this->_log[] = "exec failed: $query";
+            return false;
         }
         return $this->getAttachments($msg);
 
