@@ -11,6 +11,7 @@ class ReusedIdTest extends MailTestCase
     private string $box;
     private $pop;
     private int $dovecotPort;
+    private bool $useTop = false;
 
     protected function setUp(): void
     {
@@ -33,7 +34,7 @@ class ReusedIdTest extends MailTestCase
         self::$dvPort = $this->dovecotPort;
         proc_terminate($this->pop);
         proc_close($this->pop);
-        array_map('unlink', glob("$this->box/*"));
+        array_map('unlink', glob("$this->box/{,.}[!.]*", GLOB_BRACE));
         rmdir($this->box);
         parent::tearDown();
     }
@@ -48,6 +49,7 @@ class ReusedIdTest extends MailTestCase
     private function page(array $prefs, bool $login, callable $do): void
     {
         $t = $this->open(POP3, $prefs, $login);
+        $t->config['mail_use_top'] = $this->useTop;
         if (!$login) {
             $t->makeStale('inbox');
         }
@@ -87,6 +89,21 @@ class ReusedIdTest extends MailTestCase
             $this->assertStringContainsString('the first one', $all);
             $this->assertStringContainsString('the second one', $all);
         });
+    }
+
+    public function testComparingDownloadsTheWayReadingDoes(): void
+    {
+        touch("$this->box/.retr-deletes");      // so mail_use_top is set
+        $this->useTop = true;
+        $this->put('Daily report', 'the first one');
+        $this->page(self::OFF, true, fn ($t, $msgs) => $this->texts($t, $msgs));
+        $this->assertSame(0, $this->onBox());
+
+        $this->put('Daily report', 'the second one, never seen');
+        $this->page(self::OFF, false, fn ($t, $msgs) => $this->assertCount(2, $msgs));
+        $this->assertSame(1, $this->onBox(), 'removed by comparing');
+        $this->page(self::OFF, false, fn ($t, $msgs) => $this->assertStringContainsString(
+            'the second one', $this->texts($t, $msgs)));
     }
 
     public function testAMessageTheServerKeptAfterAllIsRemovedLater(): void

@@ -548,8 +548,7 @@ class Telaen extends Telaen_core
             if ($msg['islocal'] || !$this->_popFind($msg)) {
                 return false;
             }
-            $sent = $this->_popSend(empty($this->config['mail_use_top'])
-                ? 'RETR '.$msg['mnum'] : 'TOP '.$msg['mnum'].' '.$msg['size']);
+            $sent = $this->_popSend($this->_popFetch($msg['mnum'], $msg['size']));
             $raw = $sent && $this->mailOkResp() ? $this->_popMultiline() : false;
             if (!$raw || !$this->_keepCopy($msg, $raw, fn ($msg) => $this->_popDelete($msg))) {
                 return false;
@@ -822,6 +821,12 @@ class Telaen extends Telaen_core
         return $this->_dropLocal($msg);
     }
 
+    /** The command that downloads a whole message: some servers remove it on RETR */
+    protected function _popFetch($num, $size)
+    {
+        return empty($this->config['mail_use_top']) ? "RETR $num" : "TOP $num $size";
+    }
+
     /** A message less what a server or Telaen adds to its header, to tell two apart */
     protected function _popDigest($stream)
     {
@@ -838,11 +843,11 @@ class Telaen extends Telaen_core
      * was not removed there, or the server has given its id to a new message.
      * @return boolean True for a new message, once ours has a different id
      */
-    protected function _popIsAnother($have, $num)
+    protected function _popIsAnother($have, $num, $size)
     {
         $path = $this->getPath($have)[0];
         // All of it: a sender can use a Message-ID and a subject a second time.
-        $theirs = $this->_popSend("RETR $num") && $this->mailOkResp() ? $this->_popMultiline() : false;
+        $theirs = $this->_popSend($this->_popFetch($num, $size)) && $this->mailOkResp() ? $this->_popMultiline() : false;
         $ours = is_file($path) ? @fopen($path, 'rb') : false;
         if (!$theirs || !$ours) {
             return false;       // nothing is removed unless we can tell
@@ -1098,7 +1103,7 @@ class Telaen extends Telaen_core
                     if (!$this->_dropLocal($have)) {
                         continue;
                     }
-                } elseif (!$this->_popIsAnother($have, $num)) {
+                } elseif (!$this->_popIsAnother($have, $num, $size)) {
                     continue;
                 }
             }
