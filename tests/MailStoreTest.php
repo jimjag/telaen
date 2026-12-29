@@ -152,9 +152,18 @@ class MailStoreTest extends MailTestCase
     public function testTls(int $p): void
     {
         foreach (['ssl', 'starttls'] as $mode) {
-            $t = $this->open($p, [], false, $mode);
-            $this->assertCount(5, self::bySubject($t));
-            self::close($t);
+            // the test Dovecot sometimes closes a TLS connection right after login
+            for ($try = 1; ; $try++) {
+                $t = $this->open($p, [], false, $mode);
+                $mail = self::bySubject($t);
+                $dropped = !$mail && !$t->mailConnected();
+                self::close($t);
+                if (!$dropped || $try == 5) {
+                    break;
+                }
+                usleep(200000 * $try);
+            }
+            $this->assertCount(5, $mail, "$mode, attempt $try");
         }
         $t = new Telaen();
         $t->config = ['capa_override' => [], 'log_debug' => false] + $t->config;
