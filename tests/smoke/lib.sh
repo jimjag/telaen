@@ -27,8 +27,26 @@ reject() {
     fi
 }
 
+# every script served or loaded must parse
+scripts() {
+    if ! command -v node >/dev/null; then
+        echo "--- node not found: scripts not checked"; return
+    fi
+    node "$HERE/jscheck.js" "$OUT"/*.html "$HERE"/../../telaen/inc/js/*.js > "$WORK/scripts.txt"
+    if ! grep -q '^checked [1-9]' "$WORK/scripts.txt"; then
+        echo "  MISSING: no script was checked"; FAILED=$((FAILED + 1))
+    fi
+    while IFS= read -r line; do
+        case $line in
+            'checked '*) ;;
+            *) echo "  UNEXPECTED script error in $line"; FAILED=$((FAILED + 1)) ;;
+        esac
+    done < "$WORK/scripts.txt"
+}
+
 # PHP diagnostics logged while serving the requests, most frequent first
 report() {
+    scripts
     echo "--- PHP diagnostics"
     LC_ALL=C grep -E '^\[[^]]*\] PHP ' "$WORK/php-error.log" | grep -v '^\[[^]]*\] PHP +[0-9]+\. \|PHP Stack trace' \
         | sed -E 's/^\[[^]]*\] PHP //; s#/[^ ]*/telaen-project/##g; s#/[^ ]*/smarty_ct/[^ ]*_0\.file_#smarty_ct:#' \

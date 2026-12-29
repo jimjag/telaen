@@ -19,7 +19,7 @@ bsig_added = false;
 function addsig() {
     if(bsig_added || document.composeForm.sig.value == '') return false;
     if(document.composeForm.cksig.checked) {
-        if(bIs_html
+        if(bIs_html)
 	        document.composeForm.body.value +='<br /><br />----<br />'+document.composeForm.sig.value;
         else
 	        document.composeForm.body.value += '\\r\\n\\r\\n----\\r\\n'+document.composeForm.sig.value;
