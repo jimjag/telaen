@@ -1418,6 +1418,13 @@ class Telaen extends Telaen_core
         }
         $this->_imapName('trash');  // loads the system folder names
         $system = array_flip($this->_imap_system ?? []);
+        // A name we made up for a server folder stays with it for as long as it exists.
+        $given = [];
+        foreach ($this->tdb->folders as $name => $folder) {
+            if (!empty($folder['prefix']) && in_array($folder['prefix'], $names, true)) {
+                $given[$folder['prefix']] = (string) $name;
+            }
+        }
         $here = [];
         foreach ($names as $server) {
             $name = $server;
@@ -1426,18 +1433,30 @@ class Telaen extends Telaen_core
                 $name = 'inbox';
             } elseif (isset($system[$name])) {
                 $name = $system[$name];
+            } elseif (isset($given[$server])) {
+                $name = $given[$server];
+                $prefix = $server;
             } else {
                 $name = $this->fixPrefix($name, false);
-                if (isset($this->_imap_system[$name])) {
+                if (isset($this->_imap_system[$name]) || in_array($name, $given, true)) {
                     $prefix = $server;
                     do {
                         $name .= self::SERVER_SUFFIX;
-                    } while (in_array($this->fixPrefix($name, true), $names, true));
+                    } while (in_array($this->fixPrefix($name, true), $names, true) || in_array($name, $given, true));
                 }
             }
             $here[$name] = true;
             if (empty($this->tdb->folders[$name])) {
                 $this->tdb->newFolder(['name' => $name, 'prefix' => $prefix]);
+            } elseif (($this->tdb->folders[$name]['prefix'] ?? '') !== $prefix) {
+                // the name stands for another folder now: what we listed under it does not
+                foreach ($this->tdb->getMessages($name, true) as $msg) {
+                    if (!$msg['islocal']) {
+                        $this->_dropLocal($msg);
+                    }
+                }
+                $this->tdb->updateFolderField($name, 'prefix', $prefix);
+                $this->makeStale($name);
             }
             $this->_mkdir($this->userfolder.$this->getBoxDir($name));
         }

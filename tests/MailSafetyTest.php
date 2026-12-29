@@ -544,6 +544,45 @@ class MailSafetyTest extends MailTestCase
         $this->assertContains('Work', $this->server->folders());
     }
 
+    /** The server has a trash of its own and a folder "trash", which we show as "trash (server)" */
+    private function twoTrashes(): void
+    {
+        foreach (['Bin', 'trash'] as $f) {
+            $this->server->createFolder($f);
+            $this->server->append($f, "Subject: in $f\r\n\r\ntext\r\n");
+        }
+        $t = $this->open(IMAP, [], true);
+        $this->assertSame(['in trash'], array_keys(self::bySubject($t, 'trash (server)')));
+        self::close($t);
+    }
+
+    public function testAFolderThatTakesTheNameWeGaveAnother(): void
+    {
+        $this->twoTrashes();
+        $this->server->createFolder('trash (server)');
+        $this->server->append('trash (server)', "Subject: in the new one\r\n\r\ntext\r\n");
+        $t = $this->open(IMAP, [], true);
+        $this->assertSame(['in trash'], array_keys(self::bySubject($t, 'trash (server)')), 'a name changed folders');
+        $this->assertSame(['in the new one'], array_keys(self::bySubject($t, 'trash (server) (server)')));
+        $this->assertTrue($t->mailDeleteBox('trash (server) (server)'));
+        $this->assertNotContains('trash (server)', $this->server->folders());
+        $this->assertSame(['in trash'], $this->onServer('trash'));
+        self::close($t);
+    }
+
+    public function testAFolderThatReplacesOneWeRenamed(): void
+    {
+        $this->twoTrashes();
+        $this->server->deleteFolder('trash');
+        $this->server->createFolder('trash (server)');
+        $this->server->append('trash (server)', "Subject: in the new one\r\n\r\ntext\r\n");
+        $t = $this->open(IMAP, [], true);
+        $this->assertSame(['in the new one'], array_keys(self::bySubject($t, 'trash (server)')));
+        $this->assertTrue($t->mailDeleteBox('trash (server)'));
+        $this->assertNotContains('trash (server)', $this->server->folders());
+        self::close($t);
+    }
+
     public function testMovingWhatIsNoLongerOnTheServer(): void
     {
         $t = $this->open(IMAP, [], true);
