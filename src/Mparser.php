@@ -1009,6 +1009,8 @@ class Mparser
                             $decoded['BodyLength'] += strlen($part['Data']);
                             continue 3;
                         case 'StartPart':
+                            // a part with nothing in it must not come out as the one before
+                            $decoded_part = ['Headers' => [], 'Parts' => []];
                             if (!$this->DecodeStream($parameters, $position + $part['Position'], $end_of_part, $decoded_part)) {
                                 return false;
                             }

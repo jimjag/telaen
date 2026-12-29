@@ -254,6 +254,35 @@ class AttachmentTest extends TestCase
         $this->assertSame(['e.txt' => ''], $this->listed($msg));
     }
 
+    public static function cutAfterABoundary(): array
+    {
+        // the last boundary opens one more part, and there is none
+        $cut = fn (string $multi) => preg_replace('/--\r\n$/', "\r\n", $multi);
+        $mixed = self::multi('mixed', self::text(), self::file('report.pdf', 'PDF', 'application/pdf'));
+
+        return ['flat' => [$cut($mixed)], 'inside another' => [self::multi('mixed', self::text(), $cut($mixed))]];
+    }
+
+    #[DataProvider('cutAfterABoundary')]
+    public function testAMessageThatEndsAfterABoundaryHasEachFileOnce(string $content): void
+    {
+        $msg = @$this->parsed($content);
+        $names = array_column($this->tln->tdb->getAttachments($msg), 'name');
+        $this->assertSame(1, array_count_values($names)['report.pdf'] ?? 0);
+        $this->assertTrue((bool) $msg['bparsed']);
+    }
+
+    public function testAnEmptyFileThatComesFirstIsListed(): void
+    {
+        // nothing at all between the blank line and the boundary
+        $empty = "Content-Type: application/pdf\r\nContent-Disposition: attachment; filename=empty.pdf\r\n";
+        $msg = $this->parsed(self::multi('mixed', $empty,
+            self::file('full.zip', 'ZIP', 'application/zip')));
+        $listed = $this->listed($msg);
+        ksort($listed);
+        $this->assertSame(['empty.pdf' => '', 'full.zip' => 'ZIP'], $listed);
+    }
+
     public function testAMessageThatIsOnlyHeadersOpens(): void
     {
         $msg = $this->parsed('Content-Type: text/plain');

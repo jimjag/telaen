@@ -1487,7 +1487,8 @@ class Telaen_core
              * TODO: Chunk this somehow
              */
             // Nothing to show, such as a message that is only an image: offer it as a file.
-            if (isset($a['DataFile']) && ($a['Type'] ?? '') != 'text') {
+            if ((isset($a['DataFile']) || isset($a['FileName']) || ($a['FileDisposition'] ?? '') == 'attachment')
+                    && ($a['Type'] ?? '') != 'text') {
                 $a['Attachments'][] = array_diff_key($a, ['Attachments' => 1, 'Alternative' => 1, 'Related' => 1,
                     'Signature' => 1, 'AppleFileHeader' => 1]);
                 unset($a['DataFile'], $a['Encoding']);
