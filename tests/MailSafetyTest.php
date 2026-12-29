@@ -583,6 +583,22 @@ class MailSafetyTest extends MailTestCase
         self::close($t);
     }
 
+    public function testAFolderKeptForItsMailNoLongerStandsForAServerFolder(): void
+    {
+        $this->twoTrashes();
+        $t = $this->open(IMAP, self::OFF, true);
+        $this->text($t, self::bySubject($t, 'trash (server)')['in trash']);     // ours is now the only copy
+        self::close($t);
+        // without "Bin", "trash" is the server's trash
+        $this->server->deleteFolder('Bin');
+        $this->server->append('trash', "Subject: thrown away\r\n\r\ntext\r\n");
+        $t = $this->open(IMAP, [], true);
+        $this->assertSame(['in trash'], array_keys(self::bySubject($t, 'trash (server)')));
+        @$t->mailDeleteBox('trash (server)');
+        $this->assertContains('thrown away', $this->onServer('trash'));
+        self::close($t);
+    }
+
     public function testMovingWhatIsNoLongerOnTheServer(): void
     {
         $t = $this->open(IMAP, [], true);

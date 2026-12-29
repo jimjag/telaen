@@ -1499,24 +1499,36 @@ class Telaen extends Telaen_core
                 $this->tdb->newFolder(['name' => $name, 'prefix' => $prefix]);
             } elseif (($this->tdb->folders[$name]['prefix'] ?? '') !== $prefix) {
                 // the name stands for another folder now: what we listed under it does not
-                foreach ($this->tdb->getMessages($name, true) as $msg) {
-                    if (!$msg['islocal']) {
-                        $this->_dropLocal($msg);
-                    }
-                }
+                $this->_dropListed($name);
                 $this->tdb->updateFolderField($name, 'prefix', $prefix);
                 $this->makeStale($name);
             }
             $this->_mkdir($this->userfolder.$this->getBoxDir($name));
         }
         foreach (array_keys($this->tdb->folders) as $name) {
-            if (!isset($here[$name]) && !$this->isSystemFolder($name)
-                && !in_array(true, array_column($this->tdb->getMessages($name, true), 'islocal'))) {
+            if (isset($here[$name]) || $this->isSystemFolder($name)) {
+                continue;
+            }
+            if (!in_array(true, array_column($this->tdb->getMessages($name, true), 'islocal'))) {
                 $this->_mailDeleteBoxPop($name);
                 $this->tdb->delFolder($name);
+            } elseif (!empty($this->tdb->folders[$name]['prefix'])) {
+                // kept for its mail: it must not stand for any server folder now
+                $this->_dropListed($name);
+                $this->tdb->updateFolderField($name, 'prefix', '');
             }
         }
         return $this->tdb->folders;
+    }
+
+    /** Forget what was listed from the server under a folder name, not what is only here */
+    private function _dropListed($name)
+    {
+        foreach ($this->tdb->getMessages($name, true) as $msg) {
+            if (!$msg['islocal']) {
+                $this->_dropLocal($msg);
+            }
+        }
     }
 
     public function _mailListBoxesPop($boxname = '')
