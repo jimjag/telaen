@@ -170,6 +170,7 @@ class Telaen extends Telaen_core
             if ($sock_status['eof']) {
                 @fclose($this->_mail_connection);
                 $this->_mail_connection = null;
+                $this->_authenticated = false;
                 return false;
             }
             return true;

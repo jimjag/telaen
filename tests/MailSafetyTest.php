@@ -89,6 +89,20 @@ class MailSafetyTest extends MailTestCase
         self::close($t);
     }
 
+    public function testAHungUpPop3ConnectionIsLoggedInAgain(): void
+    {
+        $t = $this->open(POP3, [], true);
+        $mail = self::bySubject($t);
+        [$two, $three] = [$mail['Mail 2'], $mail['Mail 3']];
+        $this->assertNotFalse($t->mailRetrMsg($two, false));
+        $hungUp = (new \ReflectionProperty($t, '_mail_connection'))->getValue($t);
+        stream_socket_shutdown($hungUp, STREAM_SHUT_RDWR);
+        $this->assertFalse(fgets($hungUp));     // as when a command gets no answer
+        $this->assertTrue($t->mailDeleteMsg($three, false));
+        self::close($t);
+        $this->assertSame(['Mail 1', 'Mail 2', 'Mail 4', 'Mail 5'], $this->onServer());
+    }
+
     public function testHeaderMissingFromTheListingIsFetchedWithTheBody(): void
     {
         $t = $this->open(IMAP, self::OFF, true);
