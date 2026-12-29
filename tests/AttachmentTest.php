@@ -289,6 +289,51 @@ class AttachmentTest extends TestCase
         $this->assertSame('', trim($this->tln->bodyText($msg)));
     }
 
+    public static function lineEndings(): array
+    {
+        $part = fn ($name, $encoding, $body) => "Content-Type: application/octet-stream\r\n"
+            ."Content-Transfer-Encoding: $encoding\r\nContent-Disposition: attachment; filename=$name\r\n\r\n$body";
+        $crlf = "MIME-Version: 1.0\r\n".self::multi('mixed', self::text("line one\r\nline two"),
+            $part('a.bin', 'base64', chunk_split(base64_encode(str_repeat('A', 90)), 40)),
+            $part('b.txt', 'quoted-printable', "caf=C3=A9 and a soft=\r\n break"));
+
+        return ['CRLF' => [$crlf], 'LF' => [str_replace("\r\n", "\n", $crlf)], 'CR' => [str_replace("\r\n", "\r", $crlf)],
+            'cut after a CR' => [rtrim($crlf, "\n")]];
+    }
+
+    /** The parser reads in pieces, and a sender can choose where they end */
+    #[DataProvider('lineEndings')]
+    public function testAMessageReadsTheSameWhereverItIsSplit(string $raw): void
+    {
+        $read = function (int $piece) use ($raw) {
+            $parser = new \Telaen\Mparser();
+            $parser->decode_bodies = 1;
+            $parser->ignore_syntax_errors = 1;
+            $parser->track_lines = 0;
+            $parser->message_buffer_length = $piece;
+            $decoded = [];
+            if (!@$parser->Decode(['Data' => $raw], $decoded)) {
+                return $parser->error;
+            }
+
+            return array_map(fn ($p) => [$p['FileName'] ?? '', $p['Body'] ?? ''], $decoded[0]['Parts']);
+        };
+        $whole = $read(strlen($raw));
+        $this->assertSame(['', 'a.bin', 'b.txt'], array_column($whole, 0));
+        $differ = array_values(array_filter(range(1, strlen($raw)), fn ($piece) => $read($piece) !== $whole));
+        $this->assertSame([], $differ, 'piece sizes that read differently');
+    }
+
+    public function testAnAttachmentKeepsItsNameWhenTheReadEndsInsideALineEnding(): void
+    {
+        $content = self::multi('mixed', self::text(), self::file('late.pdf', 'PDF', 'application/pdf'));
+        $raw = "From: a@b.c\r\nSubject: s\r\nMIME-Version: 1.0\r\n$content";
+        // pieces are half of ts_buffersz: end the first one between a boundary's CR and LF
+        $edge = strpos($raw, "\r\nContent-Type: application/pdf") + 1;
+        $this->tln->ts_buffersz = 2 * $edge;
+        $this->assertSame(['late.pdf' => 'PDF'], $this->listed($this->parsed($content)));
+    }
+
     public function testAnUnnamedTextSentAsAFileIsListed(): void
     {
         $msg = $this->parsed(self::multi('alternative',

@@ -455,7 +455,9 @@ class Mparser
                 } else {
                     if (strlen($this->buffer) - $this->buffer_position) {
                         $data = substr($this->buffer, $this->buffer_position, strlen($this->buffer) - $this->buffer_position);
-                        $end_line = (!strcmp(substr($data, -1), "\n") || !strcmp(substr($data, -1), "\r"));
+                        // unless the data ends here, a "\r" at its end may be half of "\r\n"
+                        $last = substr($data, -1);
+                        $end_line = $last === "\n" || ($end && $last === "\r");
                         if ($end && !$end_line) {
                             $data .= "\n";
                             $end_line = 1;
@@ -464,11 +466,15 @@ class Mparser
                         $this->buffer_position = strlen($this->buffer);
                         $need_more_data = !$end;
                         if (!$end_line) {
-                            if (is_int($line_break = strrpos($data, "\n")) || is_int($line_break = strrpos($data, "\r"))) {
+                            // pass on the whole lines, and keep the rest for the next read
+                            $head = substr($data, 0, -1);
+                            if (is_int($line_break = strrpos($head, "\n")) || is_int($line_break = strrpos($head, "\r"))) {
                                 $line_break++;
-                                $this->buffer_position -= strlen($data) - $line_break;
-                                $data = substr($data, 0, $line_break);
+                            } else {
+                                $line_break = $last === "\r" ? strlen($head) : strlen($data);
                             }
+                            $this->buffer_position -= strlen($data) - $line_break;
+                            $data = substr($data, 0, $line_break);
                         }
                         $part = [
                             'Type' => 'BodyData',
