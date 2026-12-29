@@ -60,6 +60,7 @@ class Mparser
     private $body_parser_state = MIME_PARSER_BODY_DONE;
     private $body_buffer = '';
     private $body_buffer_position = 0;
+    private $base64_rest = '';      // the group of four the last piece ended in
     private $whole_lines = false;   // set for a part's parser: it is only ever given whole lines
     private $body_offset = 0;
     private $current_header = '';
@@ -122,6 +123,7 @@ class Mparser
         $this->body_parser_state = MIME_PARSER_BODY_DONE;
         $this->body_buffer = '';
         $this->body_buffer_position = 0;
+        $this->base64_rest = '';
         $this->body_offset = 0;
         $this->current_header = '';
         $this->position = 0;
@@ -618,6 +620,7 @@ class Mparser
                 }
                 break;
             case 'BodyStart':
+                $this->base64_rest = '';
                 if ($this->decode_bodies && IsSet($this->headers['Multipart'])) {
                     $this->body_parser_state = MIME_PARSER_BODY_START;
                     $this->body_buffer = '';
@@ -804,7 +807,11 @@ class Mparser
                         $this->body_buffer_position = 0;
                         $this->body_offset += $position;
                     } elseif (IsSet($this->headers['Base64'])) {
-                        $part['Data'] = base64_decode($this->body_buffer_position ? substr($this->body_buffer, $this->body_buffer_position) : $this->body_buffer);
+                        // a part's parser may never hear the end, so nothing is held back: an unfinished
+                        // group goes out now, and is decoded again to skip what is already out
+                        $data = $this->base64_rest . preg_replace('~[^A-Za-z0-9+/]+~', '', substr($this->body_buffer, $this->body_buffer_position));
+                        $part['Data'] = substr(base64_decode($data), max(0, strlen($this->base64_rest) - 1));
+                        $this->base64_rest = substr($data, strlen($data) - strlen($data) % 4);
                         $this->body_offset += strlen($this->body_buffer) - $this->body_buffer_position;
                         $this->body_buffer_position = 0;
                         $this->body_buffer = '';

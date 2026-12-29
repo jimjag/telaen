@@ -294,7 +294,7 @@ class AttachmentTest extends TestCase
         $part = fn ($name, $encoding, $body) => "Content-Type: application/octet-stream\r\n"
             ."Content-Transfer-Encoding: $encoding\r\nContent-Disposition: attachment; filename=$name\r\n\r\n$body";
         $crlf = "MIME-Version: 1.0\r\n".self::multi('mixed', self::text("line one\r\nline two"),
-            $part('a.bin', 'base64', chunk_split(base64_encode(str_repeat('A', 90)), 40)),
+            $part('a.bin', 'base64', chunk_split(base64_encode(str_repeat('0123456789', 20)), 70)),
             $part('b.txt', 'quoted-printable', "caf=C3=A9 and a soft=\r\n break"));
 
         return ['CRLF' => [$crlf], 'LF' => [str_replace("\r\n", "\n", $crlf)], 'CR' => [str_replace("\r\n", "\r", $crlf)],
@@ -320,6 +320,7 @@ class AttachmentTest extends TestCase
         };
         $whole = $read(strlen($raw));
         $this->assertSame(['', 'a.bin', 'b.txt'], array_column($whole, 0));
+        $this->assertSame(str_repeat('0123456789', 20), $whole[1][1]);
         $differ = array_values(array_filter(range(1, strlen($raw)), fn ($piece) => $read($piece) !== $whole));
         $this->assertSame([], $differ, 'piece sizes that read differently');
     }
@@ -347,6 +348,30 @@ class AttachmentTest extends TestCase
         $files = $this->tln->tdb->getAttachments($msg);
         $this->assertSame(['x.log'], array_column($files, 'name'));
         $this->assertSame(rtrim($content), rtrim(file_get_contents($this->tln->getPath($files[0], '_attachments')[0])));
+    }
+
+    public static function largeBase64(): array
+    {
+        $file = str_repeat(implode('', range('!', '~')), 32);
+        $part = "Content-Type: application/octet-stream\r\nContent-Transfer-Encoding: base64\r\n"
+            ."Content-Disposition: attachment; filename=big.bin\r\n\r\n".chunk_split(base64_encode($file), 70);
+        $inner = "Content-Type: multipart/mixed; boundary=i\r\n\r\n--i\r\n$part";
+
+        return [
+            'closed part' => [self::multi('mixed', self::text(), $part), $file],
+            'no closing boundary' => ["Content-Type: multipart/mixed; boundary=o\r\n\r\n--o\r\n$inner--o--\r\n", $file],
+        ];
+    }
+
+    #[DataProvider('largeBase64')]
+    public function testAFileLargerThanOneReadIsStoredWhole(string $content, string $file): void
+    {
+        $this->tln->ts_buffersz = 512;
+        $msg = $this->parsed($content);
+        $files = $this->tln->tdb->getAttachments($msg);
+        $this->assertSame(['big.bin'], array_column($files, 'name'));
+        $this->assertSame($file, file_get_contents($this->tln->getPath($files[0], '_attachments')[0]));
+        $this->assertSame(strlen($file), (int) $files[0]['size']);
     }
 
     public function testAnAttachmentKeepsItsNameWhenTheReadEndsInsideALineEnding(): void

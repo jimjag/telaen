@@ -1,6 +1,7 @@
 <?php
 namespace Telaen\Tests;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Telaen\Mparser;
 
@@ -96,6 +97,93 @@ class MparserTest extends TestCase
         $this->assertSame('html', $a['SubType']);
         $this->assertSame('utf-8', $a['Encoding']);
         $this->assertStringContainsString('http://spam.example/claim', file_get_contents($a['DataFile']));
+    }
+
+    private const BASE64 = "Content-Type: application/octet-stream\r\nContent-Transfer-Encoding: base64\r\n\r\n";
+
+    private static function bytes(int $length): string
+    {
+        return substr(str_repeat(implode('', range('!', '~')), 40), 0, $length);
+    }
+
+    /** @return array the messages in $raw, read $piece bytes at a time */
+    private function decoded(Mparser $parser, string $raw, int $piece): array
+    {
+        $parser->decode_bodies = 1;
+        $parser->ignore_syntax_errors = 1;
+        $parser->track_lines = 0;
+        $parser->message_buffer_length = $piece;
+        $decoded = [];
+        $this->assertTrue((bool) @$parser->Decode(['Data' => $raw], $decoded), (string) $parser->error);
+
+        return $decoded;
+    }
+
+    public static function whereABodyEnds(): array
+    {
+        $open = fn ($b) => "Content-Type: multipart/mixed; boundary=$b\r\n\r\n--$b\r\n";
+        $part = fn ($b64) => self::BASE64.chunk_split($b64, 70);
+
+        return [
+            'top level, one line' => [fn ($b64) => self::BASE64.$b64],
+            'top level' => [fn ($b64) => $part($b64)],
+            'closed part' => [fn ($b64) => $open('o').$part($b64)."--o--\r\n"],
+            'no closing boundary' => [fn ($b64) => $open('o').$part($b64)],
+            'inner part ended by the outer boundary' => [fn ($b64) => $open('o').$open('i').$part($b64)."--o--\r\n"],
+            'inner part followed by another' => [fn ($b64) => $open('o').$open('i').$part($b64)
+                ."--o\r\nContent-Type: text/plain\r\n\r\nz\r\n--o--\r\n"],
+            'no closing boundary at all' => [fn ($b64) => $open('o').$open('i').$part($b64)],
+        ];
+    }
+
+    #[DataProvider('whereABodyEnds')]
+    public function testBase64IsTheSameWhereverItIsSplit(\Closure $message): void
+    {
+        $wrong = [];
+        foreach ([90, 91, 92] as $length) {
+            $file = self::bytes($length);
+            foreach (['CRLF' => "\r\n", 'LF' => "\n", 'CR' => "\r"] as $ending => $eol) {
+                $raw = str_replace("\r\n", $eol, $message(base64_encode($file)));
+                for ($piece = 1; $piece <= strlen($raw); $piece++) {
+                    $leaf = $this->decoded(new Mparser(), $raw, $piece)[0];
+                    while (!empty($leaf['Parts'])) {
+                        $leaf = $leaf['Parts'][0];
+                    }
+                    if (($leaf['Body'] ?? null) !== $file || ($leaf['BodyLength'] ?? null) !== $length) {
+                        $wrong[] = "$length bytes, $ending, pieces of $piece";
+                    }
+                }
+            }
+        }
+        $this->assertSame([], array_slice($wrong, 0, 5), count($wrong).' reads are wrong');
+    }
+
+    /** Padding or junk in the middle: the same as decoding the whole body at once */
+    public function testDamagedBase64IsTheSameWhereverItIsSplit(): void
+    {
+        $body = "QUJD\r\nREVG!!==\r\nR0hJ-SktM\r\nTU5P=UFFS\r\nU\r\n";
+        $raw = self::BASE64.$body;
+        foreach (range(1, strlen($raw)) as $piece) {
+            $this->assertSame(base64_decode($body), $this->decoded(new Mparser(), $raw, $piece)[0]['Body'], "pieces of $piece");
+        }
+    }
+
+    public function testEachMessageOfAnMboxStartsFresh(): void
+    {
+        $file = self::bytes(200);
+        $one = "From a@b.c Mon Jan  1 00:00:00 2024\r\n".self::BASE64.chunk_split(base64_encode($file), 70)."\r\n";
+        $parser = new Mparser();
+        $parser->mbox = 1;
+        $messages = $this->decoded($parser, str_repeat($one, 3), 4096);
+        $this->assertSame([$file, $file, $file], array_column($messages, 'Body'));
+    }
+
+    public function testAParserCanBeUsedAgainAfterACutMessage(): void
+    {
+        $file = self::bytes(200);
+        $parser = new Mparser();
+        $this->decoded($parser, self::BASE64.substr(base64_encode($file), 0, 7), 4096);
+        $this->assertSame($file, $this->decoded($parser, self::BASE64.base64_encode($file), 4096)[0]['Body']);
     }
 
     public function testEmptyAndGarbageInput(): void
