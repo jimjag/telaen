@@ -328,6 +328,80 @@ req cal ajax.php -d action=replaceCal -d "cal_year=$(date +%Y)" -d "cal_month=$(
 expect "class='evt'"
 req ping ajax.php -d action=pingSession
 
+# what is typed in the preferences is stored as typed, and escaped where it is shown
+cat > "$WORK/form.php" <<'PHP'
+<?php // the preferences form of a page, as a browser would post it
+$d = new DOMDocument();
+@$d->loadHTML('<?xml encoding="UTF-8">'.file_get_contents($argv[1]));
+$x = new DOMXPath($d);
+$post = [];
+foreach ($x->query('//form[@id="prefs_form"]//*[@name]') as $e) {
+    $name = $e->getAttribute('name');
+    if ($e->nodeName == 'select') {
+        $o = $x->query('.//option[@selected]', $e)->item(0) ?? $x->query('.//option', $e)->item(0);
+        $post[$name] = $o->getAttribute('value');
+    } elseif ($e->nodeName == 'textarea') {
+        $post[$name] = preg_replace('/\r?\n/', "\r\n", $e->textContent);
+    } elseif ($e->getAttribute('type') != 'checkbox' || $e->hasAttribute('checked')) {
+        $post[$name] = $e->getAttribute('value');
+    }
+}
+echo http_build_query($post);
+PHP
+form() { "${PHP:-php}" "$WORK/form.php" "$LAST"; }
+newest() { ls "$WORK"/spool/*.eml | tail -1; }
+# spooled <header line>: the newest message in the spool has it
+spooled() {
+    tr -d '\r' < "$(newest)" | grep -qxF -- "$1" || { echo "  MISSING in $(basename "$(newest)"): $1"; FAILED=$((FAILED + 1)); }
+}
+req typed-save preferences.php -d action=savePrefs --data-urlencode "real_name=Pat O'Neil & Co" \
+    --data-urlencode "reply_to=pat.o'neil@example.com" --data-urlencode "sig=Pat O'Neil & <script>alert(1)</script>" \
+    -d save_trash=1 -d st_only_read=1 -d save_sent=1 -d rpp=20 -d add_sig=1 -d timezone=-0300 \
+    -d display_images=1 -d editor_mode=text -d refresh_time=10 -d spamlevel=0
+expect 'name="real_name" size="30" value="Pat O&#039;Neil &amp; Co"'
+FORM=$(form)
+req typed-resave preferences.php -d "$FORM"
+[ "$(form)" = "$FORM" ] || { echo "  MISSING: saving the form again changed it: $(form)"; FAILED=$((FAILED + 1)); }
+expect 'value="pat.o&#039;neil@example.com"'
+expect '>Pat O&#039;Neil &amp; &lt;script&gt;alert(1)&lt;/script&gt;</textarea>'
+req typed-compose newmsg.php
+expect 'Pat O&#039;Neil &amp; &lt;script&gt;alert(1)&lt;/script&gt;'
+reject '&amp;#039;'
+req typed-send newmsg.php -d todo=send -d to=alice@example.org --data-urlencode "cc=Pat <pat.o'neil@example.com>, carol@example.net" \
+    -d bcc= -d subject=Typed-values -d body=x -d priority=3 -d requireReceipt=1 -d folder=inbox
+spooled "From: Pat O'Neil & Co <pat.o'neil@example.com>"
+spooled "Reply-To: Pat O'Neil & Co <pat.o'neil@example.com>"
+req typed-sent 'messages.php?folder=sent'
+UT=$(perl -0pe 's/\n/ /g; s/<tr/\n<tr/g' "$LAST" | LC_ALL=C grep -F Typed-values | sed -nE "s/.*readmsg\([0-9]+,'([0-9a-f]+)'\).*/\1/p" | head -1)
+req typed-read "readmsg.php?folder=sent&uidl=$UT"       # the reply needs it downloaded
+req typed-reply-all newmsg.php -d rtype=replyall -d "uidl=$UT" -d folder=sent
+expect "name='cc' value='carol@example.net'"      # our own address is left out
+req typed-receipt ajax.php -d action=sendReceipt -d folder=sent -d "uidl=$UT"
+expect 'success'
+spooled "From: Pat O'Neil & Co <pat.o'neil@example.com>"
+spooled "Reply-To: Pat O'Neil & Co <pat.o'neil@example.com>"
+spooled "To: pat.o'neil@example.com"
+# no receipt is offered for our own address
+req typed-folder folders.php -d newfolder=Typed
+req typed-move process.php -d decision=move -d aval_folders=Typed -d start_pos=0 -d end_pos=20 -d "msg_$UT=1" -d folder=sent
+req typed-moved 'messages.php?folder=Typed'
+UT=$(perl -0pe 's/\n/ /g; s/<tr/\n<tr/g' "$LAST" | LC_ALL=C grep -F Typed-values | sed -nE "s/.*readmsg\([0-9]+,'([0-9a-f]+)'\).*/\1/p" | head -1)
+req typed-unread process.php -d decision=unmark -d start_pos=0 -d end_pos=20 -d "msg_$UT=1" -d folder=Typed
+req typed-own "readmsg.php?folder=Typed&uidl=$UT"
+at "readmsg.php?folder=Typed&uidl=$UT"
+expect 'Typed-values'
+reject 'sendReceipt'
+# in the HTML editor the signature is HTML, so it goes there escaped
+req typed-html preferences.php -d "$(printf %s "$FORM" | sed 's/editor_mode=text/editor_mode=html/')"
+req typed-compose-html newmsg.php
+expect "name='sig' value='Pat O&amp;#039;Neil &amp;amp; &amp;lt;script&amp;gt;alert(1)&amp;lt;/script&amp;gt;'"
+reject '&lt;script&gt;alert'      # what a textarea would hand the editor as a tag
+req typed-array preferences.php -d "$(printf %s "$FORM" | sed 's/real_name=[^&]*/real_name%5B%5D=x/')"
+expect 'name="real_name" size="30" value=""'
+req typed-restore preferences.php -d action=savePrefs -d 'real_name=Bob Tester' -d 'reply_to=bob@example.com' \
+    -d save_trash=1 -d st_only_read=1 -d save_sent=1 -d rpp=20 -d add_sig=1 -d 'sig=-- Bob' -d timezone=-0300 \
+    -d display_images=1 -d editor_mode=text -d refresh_time=10 -d spamlevel=0
+
 # an image in an email can name any of these; none may end the session
 for stray in logout.php 'logout.php?token=0' readmsg.php download.php 'messages.php?folder=nowhere'; do
     req stray "$stray"

@@ -40,7 +40,7 @@ $js_advanced = ($show_advanced) ? 'true' : 'false';
 
 $signature = $TLN->prefs['signature'];
 if ($show_advanced) {
-    $signature = nl2br($signature);
+    $signature = nl2br(htmlspecialchars($signature));
 }
 
 $add_sig = $TLN->prefs['add_signature'];

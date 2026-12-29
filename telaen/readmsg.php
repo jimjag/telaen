@@ -37,7 +37,7 @@ if (!($TLN->mailRetrMsg($msg, false))) {
 
 // Offer a receipt once, and never to ourselves: our own sent mail asks for one too.
 $receiptTo = (string) ($msg['headers']['x-receipt-to'] ?? '');
-$own = array_map('strtolower', [$auth['email'], htmlspecialchars_decode($TLN->prefs['reply-to'] ?? '')]);
+$own = array_map('strtolower', [$auth['email'], $TLN->prefs['reply-to'] ?? '']);
 $askReceipt = $msg['unread'] && !in_array($folder, ['sent', 'drafts', 'spam', 'trash'], true)
     && PHPMailer::validateAddress($receiptTo) && !in_array(strtolower($receiptTo), $own, true)
     && !$TLN->hasReceiptMark($msg, 'asked') && $TLN->markReceipt($msg, 'asked');

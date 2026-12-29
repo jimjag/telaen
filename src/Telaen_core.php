@@ -1927,10 +1927,21 @@ ENDOFREDIRECT;
             $this->prefs['version'] = '0.0.0'; // Just in case we want them to check on 1st login
         } else {
             $prefs = file_get_contents($pref_file);
-            // Files saved by earlier versions can lack keep_on_server, among others.
             $prefs = @unserialize(~$prefs, ['allowed_classes' => false]);
-            $this->prefs = (is_array($prefs) ? $prefs : []) + $defaults;
+            $prefs = is_array($prefs) ? $prefs : [];
+            // Earlier versions escaped these on every save. The config's defaults never were.
+            if (empty($prefs['raw_text'])) {
+                foreach (['real-name', 'reply-to', 'signature'] as $key) {
+                    while (is_string($prefs[$key] ?? null)
+                            && ($plain = htmlspecialchars_decode($prefs[$key], ENT_QUOTES)) !== $prefs[$key]) {
+                        $prefs[$key] = $plain;
+                    }
+                }
+            }
+            // Files saved by earlier versions can lack keep_on_server, among others.
+            $this->prefs = $prefs + $defaults;
         }
+        $this->prefs['raw_text'] = true;
         if ($this->mail_protocol == IMAP && empty($this->prefs['empty_chosen'])) {
             // These are the server's own Trash and Junk: only empty them for a user
             // who said so, not because of a default that was saved along the way.

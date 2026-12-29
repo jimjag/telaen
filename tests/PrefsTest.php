@@ -51,4 +51,54 @@ class PrefsTest extends TestCase
         $this->tln->loadPrefs('bob@example.com');
         $this->assertSame('+0000', $this->tln->prefs['timezone']);
     }
+
+    private const TYPED = [
+        'real-name' => 'Pat O\'Neil & "Sons" &copy;',
+        'reply-to' => 'pat.o\'neil@example.com',
+        'signature' => "Pat O'Neil\r\n<pat@example.com> & co",
+    ];
+
+    public static function layers(): array
+    {
+        return ['never saved' => [0], 'saved once' => [1], 'saved three times' => [3]];
+    }
+
+    /** Each save by an earlier version escaped the three values once more */
+    #[DataProvider('layers')]
+    public function testValuesSavedEscapedAreReadAsTyped(int $layers): void
+    {
+        $saved = self::TYPED;
+        for ($i = 0; $i < $layers; $i++) {
+            $saved = array_map('htmlspecialchars', $saved);
+        }
+        $this->tln->savePrefs($saved);
+        $this->tln->loadPrefs('bob@example.com');
+        $this->assertSame(self::TYPED, array_intersect_key($this->tln->prefs, self::TYPED));
+        // and stay so
+        $this->tln->savePrefs($this->tln->prefs);
+        $this->tln->loadPrefs('bob@example.com');
+        $this->assertSame(self::TYPED, array_intersect_key($this->tln->prefs, self::TYPED));
+    }
+
+    public function testValuesSavedAsTypedAreNotDecoded(): void
+    {
+        $this->tln->savePrefs(['signature' => 'a &amp; b', 'raw_text' => true]);
+        $this->tln->loadPrefs('bob@example.com');
+        $this->assertSame('a &amp; b', $this->tln->prefs['signature']);
+    }
+
+    public function testTheConfigsDefaultsAreNotDecoded(): void
+    {
+        $this->tln->config['default_preferences']['signature_default'] = 'a &amp; b';
+        // a new user
+        $this->tln->loadPrefs('bob@example.com');
+        $this->assertSame('a &amp; b', $this->tln->prefs['signature']);
+        $this->tln->savePrefs($this->tln->prefs);
+        $this->tln->loadPrefs('bob@example.com');
+        $this->assertSame('a &amp; b', $this->tln->prefs['signature']);
+        // an old file without a signature of its own
+        $this->tln->savePrefs(['real-name' => 'Bob']);
+        $this->tln->loadPrefs('bob@example.com');
+        $this->assertSame('a &amp; b', $this->tln->prefs['signature']);
+    }
 }
