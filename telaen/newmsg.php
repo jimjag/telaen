@@ -271,15 +271,15 @@ $strsubject = "<input class='textbox' style='width : 200px;' type='text' size='2
 $TLN->tdb->delAttachments(['uidl' => '_upload', 'folder' => '_upload']);
 Telaen::cleanupDir($TLN->userfolder.'_upload/');
 
-/* Now get list of all attachments from this reply-to message */
-$attachs = $TLN->tdb->getAttachments($msg);
+/* A forwarded message takes its files with it; a reply does not send them back */
+$attachs = isset($rtype) && $rtype == 'forward' ? $TLN->tdb->getAttachments($msg) : [];
 $num = count($attachs);
 $attachlist = [];
 for ($i = 0; $i < $num; $i++) {
-    $attachlist[$i]['name'] = urlencode($attachs[$i]['name']);
+    $attachlist[$i]['name'] = htmlspecialchars($attachs[$i]['name']);
     $attachlist[$i]['size'] = Telaen::bytes2bkmg($attachs[$i]['size']);
     $attachlist[$i]['type'] = $attachs[$i]['type'].'/'.$attachs[$i]['subtype'];
-    $attachlist[$i]['link'] = '"javascript:void(0)" onclick="delatt(\''.urlencode($attachs[$i]['name']).'\')"';
+    $attachlist[$i]['link'] = '"javascript:void(0)" onclick="delatt(\''.urlencode('u__'.$attachs[$i]['localname']).'\')"';
     /* Now prep all attachments as to-include attachments */
     $from = $TLN->getPath($attachs[$i], '_attachments')[0];
     $attachs[$i]['uidl'] = '_upload';

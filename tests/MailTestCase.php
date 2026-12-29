@@ -113,7 +113,8 @@ abstract class MailTestCase extends TestCase
         return $t->bodyText($msg);
     }
 
-    protected function files(string $pattern = '/\.(eml|msg|txt)$/'): array
+    /** @return array The stored messages, their parsed bodies and their attachments */
+    protected function files(string $pattern = '/\.(eml|msg)$|_[0-9a-f]{12}_\d+$/'): array
     {
         $out = [];
         foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->home, \FilesystemIterator::SKIP_DOTS)) as $f) {

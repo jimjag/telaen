@@ -72,7 +72,9 @@ req compose-to 'newmsg.php?nameto=Alice&mailto=alice@example.org'
 req reply newmsg.php -d rtype=reply -d "uidl=$U1" -d folder=inbox
 expect 'Lunch on Friday?'
 req reply-all newmsg.php -d rtype=replyall -d "uidl=$U2" -d folder=inbox
+reject 'notes.txt'      # a reply does not send the files back
 req forward newmsg.php -d rtype=forward -d "uidl=$U2" -d folder=inbox
+expect 'notes.txt'
 req send newmsg.php -d todo=send -d 'to=alice@example.org' -d 'cc=Carol <carol@example.net>' -d bcc= \
     -d 'subject=Smoke test Zoë' --data-urlencode 'body=Hello from the smoke test.
 Second line: Zoë, C:\dir' -d priority=3 -d folder=inbox
@@ -83,12 +85,29 @@ perl -MEncode -MMIME::QuotedPrint -MMIME::Base64 -0777 -ne '
     $b = decode_qp($b) if $h =~ /quoted-printable/i; $b = decode_base64($b) if $h =~ /Encoding: base64/i;
     exit !($s =~ /Zo\x{eb}/ && $b =~ /test\.\r?\nSecond line: Zo\xc3\xab, C:\\dir/)' "$WORK/spool/001.eml" \
     || { echo "  MISSING: accents, line breaks or backslashes were lost in the sent message"; FAILED=$((FAILED + 1)); }
+grep -q 'filename=pixel.png' "$WORK/spool/001.eml" && grep -q 'filename=notes.txt' "$WORK/spool/001.eml" \
+    || { echo "  MISSING: the forwarded files were not sent"; FAILED=$((FAILED + 1)); }
 req send-html newmsg.php -d todo=send -d 'to=alice@example.org' -d cc= -d bcc= -d is_html=true \
     -d 'subject=HTML mail' -d 'body=<p>Hello <b>bold</b></p>' -d priority=1 -d requireReceipt=1 -d folder=inbox
 [ -f "$WORK/spool/002.eml" ] || { echo "  MISSING: HTML message did not reach the SMTP spool"; FAILED=$((FAILED + 1)); }
+# a file that is gone must be reported, not left out in silence
+req forward-again newmsg.php -d rtype=forward -d "uidl=$U2" -d folder=inbox
+perl -e 'unlink glob $ARGV[0]' "$WORK/data/*/_attachments/*/*"
+req send-missing newmsg.php -d todo=send -d 'to=alice@example.org' -d cc= -d bcc= -d 'subject=Lost file' \
+    -d body=x -d priority=3 -d folder=inbox
+expect 'notes.txt'
+[ ! -f "$WORK/spool/003.eml" ] || { echo "  UNEXPECTED: sent without its files"; FAILED=$((FAILED + 1)); }
 req upload-page upload.php
 printf 'smoke attachment\n' > "$WORK/att.txt"
+req compose-again newmsg.php
 req upload upload.php -F "userfile=@$WORK/att.txt;type=text/plain"
+req upload-twin upload.php -F "userfile=@$WORK/att.txt;type=text/plain"
+req upload-long upload.php -F "userfile=@$WORK/att.txt;type=text/plain;filename=<b>$(printf 'n%.0s' $(seq 1 240)).txt"
+expect '&lt;b&gt;nnn'
+TWIN=$(grep -oE 'u__[0-9a-f]+' "$LAST" | head -1)
+req upload-remove upload.php -d "rem=$TWIN"
+reject "$TWIN"
+[ "$(grep -c '>att.txt<' "$LAST")" -eq 1 ] || { echo "  MISSING: the other file of that name should remain"; FAILED=$((FAILED + 1)); }
 req sent 'messages.php?folder=sent'
 
 req folders folders.php

@@ -31,11 +31,11 @@ if (empty($msg)) {
 }
 
 // check if we are downloading an attachment or the entire message
-extract(Telaen::pullFromArray($_GET, array('name', 'down'), 'str'));
+extract(Telaen::pullFromArray($_GET, array('id', 'name', 'down'), 'str'));
 // Request variables that were not sent exist as null, so isset() still tells them apart.
-extract(array_fill_keys(['name', 'down'], null), EXTR_SKIP);
+extract(array_fill_keys(['id', 'name', 'down'], null), EXTR_SKIP);
 
-if (!isset($name)) {
+if (!isset($id) && !isset($name)) {
     $sourceFile = $TLN->getPath($msg)[0];
     $size = filesize($sourceFile);
     $disposition = 'attachment';
@@ -46,7 +46,8 @@ if (!isset($name)) {
     $cattachs = count($attach);
     $i = 0;
     for ($i = 0; $i < $cattachs; $i++) {
-        if ($attach[$i]['name'] == $name) {
+        // two files can share a name, never the one they are stored under
+        if (isset($id) ? $attach[$i]['localname'] === $id : $attach[$i]['name'] === $name) {
             break;
         }
     }
@@ -71,7 +72,7 @@ if (!isset($name)) {
         // the file keeps the sender's bytes, and the browser cannot guess well
         $type .= '; charset='.Telaen::textCharset($sourceFile);
     }
-    $dlfname = $name;
+    $dlfname = $attach[$i]['name'];
 }
 
 header('Pragma: public');
@@ -80,7 +81,10 @@ header('Cache-Control: must-revalidate, post-check=0, pre-check=0');
 header('Cache-Control: public');
 header('Content-Description: File Transfer');
 header("Content-Type: $type");
-header("Content-Disposition: $disposition; filename=\"".preg_replace('/[\x00-\x1F\x7F"\\\\]/', '_', $dlfname).'"');
+// the plain form for old clients, the encoded one for names outside ASCII
+$dlfname = mb_scrub($dlfname, 'UTF-8');
+header("Content-Disposition: $disposition; filename=\"".preg_replace('/[^\x20-\x7E]|["\\\\]/u', '_', $dlfname).'"'
+    ."; filename*=UTF-8''".rawurlencode($dlfname));
 header('X-Content-Type-Options: nosniff');
 header("Content-Security-Policy: default-src 'none'");
 header('Content-Transfer-Encoding: binary');

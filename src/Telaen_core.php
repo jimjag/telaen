@@ -736,10 +736,12 @@ class Telaen_core
     /**
      * The body of a parsed message as HTML that is safe to print
      * @param array $msg Email message
+     * @param array $shown Set to the stored names of the pictures that the HTML shows
      * @return string
      */
-    public function renderBody($msg)
+    public function renderBody($msg, &$shown = null)
     {
+        $shown = [];
         $body = $this->blob($this->mailRetrPbody($msg), false);
         // Before 2.0 was finished, multipart messages were stored under their outer type.
         $is_html = !strcasecmp($msg['type'], 'multipart')
@@ -748,14 +750,18 @@ class Telaen_core
             $text = $is_html ? self::html2Text(self::sanitizeHTML($body)) : $body;
             return "<div class='ptext'>".$this->returnTextBody($text).'</div>';
         }
-        $ours = [];
+        $ours = $pictures = [];
         foreach ($this->tdb->getAttachments($msg) as $a) {
             if ($a['cid'] == '') {
                 continue;
             }
-            $url = 'download.php?folder='.urlencode($msg['folder']).'&uidl='.$msg['uidl'].'&name='.urlencode($a['name']);
+            $url = 'download.php?folder='.urlencode($msg['folder']).'&uidl='.$msg['uidl'].'&id='.urlencode($a['localname'])
+                .'&name='.urlencode($a['name']);
             $key = 'https://'.bin2hex(random_bytes(12)).'.invalid/';
             $ours[$key] = htmlspecialchars($url);
+            if (!strcasecmp($a['type'], 'image')) {
+                $pictures[$key] = $a['localname'];
+            }
             $body = preg_replace_callback(
                 '/\bcid:(?:'.preg_quote($a['cid'], '/').'|'.preg_quote(rawurlencode($a['cid']), '/').')(?=["\'\s>)])/i',
                 fn () => $key,
@@ -763,7 +769,14 @@ class Telaen_core
             ) ?? $body;
         }
 
-        return strtr($this->sanitize ? self::sanitizeHTML($body) : $body, $ours);
+        $html = $this->sanitize ? self::sanitizeHTML($body) : $body;
+        foreach ($pictures as $key => $localname) {
+            // inside a tag, as htmLawed writes it: a mere mention of it does not show a picture
+            if (preg_match('~<[^<>]*\ssrc="'.preg_quote($key, '~').'"~i', $html)) {
+                $shown[] = $localname;
+            }
+        }
+        return strtr($html, $ours);
     }
 
     /**
@@ -1333,7 +1346,109 @@ class Telaen_core
      */
     public function parseBody(&$msg)
     {
-        if (!$msg['bparsed']) {
+        if ($msg['bparsed']) {
+            return true;
+        }
+        // a folder of its own, so that two requests do not write the same files
+        $tmp = $this->userfolder.'_tmp/';
+        $this->_sweepTemp($tmp);
+        $work = $tmp.bin2hex(random_bytes(8));
+        $this->_mkdir($work);
+        try {
+            return $this->_parseInto($msg, $work);
+        } finally {
+            if (is_dir($work)) {
+                $this->_rmDirR($work);
+            }
+        }
+    }
+
+    /** Remove what a parse left behind when it was cut short */
+    private function _sweepTemp($tmp)
+    {
+        foreach (is_dir($tmp) ? array_diff(scandir($tmp), ['.', '..']) : [] as $entry) {
+            if (@filemtime($tmp.$entry) < time() - 86400) {
+                is_dir($tmp.$entry) && !is_link($tmp.$entry) ? $this->_rmDirR($tmp.$entry) : @unlink($tmp.$entry);
+            }
+        }
+    }
+
+    /** Add every part below $part that has content of its own to $files */
+    private function _partFiles($part, &$files)
+    {
+        foreach (['Related', 'Attachments', 'Alternative', 'Signature', 'AppleFileHeader'] as $kind) {
+            $children = $part[$kind] ?? [];
+            if ($kind == 'Signature' || $kind == 'AppleFileHeader') {
+                $children = $children ? [$children] : [];
+            }
+            foreach ($children as $child) {
+                // the other form of the text, or the resource fork of a Mac file
+                $skip = ($child['Type'] ?? '') == 'applefile'
+                    || ($kind == 'Alternative' && in_array($child['Type'] ?? '', ['text', 'html']) && empty($child['FileName'])
+                        && ($child['FileDisposition'] ?? '') != 'attachment');
+                if (!$skip && isset($child['DataFile'])) {
+                    $files[] = $child;
+                }
+                $this->_partFiles($child, $files);
+            }
+        }
+    }
+
+    /**
+     * A file name from a message header, as text that can be shown
+     * @param string $raw
+     * @param string $charset That of an RFC 2231 parameter
+     * @return string
+     */
+    static public function fileName($raw, $charset = '')
+    {
+        $name = (string) $raw;
+        if ($charset != '' && strcasecmp($charset, 'utf-8') && !str_contains($name, '=?')) {
+            $name = self::convertCharset($name, 'UTF-8', $charset);
+        }
+        // RFC 2047 words: the space between two is not part of the name, and a character
+        // may be split between them, so their bytes are joined before they are converted
+        $pieces = preg_split('/(=\?[^?\s]+\?[bq]\?[^?]*\?=)/i', $name, -1, PREG_SPLIT_DELIM_CAPTURE);
+        $out = $bytes = $of = '';
+        $flush = function () use (&$out, &$bytes, &$of) {
+            $out .= $bytes === '' ? '' : self::convertCharset($bytes, 'UTF-8', $of);
+            $bytes = '';
+        };
+        foreach ($pieces as $i => $piece) {
+            if ($i % 2) {
+                preg_match('/^=\?([^?*]+)(?:\*[^?]*)?\?([bq])\?([^?]*)\?=$/i', $piece, $m);
+                if (strcasecmp($m[1], $of)) {
+                    $flush();
+                }
+                $of = $m[1];
+                $bytes .= strtolower($m[2]) == 'b' ? base64_decode($m[3])
+                    : quoted_printable_decode(str_replace('_', ' ', $m[3]));
+            } elseif ($piece !== '' && !($i > 0 && $i < count($pieces) - 1 && trim($piece) === '')) {
+                $flush();
+                $out .= $piece;
+            }
+        }
+        $flush();
+        if (!mb_check_encoding($out, 'UTF-8')) {
+            $out = self::convertCharset($out, 'UTF-8', 'Windows-1252');
+        }
+        // no control characters, nor those that reorder text to disguise an extension
+        $out = preg_replace('/[\p{Cc}\x{061C}\x{200E}\x{200F}\x{202A}-\x{202E}\x{2066}-\x{2069}]/u', '', $out);
+        // no path. Not basename(), which drops non-ASCII letters in some locales
+        $out = trim(preg_replace('~^.*[/\\\\]~su', '', $out));
+        if ($out == '.' || $out == '..') {
+            return '';
+        }
+        if (mb_strlen($out, 'UTF-8') > 255) {
+            $ext = preg_match('/\.[^.]{1,16}$/u', $out, $e) ? $e[0] : '';
+            $out = mb_substr($out, 0, 255 - mb_strlen($ext, 'UTF-8'), 'UTF-8').$ext;
+        }
+        return $out;
+    }
+
+    /** parseBody(), with $work to put the parts in */
+    private function _parseInto(&$msg, $work)
+    {
             $path = $this->getPath($msg)[0];
             $parser = new Mparser();
             $parser->decode_bodies = 1;
@@ -1341,12 +1456,12 @@ class Telaen_core
             //$parser->extract_addresses = 0;
             $parser->ignore_syntax_errors = 1;
             $parser->track_lines = 0;
-            $parser->use_part_file_names = 1;
+            $parser->use_part_file_names = 0;     // the sender's names may not be fit for files
             $parser->message_buffer_length = $this->ts_buffersz/2;
             $p = [
                 'File' => $path,
                 'SkipBody' => 0,
-                'SaveBody' => $this->userfolder.'_tmp',
+                'SaveBody' => $work,
             ];
             $decoded = [];
             if (!$parser->Decode($p, $decoded)) {
@@ -1355,7 +1470,11 @@ class Telaen_core
                 return false;
             }
             $a = [];
-            $parser->Analyze($decoded[0], $a);
+            if (!$parser->Analyze($decoded[0], $a)) {
+                $this->triggerError("Bad structure of message[{$msg['folder']}:{$msg['uidl']}] {$parser->error}",
+                    __FUNCTION__, __LINE__);
+                return false;
+            }
             $path .= $this->psuffix;
             /*
              * Uggg. when we are treating w/ the actual email
@@ -1375,12 +1494,6 @@ class Telaen_core
             $data = '';
             if (isset($a['DataFile'])) {
                 $data = file_get_contents($a['DataFile']);
-                unlink($a['DataFile']);
-            }
-            foreach ($a['Alternative'] ?? [] as $x) {
-                if (is_file($x['DataFile'] ?? '')) {
-                    unlink($x['DataFile']);
-                }
             }
             if (isset($a['Encoding']) && strcasecmp($a['Encoding'], $this->charset)) {
                 $data = self::convertCharset($data, $this->charset, $a['Encoding']);
@@ -1388,70 +1501,42 @@ class Telaen_core
             if (!mb_check_encoding($data, 'UTF-8')) {
                 $data = self::convertCharset($data, $this->charset, 'Windows-1252');
             }
-            /*
-             * Now scan thru CIDs ('Related')
-             */
-            $cids = [];
-            $i = 0;
-            $tag = substr($this->uniqID(), 3, 6);
-            foreach ($a['Related'] ?? [] as $n => $b) {
-                if (!isset($b['DataFile'])) {
+            $files = [];
+            $this->_partFiles($a, $files);
+            $tag = bin2hex(random_bytes(6));
+            $rows = [];
+            foreach ($files as $n => $b) {
+                $filename = self::fileName($b['FileName'] ?? '', $b['FileNameCharacterSet'] ?? '');
+                $row = [
+                    'name' => $filename != '' ? $filename : 'attachment-'.($n + 1),
+                    'size' => intval($b['DataLength']),
+                    'cid' => $b['ContentID'] ?? '',
+                    'localname' => $msg['uidl'].'_'.$tag.'_'.$n,
+                    'type' => $b['Type'],
+                    'subtype' => $b['SubType'],
+                    'disposition' => $b['FileDisposition'] ?? '',
+                    'flat' => $msg['flat'],
+                    'uidl' => $msg['uidl'],
+                    'folder' => $msg['folder'],
+                ];
+                list($apath, $adir) = $this->getPath($row, '_attachments');
+                $this->_mkdir($adir);
+                $this->debugMsg("Storing attachment: {$b['DataFile']} -> {$apath}");
+                if (!@rename($b['DataFile'], $apath)) {
+                    $this->triggerError("Cannot store attachment $apath", __FUNCTION__, __LINE__);
                     continue;
                 }
-                $filename = trim(basename($b['FileName'] ?? ''));
-                if ($filename == '') {
-                    $filename = 'inline-'.($n + 1);
-                }
-                $safefilename = self::fsSafeFile($filename);
-                $cids[$i]['name'] = $filename;
-                $cids[$i]['size'] = intval($b['DataLength']);
-                $cids[$i]['cid'] = $b['ContentID'] ?? '';
-                $cids[$i]['localname'] = $msg['uidl'].'_'.$tag.'_'.$safefilename;
-                $cids[$i]['type'] = $b['Type'];
-                $cids[$i]['subtype'] = $b['SubType'];
-                $cids[$i]['disposition'] = 'inline';
-                $cids[$i]['flat'] = $msg['flat'];
-                $cids[$i]['uidl'] = $msg['uidl'];
-                $cids[$i]['folder'] = $msg['folder'];
-                list($apath, $adir) = $this->getPath($cids[$i], '_attachments');
-                $this->_mkdir($adir);
-                $this->debugMsg("Moving CID: {$b['DataFile']} -> {$apath}");
-                rename($b['DataFile'], $apath);
-                $this->tdb->addAttachment($cids[$i]);
-                $i++;
+                $rows[] = $row;
             }
-            /*
-             * Now scan thru Attachments ('Related')
-             */
-            $attachments = [];
-            $i = 0;
-            /*
-             * TODO: Should we worry about $msg['attach'] ?
-             */
-            foreach ($a['Attachments'] ?? [] as $n => $b) {
-                if (!isset($b['DataFile'])) {
-                    continue;
+            // in one step: a request that dies here must not leave the files listed twice
+            $old = $this->tdb->replaceAttachments($msg, $rows);
+            if ($old === false) {
+                return false;
+            }
+            foreach ($old as $row) {
+                if (!in_array($row['localname'], array_column($rows, 'localname'), true)) {
+                    @unlink($this->getPath($row, '_attachments')[0]);
                 }
-                $filename = trim(basename($b['FileName'] ?? ''));
-                if ($filename == '') {
-                    $filename = 'attachment-'.($n + 1);
-                }
-                $safefilename = self::fsSafeFile($filename);
-                $attachments[$i]['name'] = $filename;
-                $attachments[$i]['size'] = intval($b['DataLength']);
-                $attachments[$i]['localname'] = $msg['uidl'].'_'.$tag.'_'.$safefilename;
-                $attachments[$i]['type'] = $b['Type'];
-                $attachments[$i]['subtype'] = $b['SubType'];
-                $attachments[$i]['disposition'] = 'attachment';
-                $attachments[$i]['flat'] = $msg['flat'];
-                $attachments[$i]['uidl'] = $msg['uidl'];
-                $attachments[$i]['folder'] = $msg['folder'];
-                list($apath, $adir) = $this->getPath($attachments[$i], '_attachments');
-                $this->_mkdir($adir);
-                $this->debugMsg("Moving ATT: {$b['DataFile']} -> {$apath}");
-                rename($b['DataFile'], $apath);
-                $this->tdb->addAttachment($attachments[$i]);
-                $i++;
             }
             // Saved as received: renderBody() makes it safe each time it is shown.
             $this->saveFile($path, $data);
@@ -1459,7 +1544,6 @@ class Telaen_core
             $msg['type'] = $a['Type'] ?? 'text';
             $msg['subtype'] = $a['SubType'] ?? 'plain';
             $this->tdb->doMessage($msg, ['bparsed', 'type', 'subtype']);
-        }
         return true;
     }
 

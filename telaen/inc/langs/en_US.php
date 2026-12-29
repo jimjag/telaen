@@ -342,4 +342,5 @@ $lang['evt_delete'] = 'Delete';
 $lang['evt_stop'] = 'Stop time';
 $lang['evt_start'] = 'Start time';
 $lang['load_remote_images'] = 'Load remote images';
+$lang['attachment_missing'] = 'Not sent. These files are no longer here:';
 

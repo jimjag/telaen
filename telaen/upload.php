@@ -21,10 +21,9 @@ extract(array_fill_keys(['rem'], null), EXTR_SKIP);
 $userfile = $_FILES['userfile'] ?? null;
 
 if (isset($rem) && $rem != "") {
-    $rem = urldecode($rem);
     $attch = $TLN->tdb->getAttachments(['uidl' => '_upload', 'folder' => '_upload']);
     foreach ($attch as $a) {
-        if ($a['name'] == $rem) {
+        if ($a['localname'] === $rem) {
             $TLN->tdb->delAttachment($rem, $a);
             if (substr($a['localname'], 0, 3) == 'u__') {
                 @unlink($TLN->getPath($a)[0]);
@@ -34,7 +33,6 @@ if (isset($rem) && $rem != "") {
     }
 } elseif (isset($userfile) && is_array($userfile) && $userfile['tmp_name']) {
 
-    $safefilename = Telaen::fsSafeFile($userfile['name']);
     $type = 'application';
     $subtype = 'octet-stream';
     if (preg_match('|(.+)/(.+)|', $userfile['type'], $m)) {
@@ -42,9 +40,10 @@ if (isset($rem) && $rem != "") {
         $subtype = $m[2];
     }
 
-    $upload['name'] = $userfile['name'];
+    $upload['name'] = Telaen::fileName($userfile['name']) ?: 'attachment';
     $upload['size'] = $userfile['size'];
-    $upload['localname'] = Telaen::uniqID('u__').$safefilename;
+    // not named after the file: its name may not be fit for one
+    $upload['localname'] = 'u__'.bin2hex(random_bytes(12));
     $upload['type'] = $type;
     $upload['subtype'] = $subtype;
     $upload['flat'] = true;
@@ -52,8 +51,9 @@ if (isset($rem) && $rem != "") {
     $upload['folder'] = '_upload';
     $filename = $TLN->getPath($upload)[0];
     $TLN->debugMsg("Adding upload attachment: {$userfile['tmp_name']} -> {$filename}");
-    move_uploaded_file($userfile['tmp_name'], $filename);
-    $TLN->tdb->addAttachment($upload);
+    if (move_uploaded_file($userfile['tmp_name'], $filename)) {
+        $TLN->tdb->addAttachment($upload);
+    }
 }
 
 $attch = $TLN->tdb->getAttachments(['uidl' => '_upload', 'folder' => '_upload']);
@@ -71,10 +71,10 @@ foreach ($attch as $a) {
 //]]>
     </script>
     <tr>
-     <td width='50%' class='default'>".urlencode($a['name'])."</td>
+     <td width='50%' class='default'>".htmlspecialchars($a['name'])."</td>
      <td width='10%' class='right'>".Telaen::bytes2bkmg($a['size'])."</td>
      <td width='30%' class='default' align='center'>".htmlspecialchars($a['type'].'/'.$a['subtype'])."</td>
-     <td width='10%' class='default' align='center'><a href='javascript:void(0)' onclick='delatt2(\"".urlencode($a['name'])."\")'>OK</a></td>
+     <td width='10%' class='default' align='center'><a href='javascript:void(0)' onclick='delatt2(\"".urlencode($a['localname'])."\")'>OK</a></td>
      </tr>
 ";
 }

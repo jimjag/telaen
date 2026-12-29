@@ -1,0 +1,241 @@
+<?php
+namespace Telaen\Tests;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Telaen\Telaen;
+use Telaen\Telaen_core;
+
+/** Every file a message carries can be found, under its own name and with its own content */
+class AttachmentTest extends TestCase
+{
+    use TempDir;
+
+    private string $dir;
+    private Telaen $tln;
+
+    protected function setUp(): void
+    {
+        $this->dir = self::makeTempDir('att').'/';
+        $this->tln = new Telaen();
+        $this->tln->userfolder = $this->dir;
+        $this->tln->config['allow_html'] = true;
+        $this->tln->config['log_debug'] = false;
+        $this->tln->sanitize = true;
+        $this->tln->initTdb();
+        mkdir($this->dir.'inbox');
+        mkdir($this->dir.'_tmp');
+    }
+
+    protected function tearDown(): void
+    {
+        self::removeTree(rtrim($this->dir, '/'));
+    }
+
+    private function parsed(string $content): array
+    {
+        $uidl = md5($content);
+        file_put_contents($this->dir."inbox/$uidl.eml", "From: a@b.c\r\nSubject: s\r\nMIME-Version: 1.0\r\n$content");
+        $msg = ['uidl' => $uidl, 'folder' => 'inbox', 'localname' => "$uidl.eml", 'flat' => true,
+                'bparsed' => false, 'type' => 'text', 'subtype' => 'plain', 'size' => 1, 'headers' => []];
+        $this->tln->tdb->newMessage($msg);
+        $msg = $this->tln->tdb->getMessage($uidl, 'inbox');
+        $this->assertTrue($this->tln->parseBody($msg));
+
+        return $msg;
+    }
+
+    private static function part(string $type, string $body, string $headers = ''): string
+    {
+        return "Content-Type: $type\r\n$headers\r\n$body";
+    }
+
+    private static function multi(string $kind, string ...$parts): string
+    {
+        $b = 'b'.md5(implode('', $parts));
+
+        return "Content-Type: multipart/$kind; boundary=$b\r\n\r\n--$b\r\n".implode("\r\n--$b\r\n", $parts)."\r\n--$b--\r\n";
+    }
+
+    private static function file(string $name, string $body, string $type = 'text/plain', string $headers = ''): string
+    {
+        return self::part($type, $body, "Content-Disposition: attachment; filename=\"$name\"\r\n$headers");
+    }
+
+    private static function text(string $body = 'the body'): string
+    {
+        return self::part('text/plain', $body);
+    }
+
+    private static function image(string $name, string $cid): string
+    {
+        return self::part("image/png; name=\"$name\"", 'png', "Content-ID: <$cid>\r\n");
+    }
+
+    /** @return array name => content, of the files the read page would list */
+    private function listed(array $msg): array
+    {
+        $this->tln->renderBody($msg, $shown);
+        $out = [];
+        foreach ($this->tln->tdb->getAttachments($msg) as $a) {
+            if (!in_array($a['localname'], $shown, true)) {
+                $out[$a['name']] = $this->content($a);
+            }
+        }
+
+        return $out;
+    }
+
+    /** The parser leaves the line ending before a boundary on the part */
+    private function content(array $attachment): string
+    {
+        return rtrim(file_get_contents($this->tln->getPath($attachment, '_attachments')[0]), "\r\n");
+    }
+
+    public function testAFileBesideTheHtmlIsListed(): void
+    {
+        $msg = $this->parsed(self::multi('related', self::part('text/html', '<p>x</p>'),
+            self::file('report.pdf', 'PDF', 'application/pdf')));
+        $this->assertSame(['report.pdf' => 'PDF'], $this->listed($msg));
+    }
+
+    public function testAFileInsideANestedMessageIsFound(): void
+    {
+        $msg = $this->parsed(self::multi('mixed', self::text('banner'),
+            self::multi('mixed', self::text(), self::file('inner.pdf', 'INNER', 'application/pdf'))));
+        $this->assertSame('INNER', $this->listed($msg)['inner.pdf'] ?? null);
+    }
+
+    public static function signed(): array
+    {
+        $exe = self::file('x.exe', 'MZ', 'application/octet-stream');
+
+        return [
+            'in the signature place' => [self::multi('signed', self::text(), $exe)],
+            'three parts' => [self::multi('signed', self::text(), self::text('two'), $exe)],
+            'three parts, nested' => [self::multi('mixed', self::text(), self::multi('signed', self::text(), self::text('two'), $exe))],
+        ];
+    }
+
+    #[DataProvider('signed')]
+    public function testNothingHidesInASignedMessage(string $content): void
+    {
+        $msg = $this->parsed($content);
+        $this->assertStringContainsString('the body', $this->tln->bodyText($msg));
+        $this->assertSame('MZ', $this->listed($msg)['x.exe'] ?? null);
+    }
+
+    public function testASecondContentIdDoesNotStopTheMessageFromOpening(): void
+    {
+        $msg = $this->parsed(self::multi('mixed', self::text(),
+            self::file('a.txt', 'A', 'text/plain', "Content-ID: <one>\r\nContent-ID: <two>\r\n")));
+        $this->assertSame(['a.txt' => 'A'], $this->listed($msg));
+    }
+
+    public static function mentions(): array
+    {
+        return ['shown' => ['<img src="cid:pic">', false], 'as a background, which is removed' => ['<table><tr><td background="cid:pic">x</td></tr></table>', true],
+            'in a comment' => ['<!-- <img src="cid:pic"> -->', true], 'in a link' => ['<a href="cid:pic">x</a>', true],
+            'in a style' => ['<p style="background:url(cid:pic)">x</p>', true], 'as words' => ['<p>cid:pic </p>', true]];
+    }
+
+    #[DataProvider('mentions')]
+    public function testOnlyAPictureThatIsShownIsLeftOffTheList(string $html, bool $listed): void
+    {
+        $msg = $this->parsed(self::multi('related', self::part('text/html', $html), self::image('pic.png', 'pic')));
+        $this->assertSame($listed ? ['pic.png'] : [], array_keys($this->listed($msg)));
+    }
+
+    public function testWithoutHtmlEveryPictureIsListed(): void
+    {
+        $this->tln->config['allow_html'] = false;
+        $msg = $this->parsed(self::multi('related', self::part('text/html', '<img src="cid:pic">'), self::image('pic.png', 'pic')));
+        $this->assertSame(['pic.png'], array_keys($this->listed($msg)));
+    }
+
+    public function testTheOtherFormOfTheTextIsNotAFile(): void
+    {
+        $msg = $this->parsed(self::multi('alternative', self::text('plain'), self::part('text/html', '<p>html</p>')));
+        $this->assertSame([], $this->listed($msg));
+    }
+
+    public function testTwoFilesOfOneNameStayTwo(): void
+    {
+        $msg = $this->parsed(self::multi('mixed', self::text(), self::file('dup.txt', 'FIRST'), self::file('dup.txt', 'SECOND')));
+        $files = $this->tln->tdb->getAttachments($msg);
+        $this->assertSame(['dup.txt', 'dup.txt'], array_column($files, 'name'));
+        $this->assertSame(['FIRST', 'SECOND'], array_map(fn ($a) => $this->content($a), $files));
+    }
+
+    public static function names(): array
+    {
+        $b = fn ($s, $charset = 'UTF-8') => "=?$charset?B?".base64_encode($s).'?=';
+        $long = str_repeat('あ', 60).'.txt';
+        $plain = fn ($name) => "filename=\"$name\"";
+
+        return [
+            'one word' => [$plain($b('報告書.txt')), '報告書.txt'],
+            'split words' => [$plain($b('あいう')." \r\n ".$b('えお.pdf')), 'あいうえお.pdf'],
+            'split inside a character' => [$plain('=?UTF-8?B?'.base64_encode("\xe3\x81").'?= =?UTF-8?B?'.base64_encode("\x82.txt").'?='), 'あ.txt'],
+            'koi8-r' => [$plain($b("\xd4\xc5\xd3\xd4.txt", 'koi8-r')), 'тест.txt'],
+            'q and latin-1' => [$plain('=?ISO-8859-1?Q?caf=E9_one.txt?='), 'café one.txt'],
+            'latin-1 by rfc 2231' => ["filename*=iso-8859-1''caf%E9.pdf", 'café.pdf'],
+            'raw latin-1' => [$plain("caf\xe9.txt"), 'café.txt'],
+            'slash inside base64' => [$plain('=?UTF-8?B?Pz8/LnBkZg==?='), '???.pdf'],
+            'a path in an encoded name' => [$plain('=?UTF-8?Q?..=2F..=2Fetc=2Fpasswd?='), 'passwd'],
+            'characters that disguise' => [$plain($b("photo\u{202E}gpj.exe\n")), 'photogpj.exe'],
+            'not a word' => [$plain('a=?b.pdf'), 'a=?b.pdf'],
+            'long word' => [$plain($b($long)), $long],
+            'long, rfc 2231' => ["filename*=UTF-8''".rawurlencode($long), $long],
+            'longer than any name' => [$plain(str_repeat('n', 300).'.txt'), str_repeat('n', 251).'.txt'],
+        ];
+    }
+
+    #[DataProvider('names')]
+    public function testNamesAreDecodedAndTheFileIsKept(string $parameter, string $name): void
+    {
+        $msg = $this->parsed(self::multi('mixed', self::text(),
+            self::part('text/plain', 'content', "Content-Disposition: attachment; $parameter\r\n")));
+        $this->assertStringContainsString('the body', $this->tln->bodyText($msg));
+        $this->assertSame([$name => 'content'], $this->listed($msg));
+    }
+
+    public function testParsingAgainReplacesWhatWasStored(): void
+    {
+        $msg = $this->parsed(self::multi('mixed', self::text(), self::file('a.txt', 'A')));
+        $old = $this->tln->tdb->getAttachments($msg);
+        $msg['bparsed'] = false;    // as when the request ended before that was saved
+        $this->assertTrue($this->tln->parseBody($msg));
+        $new = $this->tln->tdb->getAttachments($msg);
+        $this->assertCount(1, $new);
+        $this->assertFileExists($this->tln->getPath($new[0], '_attachments')[0]);
+        $this->assertFileDoesNotExist($this->tln->getPath($old[0], '_attachments')[0]);
+    }
+
+    public function testNothingIsLeftInTheTemporaryFolder(): void
+    {
+        mkdir($this->dir.'_tmp/stale');
+        touch($this->dir.'_tmp/stale', time() - 200000);
+        $this->parsed(self::multi('mixed', self::text(), self::multi('alternative', self::text(), self::text('2')),
+            self::file('a.txt', 'A')));
+        $this->assertSame(['.', '..'], scandir($this->dir.'_tmp'));
+    }
+
+    public function testAnUploadCanBeRemovedByItsStoredName(): void
+    {
+        $row = ['uidl' => '_upload', 'folder' => '_upload', 'name' => 'a.txt', 'flat' => true, 'size' => 1];
+        $this->tln->tdb->addAttachment(['localname' => 'u__one'] + $row);
+        $this->tln->tdb->addAttachment(['localname' => 'u__two'] + $row);
+        $this->tln->tdb->delAttachment('u__one', ['uidl' => '_upload', 'folder' => '_upload']);
+        $this->assertSame(['u__two'], array_column($this->tln->tdb->getAttachments($row), 'localname'));
+    }
+
+    public function testAFileNameIsAlwaysTextThatCanBeShown(): void
+    {
+        foreach (["\xff\xfe", '=?x-made-up?B?/w==?=', '', '/', '..'] as $odd) {
+            $name = Telaen_core::fileName($odd);
+            $this->assertTrue(mb_check_encoding($name, 'UTF-8'), bin2hex($odd));
+            $this->assertStringNotContainsString('/', $name);
+        }
+    }
+}

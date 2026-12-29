@@ -1238,6 +1238,23 @@ class LocalMbox extends \SQLite3
 
     }
 
+    /**
+     * Make $rows the attachments of $msg, all or nothing
+     * @return array|false The ones it had before
+     */
+    public function replaceAttachments($msg, $rows)
+    {
+        $this->syncMessages();
+        $ok = @$this->exec('BEGIN IMMEDIATE;');
+        $old = $this->getAttachments($msg);
+        $this->delAttachments($msg);
+        foreach ($rows as $row) {
+            $ok = $ok && $this->addAttachment($row);
+        }
+        $ok ? $this->exec('COMMIT;') : @$this->exec('ROLLBACK;');
+        return $ok ? $old : false;
+    }
+
     public function delAttachments($msg, $folder = null)
     {
         if ($folder !== null) {
@@ -1260,12 +1277,12 @@ class LocalMbox extends \SQLite3
 
     }
 
-    public function delAttachment($name, $msg, $folder = null)
+    public function delAttachment($localname, $msg, $folder = null)
     {
         if ($folder !== null) {
             $msg['folder'] = $folder;
         }
-        $query = 'DELETE FROM attachs WHERE folder=:folder AND uidl=:uidl AND name=:name;';
+        $query = 'DELETE FROM attachs WHERE folder=:folder AND uidl=:uidl AND localname=:localname;';
         $stmt = $this->prepare($query);
         if (!$stmt) {
             $this->_ok = false;
@@ -1274,7 +1291,7 @@ class LocalMbox extends \SQLite3
         }
         $stmt->bindValue(':uidl', $msg['uidl']);
         $stmt->bindValue(':folder', $msg['folder']);
-        $stmt->bindValue(':name', $name);
+        $stmt->bindValue(':localname', $localname);
         if (!$stmt->execute()) {
             $this->_ok = false;
             $this->_log[] = "exec failed: $query";

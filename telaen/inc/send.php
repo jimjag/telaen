@@ -134,10 +134,12 @@ if ((count($ARTo)+count($ARCc)+count($ARBcc)) > 0) {
     }
 
     $attachs = $TLN->tdb->getAttachments(['uidl' => '_upload', 'folder' => '_upload']);
+    $missing = [];
     for ($i = 0;$i<count($attachs);$i++) {
         $path = $TLN->getPath($attachs[$i])[0];
-        if (file_exists($path)) {
-            $mail->AddAttachment($path, $attachs[$i]['name'], 'base64', "{$attachs[$i]['type']}/{$attachs[$i]['subtype']}");
+        if (!file_exists($path)
+            || !$mail->AddAttachment($path, $attachs[$i]['name'], 'base64', "{$attachs[$i]['type']}/{$attachs[$i]['subtype']}")) {
+            $missing[] = $attachs[$i]['name'];
         }
     }
 
@@ -145,7 +147,12 @@ if ((count($ARTo)+count($ARCc)+count($ARBcc)) > 0) {
     $mail->Body = $body;
     $mail->Mailer = $TLN->config['mailer_type'];
 
-    if (($mail->Send()) === false) {
+    if ($missing) {
+        // better not sent than sent without them
+        $smarty->assign('smMailSent', false);
+        $smarty->assign('smErrorMessage', ($lang['attachment_missing'] ?? 'Not sent. These files are no longer here:')
+            .' '.implode(', ', $missing));
+    } elseif (($mail->Send()) === false) {
         $smarty->assign('smMailSent', false);
         $smarty->assign('smErrorMessage', $mail->ErrorInfo);
     } else {

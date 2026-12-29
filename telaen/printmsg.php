@@ -29,7 +29,7 @@ if ($TLN->sanitize) {
 $smarty->assign('smNonce', $nonce);
 $smarty->assign('pageMetas', $pmetas);
 Telaen::localImagesOnly();
-$smarty->assign('smMessageBody', $TLN->renderBody($msg));
+$smarty->assign('smMessageBody', $TLN->renderBody($msg, $shown));
 
 $smarty->assign('smFromList', $TLN->addressLinks($msg['headers']['from'] ?? ''));
 $smarty->assign('smTOList', $TLN->addressLinks($msg['headers']['to'] ?? ''));
@@ -42,8 +42,9 @@ $smarty->assign('smDate', $msg['date']);
 
 $attachlist = [];
 foreach ($TLN->tdb->getAttachments($msg) as $a) {
-    if ($a['disposition'] != 'inline') {
-        $link = 'download.php?folder='.urlencode($folder).'&uidl='.$msg['uidl'].'&name='.urlencode($a['name']);
+    if (!in_array($a['localname'], $shown, true)) {
+        $link = 'download.php?folder='.urlencode($folder).'&uidl='.$msg['uidl'].'&id='.urlencode($a['localname'])
+            .'&name='.urlencode($a['name']);
         $attachlist[] = [
             'name' => $a['name'],
             'normlink' => $link,

@@ -72,7 +72,7 @@ $redir_path = 'redir.php';    // why not just relative?? Now is relative (due to
 
 $bodyLink = "show_body.php?folder=".urlencode($folder)."&uidl={$msg['uidl']}";
 $body = "<iframe name='msgbody' src='$bodyLink' width='100%' height='600' frameborder='0'></iframe>";
-if (preg_match('~<[^>]+\s(?:src|srcset|background)="\s*(?:https?:|//)~i', $TLN->renderBody($msg))) {
+if (preg_match('~<[^>]+\s(?:src|srcset|background)="\s*(?:https?:|//)~i', $TLN->renderBody($msg, $shown))) {
     $label = htmlspecialchars($lang['load_remote_images'] ?? 'Load remote images');
     $body = "<a href='$bodyLink&images=1' target='msgbody'>$label</a><br>$body";
 }
@@ -180,10 +180,11 @@ $smarty->assign('smDate', $msg['date']);
 
 $attachAr = [];
 foreach ($TLN->tdb->getAttachments($msg) as $a) {
-    if ($a['disposition'] == 'inline') {
+    if (in_array($a['localname'], $shown, true)) {
         continue;       // shown in the body
     }
-    $link = "download.php?folder=".urlencode($folder)."&uidl={$msg['uidl']}&name=".urlencode($a['name']);
+    $link = "download.php?folder=".urlencode($folder)."&uidl={$msg['uidl']}&id=".urlencode($a['localname'])
+        ."&name=".urlencode($a['name']);
     // what can be shown opens in a window of its own, the rest is downloaded
     $window = in_array(strtolower($a['type'].'/'.$a['subtype']), Telaen::VIEWABLE_TYPES, true)
         ? " onclick=\"window.open(this.href, 'attachment', 'width=800,height=600,resizable=1,scrollbars=1'); return false;\""

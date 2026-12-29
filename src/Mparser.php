@@ -1251,7 +1251,11 @@ class Mparser
                         return false;
                     }
                 }
-                switch ($sub_type) {
+                // A signed or AppleDouble message that is not made of two parts is just a mixed
+                // one; failing here would leave the whole message empty. So would a form.
+                $kind = (($sub_type == 'signed' || $sub_type == 'appledouble') && $lp != 2) || $sub_type == 'form-data'
+                    ? 'mixed' : $sub_type;
+                switch ($kind) {
                     case 'alternative':
                         // the last one we can show; a calendar or the like stays available as a file
                         $best = $lp - 1;
@@ -1280,10 +1284,6 @@ class Mparser
 
 
                     case 'signed':
-                        if ($lp != 2) {
-                            return ($this->SetError('this ' . $content_type . ' message does not have just 2 parts'));
-                        }
-
                         if (strcmp($parts[1]['Type'], 'signature')) {
                             $this->SetError('this ' . $content_type . ' message does not contain a signature');
                             $this->error = '';
@@ -1293,37 +1293,12 @@ class Mparser
                         break;
 
                     case 'appledouble':
-                        if ($lp != 2) {
-                            return ($this->SetError('this ' . $content_type . ' message does not have just 2 parts'));
-                        }
-
                         if (strcmp($parts[0]['Type'], 'applefile')) {
                             $this->SetError('this ' . $content_type . ' message does not contain an Apple file header');
                             $this->error = '';
                         }
                         $results = $parts[1];
                         $results['AppleFileHeader'] = $parts[0];
-                        break;
-
-                    case 'form-data':
-                        $results['Type'] = 'form-data';
-                        $results['FormData'] = [];
-                        for ($p = 0; $p < $lp; ++$p) {
-                            if (!IsSet($message['Parts'][$p]['Headers']['content-disposition:'])) {
-                                return ($this->SetError('the form data part ' . $p . ' is missing the content-disposition header'));
-                            }
-
-                            $disposition = $message['Parts'][$p]['Headers']['content-disposition:'];
-                            $name = $this->ParseParameters($disposition, $disposition, $parameters, 'name');
-                            if (strcmp($disposition, 'form-data')) {
-                                if (!$this->SetPositionedWarning('disposition of part ' . $p . ' is not form-data', $message['Parts'][$p]['Position'])) {
-                                    return false;
-                                }
-
-                                continue;
-                            }
-                            $results['FormData'][$name] = $parts[$p];
-                        }
                         break;
 
                     // mixed, and what RFC 2046 says to treat like it: report, parallel, digest, ...
@@ -1531,15 +1506,19 @@ class Mparser
                 $results['FileName'] = $message['FileName'];
             }
 
+            if (IsSet($message['FileNameCharacterSet'])) {
+                $results['FileNameCharacterSet'] = $message['FileNameCharacterSet'];
+            }
+
             if (IsSet($message['FileDisposition'])) {
                 $results['FileDisposition'] = $message['FileDisposition'];
             }
 
             if (IsSet($message['Headers']['content-id:'])) {
-                $content_id = trim($message['Headers']['content-id:']);
-                $l = strlen($content_id);
-                if (!strcmp($content_id[0], '<') && !strcmp($content_id[$l - 1], '>')) {
-                    $results['ContentID'] = substr($content_id, 1, $l - 2);
+                // a sender can give it twice: the first one counts
+                $content_id = trim(((array) $message['Headers']['content-id:'])[0]);
+                if (str_starts_with($content_id, '<') && str_ends_with($content_id, '>')) {
+                    $results['ContentID'] = substr($content_id, 1, -1);
                 }
             }
         }
