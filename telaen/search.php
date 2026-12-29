@@ -22,7 +22,7 @@ $smarty->assign('pageMetas', $pmetas);
 $used = array_sum(array_column($tdb->getFolders(), 'size'));
 $jsquota = ($quota_limit && $used >= $quota_limit) ? 'true' : 'false';
 
-eval('$jssource = "' . $commonJS . '";');
+$jssource = $commonJS;
 $jssource .= "
 <script type='text/javascript'>
 //<![CDATA[

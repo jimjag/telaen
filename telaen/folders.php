@@ -40,7 +40,7 @@ if ($has_token && isset($empty) && isset($tdb->folders[$empty])) {
     }
 }
 
-eval('$jssource = "' . $commonJS . '";');
+$jssource = $commonJS;
 $jssource .= "
 <script type=\"text/javascript\">
 //<![CDATA[

@@ -14,7 +14,7 @@ require './inc/init.php';
 // assign metas
 $smarty->assign('pageMetas', $pmetas);
 
-eval('$jssource = "' . $commonJS . '";');
+$jssource = $commonJS;
 $jssource .= "
 <script type='text/javascript'>
 //<![CDATA[

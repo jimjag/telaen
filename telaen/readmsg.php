@@ -124,7 +124,7 @@ if (count($ARCC) > 0) {
 
 $smarty->assign('smTitle', $msg['subject']);
 
-eval('$jssource = "' . $commonJS . '";');
+$jssource = $commonJS;
 $jssource .= "
 <script type='text/javascript'>
 //<![CDATA[

@@ -434,6 +434,33 @@ req link-restore preferences.php -d action=savePrefs -d 'real_name=Bob Tester' -
     -d save_trash=1 -d st_only_read=1 -d save_sent=1 -d rpp=20 -d add_sig=1 -d 'sig=-- Bob' -d timezone=-0300 \
     -d display_images=1 -d editor_mode=text -d refresh_time=10 -d spamlevel=0
 
+# the script that pages share names the folder and carries the token
+# shared_js: the last response has it
+shared_js() {
+    expect "function folderlist() { location = 'folders.php?folder=$JSF'; }"
+    expect "function emptytrash() { location = 'folders.php?empty=trash&folder=$JSF&goback=true&$TOKEN'; }"
+    expect "function goend() { location = 'logout.php?$TOKEN'; }"
+    expect "function search() { location = 'search.php?folder=$JSF'; }"
+}
+JSF='Js+%27x%27+%24y'
+req js-folder folders.php --data-urlencode "newfolder=Js 'x' \$y"
+req js-sent 'messages.php?folder=sent'
+J=$(perl -0pe 's/\n/ /g; s/<tr/\n<tr/g' "$LAST" | LC_ALL=C grep -F Name-like-address | sed -nE "s/.*readmsg\([0-9]+,'([0-9a-f]+)'\).*/\1/p" | head -1)
+req js-move process.php -d decision=move --data-urlencode "aval_folders=Js 'x' \$y" -d start_pos=0 -d end_pos=20 -d "msg_$J=1" -d folder=sent
+req js-messages "messages.php?folder=$JSF"
+shared_js
+J=$(LC_ALL=C grep -oE "readmsg\([0-9]+,'[0-9a-f]+'\)" "$LAST" | head -1 | sed -E "s/.*'([0-9a-f]+)'.*/\1/")
+req js-read "readmsg.php?folder=$JSF&uidl=$J"
+at "readmsg.php"
+shared_js
+for page in folders search addressbook newmsg preferences; do
+    req "js-$page" "$page.php?folder=$JSF"
+    shared_js
+done
+req js-send "newmsg.php?folder=$JSF" -d todo=send -d to=alice@example.org -d cc= -d bcc= -d subject=Shared-script \
+    -d body=x -d priority=3
+shared_js
+
 # an image in an email can name any of these; none may end the session
 for stray in logout.php 'logout.php?token=0' readmsg.php download.php 'messages.php?folder=nowhere'; do
     req stray "$stray"

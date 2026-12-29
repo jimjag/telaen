@@ -98,7 +98,7 @@ if (($start_pos >= $end_pos) && ($pag != 1)) {
 
 $jsquota = ($exceeded) ? 'true' : 'false';
 
-eval('$jssource = "' . $commonJS . '";');
+$jssource = $commonJS;
 $jssource .= "
 <script type='text/javascript'>
 //<![CDATA[

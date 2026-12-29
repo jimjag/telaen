@@ -61,7 +61,7 @@ $forms = "<input type='hidden' name='todo' value='create' />
 ";
 $smarty->assign('smForms', $forms);
 
-eval('$jssource = "' . $commonJS . '";');
+$jssource = $commonJS;
 
 if ($show_advanced) {
     $jssource .= "

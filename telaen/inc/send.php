@@ -166,7 +166,7 @@ if ((count($ARTo)+count($ARCc)+count($ARBcc)) > 0) {
     die("<script language='javascript' type='text/javascript'>location = 'index.php?err=3';</script>");
 }
 
-eval('$jssource = "' . $commonJS . '";');
+$jssource = $commonJS;
 $smarty->assign('smJS', $jssource);
 
 $smarty->display("$themez/newmsg-result.tpl");

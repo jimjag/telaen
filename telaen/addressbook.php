@@ -83,7 +83,7 @@ if (file_exists($ofilename)) {
 }
 ksort($mab);
 
-eval('$jssource = "' . $commonJS . '";');
+$jssource = $commonJS;
 $jssource .= "
 <script type=\"text/javascript\">
 //<![CDATA[
