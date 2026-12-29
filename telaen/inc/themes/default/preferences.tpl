@@ -194,7 +194,7 @@
             <td class="default"> {if $filterList[filter].type eq 1}{$smLabel.filter_type_move}
               {elseif $filterList[filter].type eq 2}{$smLabel.filter_type_delete}
               {elseif $filterList[filter].type eq 4}{$smLabel.filter_type_mark}{/if} </td>
-            <td class="default">{$filterList[filter].moveto}</td>
+            <td class="default">{$filterList[filter].moveto|escape:"html"}</td>
             <td class="default" align="center"><a href="#" class="menu" onclick="filterDelete({$smarty.section.filter.index});return false;">[{$smLabel.filter_delete}]</a></td>
           </tr>
           {sectionelse}

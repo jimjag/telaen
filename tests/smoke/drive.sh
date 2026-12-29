@@ -126,6 +126,14 @@ expect 'folder=A%2BB'
 req plus-del "folders.php?delfolder=A%2BB&$TOKEN"
 reject 'delfolder=A%2BB'
 
+# a folder name is text, not markup
+req markup-new folders.php --data-urlencode 'newfolder=<u>x'
+req markup-filter preferences.php -d action=addFilter -d filter_type=1 -d filter_field=1 -d filter_match=no-one \
+    --data-urlencode 'filter_folder=<u>x'
+expect '&lt;u&gt;x'
+reject '<u>x'
+req markup-del "folders.php?delfolder=%3Cu%3Ex&$TOKEN"
+
 req search search.php
 expect 'name=srcFrom'
 req search-from search.php -d srcFrom=zoe@example.org
