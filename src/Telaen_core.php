@@ -648,6 +648,9 @@ class Telaen_core
         return \htmLawed($html, $config);
     }
 
+    /** Attachments a browser can show without running anything in them */
+    const VIEWABLE_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'text/plain'];
+
     /**
      * Have the browser load pictures from Telaen only: a remote one can tell
      * the sender that the mail was opened

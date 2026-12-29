@@ -44,6 +44,14 @@ expect 'Are you free for lunch on Friday?'
 req read-multipart "readmsg.php?folder=inbox&ix=$IX2&uidl=$U2"
 expect 'pixel.png'
 expect 'notes.txt'
+# the name of a picture or a text opens it in a window of its own
+expect "name=pixel.png' onclick=\"window.open(this.href"
+expect "name=notes.txt' onclick=\"window.open(this.href"
+req view-text "download.php?folder=inbox&ix=$IX2&uidl=$U2&name=notes.txt" -D "$WORK/headers.txt"
+expect 'attached notes'
+grep -qi '^Content-Type: text/plain; charset=utf-8' "$WORK/headers.txt" && grep -qi '^Content-Disposition: inline' "$WORK/headers.txt" \
+    && grep -qi '^X-Content-Type-Options: nosniff' "$WORK/headers.txt" \
+    || { echo "  MISSING: text attachment is not shown as text"; FAILED=$((FAILED + 1)); }
 req body-multipart "show_body.php?folder=inbox&ix=$IX2&uidl=$U2"
 expect 'sum'
 reject '<script>'

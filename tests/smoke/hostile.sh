@@ -73,6 +73,9 @@ req evil-attachment "download.php?folder=inbox&uidl=$2&name=evil.html" -D "$WORK
 grep -qi '^Content-Disposition: attachment' "$WORK/headers.txt" && grep -qi '^X-Content-Type-Options: nosniff' "$WORK/headers.txt" \
     || { echo "  MISSING: HTML attachment is not forced to download"; FAILED=$((FAILED + 1)); }
 
+req evil-listed "readmsg.php?folder=inbox&uidl=$2"
+expect "name=evil.html'>"    # a plain link: it is downloaded, never opened
+
 req search search.php -d srcSubject=t --data-urlencode "srcFrom='\"><xss8>" -d srcBody=e; clean
 expect 'Hdr'
 

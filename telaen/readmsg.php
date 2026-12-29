@@ -184,9 +184,13 @@ foreach ($TLN->tdb->getAttachments($msg) as $a) {
         continue;       // shown in the body
     }
     $link = "download.php?folder=".urlencode($folder)."&uidl={$msg['uidl']}&name=".urlencode($a['name']);
+    // what can be shown opens in a window of its own, the rest is downloaded
+    $window = in_array(strtolower($a['type'].'/'.$a['subtype']), Telaen::VIEWABLE_TYPES, true)
+        ? " onclick=\"window.open(this.href, 'attachment', 'width=800,height=600,resizable=1,scrollbars=1'); return false;\""
+        : '';
     $attachAr[] = [
         'name' => $a['name'],
-        'normlink' => "<a href='$link' target='_new'>",
+        'normlink' => "<a href='$link'$window>",
         'downlink' => "<a href='$link&down=1'>",
         'size' => $TLN->bytes2bkmg($a['size']),
         'type' => $a['type'].'/'.$a['subtype'],

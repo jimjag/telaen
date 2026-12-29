@@ -64,10 +64,12 @@ if (!isset($name)) {
     $size = filesize($sourceFile);
     $type = strtolower($attach[$i]['type'].'/'.$attach[$i]['subtype']);
     // Anything else could run as script in Telaen's own origin.
-    $inline = in_array($type, ['image/png', 'image/jpeg', 'image/gif', 'image/webp'], true);
-    $disposition = (!$down && $inline) ? 'inline' : 'attachment';
+    $disposition = (!$down && in_array($type, Telaen::VIEWABLE_TYPES, true)) ? 'inline' : 'attachment';
     if (!preg_match('|^[a-z0-9][a-z0-9.+_-]*/[a-z0-9][a-z0-9.+_-]*$|D', $type)) {
         $type = 'application/octet-stream';
+    } elseif ($type == 'text/plain') {
+        // the file keeps the sender's bytes, and the browser cannot guess well
+        $type .= '; charset='.(mb_check_encoding(file_get_contents($sourceFile), 'UTF-8') ? 'utf-8' : 'windows-1252');
     }
     $dlfname = $name;
 }
