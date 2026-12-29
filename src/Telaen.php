@@ -784,7 +784,8 @@ class Telaen extends Telaen_core
     protected function _popHeader($num)
     {
         $reply = $this->_popSend("TOP $num 0") && $this->mailOkResp() ? $this->_popMultiline() : false;
-        return $reply ? rtrim($this->_readHeader($reply)) : false;
+        // the database cuts text off at a NUL, and then it would never compare equal
+        return $reply ? rtrim(str_replace("\0", '', $this->_readHeader($reply))) : false;
     }
 
     /**
@@ -892,6 +893,14 @@ class Telaen extends Telaen_core
      */
     protected function _popDelete($msg)
     {
+        return $this->_popStillThere($msg) && $this->_popSend('DELE '.$msg['mnum']) && $this->mailOkResp();
+    }
+
+    /**
+     * Set the message's number, unless it is gone or its id is another's now
+     */
+    protected function _popStillThere(&$msg)
+    {
         if (!$this->_popFind($msg)) {
             return false;
         }
@@ -906,7 +915,7 @@ class Telaen extends Telaen_core
                 return false;
             }
         }
-        return $this->_popSend('DELE '.$msg['mnum']) && $this->mailOkResp();
+        return true;
     }
 
     /** Stop listing a message whose id is another's now, so that the other one gets listed */
@@ -1027,8 +1036,9 @@ class Telaen extends Telaen_core
         if (!isset($this->tdb->folders[$tofolder])) {
             return false;
         }
+        // checked before anything is moved: a copy left in the other folder would be in the way
         if ($msg['folder'] == 'inbox' && !$msg['islocal']
-            && (!$this->_popFind($msg) || $this->mailRetrMsg($msg) === false)) {
+            && (!$this->_popStillThere($msg) || $this->mailRetrMsg($msg) === false)) {
             return false;
         }
         // fetching it may just have taken it off the server

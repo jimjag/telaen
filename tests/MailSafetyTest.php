@@ -670,7 +670,10 @@ class MailSafetyTest extends MailTestCase
         $file = file_get_contents($t->getPath($msg)[0]);
         $copy = $t->tdb->getMessage($msg['uidl'], 'inbox');
         $this->assertTrue($t->mailDeleteMsg($copy));
-        // as if the connection had been lost before QUIT
+        // the connection is lost before QUIT, so the server still has it
+        $lost = (new \ReflectionProperty($t, '_mail_connection'))->getValue($t);
+        stream_socket_shutdown($lost, STREAM_SHUT_RDWR);
+        $this->assertFalse(fgets($lost));
         $t->tdb->doMessage(['islocal' => 0, 'iscached' => 1, 'folder' => 'inbox'] + $msg);
         $t->saveFile($t->getPath($msg)[0], $file);
         $back = $t->tdb->getMessage($msg['uidl'], 'inbox');

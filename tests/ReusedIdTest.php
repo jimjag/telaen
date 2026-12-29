@@ -135,7 +135,43 @@ class ReusedIdTest extends MailTestCase
         $this->assertFalse($t->mailDeleteMsg($msg, $trash));
         self::close($t);
         $this->assertSame(1, $this->onBox(), 'removed unseen');
-        $this->page([], false, fn ($t, $msgs) => $this->assertSame(['New subject'], array_column($msgs, 'subject')));
+        $this->page([], false, function ($t, $msgs) use ($trash) {
+            $this->assertSame(['New subject'], array_column($msgs, 'subject'));
+            $this->assertTrue($t->mailDeleteMsg($msgs[0], $trash), 'the other one cannot be deleted');
+        });
+        $this->assertSame(0, $this->onBox());
+    }
+
+    public function testADeleteRefusedOverANewHeaderWorksTheNextTime(): void
+    {
+        $this->put('Daily report', 'the first one');
+        $this->page([], true, fn ($t, $msgs) => $this->texts($t, $msgs));
+        $this->put('Daily report', 'the first one', "X-Keywords: work\r\n");
+        $t = $this->open(POP3);
+        $msg = $t->tdb->getMessages('inbox')[0];
+        $this->assertFalse($t->mailDeleteMsg($msg));
+        self::close($t);
+        $this->page([], false, fn ($t, $msgs) => $this->assertTrue($t->mailDeleteMsg($msgs[0])));
+        $this->assertSame(0, $this->onBox());
+    }
+
+    public static function howItIsDeleted(): array
+    {
+        return ['keep, for good' => [true, false], 'keep, to the trash' => [true, true],
+            'take, for good' => [false, false], 'take, to the trash' => [false, true]];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('howItIsDeleted')]
+    public function testANulInTheHeaderDoesNotStopADelete(bool $keep, bool $trash): void
+    {
+        $prefs = ['keep_on_server' => $keep];
+        $this->put('Daily report', 'the first one', "X-Odd: a\0b\r\n");
+        $this->page($prefs, true, fn ($t, $msgs) => $this->assertCount(1, $msgs));
+        $t = $this->open(POP3, $prefs);
+        $msg = $t->tdb->getMessages('inbox')[0];
+        $this->assertTrue($t->mailDeleteMsg($msg, $trash));
+        self::close($t);
+        $this->assertSame(0, $this->onBox());
     }
 
     public function testAStatusHeaderDoesNotStopADelete(): void
