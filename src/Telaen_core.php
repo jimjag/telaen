@@ -1980,6 +1980,20 @@ ENDOFREDIRECT;
     }
 
     /**
+     * Whether preferences saved by one version will do for another: the same major
+     * and minor. A development build accepts any.
+     * @param string|null $theirs
+     * @param string $ours
+     * @return boolean
+     */
+    static public function sameRelease($theirs, $ours)
+    {
+        [$theirMajor, $theirMinor] = array_pad(explode('.', (string) $theirs), 2, null);
+        [$major, $minor, , $dev] = array_pad(explode('.', $ours), 4, null);
+        return $theirs == $ours || $dev || ($theirMajor == $major && $theirMinor == $minor);
+    }
+
+    /**
      * Load in Telaen config
      * @param string $cfile File to read config from
      * @param boolean $merge Merge w/ existing stored config

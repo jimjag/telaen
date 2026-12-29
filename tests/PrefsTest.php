@@ -52,6 +52,29 @@ class PrefsTest extends TestCase
         $this->assertSame('+0000', $this->tln->prefs['timezone']);
     }
 
+    /** Stored version => whether it serves 2.0.0.dev, 2.0.0 and 2.1 */
+    public static function versions(): array
+    {
+        return [
+            '2.0.0.dev' => ['2.0.0.dev', true, true, false],
+            '2.0.0' => ['2.0.0', true, true, false],
+            '2.1' => ['2.1', true, false, true],
+            '1.3.2' => ['1.3.2', true, false, false],
+            'two numbers' => ['1.6', true, false, false],
+            'one number' => ['2', true, false, false],
+            'empty' => ['', true, false, false],
+            'none' => [null, true, false, false],
+        ];
+    }
+
+    #[DataProvider('versions')]
+    public function testSameRelease($theirs, bool $dev, bool $release, bool $next): void
+    {
+        $this->assertSame($dev, Telaen::sameRelease($theirs, '2.0.0.dev'));
+        $this->assertSame($release, Telaen::sameRelease($theirs, '2.0.0'));
+        $this->assertSame($next, Telaen::sameRelease($theirs, '2.1'));
+    }
+
     private const TYPED = [
         'real-name' => 'Pat O\'Neil & "Sons" &copy;',
         'reply-to' => 'pat.o\'neil@example.com',

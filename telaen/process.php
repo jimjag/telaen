@@ -89,21 +89,12 @@ $tdb->syncMessages();
 /*
  * If they used a different version (ignoring patchlevel) then
  * they really should checkout the preferences page, since
- * they have likely changed.
- *
- * HACK:
+ * they have likely changed. Offered once.
  */
-$same_version = true;
-if ($TLN->prefs['version'] != $TLN->appversion) {
-    list($their_major, $their_minor, $patch_level) = explode('.', $TLN->prefs['version']);
-    list($our_major, $our_minor, $patch_level, $devver) = explode('.', $TLN->appversion);
-    if (!$devver && (($their_minor != $our_minor) || ($their_major != $our_major))) {
-        $same_version = false;
-    }
-}
-if ((!$same_version) ||
+if (!Telaen::sameRelease($TLN->prefs['version'] ?? '', $TLN->appversion) ||
     ($TLN->config['check_first_login'] && empty($TLN->prefs['first-login']))) {
     $TLN->prefs['first-login'] = 1;
+    $TLN->prefs['version'] = $TLN->appversion;
     $TLN->savePrefs($TLN->prefs);
     $TLN->redirectAndExit('preferences.php?folder='.urlencode($folder));
     exit;
