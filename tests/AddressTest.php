@@ -108,6 +108,23 @@ class AddressTest extends TestCase
         $this->assertSame("pat.o'neil@example.com", $msg['headers']['x-receipt-to']);
     }
 
+    public static function replyLists(): array
+    {
+        return [
+            'end of another' => ['joann@example.org, ann@example.org', 'joann@example.org, ann@example.org'],
+            'end of one with a quote' => ["pat.o'neil@example.org, neil@example.org", "pat.o'neil@example.org, neil@example.org"],
+            'another one\'s name' => ['"ann@example.org" <joann@work.example>, ann@example.org',
+                '"ann@example.org" <joann@work.example>, ann@example.org'],
+            'given twice' => ['ann@example.org, "Ann" <ann@example.org>', 'ann@example.org'],
+        ];
+    }
+
+    #[DataProvider('replyLists')]
+    public function testAReplyLeavesOutOnlyRepeats(string $list, string $cleaned): void
+    {
+        $this->assertSame($cleaned, (new Telaen())->clearNames($list));
+    }
+
     public static function decorated(): array
     {
         $bob = 'bob@example.com';

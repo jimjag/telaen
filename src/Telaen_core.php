@@ -1036,11 +1036,13 @@ class Telaen_core
     public function clearNames($strMail)
     {
         $result = '';
+        $seen = [];
         $strMail = $this->getNames($strMail);
         for ($i = 0;$i<count($strMail);$i++) {
             $thismail = $strMail[$i];
             $thisline = ($thismail['mail'] != $thismail['name']) ? "\"".$thismail['name']."\""." <".$thismail['mail'].">" : $thismail['mail'];
-            if ($thismail['mail'] != "" && strpos($result, $thismail['mail']) === false) {
+            if ($thismail['mail'] != "" && !isset($seen[$thismail['mail']])) {
+                $seen[$thismail['mail']] = true;
                 if ($result != "") {
                     $result .= ', '.$thisline;
                 } else {
