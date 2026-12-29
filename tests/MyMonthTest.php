@@ -79,8 +79,16 @@ class MyMonthTest extends TestCase
         $this->assertSame('11', $ev2[0][4]);
         $html = $m->monthAsTable();
         $this->assertMatchesRegularExpression("/<td id='d_20200205' class='evt'>/", $html);
-        $this->assertStringContainsString('11:00 am ==> 12:00 am', $html);
+        $this->assertStringContainsString('11:00 am ==> 12:00 pm', $html);
         $this->assertStringContainsString('Moved</div>', $html);
+    }
+
+    public function testMidnightAndNoonOnATwelveHourClock(): void
+    {
+        $m = new MyMonth($this->dir, 0750, 2020, 2);
+        $m->setEvent(5, '001500', '123000', 'Long');
+        $m->saveEvents();
+        $this->assertStringContainsString('12:15 am ==> 12:30 pm', $m->monthAsTable());
     }
 
     public function testReadsCalendarWrittenByOldIcalcreator(): void

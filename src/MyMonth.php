@@ -243,12 +243,8 @@ EOT;
     {
         $hour = substr($dt, 9, 2);
         $min = substr($dt, 11, 2);
-        if ($hour > 12) {
-            $hour -= 12;
-            $suf = 'pm';
-        } else {
-            $suf = 'am';
-        }
+        $suf = $hour >= 12 ? 'pm' : 'am';
+        $hour = $hour % 12 ?: 12;
 
         return (sprintf('%02s:%s %s', $hour, $min, $suf));
     }
