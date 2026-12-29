@@ -98,6 +98,9 @@ if (isset($rtype)) {
     if (!file_exists($filename)) {
         $TLN->redirectAndExit('messages.php?err=2&folder='.urlencode($folder)."&pag={$pag}&refr=true");
     }
+    if ($show_advanced) {
+        Telaen::localImagesOnly();      // the editor shows the quoted message
+    }
     $tmpbody = $show_advanced ? $TLN->renderBody($msg) : $TLN->bodyText($msg);
     $subject = $msg['subject'];
     $ARReplyTo = $TLN->getNames($msg['headers']['reply-to'] ?? '');

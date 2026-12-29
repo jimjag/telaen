@@ -8,6 +8,11 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 WORK=$1; BASE=${2:-http://127.0.0.1:${TLN_HTTP_PORT:-8143}}
 . "$HERE/lib.sh"
 
+# local_images: whether the last page may only load pictures from Telaen itself
+local_images() {
+    grep -qi "^Content-Security-Policy:.*img-src 'self' data:" "$WORK/headers.txt"
+}
+
 # clean: no payload tag, handler or script survived in the last response
 clean() {
     for bad in '<xss' '<script>XSS' 'onclick="XSS' 'href="javascript:XSS' "');XSSJS()"; do
@@ -23,7 +28,7 @@ req messages 'messages.php?folder=inbox'
 expect 'MultiHtml'
 clean
 IDS=$(LC_ALL=C grep -oE "readmsg\([0-9]+,'[0-9a-f]+'\)" "$LAST" | sed -E "s/.*'([0-9a-f]+)'.*/\1/" | uniq)
-[ "$(echo "$IDS" | wc -l)" -eq 6 ] || { echo "  expected 6 messages"; FAILED=$((FAILED + 1)); }
+[ "$(echo "$IDS" | wc -l)" -eq 7 ] || { echo "  expected 7 messages"; FAILED=$((FAILED + 1)); }
 n=0
 for u in $IDS; do
     n=$((n + 1))
@@ -31,6 +36,7 @@ for u in $IDS; do
     req "body-$n" "show_body.php?folder=inbox&uidl=$u" -D "$WORK/headers.txt"; clean
     grep -qi "^Content-Security-Policy:.*script-src 'none'" "$WORK/headers.txt" \
         || { echo "  MISSING: script-blocking policy on the body page"; FAILED=$((FAILED + 1)); }
+    local_images || { echo "  MISSING: remote images are not blocked on the body page"; FAILED=$((FAILED + 1)); }
     case $n in
         1) expect '<b>there</b>'; reject 'css-text'; reject 'Ttl' ;;
         2) expect '&lt;script&gt;XSSBODY' ;;
@@ -40,14 +46,25 @@ for u in $IDS; do
                grep -qi '^Content-Type: image/png' "$WORK/headers.txt" && grep -qi '^Content-Disposition: inline' "$WORK/headers.txt" \
                    || { echo "  MISSING: inline image was not served as one"; FAILED=$((FAILED + 1)); }
            done ;;
+        7) expect 'tracker.invalid/opened.gif'
+           req "shown-$n" "show_body.php?folder=inbox&uidl=$u&images=1" -D "$WORK/headers.txt"
+           local_images && { echo "  UNEXPECTED: remote images blocked when asked for"; FAILED=$((FAILED + 1)); }
+           req "attached-$n" "readmsg.php?folder=inbox&uidl=$u"
+           expect 'after-picture.txt'      # listed, though an embedded picture comes first
+           expect 'Load remote images'
+           reject 'name=embedded.png' ;;
     esac
-    req "reply-$n" newmsg.php -d rtype=reply -d "uidl=$u" -d folder=inbox; clean
+    [ $n -eq 4 ] && { req "cid-only-$n" "readmsg.php?folder=inbox&uidl=$u"; reject 'Load remote images'; }
+    req "reply-$n" newmsg.php -d rtype=reply -d "uidl=$u" -d folder=inbox -D "$WORK/headers.txt"; clean
+    local_images || { echo "  MISSING: remote images are not blocked while replying"; FAILED=$((FAILED + 1)); }
     reject '&lt;script&gt;XSS'
-    req "forward-$n" newmsg.php -d rtype=forward -d "uidl=$u" -d folder=inbox; clean
+    req "forward-$n" newmsg.php -d rtype=forward -d "uidl=$u" -d folder=inbox -D "$WORK/headers.txt"; clean
+    local_images || { echo "  MISSING: remote images are not blocked while forwarding"; FAILED=$((FAILED + 1)); }
     req "headers-$n" "headers.php?folder=inbox&uidl=$u"; clean
     req "print-$n" "printmsg.php?folder=inbox&uidl=$u" -D "$WORK/headers.txt"; clean
     grep -qi "^Content-Security-Policy: script-src 'self' 'nonce-" "$WORK/headers.txt" \
         || { echo "  MISSING: script policy on the print page"; FAILED=$((FAILED + 1)); }
+    local_images || { echo "  MISSING: remote images are not blocked on the print page"; FAILED=$((FAILED + 1)); }
     req "catch-$n" "catch.php?folder=inbox&uidl=$u"; clean
     req "block-$n" "block_address.php?folder=inbox&uidl=$u"; clean
 done

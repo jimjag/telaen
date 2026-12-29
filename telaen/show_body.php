@@ -24,6 +24,9 @@ if (empty($msg)) {
 if ($TLN->sanitize) {
     header("Content-Security-Policy: script-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'");
 }
+if (!isset($_GET['images'])) {
+    Telaen::localImagesOnly();
+}
 header('X-Content-Type-Options: nosniff');
 echo($pmetas);
 $TLN->myEcho($TLN->renderBody($msg));

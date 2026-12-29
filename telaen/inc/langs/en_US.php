@@ -341,4 +341,5 @@ $lang['evt_save'] = 'Save';
 $lang['evt_delete'] = 'Delete';
 $lang['evt_stop'] = 'Stop time';
 $lang['evt_start'] = 'Start time';
+$lang['load_remote_images'] = 'Load remote images';
 

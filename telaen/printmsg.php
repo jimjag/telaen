@@ -28,6 +28,7 @@ if ($TLN->sanitize) {
 }
 $smarty->assign('smNonce', $nonce);
 $smarty->assign('pageMetas', $pmetas);
+Telaen::localImagesOnly();
 $smarty->assign('smMessageBody', $TLN->renderBody($msg));
 
 $smarty->assign('smFromList', $TLN->addressLinks($msg['headers']['from'] ?? ''));

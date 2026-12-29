@@ -649,6 +649,15 @@ class Telaen_core
     }
 
     /**
+     * Have the browser load pictures from Telaen only: a remote one can tell
+     * the sender that the mail was opened
+     */
+    static public function localImagesOnly()
+    {
+        header("Content-Security-Policy: img-src 'self' data:; media-src 'self'", false);
+    }
+
+    /**
      * htmLawed calls this for each tag that it lets through
      *
      * An address without a host means nothing in an email, but here it would

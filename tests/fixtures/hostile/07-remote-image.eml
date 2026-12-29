@@ -1,0 +1,30 @@
+From: Tracker <spy@example.org>
+To: bob@example.com
+Subject: RemoteImage
+Date: Thu, 05 Mar 2020 10:00:00 +0000
+Message-ID: <h7@example.org>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="m"
+
+--m
+Content-Type: multipart/related; boundary="r"
+
+--r
+Content-Type: text/html; charset=utf-8
+
+<p>here <img src="cid:pic7@x"> and there <img src="http://tracker.invalid/opened.gif"></p>
+
+--r
+Content-Type: image/png; name="embedded.png"
+Content-ID: <pic7@x>
+Content-Transfer-Encoding: base64
+
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==
+
+--r--
+--m
+Content-Type: text/plain; name="after-picture.txt"
+Content-Disposition: attachment; filename="after-picture.txt"
+
+attached after the picture
+--m--

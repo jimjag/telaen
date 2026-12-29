@@ -70,7 +70,12 @@ $smarty->assign('pageMetas', $pmetas);
 $smarty->assign('downloadLink', 'download.php?folder='.urlencode($folder).'&uidl='.$uidl);
 $redir_path = 'redir.php';    // why not just relative?? Now is relative (due to problems on https servers)!
 
-$body = "<iframe src='show_body.php?folder=".urlencode($folder)."&uidl=$uidl' width='100%' height='600' frameborder='0'></iframe>";
+$bodyLink = "show_body.php?folder=".urlencode($folder)."&uidl={$msg['uidl']}";
+$body = "<iframe name='msgbody' src='$bodyLink' width='100%' height='600' frameborder='0'></iframe>";
+if (preg_match('~<[^>]+\s(?:src|srcset|background)="\s*(?:https?:|//)~i', $TLN->renderBody($msg))) {
+    $label = htmlspecialchars($lang['load_remote_images'] ?? 'Load remote images');
+    $body = "<a href='$bodyLink&images=1' target='msgbody'>$label</a><br>$body";
+}
 $smarty->assign('smMessageBody', $body);
 
 // look if the msg needs a receipt
