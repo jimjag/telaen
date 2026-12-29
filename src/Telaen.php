@@ -471,7 +471,8 @@ class Telaen extends Telaen_core
         if (!is_file($path)) {
             $imap = $msg['islocal'] ? null : $this->_imapFor($msg);
             $raw = $imap ? $imap->message($this->_imapName($msg['folder']), (int) $msg['uid']) : false;
-            if ($raw === false || !$this->_keepCopy($msg, $this->blob($raw), fn ($msg) => $this->_imapDelete($msg))) {
+            $copy = $raw === false ? false : $this->blob($raw);
+            if (!$copy || !$this->_keepCopy($msg, $copy, fn ($msg) => $this->_imapDelete($msg))) {
                 return false;
             }
         }
@@ -492,9 +493,13 @@ class Telaen extends Telaen_core
     {
         list($path, $dir) = $this->getPath($msg);
         rewind($raw);
+        $head = $this->_markHeader($this->_readHeader($raw), $msg['uidl'])."\r\n\r\n";
+        $rest = fstat($raw)['size'] - ftell($raw);
         $pts = $this->tstream();
-        fwrite($pts, $this->_markHeader($this->_readHeader($raw), $msg['uidl'])."\r\n\r\n");
-        stream_copy_to_stream($raw, $pts);
+        if (!self::_writeAll($pts, $head) || @stream_copy_to_stream($raw, $pts) !== $rest) {
+            $this->triggerError('cannot write temporary file', __FUNCTION__, __LINE__);
+            return false;
+        }
         $this->_mkdir($dir);
         if (!$this->saveFile($path, $pts)) {
             return false;
@@ -538,21 +543,25 @@ class Telaen extends Telaen_core
 
     /**
      * Read a reply that ends with a line holding only a dot
-     * @return resource|false False if the connection was lost before that
+     * @return resource|false False if the connection was lost or the reply could not be stored
      */
     protected function _popMultiline()
     {
         $pts = $this->tstream();
         $start = true;  // fgets() returns a long line in pieces
+        $error = 'connection lost';
         while (($line = @fgets($this->_mail_connection, 8192)) !== false) {
             if ($start && rtrim($line, "\r\n") === '.') {
                 rewind($pts);
                 return $pts;
             }
-            fwrite($pts, $start && $line[0] == '.' ? substr($line, 1) : $line);
+            if (!self::_writeAll($pts, $start && $line[0] == '.' ? substr($line, 1) : $line)) {
+                $error = 'cannot write temporary file';     // the rest of the reply is unread
+                break;
+            }
             $start = str_ends_with($line, "\n");
         }
-        $this->triggerError('connection lost', __FUNCTION__, __LINE__);
+        $this->triggerError($error, __FUNCTION__, __LINE__);
         @fclose($this->_mail_connection);
         $this->_mail_connection = null;
         $this->_authenticated = false;

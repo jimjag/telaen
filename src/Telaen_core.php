@@ -499,6 +499,12 @@ class Telaen_core
         return preg_replace('|\r?\n|', "\r\n", $result);
     }
 
+    /** A temporary stream can run out of disk part way */
+    protected static function _writeAll($stream, $data)
+    {
+        return @fwrite($stream, $data) === strlen($data);
+    }
+
     /* stream_copy_to_stream() is slow and takes gobs of mem */
     protected function _sXfer($from, $to, $mem = null)
     {
@@ -2000,7 +2006,9 @@ ENDOFREDIRECT;
             }
             $pts = $this->tstream($mem);
             if (!is_null($var)) {
-                fwrite($pts, $var);
+                if (!self::_writeAll($pts, (string) $var)) {
+                    return false;
+                }
                 rewind($pts);
             }
             return $pts;
