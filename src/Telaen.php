@@ -1001,6 +1001,9 @@ class Telaen extends Telaen_core
     public function mailDeleteMsg(&$msg, $trash = null)
     {
         $trash = ($trash ?? $this->_wantsTrash($msg)) && $msg['folder'] != 'trash';
+        if ($trash) {
+            $this->_markSeen($msg);     // another program may put it back in the inbox
+        }
         if ($this->mail_protocol == IMAP) {
             return $this->_mailDeleteMsgImap($msg, $trash);
         } else {
@@ -1058,6 +1061,8 @@ class Telaen extends Telaen_core
      */
     public function mailMoveMsg(&$msg, $tofolder)
     {
+        // Recorded first, as a copy can arrive even if the move fails, and must not count as new.
+        $this->_markSeen($msg);
         if ($this->mail_protocol == IMAP) {
             return $this->_mailMoveMsgImap($msg, $tofolder);
         } else {
@@ -1065,17 +1070,37 @@ class Telaen extends Telaen_core
         }
     }
 
+    /** What mail is remembered by: not our id, which a move changes, nor the Status a server adds */
+    protected function _seenKey($msg)
+    {
+        $header = preg_replace('/^(X-)?Status:.*\R?/mi', '', (string) $msg['header'], -1, $added);
+        return self::md5($msg['message-id'] ?: ($added ? rtrim($header) : $header));
+    }
+
+    protected function _markSeen($msg)
+    {
+        // a listing that broke off leaves rows without their headers
+        if (empty($msg['header'])) {
+            $header = $this->mailRetrHeader($msg);
+            if (!$header) {
+                return;
+            }
+            self::add2me($msg, $this->parseHeaders($header));
+        }
+        $this->tdb->firstSeen([$this->_seenKey($msg)]);
+    }
+
     protected function _mailListMsgsImap($boxname = 'inbox')
     {
         $imap = $this->iamStale($boxname) ? $this->_imapReady() : null;
         if (!$imap) {
-            return 0;
+            return false;
         }
         $box = $this->_imapName($boxname);
         $validity = $imap->uidValidity($box);
         $list = $validity === false ? false : $imap->messages($box);
         if ($list === false) {
-            return 0;
+            return false;
         }
         $new = 0;
         $seen = [];
@@ -1116,19 +1141,19 @@ class Telaen extends Telaen_core
         }
         $this->tdb->recount($boxname);
         $this->unStale($boxname);
-        return $new;
+        return true;
     }
 
     protected function _mailListMsgsPop($boxname = 'inbox')
     {
         /* The inbox is the only folder on the server; all others live here. */
         if ($boxname != 'inbox' || !$this->iamStale($boxname)) {
-            return 0;
+            return false;
         }
         $uidls = $this->_popUidls();
         $lines = $this->_popSend('LIST') ? $this->_popLines() : false;
         if ($lines === false) {
-            return 0;
+            return false;
         }
         $new = 0;
         foreach ($lines as $line) {
@@ -1175,7 +1200,7 @@ class Telaen extends Telaen_core
         }
         $this->tdb->recount($boxname);
         $this->unStale($boxname);
-        return $new;
+        return $uidls || !$lines;
     }
 
     private function _scanFolder($boxname, $folder, &$i, $flat = true)
@@ -1293,11 +1318,8 @@ class Telaen extends Telaen_core
         }
         $this->tdb->syncMessages();
         /* choose the protocol and get list from server */
-        if ($this->mail_protocol == IMAP) {
-            $this->_mailListMsgsImap($boxname);
-        } else {
-            $this->_mailListMsgsPop($boxname);
-        }
+        $listed = $this->mail_protocol == IMAP
+            ? $this->_mailListMsgsImap($boxname) : $this->_mailListMsgsPop($boxname);
         $messages = array_values($this->tdb->getMessages($boxname));
         if ($this->mail_protocol == IMAP) {
             $this->_imapFillHeaders($boxname, $messages);
@@ -1310,18 +1332,11 @@ class Telaen extends Telaen_core
          */
         $i = 0;
         $j = 0;
-        $y = 0;
-        $spamcopy = [];
         $mcount = count($messages);
         $end_pos = $start + $wcount;
         /*
          * For all entries outside of the view window, simply copy over
          * the messages, regardless if whether we have headers or not.
-         *
-         * Here's the idea: Starting from the beginning, if the message is
-         * outside of the view window, then only worry about SPAM
-         * if the header has already been parsed. If not, then just
-         * copy away.
          */
         for ($i = 0; $i < $mcount; $i++) {
             $workit = false;
@@ -1338,8 +1353,7 @@ class Telaen extends Telaen_core
             }
             /*
              * At this point, we are within the view window. So we need
-             * headers for the message list. We also check for SPAM here
-             * as well
+             * headers for the message list.
              */
             if (empty($messages[$i]['header'])) {
                 $messages[$i]['header'] = $this->mailRetrHeader($messages[$i]);
@@ -1351,50 +1365,23 @@ class Telaen extends Telaen_core
                 }
                 $this->tdb->doMessage($messages[$i]);
             }
-            $isspam = false;
-            $spamsubject = $messages[$i]['subject'];
-            $xspamlevel = $messages[$i]['headers']['x-spam-level'] ?? '';
-            /*
-             * Only auto-populate the SPAM folder if
-             * we have _autospamfolder set :)
-             */
-            if (!empty($this->prefs['autospamfolder'])) {
-                foreach ($this->_spamregex as $spamregex) {
-                    if (preg_match("/$spamregex/i", $spamsubject)) {
-                        $this->havespam = $isspam = true;
-                        break;
-                    }
-                }
-                if ($this->prefs['spamlevel']) {
-                    preg_match('|[*+]+|', $xspamlevel, $matches);
-                    if (strlen($matches[0] ?? '') >= $this->prefs['spamlevel']) {
-                        $this->havespam = $isspam = true;
-                    }
-                }
-            }
-
-            if ($isspam) {
-                /*
-                 * This message is spam... we need to move it to the SPAM
-                 * folder
-                 */
-                $spamcopy[$y] = $messages[$i];
-                if (!empty($messages[$i]['hparsed'])) {
-                    $y++;
-                    continue;
-                }
-
-                $y++;
-            }
         }
-        if ($boxname == 'inbox' && $this->_fresh && $this->_applyFilters()) {
+        // Your own post, sent back by a list, is new mail: Sent does not count.
+        if ($boxname != 'inbox' && $boxname != 'sent') {
+            // Another program may move these to the inbox, where they must not count as spam. Only
+            // that: a server may file a copy of arriving mail elsewhere, and filters must still run.
+            $listed = array_filter($messages, fn ($msg) => !empty($msg['header']));
+            $this->tdb->firstSeen(array_values(array_map(fn ($msg) => 'listed '.$this->_seenKey($msg), $listed)));
+        }
+        // also with nothing fresh: after an empty first listing, all that arrives is new
+        if ($boxname == 'inbox' && ($listed || $this->_fresh) && $this->_applyFilters()) {
             $messages = array_values($this->tdb->getMessages($boxname, true));
         }
         return $messages;
     }
 
     /**
-     * Run the user's filters on mail that just arrived in the inbox
+     * Run the user's filters, then the spam check, on mail that just arrived in the inbox
      * @return boolean Whether any message was moved, deleted or marked
      */
     protected function _applyFilters()
@@ -1403,19 +1390,30 @@ class Telaen extends Telaen_core
         foreach ($this->_fresh as $uidl) {
             $msg = $this->tdb->getMessage($uidl, 'inbox');
             if ($msg) {
-                // Not our id: that changes when a message is moved away and back.
-                $fresh[self::md5($msg['message-id'] ?: $msg['header'])] = $uidl;
+                $fresh[$this->_seenKey($msg)] = $uidl;
             }
         }
         $this->_fresh = [];
-        // The first time ever, all that is in the inbox is old mail.
-        $first = $this->tdb->firstSeen(['first']);
+        // The first time ever, all that the server lists is old mail: noted by id where the header
+        // has not come yet. 'first' goes in with the rest, for two requests at once.
+        $first = !$this->tdb->isSeen('first');
+        if ($first) {
+            $old = array_map(fn ($m) => empty($m['header']) ? 'old '.$m['uidl'] : $this->_seenKey($m),
+                $this->tdb->getMessages('inbox'));
+            $this->tdb->firstSeen([...array_values($old), 'first']);
+        }
         $fresh = array_intersect_key($fresh, array_flip($this->tdb->firstSeen(array_keys($fresh))));
-        $filters = $fresh && !$first ? $this->loadFilters() : [];
+        $fresh = $first ? [] : array_filter($fresh, fn ($uidl) => !$this->tdb->isSeen("old $uidl"));
+        $filters = $fresh ? $this->loadFilters() : [];
         $changed = false;
-        foreach ($filters ? $fresh : [] as $uidl) {
+        foreach ($filters || !empty($this->prefs['spamlevel']) ? $fresh : [] as $uidl) {
             $msg = $this->tdb->getMessage($uidl, 'inbox');
-            foreach ($msg ? $filters : [] as $filter) {
+            if (!$msg) {
+                continue;
+            }
+            // read or listed elsewhere, so likely moved back; asked before a filter can mark it
+            $back = $this->isFlagSet($msg, 'seen') || $this->tdb->isSeen('listed '.$this->_seenKey($msg));
+            foreach ($filters as $filter) {
                 if (!$this->_filterMatches($filter, $msg)) {
                     continue;
                 }
@@ -1425,10 +1423,16 @@ class Telaen extends Telaen_core
                 } elseif ($filter['type'] == FL_TYPE_DELETE) {
                     // always by way of the trash, so a wrong match can be undone
                     $this->mailDeleteMsg($msg, true);
-                    break;
+                    continue 2;     // the filter had its say, even if it failed
                 } elseif ($filter['type'] == FL_TYPE_MOVE && isset($this->tdb->folders[$filter['moveto']])) {
                     $this->mailMoveMsg($msg, $filter['moveto']);
-                    break;
+                    continue 2;
+                }
+            }
+            if (!$back && $this->_isSpam($msg)) {
+                $changed = true;
+                if ($this->mailMoveMsg($msg, 'spam')) {
+                    $this->havespam = true;
                 }
             }
         }
@@ -1437,6 +1441,22 @@ class Telaen extends Telaen_core
             $this->tdb->syncMessages();
         }
         return $changed;
+    }
+
+    /** Whether the mail server marked it as spam, going by the user's spam level (0: never) */
+    protected function _isSpam($msg)
+    {
+        $level = (int) ($this->prefs['spamlevel'] ?? 0);
+        if ($level <= 0) {
+            return false;
+        }
+        foreach ($this->_spamregex as $spamregex) {
+            if (preg_match("/$spamregex/i", (string) ($msg['subject'] ?? ''))) {
+                return true;
+            }
+        }
+        preg_match('|[*+]+|', $msg['headers']['x-spam-level'] ?? '', $matches);
+        return strlen($matches[0] ?? '') >= $level;
     }
 
     protected function _filterMatches($filter, $msg)

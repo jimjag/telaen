@@ -297,8 +297,15 @@ foreach ($folders as $a) {
     }
 }
 
+// On IMAP a moved message is not counted until Spam is opened, so the session remembers it.
+if ($folder == 'spam') {
+    unset($auth['movedspam']);
+} elseif ($TLN->havespam) {
+    $auth['movedspam'] = true;
+}
+$AuthSession->Save($auth);
+$smarty->assign('smHaveSpam', $auth['havespam'] || !empty($auth['movedspam']));
 unset($TLN);
 
-$smarty->assign('smHaveSpam', $auth['havespam']);
 $smarty->assign('smAvalFolders', $avalfolders);
 $smarty->display("$themez/messagelist.tpl");

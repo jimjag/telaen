@@ -598,4 +598,53 @@ PHP
     expect '[Work]:1'
     reject '[Work ]'
 fi
+
+# IMAP: the notice of spam that was moved stays until the Spam folder is opened
+if grep -q "'imap'" "$WORK/site/inc/config/configv2.php"; then
+    # arrive <word>: deliver spam, and let the inbox be due for another look
+    arrive() {
+        printf 'From: s@example.org\r\nTo: bob@example.com\r\nSubject: *****SPAM***** %s\r\nMessage-ID: <%s@x>\r\n\r\ntext\r\n' "$1" "$1" \
+            > "$WORK/dv/mail/bob/new/1583000099.M$1.test"
+        "${PHP:-php}" -r '(new SQLite3(glob($argv[1])[0]))->exec("UPDATE folders SET refreshed=0 WHERE name=\"inbox\"");' \
+            "$WORK/data/*/_infos/mboxes.db"
+    }
+    req spam-level preferences.php -d action=savePrefs -d 'real_name=Bob Tester' -d 'reply_to=bob@example.com' \
+        -d save_trash=1 -d st_only_read=1 -d save_sent=1 -d rpp=20 -d add_sig=1 -d 'sig=-- Bob' -d timezone=-0300 \
+        -d display_images=1 -d editor_mode=text -d refresh_time=10 -d spamlevel=3
+    arrive first
+    req spam-moved 'messages.php?folder=inbox'
+    expect 'You have Spam'
+    reject '*****SPAM***** first'
+    req spam-still 'messages.php?folder=inbox'
+    expect 'You have Spam'
+    req spam-refreshed 'process.php?refr=true&folder=inbox&pag=1'
+    expect 'You have Spam'
+    req spam-opened 'messages.php?folder=spam'
+    expect '*****SPAM***** first'
+    TOKEN=$(grep -oE 'token=[0-9a-f]{32}' "$LAST" | head -1)
+    req spam-emptied "folders.php?empty=spam&folder=inbox&goback=true&$TOKEN"
+    req spam-gone 'process.php?refr=true&folder=inbox&pag=1'
+    reject 'You have Spam'
+    # emptied without being opened, from the folder page and with the way back to the inbox
+    arrive unopened
+    req spam-unopened 'process.php?refr=true&folder=inbox&pag=1'
+    expect 'You have Spam'
+    # a second request sets havespam too
+    req spam-unopened-again 'process.php?refr=true&folder=inbox&pag=1'
+    expect 'You have Spam'
+    req spam-emptied-unopened "folders.php?empty=spam&folder=inbox&$TOKEN"
+    req spam-gone-unopened 'messages.php?folder=inbox'
+    reject 'You have Spam'
+    arrive unopened-back
+    req spam-unopened-back 'messages.php?folder=inbox'
+    expect 'You have Spam'
+    req spam-emptied-back "folders.php?empty=spam&folder=inbox&goback=true&$TOKEN"
+    reject 'You have Spam'
+    # a search lists the inbox too
+    arrive second
+    req spam-searched search.php -d srcSubject=nothing-like-this
+    req spam-after-search 'messages.php?folder=inbox'
+    expect 'You have Spam'
+    reject '*****SPAM***** second'
+fi
 report

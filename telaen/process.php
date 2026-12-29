@@ -82,7 +82,8 @@ if (!$messagecount
     $TLN->mailDisconnect();
 }
 
-$auth['havespam'] = ($TLN->havespam || $tdb->countMessages('spam') > 0);
+$auth['movedspam'] = $TLN->havespam || !empty($auth['movedspam']);
+$auth['havespam'] = ($auth['movedspam'] || $tdb->countMessages('spam') > 0);
 $AuthSession->Save($auth);
 $tdb->syncMessages();
 

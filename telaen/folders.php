@@ -34,7 +34,11 @@ if ($has_token && $TLN->isValidFname($delfolder)) {
 // require './folder_list.php';
 
 if ($has_token && isset($empty) && isset($tdb->folders[$empty])) {
-    $TLN->emptyFolder($empty);
+    if ($TLN->emptyFolder($empty) && $empty == 'spam') {
+        unset($auth['movedspam']);
+        $auth['havespam'] = false;
+        $AuthSession->Save($auth);
+    }
     if (isset($goback)) {
         $TLN->redirectAndExit('process.php?folder='.urlencode($folder));
     }

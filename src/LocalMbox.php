@@ -788,6 +788,22 @@ class LocalMbox extends \SQLite3
     }
 
     /**
+     * Whether firstSeen() has noted something
+     * @param string $key
+     * @return boolean
+     */
+    public function isSeen($key)
+    {
+        $this->exec('CREATE TABLE IF NOT EXISTS seen (id TEXT PRIMARY KEY);');
+        $stmt = $this->prepare('SELECT 1 FROM seen WHERE id=:id;');
+        $stmt->bindValue(':id', $key);
+        $result = $stmt->execute();
+        $seen = $result && $result->fetchArray();
+        $stmt->close();
+        return $seen;
+    }
+
+    /**
      * Delete the rows of all messages that are not local
      * @param string $folder
      */

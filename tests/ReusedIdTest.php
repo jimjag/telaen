@@ -75,6 +75,26 @@ class ReusedIdTest extends MailTestCase
         return count(glob("$this->box/*"));
     }
 
+    public static function checks(): array
+    {
+        return ['spam check' => ['*****SPAM***** later', 'spam'], 'filter' => ['Unwanted later', 'trash']];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('checks')]
+    public function testNewMailIsCheckedThoughItsIdWasThereAtTheFirstLogin(string $subject, string $folder): void
+    {
+        $prefs = ['spamlevel' => 3];
+        $this->put('At the first login', 'old');
+        $this->page($prefs, true, fn ($t) => $t->saveFilters(
+            [['type' => FL_TYPE_DELETE, 'field' => FL_FIELD_SUBJECT, 'match' => 'unwanted', 'moveto' => '']]));
+
+        $this->put($subject, 'new');
+        $this->page($prefs, true, function ($t, $msgs) use ($subject, $folder) {
+            $this->assertSame([], $msgs);
+            $this->assertSame([$subject], array_column($t->mailListMsgs($folder), 'subject'));
+        });
+    }
+
     public function testANewMessageIsNotRemovedBecauseItsIdWasUsedBefore(): void
     {
         $this->put('Daily report', 'the first one');

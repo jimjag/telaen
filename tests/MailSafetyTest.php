@@ -62,6 +62,46 @@ class MailSafetyTest extends MailTestCase
         }
     }
 
+    /** A header that does not come at the first login must not make old mail count as new later */
+    #[DataProvider('protocols')]
+    public function testOldMailWhoseHeaderWasLostStaysOld(int $p): void
+    {
+        $this->append("old\r\n", '*****SPAM***** old');
+        $t = $this->open($p, ['spamlevel' => 3], true);
+        $this->cutAt('*****SPAM***** old', $t, fn () => $t->mailListMsgs('inbox'));
+        $headers = array_column($t->tdb->getMessages('inbox', true), 'header');
+        $this->assertNotEmpty(array_filter($headers, fn ($h) => !$h), 'the header arrived after all');
+        self::close($t);
+
+        $this->append("new\r\n", '*****SPAM***** new');
+        $t = $this->open($p, ['spamlevel' => 3], true);
+        $mail = self::bySubject($t);
+        $this->assertArrayHasKey('*****SPAM***** old', $mail);
+        $this->assertArrayNotHasKey('*****SPAM***** new', $mail);
+        self::close($t);
+    }
+
+    public function testAMoveWhoseRemovalFailsDoesNotSendTheCopyBack(): void
+    {
+        $t = $this->open(IMAP, ['spamlevel' => 3], true);
+        self::bySubject($t);
+        self::close($t);
+        $this->server->createFolder('spam');
+        $this->server->append('spam', "Subject: *****SPAM***** half\r\nMessage-ID: <half@x>\r\n\r\ntext\r\n");
+
+        $t = $this->open(IMAP, ['spamlevel' => 3], true);
+        $msg = self::bySubject($t, 'spam')['*****SPAM***** half'];
+        // the copy is made, and the answer to flagging the original is lost
+        $this->assertFalse($this->cutAt('OK Store', $t, fn () => $t->mailMoveMsg($msg, 'inbox')));
+        self::close($t);
+        $this->assertContains('*****SPAM***** half', $this->onServer());
+
+        $t = $this->open(IMAP, ['spamlevel' => 3], true);
+        $this->assertArrayHasKey('*****SPAM***** half', self::bySubject($t));
+        $this->assertFalse($t->havespam);
+        self::close($t);
+    }
+
     public static function toTrashOrForGood(): array
     {
         return ['to the trash' => [true], 'for good' => [false]];

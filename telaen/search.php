@@ -112,6 +112,10 @@ if ($find['from'] || $find['subject'] || $find['body']) {
         }
     }
     $TLN->mailDisconnect();
+    if ($TLN->havespam) {
+        $auth['movedspam'] = true;
+        $AuthSession->Save($auth);
+    }
     Telaen::arrayQsort2int($messagelist, 'date', 'DESC');
     $smarty->assign('smMessageList', $messagelist);
     $smarty->assign('smDoSearch', 1);
