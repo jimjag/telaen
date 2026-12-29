@@ -569,18 +569,13 @@ class Telaen_core
         if (substr($location, -1) != '/') {
             $location = $location.'/';
         }
-        $all = opendir($location);
-        while ($file = readdir($all)) {
-            if (is_dir($location.$file) && $file != '..' && $file != '.') {
+        foreach (array_diff(scandir($location), ['.', '..']) as $file) {
+            if (is_dir($location.$file) && !is_link($location.$file)) {
                 $this->_rmDirR($location.$file);
-                unset($file);
-            } elseif (!is_dir($location.$file)) {
+            } else {
                 unlink($location.$file);
-                unset($file);
             }
         }
-        closedir($all);
-        unset($all);
         rmdir($location);
     }
 

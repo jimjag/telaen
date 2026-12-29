@@ -221,6 +221,37 @@ class MailStoreTest extends MailTestCase
         $this->assertCount(4, $t->mailListMsgs('inbox'));
     }
 
+    #[DataProvider('protocols')]
+    public function testDeletingAFolderRemovesItsDirectory(int $p): void
+    {
+        $t = $this->open($p, [], true);
+        $this->assertTrue($t->mailCreateBox('Lists'));
+        $dir = $t->userfolder.$t->getBoxDir('Lists');
+        mkdir("$dir/sub");
+        file_put_contents("$dir/sub/x", 'x');
+        file_put_contents("$dir/0", 'x');
+        $this->assertTrue($t->mailDeleteBox('Lists'));
+        clearstatcache();
+        $this->assertDirectoryDoesNotExist($dir);
+        self::close($t);
+    }
+
+    #[DataProvider('protocols')]
+    public function testDeletingAFolderDoesNotFollowLinks(int $p): void
+    {
+        $t = $this->open($p, [], true);
+        $this->assertTrue($t->mailCreateBox('Lists'));
+        $dir = $t->userfolder.$t->getBoxDir('Lists');
+        mkdir($outside = $t->userfolder.'outside');
+        file_put_contents("$outside/keep", 'x');
+        symlink($outside, "$dir/link");
+        $this->assertTrue($t->mailDeleteBox('Lists'));
+        clearstatcache();
+        $this->assertFileExists("$outside/keep");
+        $this->assertDirectoryDoesNotExist($dir);
+        self::close($t);
+    }
+
     public function testImapFollowsChangesMadeElsewhere(): void
     {
         $t = $this->open(IMAP, [], true);
