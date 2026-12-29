@@ -108,6 +108,54 @@ class AddressTest extends TestCase
         $this->assertSame("pat.o'neil@example.com", $msg['headers']['x-receipt-to']);
     }
 
+    public static function strayBackslashes(): array
+    {
+        return array_map(fn ($a) => [$a], [
+            'a\b@example.com',
+            'CORP\bob@example.com',
+            'bob@example.com\\',
+        ]);
+    }
+
+    /** Taking it out would make another address of it */
+    #[DataProvider('strayBackslashes')]
+    public function testABackslashStaysInAnAddressSoThatItIsRefused(string $address): void
+    {
+        $this->assertFalse(PHPMailer::validateAddress($address));
+        $this->assertAddress($address, $address);
+        $this->assertAddress($address, "Pat <$address>");
+        $this->assertAddress($address, "$address <>");
+    }
+
+    public function testALoneBackslashIsNotARecipient(): void
+    {
+        $this->assertCount(1, (new Telaen())->getNames('bob@example.com, \\'));
+    }
+
+    public static function escapedNames(): array
+    {
+        $bob = 'bob@example.com';
+
+        return [
+            'comma' => ["\"Smith\\, John\" <$bob>", 'Smith, John', $bob],
+            'apostrophe' => ["\"O\\'Brien\" <$bob>", "O'Brien", $bob],
+            'quotes' => ["\"Bob \\\"B\\\" Smith\" <$bob>", 'Bob "B" Smith', $bob],
+            'brackets in a comment' => ["$bob (Bob \\(Work\\))", 'Bob (Work)', $bob],
+            'backslash' => ["\"C:\\\\temp\" <$bob>", 'C:\temp', $bob],
+            'quoted address' => ["\"\\\"$bob\\\"\" <$bob>", "\"$bob\"", $bob],
+            'quoted address in a name' => ["\"Bob \\\"$bob\\\"\" <r@example.org>", "Bob \"$bob\"", 'r@example.org'],
+            'no address' => ['MAILER\-DAEMON', 'MAILER-DAEMON', 'MAILER-DAEMON'],
+        ];
+    }
+
+    #[DataProvider('escapedNames')]
+    public function testEscapesInNamesAreRead(string $header, string $name, string $mail): void
+    {
+        foreach (self::parsed($header) as $a) {
+            $this->assertSame(['name' => $name, 'mail' => $mail], $a, $header);
+        }
+    }
+
     public static function replyLists(): array
     {
         return [

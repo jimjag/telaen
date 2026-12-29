@@ -921,6 +921,14 @@ class Telaen_core
         return $decodedheaders;
     }
 
+    /** stripslashes(), but not in a word with an @: without its backslash that is another address */
+    protected static function unescape(string $header): string
+    {
+        // \" \( and \) are escapes even beside an @, as in a name that quotes an address
+        return preg_replace_callback('~(?:[^ "<>(),;\\\\]++|\\\\(?:[^"()]|$))++|\\\\(.)~s',
+            fn ($m) => $m[1] ?? (str_contains($m[0], '@') ? $m[0] : stripslashes($m[0])), $header) ?? $header;
+    }
+
     /**
      * One part of an address list that has no angle brackets
      * @return array{string, string} The address, or the whole part if it does not hold exactly one, and the text after it
@@ -956,7 +964,7 @@ class Telaen_core
     public function getNames($strmail)
     {
         $ARfrom = [];
-        $strmail = stripslashes(preg_replace('/(\t|\r|\n)/', "", (string) $strmail));
+        $strmail = self::unescape(preg_replace('/(\t|\r|\n)/', "", (string) $strmail));
 
         if (trim($strmail) == "") {
             return $ARfrom;
@@ -1063,7 +1071,7 @@ class Telaen_core
     public function getFirstOfNames($strmail)
     {
         $ARfrom = [];
-        $strmail = stripslashes(preg_replace('/(\t|\r|\n)/', "", (string) $strmail));
+        $strmail = self::unescape(preg_replace('/(\t|\r|\n)/', "", (string) $strmail));
 
         if (trim($strmail) == "") {
             return $ARfrom;

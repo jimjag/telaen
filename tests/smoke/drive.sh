@@ -572,6 +572,9 @@ refused() {
 }
 refused refused-two 'alice@example.org bob@example.org'
 expect '(to): alice@example.org bob@example.org'
+# taking the backslash out would send this to someone else
+refused refused-backslash 'a\b@example.org'
+expect '(to): a\b@example.org'
 # PHPMailer only checks an address at a domain like this while it sends
 refused refused-idn 'a..b@bücher.example'
 expect '(to): a..b@'
