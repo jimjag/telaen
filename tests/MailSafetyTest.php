@@ -61,6 +61,34 @@ class MailSafetyTest extends MailTestCase
         }
     }
 
+    public static function toTrashOrForGood(): array
+    {
+        return ['to the trash' => [true], 'for good' => [false]];
+    }
+
+    #[DataProvider('toTrashOrForGood')]
+    public function testNumbersFromADroppedPop3ConnectionAreNotUsed(bool $trash): void
+    {
+        $this->append("CUT HERE\r\n", 'Cut');
+        $t = $this->open(POP3, [], true);
+        $mail = self::bySubject($t);
+        $this->cutAt('CUT HERE', $t, function () use ($t, $mail, $trash) {
+            [$five, $cut] = [$mail['Mail 5'], $mail['Cut']];
+            $this->assertNotFalse($t->mailRetrMsg($five, false));     // the numbers are listed on this connection
+            $this->assertFalse($t->mailRetrMsg($cut, false));
+            // another program removes a message, so the later ones move up a number
+            $this->server->setFlag('INBOX', 1, 'deleted', true);
+            $this->server->expunge('INBOX', [1]);
+            $three = $mail['Mail 3'];
+            $this->assertTrue($t->mailDeleteMsg($three, $trash));
+        });
+        $this->assertSame(['Cut', 'Mail 2', 'Mail 4', 'Mail 5'], $this->onServer());
+        if ($trash) {
+            $this->assertStringContainsString('Text of mail 3', $this->text($t, self::bySubject($t, 'trash')['Mail 3']));
+        }
+        self::close($t);
+    }
+
     public function testHeaderMissingFromTheListingIsFetchedWithTheBody(): void
     {
         $t = $this->open(IMAP, self::OFF, true);

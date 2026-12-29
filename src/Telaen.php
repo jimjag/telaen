@@ -531,9 +531,9 @@ class Telaen extends Telaen_core
             if ($msg['islocal'] || !$this->_popFind($msg)) {
                 return false;
             }
-            $this->mailSendCommand(empty($this->config['mail_use_top'])
+            $sent = $this->_popSend(empty($this->config['mail_use_top'])
                 ? 'RETR '.$msg['mnum'] : 'TOP '.$msg['mnum'].' '.$msg['size']);
-            $raw = $this->mailOkResp() ? $this->_popMultiline() : false;
+            $raw = $sent && $this->mailOkResp() ? $this->_popMultiline() : false;
             if (!$raw || !$this->_keepCopy($msg, $raw, fn ($msg) => $this->_popDelete($msg))) {
                 return false;
             }
@@ -762,8 +762,8 @@ class Telaen extends Telaen_core
         if (!$this->_popFind($msg)) {
             return false;
         }
-        $this->mailSendCommand('TOP '.$msg['mnum'].' 0');
-        $reply = $this->mailOkResp() ? $this->_popMultiline() : false;
+        $sent = $this->_popSend('TOP '.$msg['mnum'].' 0');
+        $reply = $sent && $this->mailOkResp() ? $this->_popMultiline() : false;
         return $reply ? rtrim($this->_readHeader($reply)) : false;
     }
 
@@ -813,15 +813,13 @@ class Telaen extends Telaen_core
      */
     protected function _popIsAnother($have, $num)
     {
-        $this->mailSendCommand("TOP $num 0");
-        $top = $this->mailOkResp() ? $this->_popMultiline() : false;
+        $top = $this->_popSend("TOP $num 0") && $this->mailOkResp() ? $this->_popMultiline() : false;
         if (!$top) {
             return false;
         }
         $theirs = $this->parseHeaders(rtrim($this->_readHeader($top)));
         if ($theirs['message-id'] === $have['message-id'] && $theirs['subject'] === $have['subject']) {
-            if (empty($this->prefs['keep_on_server'])) {
-                $this->mailSendCommand("DELE $num");
+            if (empty($this->prefs['keep_on_server']) && $this->_popSend("DELE $num")) {
                 $this->mailOkResp();
             }
             return false;
@@ -848,11 +846,20 @@ class Telaen extends Telaen_core
      */
     protected function _popDelete($msg)
     {
-        if (!$this->_popFind($msg)) {
+        return $this->_popFind($msg) && $this->_popSend('DELE '.$msg['mnum']) && $this->mailOkResp();
+    }
+
+    /**
+     * Send on the connection there is, never a new one: a message number holds
+     * only for the connection that listed it
+     */
+    protected function _popSend($cmd)
+    {
+        if (!$this->mailConnected()) {
             return false;
         }
-        $this->mailSendCommand('DELE '.$msg['mnum']);
-        return $this->mailOkResp();
+        $this->debugMsg($cmd, __FUNCTION__, __LINE__);
+        return (bool) @fwrite($this->_mail_connection, $cmd.$this->CRLF);
     }
 
     /**
@@ -860,6 +867,9 @@ class Telaen extends Telaen_core
      */
     protected function _popUidls()
     {
+        if (!$this->mailConnected()) {
+            $this->_pop_uidls = null;
+        }
         if ($this->_pop_uidls === null) {
             $uidls = [];
             $has = !empty($this->capabilities['UIDL']);
@@ -872,13 +882,15 @@ class Telaen extends Telaen_core
                 list($num, $uidl) = array_pad(preg_split('|\s+|', trim($line)), 2, '');
                 if (!$has) {
                     // Go by the header then: slow, but the number alone cannot be trusted.
-                    $this->mailSendCommand("TOP $num 0");
-                    $top = $this->mailOkResp() ? $this->_popMultiline() : false;
+                    $top = $this->_popSend("TOP $num 0") && $this->mailOkResp() ? $this->_popMultiline() : false;
                     $uidl = $top ? preg_replace('/^(X-)?Status:.*\R/mi', '', $this->_readHeader($top)) : '';
                 }
                 if ($uidl != '') {
                     $uidls[(int) $num] = self::md5($uidl);
                 }
+            }
+            if (!$this->mailConnected()) {
+                return [];      // lost part way: half a list is no list
             }
             $this->_pop_uidls = $uidls;
         }
@@ -1034,8 +1046,7 @@ class Telaen extends Telaen_core
             return 0;
         }
         $uidls = $this->_popUidls();
-        $this->mailSendCommand('LIST');
-        $lines = $this->_popLines();
+        $lines = $this->_popSend('LIST') ? $this->_popLines() : false;
         if ($lines === false) {
             return 0;
         }
