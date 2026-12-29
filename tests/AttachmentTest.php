@@ -278,6 +278,16 @@ class AttachmentTest extends TestCase
         $this->assertSame(['.', '..'], scandir($this->dir.'_tmp'));
     }
 
+    public function testAFolderNameIsOnlyAName(): void
+    {
+        $row = ['uidl' => 'u', 'name' => 'a.txt', 'flat' => true, 'size' => 1];
+        $this->tln->tdb->addAttachment(['folder' => "Bob's mail", 'localname' => 'one'] + $row);
+        $this->tln->tdb->addAttachment(['folder' => 'inbox', 'localname' => 'two'] + $row);
+        $in = fn ($folder) => array_column($this->tln->tdb->getAttachments(['uidl' => 'u', 'folder' => $folder]), 'localname');
+        $this->assertSame(['one'], $in("Bob's mail"));
+        $this->assertSame([], $in("x' OR '1'='1"));
+    }
+
     public function testAnUploadCanBeRemovedByItsStoredName(): void
     {
         $row = ['uidl' => '_upload', 'folder' => '_upload', 'name' => 'a.txt', 'flat' => true, 'size' => 1];

@@ -1211,9 +1211,14 @@ class LocalMbox extends \SQLite3
      */
     public function getAttachments($msg)
     {
-        $query = sprintf("SELECT * FROM attachs WHERE folder='%s' AND uidl='%s';",
-            $msg['folder'] ?? '', $msg['uidl'] ?? '');
-        $result = $this->query($query);
+        $query = 'SELECT * FROM attachs WHERE folder=:folder AND uidl=:uidl ;';
+        $stmt = $this->prepare($query);
+        $result = false;
+        if ($stmt) {
+            $stmt->bindValue(':folder', $msg['folder'] ?? '');
+            $stmt->bindValue(':uidl', $msg['uidl'] ?? '');
+            $result = $stmt->execute();
+        }
         $this->attachments = [];
         if ($result) {
             $i = 0;
