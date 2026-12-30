@@ -438,9 +438,9 @@ class ImapScenarios
             'injection-flag' => self::in([['setFlag', 'inbox', 2, "seen)\r\nA99 DELETE INBOX", true], ['setFlag', 'inbox', 2, 'Seen) (', true], ['setFlag', 'inbox', 2, "seen\n", false],
                 ['append', 'Sent', "x\r\n", ["seen)\r\nA99 DELETE INBOX", "Seen\n", 'draft']]]),
             // ImapClient lets no other flag through, so this asks the class under it
-            'injection-flag-below-client' => self::in([['imap->flag', 'INBOX', 2, "\\Seen)\r\nA99 DELETE INBOX"], ['imap->flag', 'INBOX', 2, 'x) ('], ['imap->flag', 'INBOX', 2, "x\x7F"],
-                ['imap->unflag', 'INBOX', 2, 'x*'], ['imap->flag', 'INBOX', "2 +FLAGS (x)\r\nA99 DELETE INBOX", 'SEEN'], ['imap->flag', 'INBOX', 2, 'custom']]),
-            'flag-characters-below-client' => self::in(array_map(fn ($c) => ['imap->flag', 'INBOX', 2, "x$c"], [...str_split("\0\t\n\r\x1F (){\"*%\x7F"), '}'])),
+            'injection-flag-below-client' => self::in([['imap->setFlag', 'INBOX', 2, "\\Seen)\r\nA99 DELETE INBOX", true], ['imap->setFlag', 'INBOX', 2, 'x) (', true], ['imap->setFlag', 'INBOX', 2, "x\x7F", true],
+                ['imap->setFlag', 'INBOX', 2, 'x*', false], ['imap->setFlag', 'INBOX', "2 +FLAGS (x)\r\nA99 DELETE INBOX", 'SEEN', true], ['imap->setFlag', 'INBOX', 2, 'custom', true]]),
+            'flag-characters-below-client' => self::in(array_map(fn ($c) => ['imap->setFlag', 'INBOX', 2, "x$c", true], [...str_split("\0\t\n\r\x1F (){\"*%\x7F"), '}'])),
             'injection-user-name' => self::auth('IMAP4rev1', [], $name, $name),
             'injection-user-name-quoted' => self::auth('IMAP4rev1', [], 'x" A99 "', 'bob" "A99\\'),
             'injection-auth-plain' => self::auth('IMAP4rev1 AUTH=PLAIN', ['AUTHENTICATE' => [["+ \r\n", 'READ', self::OK]]], $name, $name),

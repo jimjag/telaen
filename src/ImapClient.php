@@ -42,7 +42,7 @@ class ImapClient
     {
         $verify = (bool) $this->opt['verify'];
         // a failed connection raises a PHP warning; error() has the reason
-        $ok = @$this->imap->connect($this->opt['host'], $user, $password, [
+        $ok = @$this->imap->connect((string) $this->opt['host'], $user, $password, [
             'port' => (int) $this->opt['port'],
             'timeout' => (int) $this->opt['timeout'],
             'ssl_mode' => ['ssl' => 'ssl', 'starttls' => 'tls'][$this->opt['security']] ?? null,
@@ -55,7 +55,7 @@ class ImapClient
             // needs PEAR's Auth_SASL, which Telaen does not ship
             'disabled_caps' => ['AUTH=DIGEST-MD5'],
         ]);
-        $this->refused = !$ok && $this->imap->errornum === ImapConnection::ERROR_NO;
+        $this->refused = !$ok && $this->imap->errorCode === ImapConnection::ERROR_NO;
 
         return $ok;
     }
@@ -73,7 +73,7 @@ class ImapClient
 
     public function close(): void
     {
-        $this->imap->closeConnection();
+        $this->imap->close();
     }
 
     public function error(): string
@@ -96,12 +96,12 @@ class ImapClient
      */
     public function folders(): array|false
     {
-        $names = $this->imap->listMailboxes('', '*');
+        $names = $this->imap->listFolders('', '*');
         if ($names === false) {
             return false;
         }
         $names = array_filter($names, function ($name) {
-            $attr = array_map('strtolower', (array) ($this->imap->data['LIST'][$name] ?? []));
+            $attr = array_map('strtolower', (array) ($this->imap->serverData['LIST'][$name] ?? []));
 
             return !in_array('\\noselect', $attr, true) && !in_array('\\nonexistent', $attr, true);
         });
@@ -121,7 +121,7 @@ class ImapClient
             'drafts' => ['\\drafts', 'drafts'],
             'spam' => ['\\junk', 'junk', 'spam', 'junk e-mail'],
         ];
-        $marked = $this->imap->listMailboxes('', '*', ['SPECIAL-USE']);
+        $marked = $this->imap->listFolders('', '*', ['SPECIAL-USE']);
         $names = $this->folders();
         if ($names === false) {
             return false;
@@ -136,7 +136,7 @@ class ImapClient
         foreach ($wanted as $folder => $marks) {
             $use = array_shift($marks);
             foreach ($names as $name) {
-                $attr = array_map('strtolower', (array) ($this->imap->data['LIST'][self::box($name)] ?? []));
+                $attr = array_map('strtolower', (array) ($this->imap->serverData['LIST'][self::box($name)] ?? []));
                 if (in_array($use, $attr, true)) {
                     $found[$folder] = $name;
                     continue 2;
@@ -170,7 +170,7 @@ class ImapClient
         }
         $this->imap->unsubscribe($box);
 
-        return (bool) $this->imap->deleteFolder($box);
+        return $this->imap->deleteFolder($box);
     }
 
     /**
@@ -178,7 +178,7 @@ class ImapClient
      */
     public function uidValidity(string $folder): int|false
     {
-        return $this->select($folder) ? (int) ($this->imap->data['UIDVALIDITY'] ?? 0) : false;
+        return $this->select($folder) ? (int) ($this->imap->serverData['UIDVALIDITY'] ?? 0) : false;
     }
 
     /**
@@ -189,7 +189,7 @@ class ImapClient
         if (!$this->select($folder)) {
             return false;
         }
-        if (empty($this->imap->data['EXISTS'])) {
+        if (empty($this->imap->serverData['EXISTS'])) {
             return [];
         }
         $found = $this->imap->fetch(self::box($folder), '1:*', true, ['UID', 'RFC822.SIZE', 'FLAGS']);
@@ -257,9 +257,8 @@ class ImapClient
         if (!in_array($flag, self::FLAGS, true)) {
             return false;
         }
-        $box = self::box($folder);
 
-        return $on ? $this->imap->flag($box, $uid, $flag) : $this->imap->unflag($box, $uid, $flag);
+        return $this->imap->setFlag(self::box($folder), $uid, $flag, $on);
     }
 
     public function copy(string $folder, int $uid, string $to): bool
@@ -273,7 +272,7 @@ class ImapClient
             return false;
         }
 
-        return !$this->imap->getCapability('UIDPLUS') || !empty($this->imap->data['COPYUID']);
+        return !$this->imap->capability('UIDPLUS') || !empty($this->imap->serverData['COPYUID']);
     }
 
     /**
@@ -285,37 +284,37 @@ class ImapClient
         $box = self::box($folder);
         // What the library knows may date from before login, and without UIDPLUS
         // it removes every deleted message.
-        if ($uids && !$this->imap->getCapability('UIDPLUS')) {
+        if ($uids && !$this->imap->capability('UIDPLUS')) {
             $can = $this->capabilities();
             if (!$can) {
                 return false;
             }
             if (in_array('UIDPLUS', $can, true)) {
-                if (!$this->imap->select($box) || empty($this->imap->data['READ-WRITE'])) {
+                if (!$this->imap->select($box) || empty($this->imap->serverData['READ-WRITE'])) {
                     return false;
                 }
-                $code = $this->imap->execute('UID EXPUNGE', [ImapConnection::compressMessageSet($uids)],
-                    ImapConnection::COMMAND_NORESPONSE);
-                $this->imap->selected = null;
+                $code = $this->imap->execute('UID EXPUNGE', [ImapConnection::messageSet($uids)],
+                    ImapConnection::STATUS_ONLY);
+                $this->imap->selectedFolder = null;
 
                 return $code === ImapConnection::ERROR_OK;
             }
         }
 
-        return $this->imap->expunge($box, $uids ?: null);
+        return $this->imap->expunge($box, $uids);
     }
 
     public function append(string $folder, string $message, array $flags = []): bool
     {
         $flags = array_intersect(self::FLAGS, array_map('strtoupper', $flags));
 
-        return (bool) $this->imap->append(self::box($folder), $message, $flags);
+        return $this->imap->append(self::box($folder), $message, $flags);
     }
 
     /** Select again even if it is the current folder, to hear about new mail */
     private function select(string $folder): bool
     {
-        $this->imap->selected = null;
+        $this->imap->selectedFolder = null;
 
         return $this->imap->select(self::box($folder));
     }

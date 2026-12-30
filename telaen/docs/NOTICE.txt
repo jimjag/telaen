@@ -59,7 +59,7 @@ S„o Paulo - Brasil
  * 20db4f3badab625cb74226084b0d5f7da7d2cca3 (2026-12-27).
  * Changes, from December 2026: parts Telaen does not use were removed, data
  * sent before TLS starts is refused, messages are returned as arrays, and
- * the class was renamed and moved to the Telaen namespace.
+ * the class was renamed, moved to the Telaen namespace and restyled.
  *
  * Licensed under the GNU General Public License version 3 or any later
  * version; see LICENSE-GPL3.txt. Roundcube's additional exception for

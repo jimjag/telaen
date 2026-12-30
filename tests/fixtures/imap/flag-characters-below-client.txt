@@ -11,7 +11,7 @@ C: A0003 LOGIN "bob" "secret"
 S: A0003 OK [CAPABILITY IMAP4rev1 UIDPLUS] in
 => true
    connected
-== imap->flag("INBOX", 2, "x<00>")
+== imap->setFlag("INBOX", 2, "x<00>", true)
 C: A0004 SELECT INBOX
 S: * FLAGS (\Answered \Flagged \Deleted \Seen \Draft)
 S: * 3 EXISTS
@@ -22,31 +22,31 @@ S: * OK [UIDNEXT 10] ok
 S: * OK [PERMANENTFLAGS (\Answered \Flagged \Deleted \Seen \Draft \*)] ok
 S: A0004 OK [READ-WRITE] done
 => false
-== imap->flag("INBOX", 2, "x<09>")
+== imap->setFlag("INBOX", 2, "x<09>", true)
 => false
-== imap->flag("INBOX", 2, "x<0A>")
+== imap->setFlag("INBOX", 2, "x<0A>", true)
 => false
-== imap->flag("INBOX", 2, "x<0D>")
+== imap->setFlag("INBOX", 2, "x<0D>", true)
 => false
-== imap->flag("INBOX", 2, "x<1F>")
+== imap->setFlag("INBOX", 2, "x<1F>", true)
 => false
-== imap->flag("INBOX", 2, "x ")
+== imap->setFlag("INBOX", 2, "x ", true)
 => false
-== imap->flag("INBOX", 2, "x(")
+== imap->setFlag("INBOX", 2, "x(", true)
 => false
-== imap->flag("INBOX", 2, "x)")
+== imap->setFlag("INBOX", 2, "x)", true)
 => false
-== imap->flag("INBOX", 2, "x{")
+== imap->setFlag("INBOX", 2, "x{", true)
 => false
-== imap->flag("INBOX", 2, "x"")
+== imap->setFlag("INBOX", 2, "x"", true)
 => false
-== imap->flag("INBOX", 2, "x*")
+== imap->setFlag("INBOX", 2, "x*", true)
 => false
-== imap->flag("INBOX", 2, "x%")
+== imap->setFlag("INBOX", 2, "x%", true)
 => false
-== imap->flag("INBOX", 2, "x<7F>")
+== imap->setFlag("INBOX", 2, "x<7F>", true)
 => false
-== imap->flag("INBOX", 2, "x}")
+== imap->setFlag("INBOX", 2, "x}", true)
 C: A0005 UID STORE 2 +FLAGS.SILENT (x})
 S: A0005 OK done
 => true
