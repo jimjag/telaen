@@ -44,7 +44,7 @@ S: (hangs up)
 => false
    error: "Failed to send LIST command"
 == systemFolders()
-=> []
+=> false
 == createFolder("x")
 => false
    error: "Failed to send CREATE command"

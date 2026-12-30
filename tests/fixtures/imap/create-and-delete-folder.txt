@@ -30,26 +30,22 @@ C: A0009 SUBSCRIBE INBOX
 S: A0009 OK done
 => true
 == createFolder("")
-C: A0010 CREATE ""
+=> false
+== deleteFolder("Plain")
+C: A0010 UNSUBSCRIBE Plain
 S: A0010 OK done
-C: A0011 SUBSCRIBE ""
+C: A0011 DELETE Plain
 S: A0011 OK done
 => true
-== deleteFolder("Plain")
-C: A0012 UNSUBSCRIBE Plain
+== deleteFolder("Pi<C3><A8>ces")
+C: A0012 UNSUBSCRIBE Pi&AOg-ces
 S: A0012 OK done
-C: A0013 DELETE Plain
+C: A0013 DELETE Pi&AOg-ces
 S: A0013 OK done
 => true
-== deleteFolder("Pi<C3><A8>ces")
-C: A0014 UNSUBSCRIBE Pi&AOg-ces
-S: A0014 OK done
-C: A0015 DELETE Pi&AOg-ces
-S: A0015 OK done
-=> true
 == close()
-C: A0016 LOGOUT
+C: A0014 LOGOUT
 S: * BYE
-S: A0016 OK bye
+S: A0014 OK bye
 => null
    not connected

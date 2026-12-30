@@ -749,4 +749,174 @@ class MailSafetyTest extends MailTestCase
         $this->assertSame(0, (int) self::bySubject($t, 'Read')['Mail 1']['unread']);
         $this->assertSame([1, 0, 4], [$t->tdb->folders['Read']['count'], $t->tdb->folders['Read']['unread'], $t->tdb->folders['inbox']['unread']]);
     }
+    /**
+     * Run $do with Telaen connected to a server that says what $on tells it to
+     * @return string[] The commands that it got
+     */
+    private function scripted(Telaen $t, array $on, callable $do): array
+    {
+        $ok = "%t OK done\r\n";
+        $proc = proc_open([PHP_BINARY, __DIR__.'/smoke/imapscript.php'], [['pipe', 'r'], ['pipe', 'w']], $pipes);
+        fwrite($pipes[0], base64_encode(serialize(['greeting' => "* OK ready\r\n", 'on' => $on + [
+            'CAPABILITY' => ["* CAPABILITY IMAP4rev1 UIDPLUS\r\n$ok"],
+            'LOGIN' => ["%t OK [CAPABILITY IMAP4rev1 UIDPLUS] in\r\n"],
+            'SELECT' => ["* 1 EXISTS\r\n* OK [UIDVALIDITY 7] ok\r\n%t OK [READ-WRITE] done\r\n"],
+            'UID FETCH' => ["* 1 FETCH (UID 2 RFC822.SIZE 40 FLAGS () BODY[HEADER] {17}\r\nSubject: Found\r\n\r\n)\r\n$ok"],
+        ]]))."\n");
+        $port = (int) fgets($pipes[1]);
+        $t->mailDisconnect();
+        [$real, $t->mail_port] = [$t->mail_port, $port];
+        try {
+            @$do();
+            @$t->mailDisconnect();
+        } finally {
+            $t->mail_port = $real;
+            fclose($pipes[0]);
+            $log = unserialize(stream_get_contents($pipes[1]), ['allowed_classes' => false]);
+            fclose($pipes[1]);
+            proc_close($proc);
+        }
+
+        return array_values(array_map(fn ($e) => rtrim(explode(' ', $e[3], 2)[1] ?? ''), array_filter($log, fn ($e) => $e[2] === 'C')));
+    }
+
+    /** "Junk" is the server's spam folder, so its ordinary folder "spam" is "spam (server)" here */
+    private function twoSpams(array $prefs = []): Telaen
+    {
+        foreach (['Junk', 'spam', 'Work'] as $f) {
+            $this->server->createFolder($f);
+            $this->server->append($f, "Subject: in $f\r\n\r\ntext\r\n");
+        }
+        $t = $this->open(IMAP, $prefs, true);
+        foreach (['spam' => 'in Junk', 'spam (server)' => 'in spam', 'Work' => 'in Work'] as $f => $subject) {
+            $this->text($t, self::bySubject($t, $f)[$subject]);
+        }
+        self::close($t);
+
+        return $this->open(IMAP, $prefs);
+    }
+
+    private const LIST = "* LIST () \"/\" INBOX\r\n* LIST () \"/\" Junk\r\n* LIST () \"/\" spam\r\n* LIST () \"/\" Work\r\n%t OK done\r\n";
+    private const CUT = ["* LIST () \"/\" INBOX\r\n* LIST () \"/\" Ju", 'DROP'];
+    private const EMPTY = ['empty_trash' => true, 'empty_spam' => true, 'send_to_trash' => false];
+
+    public static function lostListings(): array
+    {
+        return ['the first' => [[self::CUT, self::LIST]], 'the second' => [[self::LIST, self::CUT, self::LIST]]];
+    }
+
+    #[DataProvider('lostListings')]
+    public function testLogoutEmptiesOnlyTheServersSpamFolderWhenAListingIsLost(array $list): void
+    {
+        $t = $this->twoSpams(self::EMPTY);
+        $sent = $this->scripted($t, ['LIST' => $list], fn () => $t->cleanupDirs($t->userfolder, true));
+        self::close($t);
+        $this->assertSame(['SELECT Junk'], array_values(array_unique(preg_grep('/^SELECT/', $sent))));
+        $this->assertContains('UID STORE 2 +FLAGS.SILENT (\\Deleted)', $sent);
+        $this->assertContains('UID EXPUNGE 2', $sent);
+    }
+
+    public function testLogoutEmptiesNothingWhenEveryListingIsLost(): void
+    {
+        $t = $this->twoSpams(self::EMPTY);
+        $this->cutAt('OK List', $t, fn () => $t->cleanupDirs($t->userfolder, true));
+        self::close($t);
+        $this->assertSame([['in Junk'], ['in spam']], [$this->onServer('Junk'), $this->onServer('spam')]);
+    }
+
+    public function testFoldersAreMadeOnAServerThatHasOnlyAnInbox(): void
+    {
+        $t = $this->open(IMAP, [], true);
+        $sent = $this->scripted($t, ['LIST' => ["* LIST () \"/\" INBOX\r\n%t OK done\r\n"], 'APPEND' => ["%t NO [TRYCREATE] none\r\n", "%t OK done\r\n"]],
+            fn () => $this->assertTrue($t->mailSaveMessage('sent', "Subject: x\r\n\r\nx\r\n")));
+        self::close($t);
+        $this->assertContains('CREATE sent', $sent);
+    }
+
+    public static function failedLookups(): array
+    {
+        return [
+            'first lost' => [[self::LIST, self::CUT, self::LIST], 2],
+            'second lost' => [[self::LIST, self::LIST, self::CUT, self::LIST], 3],
+            'second refused' => [[self::LIST, self::LIST, "%t NO not now\r\n"], 3],
+        ];
+    }
+
+    #[DataProvider('failedLookups')]
+    public function testFolderListStaysAsItIsWhenTheLookupFails(array $list, int $asked): void
+    {
+        $t = $this->twoSpams();
+        $folders = $t->tdb->folders;
+        $files = $this->files('/./');
+        $this->assertSame('spam', $folders['spam (server)']['prefix']);
+        $sent = $this->scripted($t, ['LIST' => $list], function () use ($t, $folders) {
+            $this->assertSame($folders, $t->mailListBoxes('*'));
+        });
+        $this->assertCount($asked, preg_grep('/^LIST/', $sent));
+        $this->assertSame($files, $this->files('/./'));
+        self::close($t);
+        $this->assertSame(array_keys($folders), array_keys($this->open(IMAP)->tdb->folders));
+    }
+
+    public function testNothingIsTouchedInAFolderThatCannotBeLookedUp(): void
+    {
+        $t = $this->twoSpams();
+        $msg = $t->tdb->getMessages('Work', true);
+        $cached = fn () => array_values(preg_grep('#^(Work|spam)/#', $this->files()));
+        $files = $cached();
+        $this->assertCount(4, $files);
+        $sent = $this->scripted($t, ['LIST' => ["%t NO not now\r\n"]], function () use ($t, $msg) {
+            foreach (['inbox', 'spam (server)', 'Work', 'spam'] as $f) {
+                $t->makeStale($f);
+            }
+            $this->assertSame(['Found'], array_column($t->mailListMsgs('spam (server)'), 'subject'));
+            $inbox = $t->mailListMsgs('inbox');
+            $this->assertSame(['Found'], array_column($inbox, 'subject'));
+            $this->assertSame(array_column($msg, 'uidl'), array_column($t->mailListMsgs('Work'), 'uidl'));
+            $this->assertSame(['in Junk'], array_column($t->mailListMsgs('spam'), 'subject'));
+            $work = reset($msg);
+            $this->assertFalse($t->mailDeleteMsg($inbox[0], true));
+            $this->assertFalse($t->mailDeleteMsg($work, false));
+            $this->assertFalse($t->mailMoveMsg($work, 'spam (server)'));
+            $this->assertFalse($t->mailSetFlag($work, 'seen', '+'));
+            $this->assertFalse($t->emptyFolder('spam'));
+            $this->assertFalse($t->mailDeleteBox('Work'));
+        });
+        $this->assertSame(['SELECT spam', 'SELECT INBOX'], array_values(array_unique(preg_grep('/^SELECT/', $sent))));
+        $this->assertSame([], preg_grep('/^(UID COPY|UID STORE|UID EXPUNGE|EXPUNGE|APPEND|CREATE|DELETE|SUBSCRIBE|UNSUBSCRIBE)/', $sent));
+        $this->assertArrayHasKey('Work', $t->tdb->folders);
+        $this->assertSame($files, $cached());
+        self::close($t);
+    }
+
+    public function testSentMailIsSavedWhenTheFoldersCannotBeListed(): void
+    {
+        self::close($this->open(IMAP, [], true));
+        foreach (['' => 'sent', 'INBOX.' => 'INBOX.sent'] as $prefix => $box) {
+            $t = $this->open(IMAP);
+            $t->mail_prefix = $prefix;
+            $sent = $this->scripted($t, ['LIST' => ["%t NO not now\r\n"]],
+                fn () => $this->assertTrue($t->mailSaveMessage('sent', "Subject: x\r\n\r\nx\r\n")));
+            self::close($t);
+            $this->assertNotEmpty(preg_grep('/^LIST/', $sent));
+            $this->assertCount(1, preg_grep("/^APPEND $box /", $sent));
+        }
+    }
+
+    public function testEachMessageOfAFolderIsLookedUpOnlyOnceWhenEveryListingIsLost(): void
+    {
+        $this->twoSpams();
+        foreach ([1, 2] as $n) {
+            $this->server->append('Work', "Subject: more $n\r\n\r\ntext\r\n");
+        }
+        $t = $this->open(IMAP, ['send_to_trash' => false], true);
+        $this->assertCount(3, $t->mailListMsgs('Work'));
+        self::close($t);
+        $t = $this->open(IMAP, ['send_to_trash' => false]);
+        $sent = $this->scripted($t, ['LIST' => [self::CUT]], fn () => $this->assertFalse($t->emptyFolder('Work')));
+        $this->assertCount(3, $t->tdb->getMessages('Work', true));
+        self::close($t);
+        $this->assertCount(1 + 3, preg_grep('/^LOGIN/', $sent), 'one for the listing and one for each message');
+        $this->assertCount(1 + 3, preg_grep('/^LIST/', $sent));
+    }
 }

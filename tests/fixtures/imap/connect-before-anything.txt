@@ -13,7 +13,7 @@
 => false
    error: "Failed to send LIST command"
 == systemFolders()
-=> []
+=> false
 == messages("inbox")
 => false
    error: "Failed to send SELECT command"

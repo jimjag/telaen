@@ -21,7 +21,7 @@ C: A0005 LIST "" "*"
 S: A0005 NO not today
 C: A0006 LIST "" "*"
 S: A0006 NO not today
-=> []
+=> false
 == close()
 C: A0007 LOGOUT
 S: * BYE

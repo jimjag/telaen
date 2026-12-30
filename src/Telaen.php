@@ -359,6 +359,7 @@ class Telaen extends Telaen_core
      *
      * Telaen's own folders (sent, trash, ...) go by many names out there:
      * use the one the server marks for the purpose, else match by name.
+     * @return string Empty if the server did not say which folders it has
      */
     protected function _imapName($folder)
     {
@@ -366,10 +367,14 @@ class Telaen extends Telaen_core
             return 'INBOX';
         }
         if ($this->_imap_system === null && ($imap = $this->_imapReady())) {
-            $this->_imap_system = $imap->systemFolders($this->mail_prefix ?? '');
+            $found = $imap->systemFolders($this->mail_prefix ?? '');
+            $this->_imap_system = $found === false ? null : $found;
         }
         if (!empty($this->tdb->folders[$folder]['prefix'])) {
             return $this->tdb->folders[$folder]['prefix'];
+        }
+        if ($this->_imap_system === null) {
+            return '';
         }
         return $this->_imap_system[$folder] ?? $this->fixPrefix($folder, true);
     }
@@ -668,8 +673,11 @@ class Telaen extends Telaen_core
     protected function _imapDelete($msg)
     {
         $imap = $this->_imapFor($msg);
+        if (!$imap) {
+            return false;
+        }
         $box = $this->_imapName($msg['folder']);
-        if (!$imap || !$imap->setFlag($box, (int) $msg['uid'], 'deleted', true)) {
+        if (!$imap->setFlag($box, (int) $msg['uid'], 'deleted', true)) {
             return false;
         }
         $this->_imap_deleted[$box][] = (int) $msg['uid'];
@@ -1545,7 +1553,10 @@ class Telaen extends Telaen_core
             return $this->tdb->folders;
         }
         $this->_imapName('trash');  // loads the system folder names
-        $system = array_flip($this->_imap_system ?? []);
+        if ($this->_imap_system === null) {
+            return $this->tdb->folders;
+        }
+        $system = array_flip($this->_imap_system);
         // A name we made up for a server folder stays with it for as long as it exists.
         $given = [];
         foreach ($this->tdb->folders as $name => $folder) {
@@ -1706,7 +1717,8 @@ class Telaen extends Telaen_core
                 $names[] = $name;
             }
         }
-        $box = $this->_imapName($boxname);
+        // better saved under our own name than not at all
+        $box = $this->_imapName($boxname) ?: $this->fixPrefix($boxname, true);
         $ok = $imap->append($box, $message, $names)
             || ($imap->createFolder($box) && $imap->append($box, $message, $names));
         $this->makeStale($boxname);

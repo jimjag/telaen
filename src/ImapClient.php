@@ -111,9 +111,9 @@ class ImapClient
 
     /**
      * Which folders the server uses for sent mail, trash and so on
-     * @return array<string, string> Telaen's name => name on the server
+     * @return array<string, string>|false Telaen's name => name on the server
      */
-    public function systemFolders(string $prefix = ''): array
+    public function systemFolders(string $prefix = ''): array|false
     {
         $wanted = [
             'sent' => ['\\sent', 'sent', 'sent items', 'sent messages'],
@@ -121,8 +121,17 @@ class ImapClient
             'drafts' => ['\\drafts', 'drafts'],
             'spam' => ['\\junk', 'junk', 'spam', 'junk e-mail'],
         ];
-        $this->imap->listMailboxes('', '*', ['SPECIAL-USE']);
-        $names = $this->folders() ?: [];
+        $marked = $this->imap->listMailboxes('', '*', ['SPECIAL-USE']);
+        $names = $this->folders();
+        if ($names === false) {
+            return false;
+        }
+        if ($marked === false) {
+            $can = $this->capabilities();
+            if (!$can || in_array('SPECIAL-USE', $can, true)) {
+                return false;
+            }
+        }
         $found = [];
         foreach ($wanted as $folder => $marks) {
             $use = array_shift($marks);
@@ -150,12 +159,15 @@ class ImapClient
     {
         $box = self::box($folder);
 
-        return $this->imap->createFolder($box) && ($this->imap->subscribe($box) || true);
+        return $box !== '' && $this->imap->createFolder($box) && ($this->imap->subscribe($box) || true);
     }
 
     public function deleteFolder(string $folder): bool
     {
         $box = self::box($folder);
+        if ($box === '') {
+            return false;
+        }
         $this->imap->unsubscribe($box);
 
         return (bool) $this->imap->deleteFolder($box);
@@ -252,6 +264,9 @@ class ImapClient
 
     public function copy(string $folder, int $uid, string $to): bool
     {
+        if ($to === '') {
+            return false;
+        }
         // Servers answer OK also when there is no such message (any more).
         $box = self::box($folder);
         if (!$this->imap->fetch($box, $uid, true, ['UID']) || !$this->imap->copy($uid, $box, self::box($to))) {
