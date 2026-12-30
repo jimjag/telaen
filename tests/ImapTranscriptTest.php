@@ -4,6 +4,7 @@ namespace Telaen\Tests;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Telaen\ImapClient;
+use Telaen\ImapConnection;
 
 /**
  * What ImapClient sends and returns, against what it did before the library
@@ -36,6 +37,14 @@ class ImapTranscriptTest extends TestCase
     {
         $this->expectExceptionObject(new \InvalidArgumentException('Unknown security setting: tls'));
         new ImapClient(['security' => 'tls']);
+    }
+
+    /** The source is searched too: `$imap->x ?? []` hides that x is private */
+    public function testStateOfTheConnectionIsPrivate(): void
+    {
+        $open = array_filter((new \ReflectionClass(ImapConnection::class))->getProperties(), fn ($p) => !$p->isPrivate());
+        $this->assertSame([], array_column($open, 'name'));
+        $this->assertDoesNotMatchRegularExpression('/imap->\w++(?!\()/', file_get_contents(dirname(__DIR__).'/src/ImapClient.php'));
     }
 
     public function testEveryTranscriptIsPlayed(): void

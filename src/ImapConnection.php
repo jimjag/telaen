@@ -55,14 +55,14 @@ class ImapConnection
     /** Best first */
     private const LOGIN_METHODS = ['DIGEST-MD5', 'CRAM-MD5', 'CRAM_MD5', 'PLAIN', 'LOGIN'];
 
-    public string $error = '';
-    public int $errorCode = self::ERROR_OK;
-    public ?string $selectedFolder = null;
+    private string $error = '';
+    private int $errorCode = self::ERROR_OK;
+    private ?string $selectedFolder = null;
     /**
      * What the server said: LIST (folder => attributes), COPYUID and, about the
      * selected folder, EXISTS, UIDVALIDITY, PERMANENTFLAGS and READ-WRITE
      */
-    public array $serverData = [];
+    private array $serverData = [];
 
     /** @var resource|false|null */
     private $socket;
@@ -117,8 +117,32 @@ class ImapConnection
         return true;
     }
 
+    /** Makes select() ask the server even if it is the same folder again */
+    public function forgetFolder(): void
+    {
+        $this->selectedFolder = null;
+    }
+
+    /** What the last select() found; 0 if the server did not say */
+    public function uidValidity(): int
+    {
+        return $this->serverData['UIDVALIDITY'] ?? 0;
+    }
+
+    /** What the last select() found; 0 if not known */
+    public function messageCount(): int
+    {
+        return $this->serverData['EXISTS'] ?? 0;
+    }
+
+    /** Whether the selected folder can be changed */
+    public function writable(): bool
+    {
+        return !empty($this->serverData['READ-WRITE']);
+    }
+
     /**
-     * List the folders; their attributes are in $serverData['LIST']
+     * List the folders; folderAttributes() has their attributes
      * @param string[] $wanted RETURN options (RFC 5258), sent if the server knows them
      * @return array<string|null>|false
      */
@@ -176,6 +200,15 @@ class ImapConnection
         return $folders;
     }
 
+    /**
+     * @param string|null $folder Null if listFolders() returned that
+     * @return string[] In lower case, from all the lists so far
+     */
+    public function folderAttributes(?string $folder): array
+    {
+        return array_map('strtolower', (array) ($this->serverData['LIST'][$folder] ?? []));
+    }
+
     public function createFolder(string $folder): bool
     {
         return $this->execute('CREATE', [self::escape($folder)], self::STATUS_ONLY) === self::ERROR_OK;
@@ -202,19 +235,19 @@ class ImapConnection
     }
 
     /**
+     * @param int|string|int[] $uids
      * @param string[] $items What to ask for: FLAGS, BODY.PEEK[] and so on
      * @return array<int, array>|false sequence number => uid, size, flags, keywords, body and bodypart
      */
-    public function fetch(string $folder, int|string|array $messages, bool $byUid, array $items): array|false
+    public function fetch(string $folder, int|string|array $uids, array $items): array|false
     {
         if (!$this->select($folder)) {
             return false;
         }
-        $messages = self::messageSet($messages);
+        $uids = self::messageSet($uids);
         $tag = $this->nextTag();
-        $command = $byUid ? 'UID FETCH' : 'FETCH';
-        if (!$this->writeLine("$tag $command $messages (".implode(' ', $items).')')) {
-            $this->setError(self::ERROR_COMMAND, "Failed to send $command command");
+        if (!$this->writeLine("$tag UID FETCH $uids (".implode(' ', $items).')')) {
+            $this->setError(self::ERROR_COMMAND, 'Failed to send UID FETCH command');
 
             return false;
         }
@@ -294,6 +327,12 @@ class ImapConnection
             && $this->execute('UID COPY', [self::messageSet($uids), self::escape($to)], self::STATUS_ONLY) === self::ERROR_OK;
     }
 
+    /** Whether the server said which messages copy() made; it can only with UIDPLUS (RFC 4315) */
+    public function copyConfirmed(): bool
+    {
+        return !empty($this->serverData['COPYUID']);
+    }
+
     /**
      * Remove messages flagged as deleted
      * @param int[] $uids Only these, if the server is known to support that
@@ -361,7 +400,7 @@ class ImapConnection
         if (!$this->select($folder)) {
             return false;
         }
-        if (empty($this->serverData['READ-WRITE'])) {
+        if (!$this->writable()) {
             $this->setError(self::ERROR_READONLY, 'Mailbox is read-only');
 
             return false;
@@ -429,6 +468,18 @@ class ImapConnection
     public function connected(): bool
     {
         return $this->socket && $this->loggedIn;
+    }
+
+    /** The last error; a command that succeeds does not clear it */
+    public function error(): string
+    {
+        return $this->error;
+    }
+
+    /** One of ERROR_* */
+    public function errorCode(): int
+    {
+        return $this->errorCode;
     }
 
     /** Log out and close the connection */
