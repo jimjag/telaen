@@ -103,8 +103,8 @@ if (isset($rtype)) {
     }
     $tmpbody = $show_advanced ? $TLN->renderBody($msg) : $TLN->bodyText($msg);
     $subject = $msg['subject'];
-    $ARReplyTo = $TLN->getNames($msg['headers']['reply-to'] ?? '');
-    $ARFrom = $TLN->getNames($msg['headers']['from']);
+    $ARReplyTo = array_values($TLN->getNames($msg['headers']['reply-to'] ?? ''));
+    $ARFrom = array_values($TLN->getNames($msg['headers']['from']));
     $useremail = $auth['email'];
 
     // From
@@ -124,7 +124,7 @@ if (isset($rtype)) {
     $myCCAdr = "";
 
     // To
-    $ARTo = $TLN->getNames($msg['headers']['to']);
+    $ARTo = array_values($TLN->getNames($msg['headers']['to']));
     for ($i = 0;$i<count($ARTo);$i++) {
         $name = $ARTo[$i]['name'];
         $thismail = $ARTo[$i]['mail'];
@@ -142,7 +142,7 @@ if (isset($rtype)) {
     }
 
     // CC
-    $ARCC = $TLN->getNames($msg['headers']['cc'] ?? '');
+    $ARCC = array_values($TLN->getNames($msg['headers']['cc'] ?? ''));
     for ($i = 0;$i<count($ARCC);$i++) {
         $name = $ARCC[$i]['name'];
         $thismail = $ARCC[$i]['mail'];

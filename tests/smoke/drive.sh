@@ -80,6 +80,11 @@ req reply newmsg.php -d rtype=reply -d "uidl=$U1" -d folder=inbox
 expect 'Lunch on Friday?'
 req reply-all newmsg.php -d rtype=replyall -d "uidl=$U2" -d folder=inbox
 reject 'notes.txt'      # a reply does not send the files back
+# an empty place in a header loses nobody
+expect "name='to' value='zoe.reply@example.org, dan@example.org'"
+expect "name='cc' value='carol@example.net, fay@example.net'"
+req reply-gap-from newmsg.php -d rtype=reply -d "uidl=$U3" -d folder=inbox
+expect "name='to' value='&quot;Prize Dept&quot; &lt;win@spam.example&gt;'"
 req forward newmsg.php -d rtype=forward -d "uidl=$U2" -d folder=inbox
 expect 'notes.txt'
 req send newmsg.php -d todo=send -d 'to=alice@example.org' -d 'cc=Carol <carol@example.net>' -d bcc= \

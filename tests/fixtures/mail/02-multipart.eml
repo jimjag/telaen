@@ -1,5 +1,7 @@
 From: =?UTF-8?B?Wm/DqyBNw7xsbGVy?= <zoe@example.org>
-To: bob@example.com
+Reply-To: , zoe.reply@example.org
+To: bob@example.com, , dan@example.org
+Cc: carol@example.net, , fay@example.net
 Subject: =?ISO-8859-1?Q?R=E9sum=E9_and_photo?=
 Date: Tue, 03 Mar 2020 08:00:00 +0100
 Message-ID: <multi-2@example.org>

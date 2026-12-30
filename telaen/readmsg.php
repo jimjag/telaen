@@ -86,7 +86,7 @@ if (preg_match('~<[^>]+\s(?:src|srcset|background)="\s*(?:https?:|//)~i', $TLN->
 }
 $smarty->assign('smMessageBody', $body);
 
-$ARFrom = $TLN->getNames($msg['headers']['from']);
+$ARFrom = array_values($TLN->getNames($msg['headers']['from']));
 $useremail = $auth['email'];
 
 // from
@@ -98,7 +98,7 @@ $ARFrom[0]['title'] = "$name <$thismail>";
 $smarty->assign('smFromList', $ARFrom);
 
 // To
-$ARTo = $TLN->getNames($msg['headers']['to']);
+$ARTo = array_values($TLN->getNames($msg['headers']['to']));
 for ($i = 0;$i<count($ARTo);$i++) {
     $name = $ARTo[$i]['name'];
     $thismail = $ARTo[$i]['mail'];
@@ -109,7 +109,7 @@ for ($i = 0;$i<count($ARTo);$i++) {
 }
 
 // CC
-$ARCC = $TLN->getNames($msg['headers']['cc'] ?? '');
+$ARCC = array_values($TLN->getNames($msg['headers']['cc'] ?? ''));
 if (count($ARCC) > 0) {
     $smarty->assign('smHaveCC', 1);
     for ($i = 0;$i<count($ARCC);$i++) {
