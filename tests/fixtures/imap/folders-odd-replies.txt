@@ -1,0 +1,41 @@
+== connect("bob", "secret")
+-- connection 1
+S: * OK ready
+C: A0001 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0001 OK done
+C: A0002 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0002 OK done
+C: A0003 LOGIN "bob" "secret"
+S: A0003 OK [CAPABILITY IMAP4rev1 UIDPLUS] in
+=> true
+   connected
+== folders()
+C: A0004 LIST "" "*"
+S: * list (\noselect) "/" low
+S: * LIST () "/" inbox
+S: * LIST () "/" Slash/
+S: * LSUB () "/" Subscribed
+S: * 5 EXISTS
+S: * OK still here
+S: no star
+S: * LIST () "/" 12
+S: * LIST () "/" INBOX
+S: * LIST () "/" INBOX
+S: * LIST () "" NoDelimiter
+S: * LIST () "/" Items
+S: * LIST () "/" INDEX
+S: * LIST () "/" InBar
+S: * LIST () "/" inboy
+S: * LIST () "/" iNbOx
+S: * MYRIGHTS INBOX lrs
+S: * STATUS INBOX (MESSAGES 1)
+S: A0004 OK done
+=> ["INBOX", "Slash", "12", "INBOX", "INBOX", "NoDelimiter", "Items", "INDEX", "InBar", "inboy", "INBOX"]
+== close()
+C: A0005 LOGOUT
+S: * BYE
+S: A0005 OK bye
+=> null
+   not connected

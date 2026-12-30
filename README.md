@@ -48,10 +48,12 @@ really move to Telaen asap.
 ## License
 
 Telaen is free software distributed under the GNU GPL, version 2 or (at
-your option) any later version; see www.gnu.org for more informations. It
-includes Roundcube's IMAP client (`lib/roundcube/`), which is GPL version 3
-or later, so the package as a whole is distributed under version 3 or later. You can use or redistribute this software, but need to
-preserve the credits of author. Please read LICENSE for information on the
+your option) any later version; see www.gnu.org for more informations. One
+file, `src/ImapConnection.php`, is derived from Roundcube's IMAP client and is
+GPL version 3 or later, so the package as a whole is distributed under version
+3 or later. You can use or redistribute this software, but need to
+preserve the credits of author. Please read LICENSE.txt (version 2),
+LICENSE-GPL3.txt (version 3) and telaen/docs/NOTICE.txt for information on the
 software availability and distribution.
 
 ## Features
@@ -98,8 +100,9 @@ checkout, run `composer install --no-dev`.
 
 TinyMCE, CKEditor and jQuery are bundled under `telaen/inc/vendor/`.
 The vCard parser (from https://github.com/jimjag/vCard-parser) is now
-part of Telaen itself. The IMAP client in `lib/roundcube/` comes from
-Roundcube; see the README there for how to update it.
+part of Telaen itself. So is the IMAP code: `src/ImapConnection.php` is a fork
+of Roundcube's IMAP client that is not kept in step with it. Before each
+release, check Roundcube's security announcements and port by hand what applies.
 
 No external database is required.
 

@@ -1,0 +1,55 @@
+== connect("bob", "secret")
+-- connection 1
+S: * OK ready
+C: A0001 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0001 OK done
+C: A0002 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0002 OK done
+C: A0003 LOGIN "bob" "secret"
+S: A0003 OK [CAPABILITY IMAP4rev1 UIDPLUS] in
+=> true
+   connected
+== createFolder("Pi<C3><A8>ces d'<C3><A9>t<C3><A9> & "co" \ x")
+C: A0004 CREATE "Pi&AOg-ces d'&AOk-t&AOk- &- \"co\" \\ x"
+S: A0004 OK done
+C: A0005 SUBSCRIBE "Pi&AOg-ces d'&AOk-t&AOk- &- \"co\" \\ x"
+S: A0005 OK done
+=> true
+== createFolder("Plain")
+C: A0006 CREATE Plain
+S: A0006 OK done
+C: A0007 SUBSCRIBE Plain
+S: A0007 OK done
+=> true
+== createFolder("InBox")
+C: A0008 CREATE INBOX
+S: A0008 OK done
+C: A0009 SUBSCRIBE INBOX
+S: A0009 OK done
+=> true
+== createFolder("")
+C: A0010 CREATE ""
+S: A0010 OK done
+C: A0011 SUBSCRIBE ""
+S: A0011 OK done
+=> true
+== deleteFolder("Plain")
+C: A0012 UNSUBSCRIBE Plain
+S: A0012 OK done
+C: A0013 DELETE Plain
+S: A0013 OK done
+=> true
+== deleteFolder("Pi<C3><A8>ces")
+C: A0014 UNSUBSCRIBE Pi&AOg-ces
+S: A0014 OK done
+C: A0015 DELETE Pi&AOg-ces
+S: A0015 OK done
+=> true
+== close()
+C: A0016 LOGOUT
+S: * BYE
+S: A0016 OK bye
+=> null
+   not connected

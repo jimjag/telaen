@@ -1,0 +1,22 @@
+== connect("bob", "p<C3><B6>")
+-- connection 1
+S: * OK ready
+C: A0001 CAPABILITY
+S: * CAPABILITY IMAP4rev1 AUTH=LOGIN LOGINDISABLED
+S: A0001 OK done
+C: A0002 AUTHENTICATE LOGIN
+S: + VXNlcm5hbWU6
+C: Ym9i
+S: + UGFzc3dvcmQ6
+C: cMO2
+S: A0002 OK done
+=> true
+   connected
+== loginRefused()
+=> false
+== close()
+C: A0003 LOGOUT
+S: * BYE
+S: A0003 OK bye
+=> null
+   not connected

@@ -44,14 +44,27 @@ S„o Paulo - Brasil
  */
 
 /**
- * Roundcube Webmail IMAP client (lib/roundcube/)
+ * Telaen IMAP library (src/ImapConnection.php)
+ *
+ * The Telaen IMAP library is a fork made for Telaen, derived from and based on
+ * the IMAP client of Roundcube Webmail. It does not track that project.
+ * Roundcube's client is itself based on the Iloha IMAP Library from IlohaMail.
  *
  * Copyright (C) The Roundcube Dev Team
  * Copyright (C) Kolab Systems AG
+ * Copyright (C) 2002 Ryo Chijiiwa <Ryo@IlohaMail.org>
+ * Modifications Copyright (C) 2026 The Telaen Group
+ *
+ * Derived from program/lib/Roundcube/rcube_imap_generic.php, commit
+ * 20db4f3badab625cb74226084b0d5f7da7d2cca3 (2026-12-27).
+ * Changes, from December 2026: parts Telaen does not use were removed, data
+ * sent before TLS starts is refused, messages are returned as arrays, and
+ * the class was renamed and moved to the Telaen namespace.
  *
  * Licensed under the GNU General Public License version 3 or any later
- * version; see lib/roundcube/LICENSE.md. Because it is included, Telaen as
- * a whole is distributed under version 3 or later.
+ * version; see LICENSE-GPL3.txt. Roundcube's additional exception for
+ * skins and plugins does not apply to this version. Because this file is
+ * included, Telaen as a whole is distributed under version 3 or later.
  *
  * @link   https://github.com/roundcube/roundcubemail
  * @author Aleksander Machniak <alec@alec.pl>

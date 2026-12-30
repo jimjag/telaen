@@ -1,0 +1,21 @@
+== connect("bob", "secret")
+-- connection 1
+S: * OK ready
+C: A0001 CAPABILITY
+S: * CAPABILITY IMAP4rev1 AUTH=XOAUTH2 AUTH=GSSAPI AUTH=DIGEST-MD5
+S: A0001 OK done
+C: A0002 CAPABILITY
+S: * CAPABILITY IMAP4rev1 AUTH=XOAUTH2 AUTH=GSSAPI AUTH=DIGEST-MD5
+S: A0002 OK done
+C: A0003 LOGIN "bob" "secret"
+S: A0003 OK [CAPABILITY IMAP4rev1 UIDPLUS] in
+=> true
+   connected
+== loginRefused()
+=> false
+== close()
+C: A0004 LOGOUT
+S: * BYE
+S: A0004 OK bye
+=> null
+   not connected

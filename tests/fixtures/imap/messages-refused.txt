@@ -1,0 +1,75 @@
+== connect("bob", "secret")
+-- connection 1
+S: * OK ready
+C: A0001 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0001 OK done
+C: A0002 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0002 OK done
+C: A0003 LOGIN "bob" "secret"
+S: A0003 OK [CAPABILITY IMAP4rev1 UIDPLUS] in
+=> true
+   connected
+== messages("inbox")
+C: A0004 SELECT INBOX
+S: * FLAGS (\Answered \Flagged \Deleted \Seen \Draft)
+S: * 3 EXISTS
+S: * 0 RECENT
+S: * OK [UNSEEN 2] first
+S: * OK [UIDVALIDITY 7] ok
+S: * OK [UIDNEXT 10] ok
+S: * OK [PERMANENTFLAGS (\Answered \Flagged \Deleted \Seen \Draft \*)] ok
+S: A0004 OK [READ-WRITE] done
+C: A0005 UID FETCH 1:* (UID RFC822.SIZE FLAGS)
+S: A0005 NO [UNAVAILABLE] later
+=> false
+   error: "FETCH: later"
+== messages("inbox")
+C: A0006 SELECT INBOX
+S: * FLAGS (\Answered \Flagged \Deleted \Seen \Draft)
+S: * 3 EXISTS
+S: * 0 RECENT
+S: * OK [UNSEEN 2] first
+S: * OK [UIDVALIDITY 7] ok
+S: * OK [UIDNEXT 10] ok
+S: * OK [PERMANENTFLAGS (\Answered \Flagged \Deleted \Seen \Draft \*)] ok
+S: A0006 OK [READ-WRITE] done
+C: A0007 UID FETCH 1:* (UID RFC822.SIZE FLAGS)
+S: * 1 FETCH (UID 2 RFC822.SIZE 1 FLAGS ())
+S: A0007 BAD what?
+=> false
+   error: "FETCH: what?"
+== messages("inbox")
+C: A0008 SELECT INBOX
+S: * FLAGS (\Answered \Flagged \Deleted \Seen \Draft)
+S: * 3 EXISTS
+S: * 0 RECENT
+S: * OK [UNSEEN 2] first
+S: * OK [UIDVALIDITY 7] ok
+S: * OK [UIDNEXT 10] ok
+S: * OK [PERMANENTFLAGS (\Answered \Flagged \Deleted \Seen \Draft \*)] ok
+S: A0008 OK [READ-WRITE] done
+C: A0009 UID FETCH 1:* (UID RFC822.SIZE FLAGS)
+S: * BAD what?
+=> false
+== messages("inbox")
+C: A0010 SELECT INBOX
+S: * FLAGS (\Answered \Flagged \Deleted \Seen \Draft)
+S: * 3 EXISTS
+S: * 0 RECENT
+S: * OK [UNSEEN 2] first
+S: * OK [UIDVALIDITY 7] ok
+S: * OK [UIDNEXT 10] ok
+S: * OK [PERMANENTFLAGS (\Answered \Flagged \Deleted \Seen \Draft \*)] ok
+S: A0010 OK [READ-WRITE] done
+C: A0011 UID FETCH 1:* (UID RFC822.SIZE FLAGS)
+S: * 1 FETCH (UID 2)
+S: A0011 PERHAPS
+=> false
+== close()
+C: A0012 LOGOUT
+S: * BYE
+S: A0012 OK bye
+=> null
+   not connected

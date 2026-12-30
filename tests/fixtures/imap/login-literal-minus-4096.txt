@@ -1,0 +1,23 @@
+== connect("bob", (4096 bytes, sha1 516e6d09d90c28cfbc8c2b9cd55038921e47464f))
+-- connection 1
+S: * OK ready
+C: A0001 CAPABILITY
+S: * CAPABILITY IMAP4rev1 LITERAL-
+S: A0001 OK done
+C: A0002 CAPABILITY
+S: * CAPABILITY IMAP4rev1 LITERAL-
+S: A0002 OK done
+C: A0003 LOGIN "bob" {4096+}
+C literal: (4096 bytes, sha1 516e6d09d90c28cfbc8c2b9cd55038921e47464f)
+C: 
+S: A0003 OK [CAPABILITY IMAP4rev1 UIDPLUS] in
+=> true
+   connected
+== loginRefused()
+=> false
+== close()
+C: A0004 LOGOUT
+S: * BYE
+S: A0004 OK bye
+=> null
+   not connected

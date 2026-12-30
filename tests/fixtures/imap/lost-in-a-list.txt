@@ -1,0 +1,61 @@
+== connect("bob", "secret")
+-- connection 1
+S: * OK ready
+C: A0001 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0001 OK done
+C: A0002 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0002 OK done
+C: A0003 LOGIN "bob" "secret"
+S: A0003 OK [CAPABILITY IMAP4rev1 UIDPLUS] in
+=> true
+   connected
+== folders()
+C: A0004 LIST "" "*"
+S: * LIST () "/" INBOX
+S: * LIST () "/" {9}
+S: Se <no line end>
+S: (hangs up)
+=> false
+   error: "LIST: Connection error"
+   not connected
+== connected()
+=> false
+== messages("inbox")
+=> false
+   error: "Failed to send SELECT command"
+== headers("inbox", [2])
+=> false
+== message("inbox", 2)
+=> false
+== setFlag("inbox", 2, "seen", true)
+=> false
+== copy("inbox", 2, "x")
+=> false
+== expunge("inbox", [2])
+=> false
+== expunge("inbox")
+=> false
+== append("inbox", "x")
+=> false
+   error: "Failed to send APPEND command"
+== folders()
+=> false
+   error: "Failed to send LIST command"
+== systemFolders()
+=> []
+== createFolder("x")
+=> false
+   error: "Failed to send CREATE command"
+== deleteFolder("x")
+=> false
+   error: "Failed to send DELETE command"
+== uidValidity("inbox")
+=> false
+   error: "Failed to send SELECT command"
+== capabilities()
+=> []
+   error: "Failed to send CAPABILITY command"
+== close()
+=> null

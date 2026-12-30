@@ -1,0 +1,14 @@
+== connect("bob", "secret")
+-- connection 1
+S: (hangs up)
+=> false
+   error: "Empty startup greeting (127.0.0.1:<port>)"
+== loginRefused()
+=> false
+== connected()
+=> false
+== folders()
+=> false
+   error: "Failed to send LIST command"
+== close()
+=> null

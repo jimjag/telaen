@@ -1,0 +1,12 @@
+== connect("bob", "secret")
+-- connection 1
+S: (starts TLS)
+=> false
+   error: "Could not connect to ssl://127.0.0.1:<port>: Unknown reason"
+== loginRefused()
+=> false
+== capabilities()
+=> []
+   error: "Failed to send CAPABILITY command"
+== close()
+=> null

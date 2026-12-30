@@ -10,18 +10,18 @@ Telaen is a GPL'ed software developed by
 namespace Telaen;
 
 /**
- * ImapClient - the IMAP calls Telaen makes, on top of Roundcube's client
+ * ImapClient - the IMAP calls Telaen makes, on top of ImapConnection
  *
  * Messages are always addressed by UID. Folder names are UTF-8.
  */
 class ImapClient
 {
-    /** The flags Telaen uses; Roundcube's client knows how to spell them */
+    /** The flags Telaen uses; ImapConnection knows how to spell them */
     private const FLAGS = ['SEEN', 'DELETED', 'ANSWERED', 'DRAFT', 'FLAGGED', 'FORWARDED'];
 
     public const SECURITY = ['', 'ssl', 'starttls'];
 
-    private \rcube_imap_generic $imap;
+    private ImapConnection $imap;
     private array $opt;
     private bool $refused = false;
 
@@ -35,7 +35,7 @@ class ImapClient
         if (!in_array($this->opt['security'], self::SECURITY, true)) {
             throw new \InvalidArgumentException("Unknown security setting: {$this->opt['security']}");
         }
-        $this->imap = new \rcube_imap_generic();
+        $this->imap = new ImapConnection();
     }
 
     public function connect(string $user, string $password): bool
@@ -55,7 +55,7 @@ class ImapClient
             // needs PEAR's Auth_SASL, which Telaen does not ship
             'disabled_caps' => ['AUTH=DIGEST-MD5'],
         ]);
-        $this->refused = !$ok && $this->imap->errornum === \rcube_imap_generic::ERROR_NO;
+        $this->refused = !$ok && $this->imap->errornum === ImapConnection::ERROR_NO;
 
         return $ok;
     }
@@ -84,7 +84,7 @@ class ImapClient
     public function capabilities(): array
     {
         [$code, $reply] = $this->imap->execute('CAPABILITY');
-        if ($code !== \rcube_imap_generic::ERROR_OK || !preg_match('/^\* CAPABILITY (.+)/mi', $reply, $m)) {
+        if ($code !== ImapConnection::ERROR_OK || !preg_match('/^\* CAPABILITY (.+)/mi', $reply, $m)) {
             return [];
         }
 
@@ -186,10 +186,10 @@ class ImapClient
         }
         $list = [];
         foreach ($found as $m) {
-            if ($m->uid) {
-                $flags = array_intersect(self::FLAGS, array_keys($m->flags));
-                $list[$m->uid] = [
-                    'size' => (int) $m->size,
+            if ($m['uid']) {
+                $flags = array_intersect(self::FLAGS, array_keys($m['flags']));
+                $list[$m['uid']] = [
+                    'size' => (int) $m['size'],
                     'flags' => implode(' ', array_map(fn ($f) => '\\'.$f, $flags)),
                 ];
             }
@@ -214,8 +214,8 @@ class ImapClient
         }
         $headers = [];
         foreach ($found as $m) {
-            if ($m->uid && isset($m->bodypart['HEADER'])) {
-                $headers[$m->uid] = $m->bodypart['HEADER'];
+            if ($m['uid'] && isset($m['bodypart']['HEADER'])) {
+                $headers[$m['uid']] = $m['bodypart']['HEADER'];
             }
         }
         ksort($headers);
@@ -231,8 +231,8 @@ class ImapClient
         // fetch() fails if the server did not say that it was done
         $found = $this->imap->fetch(self::box($folder), $uid, true, ['UID', 'BODY.PEEK[]']);
         foreach ($found ?: [] as $m) {
-            if ($m->uid == $uid && is_string($m->body)) {
-                return $m->body;
+            if ($m['uid'] == $uid && is_string($m['body'])) {
+                return $m['body'];
             }
         }
 
@@ -279,11 +279,11 @@ class ImapClient
                 if (!$this->imap->select($box) || empty($this->imap->data['READ-WRITE'])) {
                     return false;
                 }
-                $code = $this->imap->execute('UID EXPUNGE', [\rcube_imap_generic::compressMessageSet($uids)],
-                    \rcube_imap_generic::COMMAND_NORESPONSE);
+                $code = $this->imap->execute('UID EXPUNGE', [ImapConnection::compressMessageSet($uids)],
+                    ImapConnection::COMMAND_NORESPONSE);
                 $this->imap->selected = null;
 
-                return $code === \rcube_imap_generic::ERROR_OK;
+                return $code === ImapConnection::ERROR_OK;
             }
         }
 

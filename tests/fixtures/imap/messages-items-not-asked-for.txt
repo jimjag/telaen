@@ -1,0 +1,57 @@
+== connect("bob", "secret")
+-- connection 1
+S: * OK ready
+C: A0001 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0001 OK done
+C: A0002 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0002 OK done
+C: A0003 LOGIN "bob" "secret"
+S: A0003 OK [CAPABILITY IMAP4rev1 UIDPLUS] in
+=> true
+   connected
+== messages("inbox")
+C: A0004 SELECT INBOX
+S: * FLAGS (\Answered \Flagged \Deleted \Seen \Draft)
+S: * 3 EXISTS
+S: * 0 RECENT
+S: * OK [UNSEEN 2] first
+S: * OK [UIDVALIDITY 7] ok
+S: * OK [UIDNEXT 10] ok
+S: * OK [PERMANENTFLAGS (\Answered \Flagged \Deleted \Seen \Draft \*)] ok
+S: A0004 OK [READ-WRITE] done
+C: A0005 UID FETCH 1:* (UID RFC822.SIZE FLAGS)
+S: * 1 FETCH (UID 2 MODSEQ (624140003) RFC822.SIZE 100 INTERNALDATE "17-Jul-1996 02:44:25 -0700" FLAGS (\Seen))
+S: * 2 FETCH (UID 5 ENVELOPE ("d" "s" NIL NIL NIL NIL NIL NIL NIL "<x>") BODYSTRUCTURE ("TEXT" "PLAIN" NIL NIL NIL "7BIT" 5 1) RFC822.SIZE 200)
+S: * 3 FETCH (UID 6 BODY ("TEXT" "PLAIN" NIL NIL NIL "7BIT" 5 1) ANNOTATION (/comment (value.priv "x")) X-NEW (a (b c)) RFC822.SIZE 300 FLAGS (\Draft))
+S: * VANISHED (EARLIER) 7:8
+S: * 4 FETCH (BODY[HEADER.FIELDS (SUBJECT DATE)] {334}
+S: Subject: one
+S:  two
+S: Date: Wed, 17 Jul 1996 02:23:25 -0700
+S: From: a@x
+S: To: undisclosed-recipients:;
+S: Cc: b@x
+S: Reply-To: c@x
+S: no colon
+S: Content-Type: text/plain; charset=utf-8; smime-type=x
+S: Content-Transfer-Encoding: 8bit
+S: In-Reply-To: <1@x>
+S: Message-ID: <2@x>
+S: X-Priority: 1
+S: Disposition-Notification-To: d@x
+S: X-A: 1
+S: X-A: 2
+S: Q: 1
+S: 
+S:  UID 7 RFC822.SIZE 400 RFC822 "raw" RFC822.TEXT "text")
+S: * 5 FETCH (UID 8 BODYSTRUCTURE ("MESSAGE" "RFC822" NIL NIL NIL "7BIT" 5) BODY ("a" "b") RFC822.SIZE 500 FLAGS (\Seen))
+S: A0005 OK done
+=> [2: ["size": 100, "flags": "\SEEN"], 5: ["size": 200, "flags": ""], 6: ["size": 300, "flags": "\DRAFT"], 7: ["size": 400, "flags": ""], 8: ["size": 500, "flags": "\SEEN"]]
+== close()
+C: A0006 LOGOUT
+S: * BYE
+S: A0006 OK bye
+=> null
+   not connected

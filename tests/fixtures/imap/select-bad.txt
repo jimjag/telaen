@@ -1,0 +1,32 @@
+== connect("bob", "secret")
+-- connection 1
+S: * OK ready
+C: A0001 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0001 OK done
+C: A0002 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0002 OK done
+C: A0003 LOGIN "bob" "secret"
+S: A0003 OK [CAPABILITY IMAP4rev1 UIDPLUS] in
+=> true
+   connected
+== uidValidity("inbox")
+C: A0004 SELECT INBOX
+S: A0004 BAD what?
+=> false
+   error: "SELECT: what?"
+== messages("inbox")
+C: A0005 SELECT INBOX
+S: A0005 BAD what?
+=> false
+== setFlag("inbox", 2, "seen", true)
+C: A0006 SELECT INBOX
+S: A0006 BAD what?
+=> false
+== close()
+C: A0007 LOGOUT
+S: * BYE
+S: A0007 OK bye
+=> null
+   not connected

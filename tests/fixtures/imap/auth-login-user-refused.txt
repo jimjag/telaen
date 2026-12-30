@@ -1,0 +1,16 @@
+== connect("bob", "secret")
+-- connection 1
+S: * OK ready
+C: A0001 CAPABILITY
+S: * CAPABILITY IMAP4rev1 AUTH=LOGIN LOGINDISABLED
+S: A0001 OK done
+C: A0002 AUTHENTICATE LOGIN
+S: + 
+C: Ym9i
+S: A0002 NO who?
+=> false
+   error: "who?"
+== loginRefused()
+=> true
+== close()
+=> null

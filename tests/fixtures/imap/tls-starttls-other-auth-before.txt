@@ -1,0 +1,29 @@
+== connect("bob", "secret")
+-- connection 1
+S: * OK ready
+C: A0001 CAPABILITY
+S: * CAPABILITY IMAP4rev1 STARTTLS AUTH=LOGIN AUTH=CRAM-MD5
+S: A0001 OK done
+C: A0002 STARTTLS
+S: A0002 OK go
+S: (starts TLS)
+C: A0003 CAPABILITY
+S: * CAPABILITY IMAP4rev1 AUTH=PLAIN SASL-IR
+S: A0003 OK done
+C: A0004 AUTHENTICATE PLAIN AGJvYgBzZWNyZXQ=
+S: A0004 OK done
+=> true
+   connected
+== loginRefused()
+=> false
+== capabilities()
+C: A0005 CAPABILITY
+S: * CAPABILITY IMAP4rev1 AUTH=PLAIN SASL-IR
+S: A0005 OK done
+=> ["IMAP4REV1", "AUTH=PLAIN", "SASL-IR"]
+== close()
+C: A0006 LOGOUT
+S: * BYE
+S: A0006 OK bye
+=> null
+   not connected

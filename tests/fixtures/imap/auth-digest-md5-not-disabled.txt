@@ -1,0 +1,12 @@
+== connect("bob", "secret")
+-- connection 1
+S: * OK ready
+C: A0001 CAPABILITY
+S: * CAPABILITY IMAP4rev1 AUTH=PLAIN AUTH=DIGEST-MD5=x
+S: A0001 OK done
+=> false
+   error: "The Auth_SASL package is required for DIGEST-MD5 authentication"
+== loginRefused()
+=> false
+== close()
+=> null

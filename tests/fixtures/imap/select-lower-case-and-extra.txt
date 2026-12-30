@@ -1,0 +1,51 @@
+== connect("bob", "secret")
+-- connection 1
+S: * OK ready
+C: A0001 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0001 OK done
+C: A0002 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0002 OK done
+C: A0003 LOGIN "bob" "secret"
+S: A0003 OK [CAPABILITY IMAP4rev1 UIDPLUS] in
+=> true
+   connected
+== uidValidity("inbox")
+C: A0004 SELECT INBOX
+S: * 1 exists
+S: * ok [uidvalidity 4294967295] x
+S: * OK [HIGHESTMODSEQ 90060115194045007] x
+S: * OK [NOMODSEQ] x
+S: * OK [UNKNOWN 5] x
+S: * OK [UIDNEXT ten] x
+S: * 1 FETCH (UID 2 FLAGS (\Seen))
+S: * VANISHED (EARLIER) 5:7
+S: * STATUS x (MESSAGES 1)
+S: A0004 ok [read-write] done
+=> 4294967295
+== messages("inbox")
+C: A0005 SELECT INBOX
+S: * 1 exists
+S: * ok [uidvalidity 4294967295] x
+S: * OK [HIGHESTMODSEQ 90060115194045007] x
+S: * OK [NOMODSEQ] x
+S: * OK [UNKNOWN 5] x
+S: * OK [UIDNEXT ten] x
+S: * 1 FETCH (UID 2 FLAGS (\Seen))
+S: * VANISHED (EARLIER) 5:7
+S: * STATUS x (MESSAGES 1)
+S: A0005 ok [read-write] done
+C: A0006 UID FETCH 1:* (UID RFC822.SIZE FLAGS)
+S: A0006 OK done
+=> []
+== setFlag("inbox", 2, "seen", true)
+C: A0007 UID STORE 2 +FLAGS.SILENT (\Seen)
+S: A0007 OK done
+=> true
+== close()
+C: A0008 LOGOUT
+S: * BYE
+S: A0008 OK bye
+=> null
+   not connected

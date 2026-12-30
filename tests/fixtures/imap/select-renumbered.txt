@@ -1,0 +1,41 @@
+== connect("bob", "secret")
+-- connection 1
+S: * OK ready
+C: A0001 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0001 OK done
+C: A0002 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0002 OK done
+C: A0003 LOGIN "bob" "secret"
+S: A0003 OK [CAPABILITY IMAP4rev1 UIDPLUS] in
+=> true
+   connected
+== uidValidity("inbox")
+C: A0004 SELECT INBOX
+S: * FLAGS (\Answered \Flagged \Deleted \Seen \Draft)
+S: * 3 EXISTS
+S: * 0 RECENT
+S: * OK [UNSEEN 2] first
+S: * OK [UIDVALIDITY 7] ok
+S: * OK [UIDNEXT 10] ok
+S: * OK [PERMANENTFLAGS (\Answered \Flagged \Deleted \Seen \Draft \*)] ok
+S: A0004 OK [READ-WRITE] done
+=> 7
+== uidValidity("inbox")
+C: A0005 SELECT INBOX
+S: * FLAGS (\Answered \Flagged \Deleted \Seen \Draft)
+S: * 3 EXISTS
+S: * 0 RECENT
+S: * OK [UNSEEN 2] first
+S: * OK [UIDVALIDITY 8] ok
+S: * OK [UIDNEXT 10] ok
+S: * OK [PERMANENTFLAGS (\Answered \Flagged \Deleted \Seen \Draft \*)] ok
+S: A0005 OK [READ-WRITE] done
+=> 8
+== close()
+C: A0006 LOGOUT
+S: * BYE
+S: A0006 OK bye
+=> null
+   not connected

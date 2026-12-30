@@ -1,0 +1,20 @@
+== connect("bob", "secret")
+-- connection 1
+S: * OK ready
+C: A0001 CAPABILITY
+S: * CAPABILITY IMAP4rev1 AUTH=CRAM-MD5
+S: A0001 OK done
+C: A0002 AUTHENTICATE CRAM-MD5
+S: + !?
+C: Ym9iIDVjOGRiMDNmMDRjZWMwZjQzYmNiMDYwMDIzOTE0MTkw
+S: A0002 OK done
+=> true
+   connected
+== loginRefused()
+=> false
+== close()
+C: A0003 LOGOUT
+S: * BYE
+S: A0003 OK bye
+=> null
+   not connected

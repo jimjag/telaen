@@ -1,0 +1,11 @@
+== connect("bob", "secret")
+-- connection 1
+S: * OK ready
+C: A0001 CAPABILITY
+S: * CAPABILITY IMAP4rev1 AUTH
+S: A0001 OK done
+=> throws TypeError
+== loginRefused()
+=> false
+== close()
+=> null

@@ -1,0 +1,28 @@
+== connect("bob", "secret")
+-- connection 1
+S: * OK ready
+C: A0001 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0001 OK done
+C: A0002 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0002 OK done
+C: A0003 LOGIN "bob" "secret"
+S: A0003 OK done
+=> true
+   connected
+== expunge("inbox", [6, 2, 5, 7])
+C: A0004 CAPABILITY
+S: A0004 NO no
+=> false
+   error: "CAPABILITY: no"
+== expunge("inbox", [3])
+C: A0005 CAPABILITY
+S: A0005 NO no
+=> false
+== close()
+C: A0006 LOGOUT
+S: * BYE
+S: A0006 OK bye
+=> null
+   not connected

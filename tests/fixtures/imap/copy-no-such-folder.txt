@@ -1,0 +1,24 @@
+== connect("bob", "secret")
+-- connection 1
+S: * OK ready
+C: A0001 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0001 OK done
+C: A0002 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0002 OK done
+C: A0003 LOGIN "bob" "secret"
+S: A0003 OK [CAPABILITY IMAP4rev1 UIDPLUS] in
+=> true
+   connected
+== copy("inbox", 2, "<C3><89>t<C3><A9> 1")
+C: A0004 SELECT INBOX
+S: A0004 NO no such folder
+=> false
+   error: "SELECT: no such folder"
+== close()
+C: A0005 LOGOUT
+S: * BYE
+S: A0005 OK bye
+=> null
+   not connected

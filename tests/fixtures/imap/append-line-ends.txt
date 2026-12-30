@@ -1,0 +1,45 @@
+== connect("bob", "secret")
+-- connection 1
+S: * OK ready
+C: A0001 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0001 OK done
+C: A0002 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0002 OK done
+C: A0003 LOGIN "bob" "secret"
+S: A0003 OK [CAPABILITY IMAP4rev1 UIDPLUS] in
+=> true
+   connected
+== append("Sent", "a<0A>b<0D>c<0D><0A>d<0D><0D><0A>e")
+C: A0004 APPEND Sent () {11}
+S: + go
+C literal: a
+C literal: bc
+C literal: d
+C literal: e <no line end>
+C: 
+S: A0004 OK done
+=> true
+== append("Sent", "<0D><0D>")
+=> false
+== append("Sent", "0")
+C: A0005 APPEND Sent () {1}
+S: + go
+C literal: 0 <no line end>
+C: 
+S: A0005 OK done
+=> true
+== append("Sent", "<00><FF>{3}<0A>")
+C: A0006 APPEND Sent () {7}
+S: + go
+C literal: <00><FF>{3}
+C: 
+S: A0006 OK done
+=> true
+== close()
+C: A0007 LOGOUT
+S: * BYE
+S: A0007 OK bye
+=> null
+   not connected

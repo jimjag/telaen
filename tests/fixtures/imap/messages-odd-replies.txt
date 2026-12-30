@@ -1,0 +1,47 @@
+== connect("bob", "secret")
+-- connection 1
+S: * OK ready
+C: A0001 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0001 OK done
+C: A0002 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0002 OK done
+C: A0003 LOGIN "bob" "secret"
+S: A0003 OK [CAPABILITY IMAP4rev1 UIDPLUS] in
+=> true
+   connected
+== messages("inbox")
+C: A0004 SELECT INBOX
+S: * FLAGS (\Answered \Flagged \Deleted \Seen \Draft)
+S: * 3 EXISTS
+S: * 0 RECENT
+S: * OK [UNSEEN 2] first
+S: * OK [UIDVALIDITY 7] ok
+S: * OK [UIDNEXT 10] ok
+S: * OK [PERMANENTFLAGS (\Answered \Flagged \Deleted \Seen \Draft \*)] ok
+S: A0004 OK [READ-WRITE] done
+C: A0005 UID FETCH 1:* (UID RFC822.SIZE FLAGS)
+S: * 1 FETCH (UID 2 FLAGS (\sEEN SEEN $seen) RFC822.SIZE 12x)
+S: * 2 FETCH (UID 3)
+S: * 3 FETCH (UID 4 FLAGS NIL RFC822.SIZE NIL)
+S: * 4 FETCH (UID 5 FLAGS \Seen RFC822.SIZE "77")
+S: * 5 FETCH (UID 0 RFC822.SIZE 1)
+S: * 6 FETCH (UID x RFC822.SIZE 1)
+S: * 7 FETCH ()
+S: * 8 FETCH
+S: * 9 fetch (UID 10)
+S: * 10 FETCH (UID 11 RFC822.SIZE
+S: * 11 FETCH (UID 12 RFC822.SIZE {99} FLAGS ())
+S: * 12 FETCH (UID 13 FLAGS ("\\Seen" {8}
+S: \Flagged))
+S: garbage
+S: * FETCH (UID 14)
+S: A0005 OK done
+=> [2: ["size": 12, "flags": "\SEEN"], 3: ["size": 0, "flags": ""], 4: ["size": 0, "flags": ""], 5: ["size": 77, "flags": "\SEEN"], 11: ["size": 0, "flags": ""], 12: ["size": 0, "flags": ""], 13: ["size": 0, "flags": "\SEEN \FLAGGED"]]
+== close()
+C: A0006 LOGOUT
+S: * BYE
+S: A0006 OK bye
+=> null
+   not connected

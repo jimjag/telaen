@@ -1,0 +1,20 @@
+== connect("bob", "secret")
+-- connection 1
+S: * OK ready
+C: A0001 CAPABILITY
+S: * CAPABILITY IMAP4rev1 STARTTLS LOGINDISABLED
+S: A0001 OK done
+C: A0002 STARTTLS
+S: A0002 OK go
+S: * CAPABILITY IMAP4rev1
+S: A0003 OK added on the way
+=> false
+   error: "Unexpected data before TLS negotiation"
+== loginRefused()
+=> false
+== capabilities()
+=> []
+   error: "Failed to send CAPABILITY command"
+== close()
+=> null
+S: (starts TLS)

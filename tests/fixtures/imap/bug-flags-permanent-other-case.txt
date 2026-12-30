@@ -1,0 +1,26 @@
+== connect("bob", "secret")
+-- connection 1
+S: * OK ready
+C: A0001 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0001 OK done
+C: A0002 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0002 OK done
+C: A0003 LOGIN "bob" "secret"
+S: A0003 OK [CAPABILITY IMAP4rev1 UIDPLUS] in
+=> true
+   connected
+== setFlag("inbox", 2, "seen", true)
+C: A0004 SELECT INBOX
+S: * OK [PERMANENTFLAGS (\seen $forwarded)] ok
+S: A0004 OK [READ-WRITE] done
+=> false
+== setFlag("inbox", 2, "forwarded", true)
+=> false
+== close()
+C: A0005 LOGOUT
+S: * BYE
+S: A0005 OK bye
+=> null
+   not connected

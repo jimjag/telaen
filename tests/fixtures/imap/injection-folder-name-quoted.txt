@@ -1,0 +1,48 @@
+== connect("bob", "secret")
+-- connection 1
+S: * OK ready
+C: A0001 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0001 OK done
+C: A0002 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0002 OK done
+C: A0003 LOGIN "bob" "secret"
+S: A0003 OK [CAPABILITY IMAP4rev1 UIDPLUS] in
+=> true
+   connected
+== uidValidity("x" (A99 DELETE INBOX) "\")
+C: A0004 SELECT "x\" (A99 DELETE INBOX) \"\\"
+S: * FLAGS (\Answered \Flagged \Deleted \Seen \Draft)
+S: * 3 EXISTS
+S: * 0 RECENT
+S: * OK [UNSEEN 2] first
+S: * OK [UIDVALIDITY 7] ok
+S: * OK [UIDNEXT 10] ok
+S: * OK [PERMANENTFLAGS (\Answered \Flagged \Deleted \Seen \Draft \*)] ok
+S: A0004 OK [READ-WRITE] done
+=> 7
+== createFolder("x<00>{3}<0D><0A>A99 NOOP")
+C: A0005 CREATE "x&AAA-{3}&AA0ACg-A99 NOOP"
+S: A0005 OK done
+C: A0006 SUBSCRIBE "x&AAA-{3}&AA0ACg-A99 NOOP"
+S: A0006 OK done
+=> true
+== createFolder("* % ] {12}")
+C: A0007 CREATE "* % ] {12}"
+S: A0007 OK done
+C: A0008 SUBSCRIBE "* % ] {12}"
+S: A0008 OK done
+=> true
+== createFolder("<FF><C3>A99")
+C: A0009 CREATE ??A99
+S: A0009 OK done
+C: A0010 SUBSCRIBE ??A99
+S: A0010 OK done
+=> true
+== close()
+C: A0011 LOGOUT
+S: * BYE
+S: A0011 OK bye
+=> null
+   not connected

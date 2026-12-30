@@ -1,0 +1,27 @@
+== connect("bob", "secret")
+-- connection 1
+S: * OK ready
+C: A0001 CAPABILITY
+S: A0001 BAD what?
+C: A0002 CAPABILITY
+S: A0002 BAD what?
+C: A0003 LOGIN "bob" "secret"
+S: A0003 OK [CAPABILITY IMAP4rev1 UIDPLUS] in
+=> true
+   error: "CAPABILITY: what?"
+   connected
+== loginRefused()
+=> false
+== connected()
+=> true
+== folders()
+C: A0004 LIST "" "*"
+S: * LIST () "/" INBOX
+S: A0004 OK done
+=> ["INBOX"]
+== close()
+C: A0005 LOGOUT
+S: * BYE
+S: A0005 OK bye
+=> null
+   not connected

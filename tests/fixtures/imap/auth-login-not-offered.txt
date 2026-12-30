@@ -1,0 +1,14 @@
+== connect("bob", "secret")
+-- connection 1
+S: * OK ready
+C: A0001 CAPABILITY
+S: * CAPABILITY IMAP4rev1 LOGINDISABLED
+S: A0001 OK done
+C: A0002 AUTHENTICATE LOGIN
+S: A0002 NO not here
+=> false
+   error: "not here"
+== loginRefused()
+=> true
+== close()
+=> null

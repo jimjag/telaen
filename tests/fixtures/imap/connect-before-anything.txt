@@ -1,0 +1,30 @@
+== connected()
+=> false
+== error()
+=> ""
+== loginRefused()
+=> false
+== close()
+=> null
+== capabilities()
+=> []
+   error: "Failed to send CAPABILITY command"
+== folders()
+=> false
+   error: "Failed to send LIST command"
+== systemFolders()
+=> []
+== messages("inbox")
+=> false
+   error: "Failed to send SELECT command"
+== message("inbox", 1)
+=> false
+== append("inbox", "x")
+=> false
+   error: "Failed to send APPEND command"
+== expunge("inbox", [1])
+=> false
+   error: "Failed to send CAPABILITY command"
+== expunge("inbox")
+=> false
+   error: "Failed to send SELECT command"

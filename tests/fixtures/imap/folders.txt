@@ -1,0 +1,62 @@
+== connect("bob", "secret")
+-- connection 1
+S: * OK ready
+C: A0001 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0001 OK done
+C: A0002 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0002 OK done
+C: A0003 LOGIN "bob" "secret"
+S: A0003 OK [CAPABILITY IMAP4rev1 UIDPLUS] in
+=> true
+   connected
+== folders()
+C: A0004 LIST "" "*"
+S: * LIST (\HasNoChildren) "/" INBOX
+S: * LIST (\HasChildren \Noselect) "/" Lists
+S: * LIST (\NonExistent) "/" Gone
+S: * LIST () "/" Lists/php
+S: * LIST () "/" "Pi&AOg-ces d'&AOk-t&AOk-"
+S: * LIST () "/" "a \"b\" \\c"
+S: * LIST () "/" {9}
+S: &- (x){3}x
+S: * LIST () NIL Flat
+S: * LIST (\Sent) "." Verzonden
+S: * LIST (\Trash \HasNoChildren) "/" Bin
+S: A0004 OK done
+=> ["INBOX", "Lists/php", "Pi<C3><A8>ces d'<C3><A9>t<C3><A9>", "a "b" \c", "& (x){3}", "Flat", "Verzonden", "Bin"]
+== systemFolders()
+C: A0005 LIST "" "*"
+S: * LIST (\HasNoChildren) "/" INBOX
+S: * LIST (\HasChildren \Noselect) "/" Lists
+S: * LIST (\NonExistent) "/" Gone
+S: * LIST () "/" Lists/php
+S: * LIST () "/" "Pi&AOg-ces d'&AOk-t&AOk-"
+S: * LIST () "/" "a \"b\" \\c"
+S: * LIST () "/" {9}
+S: &- (x){3}x
+S: * LIST () NIL Flat
+S: * LIST (\Sent) "." Verzonden
+S: * LIST (\Trash \HasNoChildren) "/" Bin
+S: A0005 OK done
+C: A0006 LIST "" "*"
+S: * LIST (\HasNoChildren) "/" INBOX
+S: * LIST (\HasChildren \Noselect) "/" Lists
+S: * LIST (\NonExistent) "/" Gone
+S: * LIST () "/" Lists/php
+S: * LIST () "/" "Pi&AOg-ces d'&AOk-t&AOk-"
+S: * LIST () "/" "a \"b\" \\c"
+S: * LIST () "/" {9}
+S: &- (x){3}x
+S: * LIST () NIL Flat
+S: * LIST (\Sent) "." Verzonden
+S: * LIST (\Trash \HasNoChildren) "/" Bin
+S: A0006 OK done
+=> ["sent": "Verzonden", "trash": "Bin"]
+== close()
+C: A0007 LOGOUT
+S: * BYE
+S: A0007 OK bye
+=> null
+   not connected

@@ -1,0 +1,5 @@
+== connect("bob", "secret")
+=> false
+   error: "Empty host"
+== loginRefused()
+=> false

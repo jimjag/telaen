@@ -1,0 +1,9 @@
+== connect("bob", "secret")
+=> false
+   error: "Could not connect to 127.0.0.1:1: Connection refused"
+== loginRefused()
+=> false
+== connected()
+=> false
+== close()
+=> null

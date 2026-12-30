@@ -1,0 +1,9 @@
+== connect("", "secret")
+=> false
+   error: "Empty user"
+== loginRefused()
+=> true
+== connected()
+=> false
+== close()
+=> null

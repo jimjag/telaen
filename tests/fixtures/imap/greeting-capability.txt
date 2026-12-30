@@ -1,0 +1,22 @@
+== connect("bob", "secret")
+-- connection 1
+S: * OK [CAPABILITY IMAP4rev1 LOGINDISABLED AUTH=PLAIN SASL-IR] ready
+C: A0001 AUTHENTICATE PLAIN AGJvYgBzZWNyZXQ=
+S: A0001 OK done
+=> true
+   connected
+== loginRefused()
+=> false
+== connected()
+=> true
+== folders()
+C: A0002 LIST "" "*"
+S: * LIST () "/" INBOX
+S: A0002 OK done
+=> ["INBOX"]
+== close()
+C: A0003 LOGOUT
+S: * BYE
+S: A0003 OK bye
+=> null
+   not connected

@@ -1,0 +1,14 @@
+== connect("bob", "secret")
+-- connection 1
+S: * OK ready
+C: A0001 CAPABILITY
+S: * CAPABILITY IMAP4rev1 AUTH=PLAIN SASL-IR
+S: A0001 OK done
+C: A0002 AUTHENTICATE PLAIN AGJvYgBzZWNyZXQ=
+S: A0002 MAYBE later
+=> false
+   error: "AUTHENTICATE PLAIN: MAYBE later"
+== loginRefused()
+=> false
+== close()
+=> null

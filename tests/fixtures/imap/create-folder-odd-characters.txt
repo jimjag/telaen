@@ -1,0 +1,109 @@
+== connect("bob", "secret")
+-- connection 1
+S: * OK ready
+C: A0001 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0001 OK done
+C: A0002 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0002 OK done
+C: A0003 LOGIN "bob" "secret"
+S: A0003 OK [CAPABILITY IMAP4rev1 UIDPLUS] in
+=> true
+   connected
+== createFolder("x ")
+C: A0004 CREATE "x "
+S: A0004 OK done
+C: A0005 SUBSCRIBE "x "
+S: A0005 OK done
+=> true
+== createFolder("x"")
+C: A0006 CREATE "x\""
+S: A0006 OK done
+C: A0007 SUBSCRIBE "x\""
+S: A0007 OK done
+=> true
+== createFolder("x%")
+C: A0008 CREATE "x%"
+S: A0008 OK done
+C: A0009 SUBSCRIBE "x%"
+S: A0009 OK done
+=> true
+== createFolder("x(")
+C: A0010 CREATE "x("
+S: A0010 OK done
+C: A0011 SUBSCRIBE "x("
+S: A0011 OK done
+=> true
+== createFolder("x)")
+C: A0012 CREATE "x)"
+S: A0012 OK done
+C: A0013 SUBSCRIBE "x)"
+S: A0013 OK done
+=> true
+== createFolder("x*")
+C: A0014 CREATE "x*"
+S: A0014 OK done
+C: A0015 SUBSCRIBE "x*"
+S: A0015 OK done
+=> true
+== createFolder("x[")
+C: A0016 CREATE "x["
+S: A0016 OK done
+C: A0017 SUBSCRIBE "x["
+S: A0017 OK done
+=> true
+== createFolder("x\")
+C: A0018 CREATE "x\\"
+S: A0018 OK done
+C: A0019 SUBSCRIBE "x\\"
+S: A0019 OK done
+=> true
+== createFolder("x]")
+C: A0020 CREATE "x]"
+S: A0020 OK done
+C: A0021 SUBSCRIBE "x]"
+S: A0021 OK done
+=> true
+== createFolder("x{")
+C: A0022 CREATE "x{"
+S: A0022 OK done
+C: A0023 SUBSCRIBE "x{"
+S: A0023 OK done
+=> true
+== createFolder("x}")
+C: A0024 CREATE "x}"
+S: A0024 OK done
+C: A0025 SUBSCRIBE "x}"
+S: A0025 OK done
+=> true
+== createFolder("x&")
+C: A0026 CREATE x&-
+S: A0026 OK done
+C: A0027 SUBSCRIBE x&-
+S: A0027 OK done
+=> true
+== createFolder("x~")
+C: A0028 CREATE x~
+S: A0028 OK done
+C: A0029 SUBSCRIBE x~
+S: A0029 OK done
+=> true
+== createFolder("x<7F>")
+C: A0030 CREATE x&AH8-
+S: A0030 OK done
+C: A0031 SUBSCRIBE x&AH8-
+S: A0031 OK done
+=> true
+== createFolder("x{20}")
+C: A0032 CREATE "x{20}"
+S: A0032 OK done
+C: A0033 SUBSCRIBE "x{20}"
+S: A0033 OK done
+=> true
+== close()
+C: A0034 LOGOUT
+S: * BYE
+S: A0034 OK bye
+=> null
+   not connected

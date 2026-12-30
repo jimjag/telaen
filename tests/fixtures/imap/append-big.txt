@@ -1,0 +1,26 @@
+== connect("bob", "secret")
+-- connection 1
+S: * OK ready
+C: A0001 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0001 OK done
+C: A0002 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0002 OK done
+C: A0003 LOGIN "bob" "secret"
+S: A0003 OK [CAPABILITY IMAP4rev1 UIDPLUS] in
+=> true
+   connected
+== append("Sent", (1170000 bytes, sha1 b255da7ae1a7b823dc98c39a8d282624f4127d96))
+C: A0004 APPEND Sent () {1170000}
+S: + go
+C literal: (1170000 bytes, sha1 b255da7ae1a7b823dc98c39a8d282624f4127d96)
+C: 
+S: A0004 OK done
+=> true
+== close()
+C: A0005 LOGOUT
+S: * BYE
+S: A0005 OK bye
+=> null
+   not connected

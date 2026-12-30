@@ -5,7 +5,8 @@ First of all: Telaen would be nowhere without the effort of many beta
 
 Telaen was originally based on Uebimiau.
 
-LICENSE: Telaen is released under the GPLv2 or later.
+LICENSE: Telaen is released under the GPLv2 or later. Its IMAP code is GPLv3 or
+	later, so Telaen as a whole is distributed under version 3 or later.
 
 
 CHANGELOG:
@@ -24,7 +25,7 @@ CHANGELOG:
  * 3rd party libraries are installed with Composer
  * Updated *PHPMailer* (7.5.0), *Smarty* (5.9.5), *tinymce* (4.1.6)
  * *iCalcreator* replaced by our own code
- * IMAP now uses the client from *Roundcube*
+ * IMAP now uses our own fork of the client from *Roundcube*
  * TLS for IMAP and POP3 can be set in the configuration
  * Message bodies are sanitized whenever they are shown
  * Accents, line breaks and backslashes are no longer lost in what users type
