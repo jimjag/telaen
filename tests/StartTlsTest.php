@@ -79,6 +79,15 @@ class StartTlsTest extends TestCase
         $this->assertSame([false, false], $this->login($protocol, 'inject', 'wrong'));
     }
 
+    #[DataProvider('protocols')]
+    public function testFailedHandshakeSendsNoPassword(int $protocol): void
+    {
+        $this->assertSame([false, false], $this->login($protocol, 'badtls', 'secret'));
+        $sent = file_get_contents("$this->dir/pem.sent");
+        $this->assertStringContainsString($protocol == IMAP ? 'STARTTLS' : 'STLS', $sent);
+        $this->assertStringNotContainsString('secret', $sent);
+    }
+
     public static function protocols(): array
     {
         return ['IMAP' => [IMAP], 'POP3' => [POP3]];
