@@ -771,6 +771,58 @@ class MailSafetyTest extends MailTestCase
         self::close($t);
     }
 
+    public function testAFolderKeptForItsMailSurvivesALockedDatabase(): void
+    {
+        self::close($this->keptForItsMail('Bar', 'Bar'));
+        $files = array_values(array_filter($this->files('/\.eml$/'), fn ($f) => str_starts_with($f, 'Bar/')));
+        $this->assertCount(1, $files);
+        $t = $this->open(IMAP, self::OFF);
+        $t->tdb->busyTimeout(50);
+        $other = new \SQLite3($this->home.'_infos/mboxes.db');
+        $other->exec('BEGIN EXCLUSIVE');
+        @$t->prepLocalDirs();
+        $other->exec('COMMIT');
+        $other->close();
+        $this->assertFileExists($this->home.$files[0]);
+        @self::close($t);
+        $t = $this->open(IMAP, self::OFF, true);
+        $this->assertSame(['taken'], array_keys(self::bySubject($t, 'Bar')));
+        self::close($t);
+    }
+
+    public function testAFolderRemovedOnTheServerGoesWithItsCachedCopies(): void
+    {
+        $this->server->createFolder('Bar');
+        $this->server->append('Bar', "Subject: cached\r\nMessage-ID: <c@x>\r\n\r\ntext\r\n");
+        $t = $this->open(IMAP, [], true);
+        $this->text($t, self::bySubject($t, 'Bar')['cached']);
+        $dir = $this->home.$t->getBoxDir('Bar');
+        self::close($t);
+        $this->assertNotEmpty(preg_grep('#^Bar/.*\.eml$#', $this->files()), 'no cached copy');
+        $this->server->deleteFolder('Bar');
+        $t = $this->open(IMAP);
+        $t->prepLocalDirs();
+        $this->assertArrayNotHasKey('Bar', $t->tdb->folders);
+        $this->assertDirectoryDoesNotExist($dir);
+        self::close($t);
+    }
+
+    public function testMailTheDatabaseDoesNotKnowOfIsNotRemoved(): void
+    {
+        // two files with the same headers get one row
+        $files = [$this->oldDirectory('Foo'), $this->home.'Foo/again.eml'];
+        copy($files[0], $files[1]);
+        $t = $this->open(IMAP, ['send_to_trash' => false], true);
+        $msg = self::bySubject($t, 'Foo')['old'];
+        $this->assertTrue($t->mailDeleteMsg($msg));
+        self::close($t);
+        $left = array_values(array_filter($files, 'is_file'));
+        $this->assertCount(1, $left);
+        $t = $this->open(IMAP, [], true);
+        $this->assertFileExists($left[0]);
+        self::close($t);
+    }
+
     public function testMovingWhatIsNoLongerOnTheServer(): void
     {
         $t = $this->open(IMAP, [], true);

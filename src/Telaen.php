@@ -1608,7 +1608,16 @@ class Telaen extends Telaen_core
             if (isset($here[$name]) || $this->isSystemFolder($name) || !$this->_scanOld($name)) {
                 continue;
             }
-            if (!in_array(true, array_column($this->tdb->getMessages($name, true), 'islocal'))) {
+            $rows = $this->tdb->getMessages($name, true);
+            $cached = [];
+            foreach ($rows as $msg) {
+                if (!$msg['islocal']) {
+                    $cached[$msg['localname']] = true;
+                }
+            }
+            // the disk decides: a database that cannot be read looks empty
+            if (!in_array(true, array_column($rows, 'islocal'))
+                && !$this->_holdsMail($this->userfolder.$this->getBoxDir($name), $cached)) {
                 $this->_mailDeleteBoxPop($name);
                 $this->tdb->delFolder($name);
             } else {
@@ -1618,6 +1627,30 @@ class Telaen extends Telaen_core
             }
         }
         return $this->tdb->folders;
+    }
+
+    /**
+     * Whether a message file below $dir is not one of $cached, or a part of it cannot be read
+     * @param array<string, true> $cached File names of copies of server mail
+     */
+    private function _holdsMail($dir, $cached)
+    {
+        if (!is_dir($dir)) {
+            return false;
+        }
+        $entries = @scandir($dir);
+        if ($entries === false) {
+            return true;
+        }
+        foreach (array_diff($entries, ['.', '..']) as $entry) {
+            $path = "$dir/$entry";
+            // removing a link removes nothing behind it
+            if (!is_link($path) && (is_dir($path) ? $this->_holdsMail($path, $cached)
+                : str_ends_with($entry, $this->suffix) && !isset($cached[$entry]))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Forget what was listed from the server under a folder name, not what is only here */
