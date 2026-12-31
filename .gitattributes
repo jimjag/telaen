@@ -1,0 +1,5 @@
+# Unix line endings
+* text=auto eol=lf
+
+# test data, kept byte for byte: mail, vCard and calendar formats use CRLF
+tests/fixtures/** -text
