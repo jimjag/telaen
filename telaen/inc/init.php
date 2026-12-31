@@ -112,6 +112,8 @@ if (!empty($f_pass)) {
     /*
      * We are logging in...
      */
+    // nothing of an earlier login may stay, or a refused one would leave it in use under the new name
+    $auth = array_intersect_key($auth, array_flip(['config', 'start', 'thm_lang_inited', 'tid', 'lid']));
     switch (strtoupper($TLN->config['mail_server_type'])) {
         case 'DETECT':
             if (!isset($f_email)) {

@@ -2,7 +2,7 @@
 
 /*
  * Minimal POP3 and SMTP servers for smoke-testing Telaen.
- * Not a real mail server: one user, no TLS, any password.
+ * Not a real mail server: one user, no TLS, and the password is "secret" for POP3.
  *
  *   php mailsim.php <pop3-port> <smtp-port> <fixture-dir> <spool-dir>
  *
@@ -116,8 +116,10 @@ function do_pop3(array &$c, string $line): bool
             send($s, '+OK Capability list follows');
             $dot("USER\r\nTOP\r\nUIDL\r\n");
             break;
+        case 'PASS':    // the only password, as in the test Dovecot
+            send($s, ($a[1] ?? '') === 'secret' ? '+OK' : '-ERR wrong password');
+            break;
         case 'USER':
-        case 'PASS':
         case 'NOOP':
             send($s, '+OK');
             break;
