@@ -194,7 +194,7 @@ if (!empty($f_pass)) {
     $TLN->mailCapa();
     $auth['capabilities'] = $TLN->capabilities;
     if (!$TLN->mailAuth()) {
-        $TLN->redirectAndExit('index.php');
+        $TLN->redirectAndExit('index.php?err=0');
     }
     $auth['auth'] = true;
     $initial_login = true;

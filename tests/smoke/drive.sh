@@ -755,6 +755,7 @@ ask_send tls-not-required Sent-anyway
 [ "$(sent_count)" = "$((SENT + 1))" ] || { echo "  MISSING: a message with TLS not required"; FAILED=$((FAILED + 1)); }
 # A refused login as someone else must not leave the earlier login in use
 req takeover-try process.php -d 'f_email=alice@example.com' -d 'f_pass=wrong' -d 'f_doing_login=1'
+expect 'Please check your username or password'
 req takeover-inbox 'messages.php?folder=inbox'
 expect 'name="f_pass"'
 reject 'alice@example.com'
