@@ -177,7 +177,8 @@ class LocalMbox extends \SQLite3
         // another request of the same user may be writing
         $this->busyTimeout(5000);
         $this->query('PRAGMA synchronous = 0;');
-        $this->query('PRAGMA journal_mode = MEMORY;');
+        // on disk: with the journal in memory, a killed writer corrupts the database
+        $this->query('PRAGMA journal_mode = TRUNCATE;');
         if (!$exists || $force_new) {
             $this->initTables();
         }

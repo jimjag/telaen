@@ -29,6 +29,7 @@ class AttachmentTest extends TestCase
 
     protected function tearDown(): void
     {
+        $this->tln->tdb->syncMessages();
         self::removeTree(rtrim($this->dir, '/'));
     }
 

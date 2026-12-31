@@ -59,6 +59,33 @@ class LocalMboxTest extends TestCase
         $this->assertSame(0750, fileperms($this->dir.'shared/_infos') & 0777);
     }
 
+    public function testAWriterKilledHalfWayLeavesTheDatabaseWhole(): void
+    {
+        $db = new LocalMbox($this->dir);
+        for ($i = 1; $i <= 500; $i++) {
+            $db->doMessage($this->msg("u$i", $i));
+        }
+        $this->assertTrue($db->syncMessages());
+        $table = $db->folders['inbox']['table_name'];
+        $db->close();
+
+        // a small cache, so that pages reach the file before the commit
+        $code = 'require $argv[1]; $db = new Telaen\LocalMbox($argv[2]); $db->exec("PRAGMA cache_size = 10");'
+            .'$db->exec("BEGIN IMMEDIATE"); $db->exec("UPDATE {$argv[3]} SET size = size + 1, subject = subject || subject");'
+            .'echo $db->changes(), "\n"; sleep(30);';
+        $child = proc_open([PHP_BINARY, '-r', $code, dirname(__DIR__).'/vendor/autoload.php', $this->dir, $table],
+            [1 => ['pipe', 'w']], $pipes);
+        $changed = fgets($pipes[1]);
+        proc_terminate($child, 9);
+        proc_close($child);
+        $this->assertSame("500\n", $changed);
+
+        $db = new \SQLite3($this->dir.'_infos/mboxes.db');
+        $this->assertSame('ok', @$db->querySingle('PRAGMA integrity_check'));
+        $this->assertSame(0, $db->querySingle("SELECT COUNT(*) FROM $table WHERE size != 100 * mnum"), 'half a change');
+        $db->close();
+    }
+
     public function testFoldersSurviveReopen(): void
     {
         $db = new LocalMbox($this->dir);

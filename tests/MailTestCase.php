@@ -14,6 +14,7 @@ abstract class MailTestCase extends TestCase
     protected string $home;
     protected string $user;
     protected ImapClient $server;    // a second client, to see and change the server's side
+    private array $opened = [];
 
     public static function setUpBeforeClass(): void
     {
@@ -43,6 +44,11 @@ abstract class MailTestCase extends TestCase
     protected function tearDown(): void
     {
         $this->server->close();
+        // or their queued rows are written at shutdown, to a database that is gone
+        foreach ($this->opened as $t) {
+            $t->tdb->syncMessages();
+        }
+        $this->opened = [];
         self::removeTree(rtrim($this->home, '/'));
     }
 
@@ -72,6 +78,7 @@ abstract class MailTestCase extends TestCase
         $this->assertTrue($t->mailAuth());
         $t->userfolder = $this->home;
         $t->initTdb();
+        $this->opened[] = $t;
         $t->userdatafolder = $t->userfolder.$t->tdb->udatafolder;
         $t->loadPrefs('bob@example.com');
         $t->prefs = $prefs + $t->prefs;
