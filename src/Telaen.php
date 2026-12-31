@@ -1220,6 +1220,22 @@ class Telaen extends Telaen_core
         return $uidls || !$lines;
     }
 
+    /**
+     * Read in the mail of a folder that an older version left on disk, once
+     * @return boolean False if it could not all be recorded
+     */
+    private function _scanOld($boxname)
+    {
+        $this->tdb->getMessages($boxname);
+        if ($this->tdb->currentVersion($boxname, $this->_version)) {
+            return $this->tdb->syncMessages();
+        }
+        $i = 0;
+        $this->_scanFolder($boxname, $this->userfolder.$this->getBoxDir($boxname), $i, true);
+        // marked only now: a scan that was cut off is done again
+        return $this->tdb->syncMessages() && $this->tdb->upgradeVersion($boxname, $this->_version);
+    }
+
     private function _scanFolder($boxname, $folder, &$i, $flat = true)
     {
         if (!is_dir($folder)) {
@@ -1319,21 +1335,7 @@ class Telaen extends Telaen_core
         $parallelized = 0;
         // $this->havespam = '';
 
-        // First get info from DB
-        $this->tdb->getMessages($boxname);
-        if (!$this->tdb->currentVersion($boxname, $this->_version)) {
-            /*
-             * Ideally, we do this only once per user, after which any changes
-             * to the local system will be also reflected automatically in the DB.
-             * If no email is stored locally, though, we do this everytime
-             * (but no messages exist, so it's moot)
-             */
-            $this->tdb->upgradeVersion($boxname, $this->_version);
-            $datapath = $this->userfolder.$this->getBoxDir($boxname);
-            $i = 0;
-            $this->_scanFolder($boxname, $datapath, $i, true);
-        }
-        $this->tdb->syncMessages();
+        $this->_scanOld($boxname);
         /* choose the protocol and get list from server */
         $listed = $this->mail_protocol == IMAP
             ? $this->_mailListMsgsImap($boxname) : $this->_mailListMsgsPop($boxname);
@@ -1602,7 +1604,8 @@ class Telaen extends Telaen_core
             $this->_mkdir($this->userfolder.$this->getBoxDir($name));
         }
         foreach (array_keys($this->tdb->folders) as $name) {
-            if (isset($here[$name]) || $this->isSystemFolder($name)) {
+            // a directory that is still unread may hold the only copy of its mail
+            if (isset($here[$name]) || $this->isSystemFolder($name) || !$this->_scanOld($name)) {
                 continue;
             }
             if (!in_array(true, array_column($this->tdb->getMessages($name, true), 'islocal'))) {

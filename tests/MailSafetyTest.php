@@ -721,6 +721,56 @@ class MailSafetyTest extends MailTestCase
         self::close($t);
     }
 
+    /** A folder directory from an older version, with no database row for its mail yet */
+    private function oldDirectory(string $dir): string
+    {
+        mkdir($this->home.$dir, 0700, true);
+        file_put_contents($file = $this->home."$dir/old.eml",
+            "Subject: old\r\nMessage-ID: <old@x>\r\nDate: Mon, 02 Mar 2020 12:00:00 +0000\r\n\r\nold text\r\n");
+
+        return $file;
+    }
+
+    public function testOldMailThatIsNotOnTheServerIsKept(): void
+    {
+        $files = [$this->oldDirectory('Foo'), $this->oldDirectory('Nested/deeper')];
+        $t = $this->open(IMAP, [], true);
+        foreach ($files as $file) {
+            $this->assertFileExists($file);
+        }
+        foreach (['Foo', 'Nested'] as $f) {
+            $this->assertSame(['old'], array_keys(self::bySubject($t, $f)), $f);
+        }
+        self::close($t);
+    }
+
+    public function testAnEmptyOldDirectoryIsRemoved(): void
+    {
+        mkdir($this->home.'Bar');
+        $t = $this->open(IMAP, [], true);
+        $this->assertDirectoryDoesNotExist($this->home.'Bar');
+        $this->assertArrayNotHasKey('Bar', $t->tdb->folders);
+        self::close($t);
+    }
+
+    public function testOldMailThatCannotBeRecordedIsKept(): void
+    {
+        $file = $this->oldDirectory('Foo');
+        $t = $this->open(IMAP);
+        $t->tdb->busyTimeout(50);
+        $other = new \SQLite3($this->home.'_infos/mboxes.db');
+        $other->exec('BEGIN EXCLUSIVE');
+        @$t->prepLocalDirs();
+        $other->exec('COMMIT');
+        $other->close();
+        $this->assertFileExists($file);
+        @self::close($t);
+        // and it is read in at the next login
+        $t = $this->open(IMAP, [], true);
+        $this->assertSame(['old'], array_keys(self::bySubject($t, 'Foo')));
+        self::close($t);
+    }
+
     public function testMovingWhatIsNoLongerOnTheServer(): void
     {
         $t = $this->open(IMAP, [], true);
