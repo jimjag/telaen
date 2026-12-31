@@ -2,6 +2,7 @@
 
 namespace Telaen\Tests;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Telaen\VCard;
 
@@ -136,6 +137,83 @@ class VCardTest extends TestCase
             $n++;
         }
         $this->assertSame(0, $n);
+    }
+
+    /** Received names hold these, and each line of a card is a value of its own */
+    #[DataProvider('breaks')]
+    public function testNoValueCanStartALine(string $break): void
+    {
+        $bad = "Ann{$break}EMAIL;TYPE=INTERNET:attacker@evil.example{$break}{$break}END:VCARD{$break}";
+        $v = new VCard();
+        $v->fn($bad);
+        $v->email("ann@bank.example$bad", 'internet', 'pref');
+        $v->tel($bad, 'cell', 'voice');
+        $v->x_work($bad);
+        $v->note($bad);
+        $v->adr('', 'pref', 'home');
+        $v->adr($bad, 'streetaddress');
+        $text = (string) $v;
+        $this->assertSame(['BEGIN', 'VERSION', 'FN', 'EMAIL', 'TEL', 'X_WORK', 'NOTE', 'ADR', 'END', ''],
+            array_map(fn ($line) => preg_split('/[;:]/', $line)[0], explode("\n", $text)));
+        $this->assertDoesNotMatchRegularExpression('/[\x00-\x09\x0B-\x1F\x7F]|\xC2[\x80-\x9F]|\xE2\x80[\xA8\xA9]/', $text);
+        $r = new VCard(false, $text);
+        $this->assertCount(1, $r->email);
+        $this->assertStringStartsWith('ann@bank.example', $r->email[0]['value']);
+        $this->assertSame('Ann EMAIL;TYPE=INTERNET:attacker@evil.example END:VCARD', preg_replace('/ +/', ' ', $r->fn[0]));
+    }
+
+    public static function breaks(): array
+    {
+        return ['LF' => ["\n"], 'CR' => ["\r"], 'CRLF' => ["\r\n"], 'NUL' => ["\0"], 'VT' => ["\x0B"], 'FF' => ["\f"], 'tab' => ["\t"],
+            'DEL' => ["\x7F"], 'NEL' => ["\u{85}"], 'line separator' => ["\u{2028}"], 'paragraph separator' => ["\u{2029}"],
+            'folded' => ["\n "]];
+    }
+
+    public function testOneLineKeepsOtherText(): void
+    {
+        $this->assertSame("Zo\u{eb} \u{5d0} \u{3042} K\xF6ln", VCard::oneLine(" Zo\u{eb}\t\u{5d0}\r\n\u{3042} K\xF6ln\n"));
+        $this->assertSame('a b', VCard::oneLine('a'.str_repeat("\n\u{2028}", 100000).'b'));
+    }
+
+    /** One that is stored must stay readable: the whole book is read to list the new contacts of a message */
+    public function testUnknownCharsetLeavesTheValue(): void
+    {
+        $v = new VCard(false, "BEGIN:VCARD\nVERSION:3.0\nFN:Cat\nNOTE;CHARSET=x-none:y\nEMAIL;TYPE=INTERNET:cat@evil.example\nEND:VCARD\n");
+        $this->assertSame('y', $v->first('note'));
+        $this->assertSame('cat@evil.example', $v->first('email'));
+    }
+
+    public function testKnownCharsetIsConverted(): void
+    {
+        $v = new VCard(false, "BEGIN:VCARD\nFN;CHARSET=ISO-8859-1:Zo\xEB\nEND:VCARD\n");
+        $this->assertSame("Zo\u{eb}", $v->first('fn'));
+    }
+
+    public function testFirst(): void
+    {
+        $v = new VCard(false, "BEGIN:VCARD\nFN;TYPE=x:Ann\nFN:Bob\nNOTE:\nITEM:x\nEMAIL:ann@example.com\nADR:;;1 Main St\nEND:VCARD\n");
+        $this->assertSame(['Ann', '', 'ann@example.com', '', ''],
+            array_map($v->first(...), ['fn', 'note', 'email', 'adr', 'nope']));
+    }
+
+    #[DataProvider('unreadable')]
+    public function testReadGivesNullForACardThatCannotBeRead(mixed $raw): void
+    {
+        $this->assertNull(VCard::read($raw));
+    }
+
+    public static function unreadable(): array
+    {
+        $card = "BEGIN:VCARD\nFN:x\nEND:VCARD\n";
+
+        return ['no card' => ['text'], 'no end' => ["BEGIN:VCARD\nFN:x\n"], 'two ends' => [$card."END:VCARD\n"],
+            'two cards' => [$card.$card], 'an array' => [[$card]]];
+    }
+
+    public function testRead(): void
+    {
+        $this->assertSame('x', VCard::read("BEGIN:VCARD\nFN:x\nEND:VCARD\n")->first('fn'));
+        $this->assertSame('', VCard::read(false)->first('fn'), 'a contact that is not there');
     }
 
     public function testInvalidInputThrows(): void

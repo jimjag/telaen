@@ -53,6 +53,7 @@ if (file_exists($ofilename)) {
             foreach ($obook as $a) {
                 $a += array_fill_keys(['name', 'email', 'phone', 'cell', 'work', 'note', 'pobox', 'extended', 'street',
                     'city', 'state', 'pcode', 'country'], '');
+                $a['name'] = VCard::oneLine((string) $a['name']);
                 $v = new VCard();
                 $v->fn($a['name']);
                 $v->email($a['email'], 'internet', 'pref');
@@ -81,6 +82,18 @@ if (file_exists($ofilename)) {
     if ($converted && $TLN->saveFile($filename, base64_encode(serialize($mab)))) {
         rename($ofilename, $ofilename.'.imported');
     }
+}
+// a request cannot name a key that has a line break in it, or is not UTF-8
+foreach ($mab as $k => $a) {
+    $clean = $key = Telaen::cleanText($k);
+    if ($key === (string) $k) {
+        continue;
+    }
+    for ($i = 2; isset($mab[$key]); $i++) {
+        $key = trim("$clean ($i)");
+    }
+    unset($mab[$k]);
+    $mab[$key] = $a;
 }
 ksort($mab);
 
@@ -111,6 +124,12 @@ foreach (['pobox', 'extended', 'street', 'city', 'state', 'pcode', 'country'] as
         $$part = str_replace(';', ',', $$part);
     }
 }
+// the name is the key of a contact, and links to a key hold no line breaks
+foreach (['name', 'email'] as $part) {
+    if ($$part !== null) {
+        $$part = VCard::oneLine($$part);
+    }
+}
 switch ($opt) {
     // save an edited contact
 
@@ -122,9 +141,8 @@ switch ($opt) {
         if (!isset($mab[$id])) {
             $TLN->redirectAndExit('addressbook.php');
         }
-        try {
-            $v = new VCard(false, $mab[$id]);
-        } catch (\Exception $e) {
+        $v = VCard::read($mab[$id]);
+        if ($v === null) {
             $smarty->assign('smOpt', -1);
             $templatename = 'address-results.tpl';
             break;
@@ -143,7 +161,7 @@ switch ($opt) {
         $phone = $keep($phone, $oldPhone);
         $cell = $keep($cell, $oldCell);
         $note = $keep($note, $v->note[0] ?? null);
-        $renamed = (string) $name !== (string) ($v->fn[0] ?? '');
+        $renamed = (string) $name !== $v->first('fn');
         // the form has no field for some parts of an address
         $pobox ??= $was['pobox'] ?? '';
         $extended ??= $was['extendedaddress'] ?? '';
@@ -233,16 +251,15 @@ switch ($opt) {
         // show the form to edit
     case 'edit':
         $templatename = 'address-form.tpl';
-        try {
-            $v = new VCard(false, $mab[$id] ?? false);
-        } catch (\Exception $e) {
+        $v = VCard::read($mab[$id] ?? false);
+        if ($v === null) {
             $smarty->assign('smOpt', -1);
             $templatename = 'address-results.tpl';
             break;
         }
         [$phone, $cell] = phoneAndCell($v);
-        $smarty->assign('smAddrName', $v->fn[0] ?? '');
-        $smarty->assign('smAddrEmail', $v->email[0]['value'] ?? '');
+        $smarty->assign('smAddrName', $v->first('fn'));
+        $smarty->assign('smAddrEmail', $v->first('email'));
         $smarty->assign('smAddrPObox', $v->adr[0]['pobox'] ?? '');
         $smarty->assign('smAddrExtended', $v->adr[0]['extendedaddress'] ?? '');
         $smarty->assign('smAddrStreet', $v->adr[0]['streetaddress'] ?? '');
@@ -250,10 +267,10 @@ switch ($opt) {
         $smarty->assign('smAddrState', $v->adr[0]['region'] ?? '');
         $smarty->assign('smAddrPCode', $v->adr[0]['postalcode'] ?? '');
         $smarty->assign('smAddrCountry', $v->adr[0]['country'] ?? '');
-        $smarty->assign('smAddrWork', $v->x_work[0] ?? '');
+        $smarty->assign('smAddrWork', $v->first('x_work'));
         $smarty->assign('smAddrPhone', $phone);
         $smarty->assign('smAddrCell', $cell);
-        $smarty->assign('smAddrNote', $v->note[0] ?? '');
+        $smarty->assign('smAddrNote', $v->first('note'));
 
         $smarty->assign('smOpt', 'save');
         $smarty->assign('smAddrID', $id);
@@ -263,16 +280,15 @@ switch ($opt) {
         // display the details for an especified contact
     case 'display':
         $templatename = 'address-display.tpl';
-        try {
-            $v = new VCard(false, $mab[$id] ?? false);
-        } catch (\Exception $e) {
+        $v = VCard::read($mab[$id] ?? false);
+        if ($v === null) {
             $smarty->assign('smOpt', -1);
             $templatename = 'address-results.tpl';
             break;
         }
         [$phone, $cell] = phoneAndCell($v);
-        $smarty->assign('smAddrName', $v->fn[0] ?? '');
-        $smarty->assign('smAddrEmail', $v->email[0]['value'] ?? '');
+        $smarty->assign('smAddrName', $v->first('fn'));
+        $smarty->assign('smAddrEmail', $v->first('email'));
         $smarty->assign('smAddrPObox', $v->adr[0]['pobox'] ?? '');
         $smarty->assign('smAddrExtended', $v->adr[0]['extendedaddress'] ?? '');
         $smarty->assign('smAddrStreet', $v->adr[0]['streetaddress'] ?? '');
@@ -280,10 +296,10 @@ switch ($opt) {
         $smarty->assign('smAddrState', $v->adr[0]['region'] ?? '');
         $smarty->assign('smAddrPCode', $v->adr[0]['postalcode'] ?? '');
         $smarty->assign('smAddrCountry', $v->adr[0]['country'] ?? '');
-        $smarty->assign('smAddrWork', $v->x_work[0] ?? '');
+        $smarty->assign('smAddrWork', $v->first('x_work'));
         $smarty->assign('smAddrPhone', $phone);
         $smarty->assign('smAddrCell', $cell);
-        $smarty->assign('smAddrNote', $v->note[0] ?? '');
+        $smarty->assign('smAddrNote', $v->first('note'));
 
         $smarty->assign('smAddrID', $id);
 
@@ -354,21 +370,20 @@ switch ($opt) {
         $addresslist = [];
         $i = 0;
         foreach ($mab as $k => $a) {
+            $v = VCard::read($a);
+            // one that cannot be read is listed by its key, so that it can be deleted
+            $name = $v ? $v->first('fn') : (string) $k;
+            $email = $v ? $v->first('email') : '';
             $k = urlencode($k);
-            try {
-                $v = new VCard(false, $a);
-            } catch (\Exception $e) {
-                continue;
-            }
 
             $addresslist[$i]['viewlink'] = "addressbook.php?opt=display&id=$k";
-            $addresslist[$i]['composelink'] = "newmsg.php?nameto=".urlencode($v->fn[0] ?? '')."&mailto=".urlencode($v->email[0]['value'] ?? '')."";
+            $addresslist[$i]['composelink'] = "newmsg.php?nameto=".urlencode($name)."&mailto=".urlencode($email)."";
             $addresslist[$i]['editlink'] = "addressbook.php?opt=edit&id=$k";
             $addresslist[$i]['exportlink'] = "addressbook.php?opt=expo&id=$k";
             $addresslist[$i]['dellink'] = "addressbook.php?opt=dele&id=$k&token={$auth['token']}";
 
-            $addresslist[$i]['name'] = $v->fn[0] ?? '';
-            $addresslist[$i]['email'] = $v->email[0]['value'] ?? '';
+            $addresslist[$i]['name'] = $name;
+            $addresslist[$i]['email'] = $email;
             $i++;
         }
         $templatename = 'address-list.tpl';

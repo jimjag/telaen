@@ -28,7 +28,7 @@ req messages 'messages.php?folder=inbox'
 expect 'MultiHtml'
 clean
 IDS=$(LC_ALL=C grep -oE "readmsg\([0-9]+,'[0-9a-f]+'\)" "$LAST" | sed -E "s/.*'([0-9a-f]+)'.*/\1/" | uniq)
-[ "$(echo "$IDS" | wc -l)" -eq 7 ] || { echo "  expected 7 messages"; FAILED=$((FAILED + 1)); }
+[ "$(echo "$IDS" | wc -l)" -eq 9 ] || { echo "  expected 9 messages"; FAILED=$((FAILED + 1)); }
 n=0
 for u in $IDS; do
     n=$((n + 1))
@@ -69,6 +69,34 @@ for u in $IDS; do
     req "catch-$n" "catch.php?folder=inbox&uidl=$u"; clean
     req "block-$n" "block_address.php?folder=inbox&uidl=$u"; clean
 done
+
+# names that hold lines of a contact card: saved, they are names, and every page still opens
+CHARSET=$(echo "$IDS" | sed -n 8p); INJECT=$(echo "$IDS" | sed -n 9p)
+for u in $CHARSET $INJECT; do
+    req card-save catch.php -d folder=inbox -d "uidl=$u" -d 'ckaval[]=0'
+    expect 'self.close'
+    req card-again "catch.php?folder=inbox&uidl=$u"
+    expect 'bob@example.com'
+    reject '.example</td>'    # the sender is a contact now
+done
+OTHER=$(echo "$IDS" | sed -n 6p)
+req card-read "readmsg.php?folder=inbox&uidl=$OTHER"
+expect 'Neighbour'
+req card-catch "catch.php?folder=inbox&uidl=$OTHER"
+expect 'eve@example.org'
+req card-quick 'quick_address.php?where=to'; clean
+expect 'cat@evil.example&gt;'
+expect 'ann@bank.example&gt;'
+req card-list addressbook.php; clean
+expect 'mailto=cat%40evil.example'
+expect 'mailto=ann%40bank.example'
+reject 'mailto=attacker'
+ID=$(LC_ALL=C grep -o 'opt=dele&id=Cat[^"]*' "$LAST" | head -1)
+req card-delete "addressbook.php?$ID"
+req card-deleted addressbook.php
+expect 'mailto=ann%40bank.example'
+reject 'cat%40evil.example'
+
 set -- $IDS
 req evil-attachment "download.php?folder=inbox&uidl=$2&name=evil.html" -D "$WORK/headers.txt"
 grep -qi '^Content-Disposition: attachment' "$WORK/headers.txt" && grep -qi '^X-Content-Type-Options: nosniff' "$WORK/headers.txt" \

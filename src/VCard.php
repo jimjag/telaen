@@ -193,7 +193,7 @@ class VCard implements \Countable, \Iterator
                 $Key = $KeyParts[0];
                 $Encoding = false;
 
-                if (strpos($Key, 'item') === 0) {
+                if (strpos($Key, 'item') === 0 && strpos($Key, '.') !== false) {
                     $TmpKey = explode('.', $Key, 2);
                     $Key = $TmpKey[1];
                     $ItemIndex = (int) str_ireplace('item', '', $TmpKey[0]);
@@ -214,7 +214,11 @@ class VCard implements \Countable, \Iterator
                                 break;
                             case 'charset': // v2.1
                                 if ($ParamValue != 'utf-8' && $ParamValue != 'utf8') {
-                                    $Value = mb_convert_encoding($Value, 'UTF-8', $ParamValue);
+                                    try {
+                                        $Value = mb_convert_encoding($Value, 'UTF-8', $ParamValue);
+                                    } catch (\ValueError $e) {
+                                        // no such charset: the value stays as it is
+                                    }
                                 }
                                 break;
                             case 'type':
@@ -264,6 +268,33 @@ class VCard implements \Countable, \Iterator
                 $this -> Data[$Key][] = $Value;
             }
         }
+    }
+
+    /** One stored card, or null if it cannot be read */
+    public static function read(mixed $RawData): ?self
+    {
+        try {
+            $Card = new self(false, $RawData);
+        } catch (\Throwable $e) {
+            return null;
+        }
+        return $Card -> Mode === self::MODE_MULTIPLE ? null : $Card;
+    }
+
+    /** The first value of a kind as text, empty if there is none */
+    public function first(string $Key): string
+    {
+        $Value = $this -> Data[$Key][0] ?? '';
+        if (is_array($Value)) {
+            $Value = $Value['value'] ?? '';
+        }
+        return is_string($Value) ? $Value : '';
+    }
+
+    /** Text without line breaks and control characters: in a card, each line is a value of its own */
+    public static function oneLine(string $Text): string
+    {
+        return trim(preg_replace('/(?:[\x00-\x1F\x7F]|\xC2[\x80-\x9F]|\xE2\x80[\xA8\xA9])++/', ' ', $Text));
     }
 
     /**
@@ -466,25 +497,25 @@ class VCard implements \Countable, \Iterator
             }
 
             foreach ($Values as $Index => $Value) {
-                $Text .= $KeyUC;
+                $Line = $KeyUC;
                 if (is_array($Value) && isset($Value['type'])) {
-                    $Text .= ';TYPE='.self::PrepareTypeStrForOutput($Value['type']);
+                    $Line .= ';TYPE='.self::PrepareTypeStrForOutput($Value['type']);
                 }
-                $Text .= ':';
+                $Line .= ':';
 
                 if (isset(self::$Spec_StructuredElements[$Key])) {
                     $PartArray = [];
                     foreach (self::$Spec_StructuredElements[$Key] as $Part) {
                         $PartArray[] = isset($Value[$Part]) ? $Value[$Part] : '';
                     }
-                    $Text .= implode(';', $PartArray);
+                    $Line .= implode(';', $PartArray);
                 } elseif (is_array($Value) && isset(self::$Spec_ElementTypes[$Key])) {
-                    $Text .= $Value['value'];
+                    $Line .= $Value['value'];
                 } else {
-                    $Text .= $Value;
+                    $Line .= $Value;
                 }
 
-                $Text .= self::endl;
+                $Text .= self::oneLine($Line).self::endl;
             }
         }
 

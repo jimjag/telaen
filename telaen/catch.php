@@ -25,11 +25,7 @@ $filename = $TLN->userdatafolder.'/'.$addressBook;
 $mab = $TLN->loadAddressBook($filename);
 $known = [];
 foreach ($mab as $card) {
-    try {
-        $known[strtolower((new VCard(false, $card))->email[0]['value'] ?? '')] = true;
-    } catch (Exception $e) {
-        continue;
-    }
+    $known[strtolower((string) VCard::read($card)?->first('email'))] = true;
 }
 
 $aval = [];
@@ -48,6 +44,7 @@ if (isset($_POST['ckaval'])) {
     foreach ((array) $_POST['ckaval'] as $i) {
         if (isset($aval[$i])) {
             ['name' => $name, 'mail' => $mail] = $aval[$i];
+            $name = VCard::oneLine($name);
             $v = new VCard();
             $v->fn($name);
             $v->email($mail, 'internet', 'pref');

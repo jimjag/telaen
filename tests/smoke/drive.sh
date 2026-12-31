@@ -321,6 +321,58 @@ req ab-anon2 "addressbook.php?opt=add&$TOKEN" -d name= -d email=anon2@example.or
 req ab-anon-list addressbook.php
 expect 'anon2@example.org'
 reject 'id=+%3C'
+# no line of a form can add one to the card
+req ab-lines "addressbook.php?opt=add&$TOKEN" --data-urlencode "name=Two
+EMAIL;TYPE=INTERNET:attacker@evil.example" -d email=two@example.org -d note=x%0AEND:VCARD -d phone=1%0D%0AFN:Three
+req ab-lines-list addressbook.php
+expect 'mailto=two%40example.org'
+reject 'mailto=attacker'
+LINES=$(LC_ALL=C grep -o 'opt=display&id=Two[^"'"'"' ]*' "$LAST" | head -1 | sed 's/.*id=//')
+req ab-lines-save "addressbook.php?opt=save&id=$LINES&$TOKEN" --data-urlencode "name=Six
+EMAIL;TYPE=INTERNET:attacker@evil.example" --data-urlencode "email=six@example.org
+FN:Seven" -d city=x%0AEND:VCARD
+req ab-lines-saved addressbook.php
+expect 'mailto=six%40example.org+FN%3ASeven'
+reject 'mailto=attacker'
+reject 'two%40example.org'
+# nor can a name in the old book
+"${PHP:-php}" -r 'echo base64_encode(serialize([["name" => "Pal\nEMAIL;TYPE=INTERNET:attacker@evil.example", "email" => "pal@example.org"]]));' \
+    > "$(find "$WORK/data" -type d -name _infos)/addressbook.ucf"
+req ab-lines-import addressbook.php
+expect 'mailto=pal%40example.org'
+reject 'mailto=attacker'
+reject 'id=Pal%0A'
+# cards that cannot be read stop no page, and can be deleted
+"${PHP:-php}" -r 'echo base64_encode(serialize([
+    "Good" => "BEGIN:VCARD\nVERSION:3.0\nFN:Good\nEMAIL;TYPE=INTERNET,PREF:good@example.org\nEND:VCARD\n",
+    "Charset" => "BEGIN:VCARD\nVERSION:3.0\nFN:Cat\nNOTE;CHARSET=x-none:y\nEMAIL;TYPE=INTERNET,PREF:cat@evil.example\nEND:VCARD\n",
+    "Typed" => "BEGIN:VCARD\nVERSION:3.0\nFN;TYPE=a:Typed\nX_WORK;TYPE=a:b\nNOTE;TYPE=a:b\nEND:VCARD\n",
+    "No end" => "BEGIN:VCARD\nFN:x\n",
+    "Two cards" => str_repeat("BEGIN:VCARD\nFN:x\nEND:VCARD\n", 2),
+    "Cat\nNOTE" => "BEGIN:VCARD\nFN:Cat\nNOTE\nEMAIL;TYPE=INTERNET,PREF:first@evil.example\nEND:VCARD\n",
+    "Cat\rNOTE" => "BEGIN:VCARD\nFN:Cat\nNOTE\nEMAIL;TYPE=INTERNET,PREF:second@evil.example\nEND:VCARD\n",
+    "J\xF6rg" => "BEGIN:VCARD\nFN:J\xF6rg\nEND:VCARD\n",
+    "No text" => [1], "No name" => "BEGIN:VCARD\nEND:VCARD\n"]));' > "$(find "$WORK/data" -type d -name _infos)/addressbook.vcf"
+req bad-read "readmsg.php?folder=inbox&uidl=$U2"
+expect 'pixel.png'
+req bad-catch "catch.php?folder=inbox&uidl=$U2"
+expect 'zoe@example.org'
+req bad-quick 'quick_address.php?where=to'
+expect 'good@example.org'
+expect 'cat@evil.example'
+expect '</html>'
+for id in Good Charset Typed No+end Two+cards No+text No+name J%3Frg Cat+NOTE Cat+NOTE+%282%29; do
+    req bad-list addressbook.php
+    expect "opt=dele&id=$id&"
+    [ "$id" = No+end ] && expect '>No end</a>'
+    for opt in display edit; do
+        req "bad-$opt" "addressbook.php?opt=$opt&id=$id"
+        expect '</html>'
+    done
+    req bad-delete "addressbook.php?opt=dele&id=$id&$TOKEN"
+    req bad-deleted addressbook.php
+    reject "id=$id&"
+done
 
 DAY=d_$(date +%Y%m)15
 req event "event.php?edate=$DAY"

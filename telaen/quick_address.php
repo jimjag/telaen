@@ -38,9 +38,12 @@ switch ($where) {
 }
 
 foreach ($mab as $k => $a) {
-    $v = new VCard(false, $a);
-    $name = htmlspecialchars(trim($v->fn[0]));
-    $email = htmlspecialchars(trim($v->email[0]['value']));
+    $v = VCard::read($a);
+    if ($v === null) {
+        continue;
+    }
+    $name = htmlspecialchars(trim($v->first('fn')));
+    $email = htmlspecialchars(trim($v->first('email')));
     $listbox .= "<option value=\"&quot;$name&quot; &lt;$email&gt;\"> &quot;$name&quot; &lt;$email&gt; </option>";
 }
 $listbox .= '</select>';
