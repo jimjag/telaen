@@ -263,6 +263,8 @@ $config['phpmailer_timeout'] = 0;
 /*
 # Your local SMTP Server (alias or IP) such as 'smtp.yourdomain.com'
 # eg. 'server1;server2;server3'   -> specify main and backup server
+# A port may follow ('smtp.yourdomain.com:587'). Put 'ssl://' in front for TLS
+# from the start (usually port 465), or 'tls://' to insist on STARTTLS.
 */
 
 $config['smtp_server'] = 'localhost';  #YOU NEED CHANGE IT !!
@@ -272,6 +274,15 @@ $config['smtp_server'] = 'localhost';  #YOU NEED CHANGE IT !!
 */
 
 $config['use_password_for_smtp'] = true;
+
+/*
+# A password is sent only over TLS (STARTTLS, or 'ssl://' above), unless
+# smtp_server names only localhost, 127.0.0.1 or [::1]. Your own hostname counts
+# as another server, and in a list every server then needs TLS.
+# Set to false only on a network you trust.
+*/
+
+$config['smtp_require_tls'] = true;
 
 /*
 # Use static authentication info for smtp.

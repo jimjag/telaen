@@ -2,6 +2,8 @@
 
 namespace Telaen;
 
+use PHPMailer\PHPMailer\PHPMailer;
+
 
 
 /**
@@ -343,6 +345,21 @@ class Telaen extends Telaen_core
         }
         $this->triggerError("Cannot connect to: $url $errstr", __FUNCTION__, __LINE__);
         return false;
+    }
+
+    /** Insist on TLS before a password leaves this machine */
+    public function secureSmtp(PHPMailer $mail)
+    {
+        if (!$mail->SMTPAuth || !($this->config['smtp_require_tls'] ?? true)) {
+            return;
+        }
+        foreach (explode(';', $mail->Host) as $server) {
+            $host = strtolower(preg_replace('~^(ssl|tls)://|:\d+$~', '', trim($server)));
+            if (!in_array($host, ['', 'localhost', '127.0.0.1', '[::1]'], true)) {
+                // a server given as ssl:// stays that way
+                $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+            }
+        }
     }
 
     /**
@@ -1489,7 +1506,7 @@ class Telaen extends Telaen_core
             case FL_FIELD_TO:
                 foreach ($this->getNames($msg['headers'][$filter['field'] == FL_FIELD_FROM ? 'from' : 'to'] ?? '') as $a) {
                     // a whole address must not also catch longer ones that end the same
-                    if (\PHPMailer\PHPMailer\PHPMailer::validateAddress($match) ? !strcasecmp($a['mail'], $match)
+                    if (PHPMailer::validateAddress($match) ? !strcasecmp($a['mail'], $match)
                         : mb_stripos($a['name'].' '.$a['mail'], $match) !== false) {
                         return true;
                     }

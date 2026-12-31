@@ -80,6 +80,7 @@ if ((count($ARTo)+count($ARCc)+count($ARBcc)) > 0) {
     $mail->AddReplyTo($TLN->prefs['reply-to'], $TLN->mimeEncodeHeaders($TLN->prefs['real-name']));
 
     $mail->Host = $TLN->config['smtp_server'];
+    $TLN->secureSmtp($mail);
     $mail->WordWrap = 76;
     $mail->Priority = $priority;
 

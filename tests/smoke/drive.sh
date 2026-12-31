@@ -724,4 +724,33 @@ if grep -q "'imap'" "$WORK/site/inc/config/configv2.php"; then
     expect 'You have Spam'
     reject '*****SPAM***** second'
 fi
+# A server that is not this machine gets no password without TLS. mailsim offers
+# no STARTTLS, and 0.0.0.0 reaches it without counting as this machine.
+ask_send() {
+    req "$1" newmsg.php -d todo=send -d to=alice@example.org -d cc= -d bcc= -d "subject=$2" -d body=x -d priority=3 \
+        -d requireReceipt=1 -d folder=inbox
+}
+ask_send tls-asked Ask-again
+req tls-sent 'messages.php?folder=sent'
+UA=$(perl -0pe 's/\n/ /g; s/<tr/\n<tr/g' "$LAST" | LC_ALL=C grep -F Ask-again | sed -nE "s/.*readmsg\([0-9]+,'([0-9a-f]+)'\).*/\1/p" | head -1)
+req tls-read "readmsg.php?folder=sent&uidl=$UA"
+# configure <line>: add it, and log in again, as the session keeps the configuration
+configure() {
+    printf '%s\n' "$1" >> "$WORK/site/inc/config/configv2.php"
+    : > "$WORK/cookies.txt"
+    req tls-login-page index.php
+    req tls-login process.php -d 'f_email=bob@example.com' -d 'f_pass=secret' -d 'f_doing_login=1'
+    req tls-inbox 'messages.php?folder=inbox'
+}
+configure "\$config['smtp_server'] = '0.0.0.0:${TLN_SMTP_PORT:-8125}';"
+SENT=$(sent_count)
+ask_send tls-refused-send Not-sent
+[ "$(sent_count)" = "$SENT" ] || { echo "  UNEXPECTED: sent without TLS"; FAILED=$((FAILED + 1)); }
+req tls-refused-receipt ajax.php -d action=sendReceipt -d folder=sent -d "uidl=$UA"
+reject 'success'
+[ "$(sent_count)" = "$SENT" ] || { echo "  UNEXPECTED: a receipt was sent without TLS"; FAILED=$((FAILED + 1)); }
+configure "\$config['smtp_require_tls'] = false;"
+SENT=$(sent_count)
+ask_send tls-not-required Sent-anyway
+[ "$(sent_count)" = "$((SENT + 1))" ] || { echo "  MISSING: a message with TLS not required"; FAILED=$((FAILED + 1)); }
 report

@@ -66,6 +66,7 @@ if (isset($_POST['action'])) {
                 $mail->Username = $auth['user'];
                 $mail->Password = $auth['pass'];
             }
+            $TLN->secureSmtp($mail);
 
             // build the email
             $mail->From = ($TLN->config['allow_modified_from'] && !empty($TLN->prefs['reply-to'])) ? $TLN->prefs['reply-to'] : $auth['email'];
