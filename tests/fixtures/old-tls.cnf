@@ -1,0 +1,9 @@
+# for TlsVersionTest: a system that still allows TLS 1.0 and 1.1
+openssl_conf = init
+[init]
+ssl_conf = ssl
+[ssl]
+system_default = old
+[old]
+CipherString = DEFAULT:@SECLEVEL=0
+MinProtocol = TLSv1

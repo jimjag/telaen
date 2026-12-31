@@ -332,6 +332,7 @@ class Telaen extends Telaen_core
             'verify_peer_name' => $verify,
             'allow_self_signed' => !$verify,
             'peer_name' => $this->mail_server,
+            'crypto_method' => ImapConnection::TLS_VERSIONS,
         ]]);
         $errno = 0;
         $errstr = '';
@@ -347,9 +348,11 @@ class Telaen extends Telaen_core
         return false;
     }
 
-    /** Insist on TLS before a password leaves this machine */
+    /** TLS 1.2 or later, and no password leaves this machine without TLS */
     public function secureSmtp(PHPMailer $mail)
     {
+        $mail->setSMTPInstance(new SmtpTls());                                      // for STARTTLS
+        $mail->SMTPOptions['ssl']['crypto_method'] = ImapConnection::TLS_VERSIONS;  // for ssl://
         if (!$mail->SMTPAuth || !($this->config['smtp_require_tls'] ?? true)) {
             return;
         }
@@ -435,7 +438,7 @@ class Telaen extends Telaen_core
             // Anything already buffered was sent in the clear and would be read as if it came over TLS.
             if (!$this->mailOkResp()
                 || stream_get_meta_data($this->_mail_connection)['unread_bytes'] > 0
-                || @stream_socket_enable_crypto($this->_mail_connection, true, STREAM_CRYPTO_METHOD_TLS_CLIENT) !== true) {
+                || @stream_socket_enable_crypto($this->_mail_connection, true, ImapConnection::TLS_VERSIONS) !== true) {
                 $this->_popDrop();
                 $this->triggerError("STLS failure", __FUNCTION__, __LINE__);
                 return false;

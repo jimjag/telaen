@@ -28,6 +28,8 @@ namespace Telaen;
  */
 class ImapConnection
 {
+    public const TLS_VERSIONS = STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT | STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT;
+
     public const ERROR_OK = 0;
     public const ERROR_NO = -1;
     public const ERROR_BAD = -2;
@@ -630,7 +632,7 @@ class ImapConnection
         if (stream_get_meta_data($this->socket)['unread_bytes'] > 0) {
             return $this->giveUp('Unexpected data before TLS negotiation');
         }
-        if (!stream_socket_enable_crypto($this->socket, true, STREAM_CRYPTO_METHOD_TLS_CLIENT)) {
+        if (!stream_socket_enable_crypto($this->socket, true, self::TLS_VERSIONS)) {
             return $this->giveUp('Unable to negotiate TLS');
         }
         // what was said in the clear cannot be trusted

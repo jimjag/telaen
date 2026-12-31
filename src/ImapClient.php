@@ -51,6 +51,7 @@ class ImapClient
                 'verify_peer_name' => $verify,
                 'allow_self_signed' => !$verify,
                 'peer_name' => $this->opt['host'],
+                'crypto_method' => ImapConnection::TLS_VERSIONS,
             ]],
             // needs PEAR's Auth_SASL, which Telaen does not ship
             'disabled_caps' => ['AUTH=DIGEST-MD5'],
