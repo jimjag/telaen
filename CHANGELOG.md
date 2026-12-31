@@ -23,7 +23,7 @@ CHANGELOG:
  * Explicit error handler
  * Communication w/ IMAP and POP3 servers now uses PHP streams
  * 3rd party libraries are installed with Composer
- * Updated *PHPMailer* (7.5.0), *Smarty* (5.9.5), *tinymce* (4.1.6)
+ * Updated *PHPMailer* (7.5.3), *Smarty* (5.9.5), *tinymce* (4.1.6)
  * *iCalcreator* replaced by our own code
  * IMAP now uses our own fork of the client from *Roundcube*
  * TLS for IMAP and POP3 can be set in the configuration
