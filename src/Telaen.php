@@ -71,6 +71,9 @@ class Telaen extends Telaen_core
     /** Added to a server folder named like one of ours when the server uses another for that purpose */
     const SERVER_SUFFIX = ' (server)';
 
+    /** The 'prefix' of a folder kept for its mail: empty would mean the server folder of its name */
+    const NOT_ON_SERVER = "\n";
+
     const RESP_OK =   0;
     const RESP_NOK = -4;
 
@@ -359,12 +362,15 @@ class Telaen extends Telaen_core
      *
      * Telaen's own folders (sent, trash, ...) go by many names out there:
      * use the one the server marks for the purpose, else match by name.
-     * @return string Empty if the server did not say which folders it has
+     * @return string Empty if it has none, or the server did not say which folders it has
      */
     protected function _imapName($folder)
     {
         if (!strcasecmp($folder, 'inbox')) {
             return 'INBOX';
+        }
+        if (($this->tdb->folders[$folder]['prefix'] ?? '') === self::NOT_ON_SERVER) {
+            return '';
         }
         if ($this->_imap_system === null && ($imap = $this->_imapReady())) {
             $found = $imap->systemFolders($this->mail_prefix ?? '');
@@ -1602,10 +1608,10 @@ class Telaen extends Telaen_core
             if (!in_array(true, array_column($this->tdb->getMessages($name, true), 'islocal'))) {
                 $this->_mailDeleteBoxPop($name);
                 $this->tdb->delFolder($name);
-            } elseif (!empty($this->tdb->folders[$name]['prefix'])) {
+            } else {
                 // kept for its mail: it must not stand for any server folder now
                 $this->_dropListed($name);
-                $this->tdb->updateFolderField($name, 'prefix', '');
+                $this->tdb->updateFolderField($name, 'prefix', self::NOT_ON_SERVER);
             }
         }
         return $this->tdb->folders;
@@ -1666,9 +1672,19 @@ class Telaen extends Telaen_core
 
     private function _mailDeleteBoxImap($boxname)
     {
+        if (($this->tdb->folders[$boxname]['prefix'] ?? '') === self::NOT_ON_SERVER) {
+            return $this->_mailDeleteBoxPop($boxname) || true;
+        }
         $imap = $this->_imapReady();
-        return $imap && $imap->deleteFolder($this->_imapName($boxname))
-            && ($this->_mailDeleteBoxPop($boxname) || true);
+        if (!$imap) {
+            return false;
+        }
+        $box = $this->_imapName($boxname);
+        // another program may have made it the sent or trash folder since it was listed
+        if ($this->_imap_system === null || in_array($box, $this->_imap_system, true)) {
+            return false;
+        }
+        return $imap->deleteFolder($box) && ($this->_mailDeleteBoxPop($boxname) || true);
     }
 
     private function _mailDeleteBoxPop($boxname)

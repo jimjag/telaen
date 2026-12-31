@@ -43,7 +43,7 @@ class LocalMbox extends \SQLite3
         'unread' => 'INT DEFAULT 0',
         'refreshed' => 'INT DEFAULT 0', // time() of last refresh from server
         'version' => 'INT DEFAULT 0', // Have we read old messages?
-        'prefix' => 'TEXT DEFAULT ""', // IMAP: name on the server, where it differs from ours
+        'prefix' => 'TEXT DEFAULT ""', // IMAP: name on the server, where it differs from ours, or Telaen::NOT_ON_SERVER
         'table_name' => 'TEXT DEFAULT ""',
         'dirname' => 'TEXT NOT NULL',
     ];

@@ -639,6 +639,88 @@ class MailSafetyTest extends MailTestCase
         self::close($t);
     }
 
+    /** Telaen has the only copy of "taken" in $folder when the server's $goes is removed */
+    private function keptForItsMail(string $folder, string $goes): Telaen
+    {
+        $this->server->createFolder($folder);
+        $this->server->append($folder, "Subject: taken\r\nMessage-ID: <taken@x>\r\n\r\ntext\r\n");
+        $t = $this->open(IMAP, self::OFF, true);
+        $this->text($t, self::bySubject($t, $folder)['taken']);
+        self::close($t);
+        $this->server->deleteFolder($goes);
+
+        return $this->open(IMAP, self::OFF, true);
+    }
+
+    public function testAFolderKeptForItsMailDoesNotStandForTheNewSentFolder(): void
+    {
+        foreach (['Sent', 'Sent Items'] as $f) {
+            $this->server->createFolder($f);
+            $this->server->append($f, "Subject: in $f\r\n\r\ntext\r\n");
+        }
+        // without "Sent", "Sent Items" is the server's sent folder
+        $t = $this->keptForItsMail('Sent Items', 'Sent');
+        $this->assertSame(['taken'], array_keys(self::bySubject($t, 'Sent Items')));
+        $mail = self::bySubject($t)['Mail 1'];
+        $this->assertFalse($t->mailMoveMsg($mail, 'Sent Items'));
+        $this->assertTrue($t->mailDeleteBox('Sent Items'));
+        $this->assertSame(['in Sent Items'], $this->onServer('Sent Items'));
+        $this->assertContains('Mail 1', $this->onServer());
+        self::close($t);
+    }
+
+    public function testAFolderWhoseServerFolderIsGoneCanBeDeleted(): void
+    {
+        $t = $this->keptForItsMail('Bar', 'Bar');
+        $this->assertSame(['taken'], array_keys(self::bySubject($t, 'Bar')));
+        $dir = $this->home.$t->getBoxDir('Bar');
+        $this->assertTrue($t->mailDeleteBox('Bar'));
+        $this->assertArrayNotHasKey('Bar', $t->tdb->folders);
+        $this->assertDirectoryDoesNotExist($dir);
+        self::close($t);
+    }
+
+    public function testLocalMailMovesInAndOutOfAFolderKeptForIt(): void
+    {
+        $t = $this->keptForItsMail('Bar', 'Bar');
+        $msg = self::bySubject($t, 'Bar')['taken'];
+        $this->assertTrue($t->mailMoveMsg($msg, 'trash'));
+        $msg = self::bySubject($t, 'trash')['taken'];
+        $this->assertTrue($t->mailMoveMsg($msg, 'Bar'));
+        $this->assertStringContainsString('text', $this->text($t, self::bySubject($t, 'Bar')['taken']));
+        self::close($t);
+    }
+
+    public function testAFolderThatComesBackIsListedAgain(): void
+    {
+        self::close($this->keptForItsMail('Bar', 'Bar'));
+        $this->server->createFolder('Bar');
+        $this->server->append('Bar', "Subject: new\r\n\r\ntext\r\n");
+        $t = $this->open(IMAP, self::OFF, true);
+        $t->makeStale('Bar');
+        $subjects = array_keys(self::bySubject($t, 'Bar'));
+        sort($subjects);
+        $this->assertSame(['new', 'taken'], $subjects);
+        $this->assertTrue($t->mailDeleteBox('Bar'));
+        $this->assertNotContains('Bar', $this->server->folders());
+        self::close($t);
+    }
+
+    public function testAFolderThatHasBecomeTheSentFolderIsNotDeleted(): void
+    {
+        foreach (['Sent', 'Sent Items'] as $f) {
+            $this->server->createFolder($f);
+            $this->server->append($f, "Subject: in $f\r\n\r\ntext\r\n");
+        }
+        self::close($this->open(IMAP, [], true));
+        $this->server->deleteFolder('Sent');
+        // no login since: the folder list still shows "Sent Items" as a folder of its own
+        $t = $this->open(IMAP);
+        $this->assertFalse(@$t->mailDeleteBox('Sent Items'));
+        $this->assertSame(['in Sent Items'], $this->onServer('Sent Items'));
+        self::close($t);
+    }
+
     public function testMovingWhatIsNoLongerOnTheServer(): void
     {
         $t = $this->open(IMAP, [], true);
@@ -881,6 +963,7 @@ class MailSafetyTest extends MailTestCase
             $this->assertFalse($t->mailSetFlag($work, 'seen', '+'));
             $this->assertFalse($t->emptyFolder('spam'));
             $this->assertFalse($t->mailDeleteBox('Work'));
+            $this->assertFalse($t->mailDeleteBox('spam (server)'));     // we know its name there, not what it is
         });
         $this->assertSame(['SELECT spam', 'SELECT INBOX'], array_values(array_unique(preg_grep('/^SELECT/', $sent))));
         $this->assertSame([], preg_grep('/^(UID COPY|UID STORE|UID EXPUNGE|EXPUNGE|APPEND|CREATE|DELETE|SUBSCRIBE|UNSUBSCRIBE)/', $sent));
