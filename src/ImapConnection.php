@@ -237,7 +237,7 @@ class ImapConnection
     /**
      * @param int|string|int[] $uids
      * @param string[] $items What to ask for: FLAGS, BODY.PEEK[] and so on
-     * @return array<int, array>|false sequence number => uid, size, flags, keywords, body and bodypart
+     * @return array<int, array>|false Each with uid, size, flags, keywords, body and bodypart
      */
     public function fetch(string $folder, int|string|array $uids, array $items): array|false
     {
@@ -253,10 +253,25 @@ class ImapConnection
         }
 
         $found = [];
+        $expunged = [];
         do {
             $line = $this->readLineWithLiterals();
             if ($line === '') {
                 break;
+            }
+            // allowed during UID FETCH (RFC 3501, 7.4.1): later replies count from the new numbers
+            if (preg_match('/^\* ([0-9]+) EXPUNGE/i', $line, $m)) {
+                $gone = (int) $m[1];
+                $renumbered = [];
+                foreach ($found as $id => $message) {
+                    if ($id === $gone) {
+                        $expunged[] = $message;
+                    } else {
+                        $renumbered[$id > $gone ? $id - 1 : $id] = $message;
+                    }
+                }
+                $found = $renumbered;
+                continue;
             }
             if (!preg_match('/^\* ([0-9]+) FETCH/', $line, $m)) {
                 continue;
@@ -290,7 +305,7 @@ class ImapConnection
             }
         } while (!$this->endsReply($line, $tag));
 
-        return $this->parseStatus($line, 'FETCH: ') === self::ERROR_OK ? $found : false;
+        return $this->parseStatus($line, 'FETCH: ') === self::ERROR_OK ? [...$expunged, ...array_values($found)] : false;
     }
 
     /**
@@ -597,9 +612,8 @@ class ImapConnection
             return $this->giveUp('STARTTLS is not supported by the server');
         }
         if ($this->execute('STARTTLS', [], self::STATUS_ONLY) !== self::ERROR_OK) {
-            $this->close();
-
-            return false;
+            // a NO here would pass for a refused login
+            return $this->giveUp($this->error);
         }
         // Anything already buffered was sent in the clear and would be read as if it came over TLS
         if (stream_get_meta_data($this->socket)['unread_bytes'] > 0) {

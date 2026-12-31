@@ -9,7 +9,7 @@ S: A0002 NO not now
 => false
    error: "STARTTLS: not now"
 == loginRefused()
-=> true
+=> false
 == capabilities()
 => []
    error: "Failed to send CAPABILITY command"
