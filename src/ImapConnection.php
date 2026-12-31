@@ -87,6 +87,7 @@ class ImapConnection
         if ($this->selectedFolder === $folder) {
             return true;
         }
+        $this->selectedFolder = null;
         [$status, $reply] = $this->execute('SELECT', [self::escape($folder)]);
         if ($status !== self::ERROR_OK) {
             return false;
@@ -167,20 +168,28 @@ class ImapConnection
 
         $folders = [];
         $start = 0;
-        $end = 0;
+        $from = 0;
         $reply .= "\r\n";
-        while ($end = strpos($reply, "\r\n", $end + 1)) {
-            // a literal follows, so the line goes on
-            if ($reply[$end - 1] === '}') {
+        while (($end = strpos($reply, "\r\n", $from)) !== false) {
+            // a literal follows, so the line goes on after it
+            if (preg_match('/\{([0-9]+)\}\z/', substr($reply, $from, $end - $from), $m)) {
+                // execute() trims line ends, also those of a literal that ends the reply
+                $from = min($end + 2 + (int) $m[1], strlen($reply) - 2);
                 continue;
             }
             $line = substr($reply, $start, $end - $start);
-            $start = $end + 2;
+            $start = $from = $end + 2;
             if (!preg_match('/^\* LIST /i', $line, $m)) {
                 continue;
             }
             $line = substr($line, strlen($m[0]));
+            $given = $line;
             [$attributes, $delimiter, $folder] = self::takeTokens($line, 3);
+            // unquoted "Nil" or "nil" names a folder here
+            $atom = substr($given, -strlen($line) - 3, 3);
+            if ($folder === null && $atom !== 'NIL' && !strcasecmp($atom, 'NIL')) {
+                $folder = $atom;
+            }
             // some servers end a name with the delimiter
             if ($delimiter) {
                 $folder = rtrim($folder, $delimiter);
@@ -217,8 +226,11 @@ class ImapConnection
     public function deleteFolder(string $folder): bool
     {
         // Cyrus ends the connection when the selected folder is deleted
-        if ($this->selectedFolder === $folder && $this->knownCapability('UNSELECT')) {
-            $this->execute('UNSELECT', [], self::STATUS_ONLY);
+        if ($this->selectedFolder === $folder) {
+            if ($this->knownCapability('UNSELECT')) {
+                $this->execute('UNSELECT', [], self::STATUS_ONLY);
+            }
+            $this->selectedFolder = null;
         }
 
         return $this->execute('DELETE', [self::escape($folder)], self::STATUS_ONLY) === self::ERROR_OK;
@@ -273,7 +285,7 @@ class ImapConnection
                 $found = $renumbered;
                 continue;
             }
-            if (!preg_match('/^\* ([0-9]+) FETCH/', $line, $m)) {
+            if (!preg_match('/^\* ([0-9]+) FETCH/i', $line, $m)) {
                 continue;
             }
             $id = (int) $m[1];
@@ -282,6 +294,7 @@ class ImapConnection
             $line = substr($line, strlen($m[0]) + 2);
             while (count($tokens = self::takeTokens($line, 2)) === 2) {
                 [$name, $value] = $tokens;
+                $name = strtoupper($name);
                 if ($name === 'UID') {
                     $found[$id]['uid'] = (int) $value;
                 } elseif ($name === 'RFC822.SIZE') {
@@ -303,7 +316,7 @@ class ImapConnection
                     }
                 }
             }
-        } while (!$this->endsReply($line, $tag));
+        } while (!$this->endsReply($line, "$tag "));
 
         return $this->parseStatus($line, 'FETCH: ') === self::ERROR_OK ? [...$expunged, ...array_values($found)] : false;
     }
@@ -405,7 +418,7 @@ class ImapConnection
         }
         do {
             $line = $this->readLine();
-        } while (!$this->endsReply($line, $tag));
+        } while (!$this->endsReply($line, "$tag "));
 
         return $this->parseStatus($line, 'APPEND: ') === self::ERROR_OK;
     }
@@ -458,7 +471,8 @@ class ImapConnection
             return false;
         }
 
-        $offered = $this->capability('AUTH') ?: [];
+        $offered = $this->capability('AUTH');
+        $offered = is_array($offered) ? $offered : [];
         foreach (self::LOGIN_METHODS as $method) {
             if (in_array($method, $offered, true)) {
                 break;
@@ -531,18 +545,15 @@ class ImapConnection
      */
     private function knownCapability(string $name): array|bool
     {
-        if (in_array($name, $this->capabilities, true)) {
-            return true;
-        }
         $values = [];
         foreach ($this->capabilities as $capability) {
             $parts = explode('=', $capability);
-            if ($parts[0] === $name) {
+            if ($parts[0] === $name && isset($parts[1])) {
                 $values[] = $parts[1];
             }
         }
 
-        return $values ?: false;
+        return $values ?: in_array($name, $this->capabilities, true);
     }
 
     /**
@@ -691,18 +702,7 @@ class ImapConnection
     /** RFC 2195 */
     private static function cramMd5(string $user, string $password, string $challenge): string
     {
-        $key = str_pad($password, 64, "\0");
-        $xor = static function (string $byte) use ($key): string {
-            $pad = str_repeat($byte, 64);
-            $result = '';
-            for ($i = 0; $i < strlen($key); $i++) {
-                $result .= chr(ord($key[$i]) ^ ord($pad[$i]));
-            }
-
-            return $result;
-        };
-
-        return base64_encode($user.' '.md5($xor("\x5C").md5($xor("\x36").$challenge, true)));
+        return base64_encode($user.' '.hash_hmac('md5', $challenge, $password));
     }
 
     /** Whether the server has closed the connection, or cannot be asked in time */
@@ -852,7 +852,10 @@ class ImapConnection
     {
         $text = $this->readReply();
         if (!str_starts_with($text, '+')) {
-            return $this->parseStatus($text);
+            // a tagged OK has ended the command, so what we would send next is a command of its own
+            $status = $this->parseStatus($text);
+
+            return $status === self::ERROR_OK ? $this->setError(self::ERROR_BAD, "Not ready: $text") : $status;
         }
         $text = substr($text, 2);
 
@@ -1026,7 +1029,7 @@ class ImapConnection
                 default:
                     // [ and ] can be part of a name, as in BODY[]
                     if (preg_match('/^[^\x00-\x20\x29\x7F]+/', $text, $m)) {
-                        $tokens[] = $m[0] === 'NIL' ? null : $m[0];
+                        $tokens[] = strcasecmp($m[0], 'NIL') ? $m[0] : null;
                         $text = substr($text, strlen($m[0]));
                     }
             }

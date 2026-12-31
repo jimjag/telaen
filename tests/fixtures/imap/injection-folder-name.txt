@@ -63,34 +63,43 @@ C: A0013 DELETE "x&AA0ACg-A99 DELETE INBOX&AA0ACg-"
 S: A0013 OK done
 => true
 == copy("x<0D><0A>A99 DELETE INBOX<0D><0A>", 2, "x<0D><0A>A99 DELETE INBOX<0D><0A>")
-C: A0014 UID FETCH 2 (UID)
+C: A0014 SELECT "x&AA0ACg-A99 DELETE INBOX&AA0ACg-"
+S: * FLAGS (\Answered \Flagged \Deleted \Seen \Draft)
+S: * 3 EXISTS
+S: * 0 RECENT
+S: * OK [UNSEEN 2] first
+S: * OK [UIDVALIDITY 7] ok
+S: * OK [UIDNEXT 10] ok
+S: * OK [PERMANENTFLAGS (\Answered \Flagged \Deleted \Seen \Draft \*)] ok
+S: A0014 OK [READ-WRITE] done
+C: A0015 UID FETCH 2 (UID)
 S: * 1 FETCH (UID 2)
-S: A0014 OK done
-C: A0015 UID COPY 2 "x&AA0ACg-A99 DELETE INBOX&AA0ACg-"
 S: A0015 OK done
+C: A0016 UID COPY 2 "x&AA0ACg-A99 DELETE INBOX&AA0ACg-"
+S: A0016 OK done
 => false
 == expunge("x<0D><0A>A99 DELETE INBOX<0D><0A>", [2])
-C: A0016 UID EXPUNGE 2
-S: A0016 OK done
+C: A0017 UID EXPUNGE 2
+S: A0017 OK done
 => true
 == append("x<0D><0A>A99 DELETE INBOX<0D><0A>", "x<0D><0A>")
-C: A0017 APPEND "x&AA0ACg-A99 DELETE INBOX&AA0ACg-" () {3}
+C: A0018 APPEND "x&AA0ACg-A99 DELETE INBOX&AA0ACg-" () {3}
 S: + go
 C literal: x
 C: 
-S: A0017 OK done
+S: A0018 OK done
 => true
 == systemFolders("x<0D><0A>A99 DELETE INBOX<0D><0A>")
-C: A0018 LIST "" "*"
-S: * LIST () "/" INBOX
-S: A0018 OK done
 C: A0019 LIST "" "*"
 S: * LIST () "/" INBOX
 S: A0019 OK done
+C: A0020 LIST "" "*"
+S: * LIST () "/" INBOX
+S: A0020 OK done
 => []
 == close()
-C: A0020 LOGOUT
+C: A0021 LOGOUT
 S: * BYE
-S: A0020 OK bye
+S: A0021 OK bye
 => null
    not connected

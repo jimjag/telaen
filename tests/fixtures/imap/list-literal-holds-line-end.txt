@@ -13,12 +13,20 @@ S: A0003 OK [CAPABILITY IMAP4rev1 UIDPLUS] in
    connected
 == folders()
 C: A0004 LIST "" "*"
+S: * LIST () "/" {4}
+S: a
+S: b
 S: * LIST () "/" {3}
-S: {a}
+S: {1}
+S: * LIST () "/" {3}
+S: {b} ("CHILDINFO" ("SUBSCRIBED"))
+S: * LIST () "/" {0}
+S: 
 S: * LIST () "/" Next
-S: * LIST () "/" Last
+S: * LIST () "/" {3}
+S: {c}
 S: A0004 OK done
-=> ["{a}", "Last"]
+=> ["a??b", "{1}", "{b}", "", "Next", "{c}"]
 == close()
 C: A0005 LOGOUT
 S: * BYE

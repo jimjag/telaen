@@ -9,15 +9,9 @@ S: * CAPABILITY IMAP4rev1 AUTH=PLAIN
 S: A0002 OK done
 C: A0003 AUTHENTICATE PLAIN
 S: A0003 OK
-C: AGJvYgBzZWNyZXQ=
-S: A0003 OK
-=> true
-   connected
+=> false
+   error: "Not ready: A0003 OK"
 == loginRefused()
 => false
 == close()
-C: A0004 LOGOUT
-S: * BYE
-S: A0004 OK bye
 => null
-   not connected

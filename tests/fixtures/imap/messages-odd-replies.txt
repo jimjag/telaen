@@ -38,7 +38,7 @@ S: \Flagged))
 S: garbage
 S: * FETCH (UID 14)
 S: A0005 OK done
-=> [2: ["size": 12, "flags": "\SEEN"], 3: ["size": 0, "flags": ""], 4: ["size": 0, "flags": ""], 5: ["size": 77, "flags": "\SEEN"], 11: ["size": 0, "flags": ""], 12: ["size": 0, "flags": ""], 13: ["size": 0, "flags": "\SEEN \FLAGGED"]]
+=> [2: ["size": 12, "flags": "\SEEN"], 3: ["size": 0, "flags": ""], 4: ["size": 0, "flags": ""], 5: ["size": 77, "flags": "\SEEN"], 10: ["size": 0, "flags": ""], 11: ["size": 0, "flags": ""], 12: ["size": 0, "flags": ""], 13: ["size": 0, "flags": "\SEEN \FLAGGED"]]
 == close()
 C: A0006 LOGOUT
 S: * BYE

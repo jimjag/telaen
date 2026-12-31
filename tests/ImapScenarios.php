@@ -150,12 +150,19 @@ class ImapScenarios
             'auth-plain-ir-ok-without-text' => self::auth('IMAP4rev1 AUTH=PLAIN SASL-IR', ['AUTHENTICATE' => "%t OK\r\n"]),
             'auth-plain-empty-answer' => self::auth('IMAP4rev1 AUTH=PLAIN', ['AUTHENTICATE' => "\r\n"]),
             'auth-plain-ir-long' => self::auth('IMAP4rev1 AUTH=PLAIN SASL-IR', [], str_repeat('long', 300)),
+            // a tagged OK has ended the command: nothing more may be sent for it
+            'auth-plain-ok-instead-of-ready' => self::auth('IMAP4rev1 AUTH=PLAIN', ['AUTHENTICATE' => [["%t OK\r\n", 'READ', "%t OK\r\n"]]]),
+            'auth-login-ok-instead-of-ready' => self::auth('IMAP4rev1 AUTH=LOGIN LOGINDISABLED',
+                ['AUTHENTICATE' => [["+ \r\n", 'READ', "%t OK\r\n", 'READ', "%t OK\r\n"]]]),
+            'capability-auth-alone' => self::auth('IMAP4rev1 AUTH'),
+            'capability-auth-and-plain' => self::auth('IMAP4rev1 AUTH AUTH=PLAIN', $plain),
             'auth-plain-not-ready' => self::auth('IMAP4rev1 AUTH=PLAIN', ['AUTHENTICATE' => "%t NO not now\r\n"]),
             'auth-plain-capability-lower-case' => self::auth('imap4rev1 auth=plain sasl-ir'),
             'auth-plain-preferred-to-login' => self::auth('IMAP4rev1 AUTH=LOGIN AUTH=PLAIN', $plain),
             'auth-digest-md5-not-disabled' => self::auth('IMAP4rev1 AUTH=PLAIN AUTH=DIGEST-MD5=x', $plain),
             'auth-cram-md5' => self::auth('IMAP4rev1 AUTH=PLAIN AUTH=CRAM-MD5 AUTH=DIGEST-MD5', $cram, 'tanstaaftanstaaf', 'tim'),
             'auth-cram-md5-64' => self::auth('IMAP4rev1 AUTH=CRAM-MD5', $cram, str_repeat('k', 64)),
+            'auth-cram-md5-long-password' => self::auth('IMAP4rev1 AUTH=CRAM-MD5', $cram, str_repeat('k', 65)),
             'auth-cram-md5-underscore' => self::auth('IMAP4rev1 AUTH=CRAM_MD5', $cram),
             'auth-cram-md5-not-ready' => self::auth('IMAP4rev1 AUTH=CRAM-MD5', ['AUTHENTICATE' => "%t NO not now\r\n"]),
             'auth-cram-md5-refused' => self::auth('IMAP4rev1 AUTH=CRAM-MD5', ['AUTHENTICATE' => [["+ eA==\r\n", 'READ', "%t NO wrong\r\n"]]]),
@@ -204,6 +211,11 @@ class ImapScenarios
                 '* LSUB () "/" Subscribed', '* 5 EXISTS', '* OK still here', 'no star', '* LIST () "/" 12', '* LIST () "/" INBOX', '* LIST () "/" INBOX',
                 '* LIST () "" NoDelimiter',
                 '* LIST () "/" Items', '* LIST () "/" INDEX', '* LIST () "/" InBar', '* LIST () "/" inboy', '* LIST () "/" iNbOx', '* MYRIGHTS INBOX lrs', '* STATUS INBOX (MESSAGES 1)')),
+            'list-literal-ends-with-brace' => self::in([['folders']], $list("* LIST () \"/\" {3}\r\n{a}", '* LIST () "/" Next', '* LIST () "/" Last')),
+            'list-literal-holds-line-end' => self::in([['folders']], $list("* LIST () \"/\" {4}\r\na\r\nb", "* LIST () \"/\" {3}\r\n{1}",
+                "* LIST () \"/\" {3}\r\n{b} (\"CHILDINFO\" (\"SUBSCRIBED\"))", "* LIST () \"/\" {0}\r\n", '* LIST () "/" Next', "* LIST () \"/\" {3}\r\n{c}")),
+            // NIL is in any case (RFC 3501, 9), but a folder may be called Nil
+            'folders-named-nil' => self::in([['folders']], $list('* LIST () "/" Nil', '* LIST () nil Mail', '* LIST () "/" nil', '* LIST () "/" Next')),
             'folders-none' => self::in([['folders'], ['systemFolders']], ['LIST' => self::OK]),
             'folders-refused' => self::in([['folders'], ['systemFolders']], ['LIST' => "%t NO not today\r\n"]),
             'folders-bad' => self::in([['folders'], ['folders']], ['LIST' => ["* BAD what?\r\n", "* LIST () \"/\" INBOX\r\n".self::OK]]),
@@ -232,6 +244,11 @@ class ImapScenarios
             'delete-folder-unselect' => self::in([['uidValidity', 'Old'], ['deleteFolder', 'Other'], ['deleteFolder', 'Old']],
                 ['LOGIN' => "%t OK [CAPABILITY IMAP4rev1 UNSELECT] in\r\n"]),
             'delete-folder-no-unselect' => self::in([['uidValidity', 'Old'], ['deleteFolder', 'Old']]),
+            'delete-folder-then-made-again' => self::in([['uidValidity', 'Old'], ['deleteFolder', 'Old'], ['createFolder', 'Old'], ['message', 'Old', 2]],
+                ['UID FETCH' => "* 1 FETCH (UID 2 BODY[] {3}\r\nabc)\r\n".self::OK]),
+            'delete-folder-refused-then-used' => self::in([['uidValidity', 'Old'], ['deleteFolder', 'Old'], ['message', 'Old', 2]],
+                ['LOGIN' => "%t OK [CAPABILITY IMAP4rev1 UNSELECT] in\r\n", 'DELETE' => "%t NO [INUSE] busy\r\n",
+                    'UID FETCH' => "* 1 FETCH (UID 2 BODY[] {3}\r\nabc)\r\n".self::OK]),
         ];
     }
 
@@ -241,6 +258,9 @@ class ImapScenarios
 
         return [
             'select' => self::in([['uidValidity', 'inbox'], ['uidValidity', 'INBOX'], ['uidValidity', "\xC3\x89t\xC3\xA9"], ['uidValidity', 'a b'], ['uidValidity', '']]),
+            // a refused SELECT leaves no folder selected (RFC 3501, 6.3.1)
+            'select-refused-then-the-one-before' => self::in([['message', 'Old', 2], ['message', 'Gone', 2], ['message', 'Old', 2]],
+                ['SELECT' => [self::SELECT, "%t NO no such folder\r\n", self::SELECT], 'UID FETCH' => "* 1 FETCH (UID 2 BODY[] {3}\r\nabc)\r\n".self::OK]),
             'select-refused' => self::in($two, ['SELECT' => "%t NO [NONEXISTENT] no such folder\r\n"]),
             'select-refused-without-text' => self::in([['uidValidity', 'inbox'], ['uidValidity', 'inbox']], ['SELECT' => ["%t NO first\r\n", "%t NO\r\n"]]),
             'select-bad' => self::in($two, ['SELECT' => "%t BAD what?\r\n"]),
@@ -297,6 +317,14 @@ class ImapScenarios
                 '* 2 FETCH (UID 2 RFC822.SIZE 20 FLAGS ())', '* 3 FETCH (UID 3 RFC822.SIZE 30 FLAGS ())', '* 2 EXPUNGE', '* 1 expunge', '* 5 EXPUNGE',
                 '* 1 FETCH (FLAGS (\Seen))', '* 2 FETCH (UID 4 RFC822.SIZE 40 FLAGS ())')),
             'fetch-expunge-of-the-message' => self::in([['message', 'inbox', 2]], $list("* 1 FETCH (UID 2 BODY[] {5}\r\nhello)", '* 1 EXPUNGE')),
+            'fetch-lower-case' => self::in([['messages', 'inbox'], ['headers', 'inbox', [2]], ['message', 'inbox', 2], ['message', 'inbox', 2]],
+                ['UID FETCH' => ["* 1 fetch (uid 2 rfc822.size 30 flags (\\Seen))\r\n".self::OK,
+                    "* 1 fetch (uid 2 body[header] {10}\r\nSubject: x)\r\n".self::OK,
+                    "* 1 fetch (uid 2 body[] {5}\r\nhello)\r\n".self::OK,
+                    "* 1 fetch (uid 2 body[] nil)\r\n".self::OK]]),
+            // A00050 is not A0005
+            'fetch-longer-tag' => self::in([['messages', 'inbox'], ['folders']],
+                ['UID FETCH' => "* 1 FETCH (UID 2 RFC822.SIZE 9)\r\nA00050 OK other\r\n* 2 FETCH (UID 3 RFC822.SIZE 9)\r\n".self::OK]),
             'fetch-body-is-a-string' => self::in([['messages', 'inbox']], $list('* 1 FETCH (UID 2 BODY "x")')),
             'messages-long-line' => self::in([['messages', 'inbox']], $list('* 1 FETCH (UID 2 RFC822.SIZE 100 FLAGS ('.str_repeat('$keyword ', 1000).'\Seen))', '* 2 FETCH (UID 3 RFC822.SIZE 5 FLAGS ())')),
             'messages-refused' => self::in([['messages', 'inbox'], ['messages', 'inbox'], ['messages', 'inbox'], ['messages', 'inbox']], ['UID FETCH' => ["%t NO [UNAVAILABLE] later\r\n",
@@ -423,6 +451,10 @@ class ImapScenarios
             'append-empty-answer' => self::in([$append, $append], ['LITERAL' => "\r\n"]),
             'append-not-accepted' => self::in([$append, $append], ['LITERAL' => ["%t NO [TRYCREATE] no such folder\r\n", "%t BAD too big\r\n"]]),
             'append-refused' => self::in([$append, $append, $append], ['APPEND' => ["%t NO [OVERQUOTA] full\r\n", "%t BAD\r\n", "* BAD what?\r\n"]]),
+            'append-ok-instead-of-ready' => self::s([self::IN, ['append', 'Sent', "A99 DELETE INBOX\r\n"], self::OUT],
+                ['LITERAL' => "%t OK\r\n"], '* OK ready', ['client' => ['timeout' => 1]]),
+            // A00040 is not A0004
+            'append-longer-tag' => self::in([['append', 'Sent', $mail], ['folders']], ['APPEND' => "A00040 OK other\r\n%t NO real\r\n"]),
             'append-hangs-up' => self::in([$append, $append], ['APPEND' => [['DROP']]]),
             'append-hangs-up-at-literal' => self::in([$append], ['LITERAL' => [['DROP']]]),
         ];
@@ -476,19 +508,13 @@ class ImapScenarios
 
     private static function bugs(): array
     {
-        $cram = ['AUTHENTICATE' => [['+ '.base64_encode('<1896.697170952@example.com>')."\r\n", 'READ', "%t NO wrong\r\n"]]];
         $list = fn (string ...$lines) => ['LIST' => implode("\r\n", $lines)."\r\n".self::OK];
         $fetch = fn (string $reply) => ['UID FETCH' => "$reply\r\n".self::OK];
 
         return [
-            'bug-cram-md5-long-password' => self::auth('IMAP4rev1 AUTH=CRAM-MD5', $cram, str_repeat('k', 65)),
-            'bug-capability-auth-alone' => self::auth('IMAP4rev1 AUTH'),
             'bug-login-capability-not-last' => self::s([self::IN, ['copy', 'inbox', 2, 'Trash'], self::OUT],
                 ['LOGIN' => "* CAPABILITY IMAP4rev1 UIDPLUS\r\n* OK hello\r\n%t OK in\r\n"] + $fetch('* 1 FETCH (UID 2)')),
-            'bug-auth-plain-ok-instead-of-ready' => self::auth('IMAP4rev1 AUTH=PLAIN', ['AUTHENTICATE' => [["%t OK\r\n", 'READ', "%t OK\r\n"]]]),
-            'bug-append-ok-instead-of-ready' => self::s([self::IN, ['append', 'Sent', "A99 DELETE INBOX\r\n"], self::OUT],
-                ['LITERAL' => "%t OK\r\n"], '* OK ready', ['client' => ['timeout' => 1]]),
-            'bug-list-literal-ends-with-brace' => self::in([['folders']], $list("* LIST () \"/\" {3}\r\n{a}", '* LIST () "/" Next', '* LIST () "/" Last')),
+            'bug-list-literal-ends-with-line-end' => self::in([['folders']], $list('* LIST () "/" Next', "* LIST () \"/\" {3}\r\na\r\n")),
             'bug-list-name-nil' => self::in([['folders']], $list('* LIST () "/" NIL')),
             'bug-list-name-missing' => self::in([['folders']], $list('* LIST () "/"')),
             'bug-list-name-is-a-list' => self::in([['folders']], $list('* LIST () "/" (a b)')),
