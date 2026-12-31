@@ -1,9 +1,10 @@
 <?php
+
 /*
  * Slovak (Slovenčina) (kanonické zoznam a frázovanie)
  */
 
-$lang = array();
+$lang = [];
 //
 // Formát dátumu
 //% D = deň,% m = mesiac,% r = rok,% H = hodina,% M = minúty

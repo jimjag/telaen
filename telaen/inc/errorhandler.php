@@ -1,4 +1,5 @@
 <?php
+
 defined('I_AM_TELAEN') or die('Direct access not permitted');
 
 /*
@@ -37,9 +38,11 @@ function errorHandler($errno, $errmsg, $filename, $linenum)
         E_RECOVERABLE_ERROR => 'Catchable Fatal Error',
     ];
     $errmsg = preg_replace_callback(
-            '|([^[:print:]])|',
-            function ($match) { return '\x{'.dechex(ord($match[1])).'}'; },
-            $errmsg);
+        '|([^[:print:]])|',
+        function ($match) {
+            return '\x{'.dechex(ord($match[1])).'}';
+        },
+        $errmsg);
     $name = $etype[$errno] ?? 'Unknown';
     $err = "$dt: [$errno/$name] ($filename:$linenum): $errmsg\n";
 
@@ -47,8 +50,8 @@ function errorHandler($errno, $errmsg, $filename, $linenum)
 }
 
 if ($TLN->config['display_all_errors']) {
-    ini_set('display_errors',1);
-    ini_set('display_startup_errors',1);
+    ini_set('display_errors', 1);
+    ini_set('display_startup_errors', 1);
     error_reporting(-1);
 } else {
     error_reporting(0);
@@ -57,7 +60,7 @@ if ($TLN->config['display_all_errors']) {
 }
 
 /* Keep below just for devel */
-register_shutdown_function(function() use ($elog) {
+register_shutdown_function(function () use ($elog) {
     $fatalErrors = E_ERROR | E_USER_ERROR | E_COMPILE_ERROR | E_CORE_ERROR | E_PARSE;
     $e = error_get_last();
     if ($e && $e['type'] & $fatalErrors) {

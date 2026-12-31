@@ -1,4 +1,5 @@
 <?php
+
 /************************************************************************
 Telaen is a GPL'ed software developed by
 
@@ -105,7 +106,7 @@ switch ($mail_server_type) {
             $strServers = '@'.$TLN->config['mail_servers'][0]['domain']." <input type=\"hidden\" name=\"six\" value=\"0\" />";
         } else {
             $strServers = "<select name=\"six\">\r";
-            for ($i = 0;$i<$aval_servers;$i++) {
+            for ($i = 0;$i < $aval_servers;$i++) {
                 $sel = ($i == $six) ? "selected=\"selected\"" : "";
                 $strServers .= "<option value=\"$i\" $sel>@".$TLN->config['mail_servers'][$i]["domain"]."</option> \r";
             }
@@ -136,7 +137,9 @@ printf($textout);
 if ($TLN->config['allow_user_change_language']) {
     $langsel = "<select name=\"lng\" onchange=\"selectLanguage()\">\r";
     foreach ($TLN->config['languages'] as $key => $val) {
-        if (!is_file("./inc/langs/{$key}.php")) continue;
+        if (!is_file("./inc/langs/{$key}.php")) {
+            continue;
+        }
         $selected = ($langz == $key) ? "selected=\"selected\"" : "";
         $langsel .= "<option value=\"$key\" $selected>".$val."</option> \r";
     }

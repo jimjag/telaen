@@ -1,4 +1,5 @@
 <?php
+
 namespace Telaen\Tests;
 
 /** Starts tests/smoke/dovecot.sh once per test class; skips when Dovecot is missing */

@@ -1,9 +1,10 @@
 <?php
+
 /*
  * Vietnamese (Tiếng Việt) (canonical list and phrasing)
  */
 
-$lang = array();
+$lang = [];
 //
 // Date Format
 // %d = day, %m = month, %y = year, %H = hour, %M = minutes
@@ -341,4 +342,3 @@ $lang['evt_save'] = 'Lưu';
 $lang['evt_delete'] = 'Xóa';
 $lang['evt_stop'] = 'Dừng lại thời gian"';
 $lang['evt_start'] = 'thời gian bắt đầu';
-

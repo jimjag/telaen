@@ -1,4 +1,5 @@
 <?php
+
 namespace Telaen\Tests;
 
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -217,8 +218,8 @@ class MailStoreTest extends MailTestCase
         }
     }
 
-    const OLD = ['Mail 1', 'Mail 2', 'Mail 3', 'Mail 4', 'Mail 5'];
-    const SPAM = ['spamlevel' => 3];
+    public const OLD = ['Mail 1', 'Mail 2', 'Mail 3', 'Mail 4', 'Mail 5'];
+    public const SPAM = ['spamlevel' => 3];
 
     private function deliver(string $subject, string $extra = ''): void
     {

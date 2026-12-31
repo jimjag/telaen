@@ -1,4 +1,5 @@
 <?php
+
 /*
  * A POP3 server over a directory, for what a real one does not do on request.
  * Each file is a message, named <n>.<unique id>, so an id can be given to

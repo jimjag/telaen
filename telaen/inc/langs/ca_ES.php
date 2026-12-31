@@ -1,9 +1,10 @@
 <?php
+
 /*
  * Catalan (Català) (canonical list and phrasing)
  */
 
-$lang = array();
+$lang = [];
 //
 // Format de data
 //% D = dies,% m = mes,% i = anys,% H = hores,% M = minuts

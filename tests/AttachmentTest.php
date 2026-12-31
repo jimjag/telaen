@@ -1,4 +1,5 @@
 <?php
+
 namespace Telaen\Tests;
 
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -38,7 +39,7 @@ class AttachmentTest extends TestCase
         $uidl = md5($content);
         file_put_contents($this->dir."inbox/$uidl.eml", "From: a@b.c\r\nSubject: s\r\nMIME-Version: 1.0\r\n$content");
         $msg = ['uidl' => $uidl, 'folder' => 'inbox', 'localname' => "$uidl.eml", 'flat' => true,
-                'bparsed' => false, 'type' => 'text', 'subtype' => 'plain', 'size' => 1, 'headers' => []];
+            'bparsed' => false, 'type' => 'text', 'subtype' => 'plain', 'size' => 1, 'headers' => []];
         $this->tln->tdb->newMessage($msg);
         $msg = $this->tln->tdb->getMessage($uidl, 'inbox');
         $this->assertTrue($this->tln->parseBody($msg));

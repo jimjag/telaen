@@ -7,8 +7,8 @@ Telaen is a GPL'ed software developed by
  - http://jimjag.github.io/telaen/
 
 *************************************************************************/
-namespace Telaen;
 
+namespace Telaen;
 
 /**
  * MyMonth - one calendar month and its events
@@ -31,13 +31,13 @@ class MyMonth
     private $_store;
     private $_perm = 0750;
 
-/**
- * Initialize
- * @param string $udatafolder
- * @param integer $year  year
- * @param integer $month month
- * @return void
- */
+    /**
+     * Initialize
+     * @param string $udatafolder
+     * @param integer $year  year
+     * @param integer $month month
+     * @return void
+     */
     public function __construct($udatafolder, $perm = 0750, $year = 0, $month = 0)
     {
         $this->_perm = $perm;
@@ -126,7 +126,7 @@ EOT;
             $ret .= "<td id='d_{$this->_year}{$smonth}{$sday}' class='{$dclass}'> $day $fullevent </td>";
         }
         if ($weekday != 7) {
-            $ret .= "<td class='blankday' colspan=".(7-$weekday).">&nbsp;</td>";
+            $ret .= "<td class='blankday' colspan=".(7 - $weekday).">&nbsp;</td>";
         }
         $ret .= "</tr>\n</table>";
 
@@ -216,7 +216,7 @@ EOT;
             $eventuid = $ymd.'_'.$dayuid;
         } else {
             /* new event, new id */
-            $eventuid = $ymd.uniqid('_').(string)mt_rand();
+            $eventuid = $ymd.uniqid('_').(string) mt_rand();
         }
         return $this->_store->set([
             'uid' => $eventuid,

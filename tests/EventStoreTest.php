@@ -1,4 +1,5 @@
 <?php
+
 namespace Telaen\Tests;
 
 use PHPUnit\Framework\TestCase;
@@ -105,7 +106,7 @@ class EventStoreTest extends TestCase
         $s = new EventStore($this->dir.'/events.ics');
         $ok = ['uid' => 'u', 'dtstart' => '20200102T090000', 'dtend' => '20200102T100000', 'description' => ''];
         foreach (['20200102T0900', '20200102Tabc0000', '20209999T000000', '20200102T246000', '',
-                  "20200102T090000\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:inj\r\nDTSTART:20300101T000000"] as $bad) {
+            "20200102T090000\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:inj\r\nDTSTART:20300101T000000"] as $bad) {
             $this->assertFalse($s->set(['dtstart' => $bad] + $ok), $bad);
             $this->assertFalse($s->set(['dtend' => $bad] + $ok), $bad);
         }
@@ -142,9 +143,9 @@ class EventStoreTest extends TestCase
     {
         $in = [
             ['uid' => 'u1', 'dtstart' => '20200102T090000', 'dtend' => '20200102T100000',
-             'description' => str_repeat('QUJD', 60)],
+                'description' => str_repeat('QUJD', 60)],
             ['uid' => 'u,2;x', 'dtstart' => '20200103T090000', 'dtend' => '20200103T100000',
-             'description' => "Zoë, with; odd \\ chars\nand a newline"],
+                'description' => "Zoë, with; odd \\ chars\nand a newline"],
         ];
         $text = EventStore::render($in);
         foreach (explode("\r\n", $text) as $line) {

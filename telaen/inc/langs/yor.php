@@ -1,9 +1,10 @@
 <?php
+
 /*
  * Yoruba (canonical list and phrasing)
  */
 
-$lang = array();
+$lang = [];
 //
 // Date Format
 // %d = day, %m = month, %y = year, %H = hour, %M = minutes
@@ -341,4 +342,3 @@ $lang['evt_save'] = 'Fipamọ';
 $lang['evt_delete'] = 'Pa';
 $lang['evt_stop'] = 'Duro akoko';
 $lang['evt_start'] = 'Bẹrẹ akoko';
-

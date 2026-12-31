@@ -1,4 +1,5 @@
 <?php
+
 /*
  * Lists the inbox again and again, as a second login of the same user would.
  *   php keep-listing.php <imap-port> <user> <user-folder> <seconds>

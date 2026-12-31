@@ -4,7 +4,7 @@
  * Maltese (canonical list and phrasing)
  */
 
-$lang = array();
+$lang = [];
 //
 // Date Format
 // %d = day, %m = month, %y = year, %H = hour, %M = minutes
@@ -342,4 +342,3 @@ $lang['evt_save'] = 'Save';
 $lang['evt_delete'] = 'Ħassar';
 $lang['evt_stop'] = 'Stop żmien';
 $lang['evt_start'] = 'Start żmien';
-

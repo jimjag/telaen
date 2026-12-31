@@ -1,4 +1,5 @@
 <?php
+
 /*
  * A server that has one TLS version only. It prints its port, serves one
  * connection and prints "used" if the client went on to talk over TLS.

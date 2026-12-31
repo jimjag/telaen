@@ -1,4 +1,5 @@
 <?php
+
 /*
  * An IMAP server whose capabilities change at login. It says so only when
  * asked, or in the login reply ("announce"), or refuses to tell ("refuse").

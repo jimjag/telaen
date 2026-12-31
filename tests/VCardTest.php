@@ -1,4 +1,5 @@
 <?php
+
 namespace Telaen\Tests;
 
 use PHPUnit\Framework\TestCase;
@@ -62,8 +63,8 @@ class VCardTest extends TestCase
         );
         $this->assertSame(
             ['pobox' => '', 'extendedaddress' => 'apartment 1', 'streetaddress' => '100 Waters Edge',
-             'locality' => 'Baytown', 'region' => 'LA', 'postalcode' => '30314',
-             'country' => 'United States of America', 'type' => ['work']],
+                'locality' => 'Baytown', 'region' => 'LA', 'postalcode' => '30314',
+                'country' => 'United States of America', 'type' => ['work']],
             $v->adr[1]
         );
         $this->assertSame([['value' => 'forrestgump@example.com', 'type' => ['pref', 'internet']]], $v->email);
@@ -103,8 +104,8 @@ class VCardTest extends TestCase
         $this->assertSame(['cell', 'voice'], $r->tel[1]['type']);
         $this->assertSame(
             ['pobox' => 'PO 1', 'extendedaddress' => 'Suite 2', 'streetaddress' => '1 Main St',
-             'locality' => 'Springfield', 'region' => 'IL', 'postalcode' => '62701', 'country' => 'USA',
-             'type' => ['pref', 'home']],
+                'locality' => 'Springfield', 'region' => 'IL', 'postalcode' => '62701', 'country' => 'USA',
+                'type' => ['pref', 'home']],
             $r->adr[0]
         );
         $this->assertSame(['Acme'], $r->x_work);

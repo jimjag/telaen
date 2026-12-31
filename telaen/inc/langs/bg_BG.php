@@ -1,9 +1,10 @@
 <?php
+
 /*
  * Bulgarian (Български) (canonical list and phrasing)
  */
 
-$lang = array();
+$lang = [];
 //
 // Date Format
 // %d = day, %m = month, %y = year, %H = hour, %M = minutes

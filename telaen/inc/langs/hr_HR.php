@@ -1,9 +1,10 @@
 <?php
+
 /*
  * Croatian (Hrvatski) (canonical list and phrasing)
  */
 
-$lang = array();
+$lang = [];
 //
 // Format datuma
 //% D = dan,% m = mjesec,% Y = godina,% H = sat,% M = min

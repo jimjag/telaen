@@ -1,4 +1,5 @@
 <?php
+
 /*
  * Minimal POP3 and SMTP servers for smoke-testing Telaen.
  * Not a real mail server: one user, no TLS, any password.

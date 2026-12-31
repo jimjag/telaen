@@ -1,4 +1,5 @@
 <?php
+
 /************************************************************************
 Telaen is a GPL'ed software developed by
 
@@ -12,6 +13,7 @@ Telaen is a GPL'ed software developed by
  * @package Telaen
  * @author Jim Jagielski (jimjag) <jimjag@gmail.com>
  */
+
 namespace Telaen;
 
 class LocalMbox extends \SQLite3
@@ -211,7 +213,7 @@ class LocalMbox extends \SQLite3
             $this->_log = "bad exec: $table";
         }
         $ok = $this->_ok;
-        foreach($this->_folders as $foo) {
+        foreach ($this->_folders as $foo) {
             $this->newFolder(['name' => $foo, 'dirname' => $foo]);
         }
         /*
@@ -233,7 +235,8 @@ class LocalMbox extends \SQLite3
      * Return array of all required folders
      * @return array
      */
-    public function requiredDirs() {
+    public function requiredDirs()
+    {
         return $this->_folders;
     }
 
@@ -242,14 +245,13 @@ class LocalMbox extends \SQLite3
         $total_size = 0;
         $path = rtrim($path, '/').'/';
 
-        foreach(scandir($path) as $f) {
+        foreach (scandir($path) as $f) {
             if ($f != "." && $f != "..") {
                 $nfile = $path.$f;
                 if (is_dir($nfile)) {
                     $size = $this->calcFolderSize($nfile);
                     $total_size += $size;
-                }
-                else {
+                } else {
                     $size = filesize($nfile);
                     $total_size += $size;
                 }
@@ -276,7 +278,7 @@ class LocalMbox extends \SQLite3
      * @param array $schema
      * @return array
      */
-    private function _createUplist($fields, $schema, $ignore=[])
+    private function _createUplist($fields, $schema, $ignore = [])
     {
         $tmp = [];
         $thelist = [];
@@ -322,7 +324,7 @@ class LocalMbox extends \SQLite3
         foreach ($schema as $key => $val) {
             $query .= " '$key' $val,";
         }
-        $query = rtrim($query, ",") . ');';
+        $query = rtrim($query, ",").');';
         return $query;
     }
     /**
@@ -386,7 +388,7 @@ class LocalMbox extends \SQLite3
     private function _doInsert($table, $data, $list)
     {
         $query = sprintf('INSERT into %s ("', $table);
-        $query .= implode('","',$list);
+        $query .= implode('","', $list);
         $query .= '") VALUES (?';
         reset($list);
         $query .= str_repeat(',?', count($list) - 1);
@@ -419,12 +421,12 @@ class LocalMbox extends \SQLite3
      * @param string $folder
      * @return string (hexint)
      */
-    static public function getKey($folder)
+    public static function getKey($folder)
     {
         return hash('md5', $folder);
     }
 
-    static private function _get_table_name($folder)
+    private static function _get_table_name($folder)
     {
         return sprintf('folder_%s', self::getKey($folder));
     }
@@ -435,7 +437,7 @@ class LocalMbox extends \SQLite3
      * @param boolean $delete
      * @return string
      */
-    static public function fsSafeFile($str, $delete = false)
+    public static function fsSafeFile($str, $delete = false)
     {
         $str = htmlentities($str, ENT_QUOTES, 'UTF-8');
         $str = preg_replace('~&([a-z]{1,2})(acute|cedil|circ|grave|lig|orn|ring|slash|th|tilde|uml);~i', '$1', $str);
@@ -446,7 +448,9 @@ class LocalMbox extends \SQLite3
         }
         return preg_replace_callback(
             '|([^A-Za-z0-9_.-])|',
-            function ($match) { return '_x'.dechex(ord($match[1])); },
+            function ($match) {
+                return '_x'.dechex(ord($match[1]));
+            },
             $str
         );
     }
@@ -631,12 +635,12 @@ class LocalMbox extends \SQLite3
         }
     }
 
-     /**
-      * Update inited field in folders to current time
-      * @param string $folder Folder name
-      * @return boolean
-      */
-     public function currentVersion($folder, $version)
+    /**
+     * Update inited field in folders to current time
+     * @param string $folder Folder name
+     * @return boolean
+     */
+    public function currentVersion($folder, $version)
     {
         return (($this->folders[$folder]['version'] ?? null) == $version);
     }
@@ -689,7 +693,7 @@ class LocalMbox extends \SQLite3
             $index = 0;
             if ($result) {
                 while ($foo = $result->fetchArray(SQLITE3_ASSOC)) {
-                    foreach($this->_m_serialize as $k) {
+                    foreach ($this->_m_serialize as $k) {
                         $foo[$k] = unserialize($foo[$k]);
                     }
                     $this->messages[$index] = $foo;
@@ -896,7 +900,7 @@ class LocalMbox extends \SQLite3
             return false;
         }
         $this->_folder_need_sync[$msg['folder']] = true;
-        return $this->_doUpdate(self::_get_table_name($msg['folder']), $msg, $thelist, ['uidl'=>$msg['uidl']]);
+        return $this->_doUpdate(self::_get_table_name($msg['folder']), $msg, $thelist, ['uidl' => $msg['uidl']]);
     }
 
     /**
@@ -931,8 +935,8 @@ class LocalMbox extends \SQLite3
     public function messageExists($msg)
     {
         $uidl = $msg['uidl'];
-        return (isset($this->m_idx[$uidl]) &&
-            !empty($this->messages[$this->m_idx[$uidl]]['folder']));
+        return (isset($this->m_idx[$uidl])
+            && !empty($this->messages[$this->m_idx[$uidl]]['folder']));
     }
 
     /**
@@ -1054,7 +1058,7 @@ class LocalMbox extends \SQLite3
             $this->m_delta = [];
         }
         if (count($this->_folder_need_sync) > 0) {
-            foreach ($this->_folder_need_sync as $name=>$v) {
+            foreach ($this->_folder_need_sync as $name => $v) {
                 $this->_doUpdate('folders', $this->folders[$name],
                     ['size', 'count', 'unread'], ['name' => $name]);
             }
@@ -1100,8 +1104,8 @@ class LocalMbox extends \SQLite3
         /* If we deleted from the active folder, then update our array */
         $idx = $isactive ? ($this->m_idx[$msg['uidl']] ?? null) : null;
         if ($idx !== null) {
-                unset($this->m_idx[$msg['uidl']]);
-                unset($this->messages[$idx]);
+            unset($this->m_idx[$msg['uidl']]);
+            unset($this->messages[$idx]);
         }
         $stmt->close();
         $this->_folder_need_sync[$msg['folder']] = true;

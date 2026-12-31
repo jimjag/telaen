@@ -1,4 +1,5 @@
 <?php
+
 /*
  * Korean (한국어) (canonical list and phrasing)
  */

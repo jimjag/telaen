@@ -1,9 +1,10 @@
 <?php
+
 /*
  * Icelandic (Íslenska) (canonical list and phrasing)
  */
 
-$lang = array();
+$lang = [];
 //
 // Date Format
 // %d = day, %m = month, %y = year, %H = hour, %M = minutes
@@ -31,7 +32,7 @@ $lang['total_text'] = 'Total';
 
 // Mail Server Errors
 $lang['err_login_msg'] = 'Login villa';
-$lang['err_system_msg'] = 'System villa'; 
+$lang['err_system_msg'] = 'System villa';
 $lang['error_login'] = 'Vinsamlegast athugaðu notendanafni eða lykilorði og reyndu aftur';
 $lang['error_connect'] = 'Tenging vi pÛst˛jÛn mistÛkst';
 $lang['error_retrieving'] = 'Villa vi a n· Ì pÛst, innhÛlf hefur breyst';
@@ -340,4 +341,3 @@ $lang['evt_save'] = 'Vista';
 $lang['evt_delete'] = 'Eya';
 $lang['evt_stop'] = 'Hættu tíma';
 $lang['evt_start'] = 'Upphafstími';
-

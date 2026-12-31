@@ -1,4 +1,5 @@
 <?php
+
 namespace Telaen\Tests;
 
 use Telaen\ImapClient;

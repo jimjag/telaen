@@ -1,9 +1,10 @@
 <?php
+
 /*
  * Macedonian (Македонски) (canonical list and phrasing)
  */
 
-$lang = array();
+$lang = [];
 //
 // Date Format
 // %d = day, %m = month, %y = year, %H = hour, %M = minutes
@@ -341,4 +342,3 @@ $lang['evt_save'] = 'Зачувај';
 $lang['evt_delete'] = 'Избриши';
 $lang['evt_stop'] = 'Стоп време';
 $lang['evt_start'] = 'Започни време';
-

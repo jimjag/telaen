@@ -1,4 +1,5 @@
 <?php
+
 /************************************************************************
 Telaen is a GPL'ed software developed by
 
@@ -64,8 +65,8 @@ $scounter = 0;
 $pcounter = 0;
 
 // Reset these arrays because are used on previous included funcs!!
-$system = array();
-$personal = array();
+$system = [];
+$personal = [];
 $totalused = 0;
 foreach ($boxes as $entry => $f) {
     // prep vars

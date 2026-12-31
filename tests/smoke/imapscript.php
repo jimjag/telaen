@@ -1,4 +1,5 @@
 <?php
+
 /*
  * An IMAP server that says what it is told to say. It takes a script on stdin
  * (one line, base64 of a serialized array), prints its port, serves one

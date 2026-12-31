@@ -229,7 +229,7 @@ $config['mail_use_top'] = false;
 #);
 */
 
-$config['capa_override'] = array();
+$config['capa_override'] = [];
 
 /*
 # Specify mail transport type
@@ -331,7 +331,7 @@ $config['default_sortorder'] = 'DESC';
 # Default preferences...
 */
 
-$config['default_preferences'] = array(
+$config['default_preferences'] = [
     'send_to_trash_default' => true,    // send deleted messages to trash
     'st_only_read_default' => true,     // only read messages, otherwise, delete it
     'save_to_sent_default' => true,     // send sent messages to sent
@@ -349,12 +349,12 @@ $config['default_preferences'] = array(
     'editor_mode_default' => 'text',    // use 'html' or 'text' to set default editor.
     'refresh_time_default' => 10,       // after this time, the message list will be refreshed, in minutes
     'keep_on_server_default' => true,  // Keep Email on server after reading/downloading
-                                        // For IMAP, this should be true usually, since people
-                                        // don't download their email locally; for POP, this
-                                        // this should be false, UNLESS Telaen is NOT their
-                                        // only email client for their account
+    // For IMAP, this should be true usually, since people
+    // don't download their email locally; for POP, this
+    // this should be false, UNLESS Telaen is NOT their
+    // only email client for their account
     'spamlevel_default' => 0,           // Sensitivity to X-Spam-Level detection
-/*
+    /*
     # Control whether the SysAdmin can overrule (set system-wide) the
     # 'unmark_read' and 'keep_on_server' settings. Can have one of
     # 3 values:
@@ -365,8 +365,8 @@ $config['default_preferences'] = array(
 */
 
     'force_unmark_read' => false,
-    'force_keep_on_server' => null
-);
+    'force_keep_on_server' => null,
+];
 
 /*
 # Sometimes, we cannot figure out the correct timezone for the
@@ -470,17 +470,17 @@ $config['allow_user_change_language'] = true; //allow users select language
 $config['default_language'] = 'en_US'; //key of language
 
 // Themes
-$config['themes'] = array(
+$config['themes'] = [
     'default' => 'Telaen Default',
     'jagumail' => 'jaguMail',
     'hungi.mozilla' => 'Hungi Mozilla',
     'outlook' => 'MS Outlook',
-);
+];
 
 // Languages
 // This is extremely ambitious
 
-$config['languages'] = array(
+$config['languages'] = [
     'afr' => 'Afrikaans',
     'sq_AL' => 'Albanian (Shqip)',
     'ar' => 'Arabic (العربية)',
@@ -552,6 +552,5 @@ $config['languages'] = array(
     'vi_VN' => 'Vietnamese (Tiếng Việt)',
     'xwg' => 'Yiddish',
     'yor' => 'Yoruba',
-    'zul' => 'Zulu'
-);
-
+    'zul' => 'Zulu',
+];

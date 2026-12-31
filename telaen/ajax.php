@@ -1,4 +1,5 @@
 <?php
+
 /************************************************************************
 Telaen is a GPL'ed software developed by
 
@@ -44,7 +45,8 @@ if (isset($_POST['action'])) {
             // init mailer
             $mail = new PHPMailer();
             $mail->CharSet = 'UTF-8';      // as the stored subject is
-            $mail->Hostname = $TLN->getServerName();;
+            $mail->Hostname = $TLN->getServerName();
+            ;
             $mail->Host = $TLN->config['smtp_server'];
             $mail->WordWrap = 76;
             $mail->Priority = 3;
@@ -87,15 +89,15 @@ if (isset($_POST['action'])) {
             }
             break;
 
-        // just refresh the session timeout
+            // just refresh the session timeout
         case 'pingSession':
             // refresh time
-                $auth['start'] = time();
-                // save
-                $AuthSession->Save($auth);
+            $auth['start'] = time();
+            // save
+            $AuthSession->Save($auth);
             break;
 
-        // Regen the calendar
+            // Regen the calendar
         case 'replaceCal':
             $newcal = new MyMonth($TLN->userdatafolder, $TLN->dirperm, ($_POST['cal_year']), intval($_POST['cal_month']));
             $newcal->showMonthAsTable();

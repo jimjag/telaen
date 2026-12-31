@@ -1,4 +1,5 @@
 <?php
+
 /************************************************************************
 Telaen is a GPL'ed software developed by
 
@@ -29,7 +30,7 @@ $uidl = $msg['uidl'];
 $ix = (int) array_search($uidl, array_column($msgs, 'uidl'), true);
 
 $is_attached = false;
-$arAttachment = array();
+$arAttachment = [];
 
 if (!($TLN->mailRetrMsg($msg, false))) {
     $TLN->redirectAndExit('messages.php?err=2&folder='.urlencode($folder)."&refr=true");
@@ -56,18 +57,18 @@ $TLN->tdb->syncMessages();
 
 if ($ix > 0) {
     $smHavePrevious = 1;
-    $smPreviousSubject = $msgs[($ix-1)]['subject'];
-    $smPreviousLink = 'readmsg.php?folder='.urlencode($folder).'&uidl='.urlencode($msgs[($ix-1)]['uidl']);
+    $smPreviousSubject = $msgs[($ix - 1)]['subject'];
+    $smPreviousLink = 'readmsg.php?folder='.urlencode($folder).'&uidl='.urlencode($msgs[($ix - 1)]['uidl']);
 
     $smarty->assign('smHavePrevious', $smHavePrevious);
     $smarty->assign('smPreviousSubject', $smPreviousSubject);
     $smarty->assign('smPreviousLink', $smPreviousLink);
 }
 
-if ($ix < (count($msgs)-1)) {
+if ($ix < (count($msgs) - 1)) {
     $smHaveNext = 1;
-    $smNextSubject = $msgs[($ix+1)]['subject'];
-    $smNextLink = 'readmsg.php?folder='.urlencode($folder).'&uidl='.urlencode($msgs[($ix+1)]['uidl']);
+    $smNextSubject = $msgs[($ix + 1)]['subject'];
+    $smNextLink = 'readmsg.php?folder='.urlencode($folder).'&uidl='.urlencode($msgs[($ix + 1)]['uidl']);
     $smarty->assign('smHaveNext', $smHaveNext);
     $smarty->assign('smNextSubject', $smNextSubject);
     $smarty->assign('smNextLink', $smNextLink);
@@ -99,7 +100,7 @@ $smarty->assign('smFromList', $ARFrom);
 
 // To
 $ARTo = array_values($TLN->getNames($msg['headers']['to']));
-for ($i = 0;$i<count($ARTo);$i++) {
+for ($i = 0;$i < count($ARTo);$i++) {
     $name = $ARTo[$i]['name'];
     $thismail = $ARTo[$i]['mail'];
     $link = 'newmsg.php?nameto='.urlencode($name)."&mailto=".urlencode($thismail);
@@ -112,7 +113,7 @@ for ($i = 0;$i<count($ARTo);$i++) {
 $ARCC = array_values($TLN->getNames($msg['headers']['cc'] ?? ''));
 if (count($ARCC) > 0) {
     $smarty->assign('smHaveCC', 1);
-    for ($i = 0;$i<count($ARCC);$i++) {
+    for ($i = 0;$i < count($ARCC);$i++) {
         $name = $ARCC[$i]['name'];
         $thismail = $ARCC[$i]['mail'];
         $link = 'newmsg.php?nameto='.urlencode($name)."&mailto=".urlencode($thismail);
@@ -176,7 +177,7 @@ $smDeleteForm = "<input type='hidden' name='decision' value='move' />
 <input type='hidden' name='folder' value='".htmlspecialchars($folder)."' />
 <input type='hidden' name='pag' value='$pag' />
 <input type='hidden' name='start_pos' value='$ix' />
-<input type='hidden' name='end_pos' value='".($ix+1)."' />
+<input type='hidden' name='end_pos' value='".($ix + 1)."' />
 <input type='hidden' name='msg_{$msg['uidl']}' value='X' />
 <input type='hidden' name='back' value='true' />";
 
@@ -222,7 +223,7 @@ foreach ($folders as $a) {
     if ($a['name'] != $folder && ($TLN->mail_protocol == IMAP || ($a['name'] != 'inbox'))) {
         $entry = $TLN->fixPrefix($a['name'], 0);
         $display = extended_name($entry);
-        $avalfolders[] = array('path' => $entry, 'display' => $display);
+        $avalfolders[] = ['path' => $entry, 'display' => $display];
     }
 }
 $smarty->assign('smAvalFolders', $avalfolders);

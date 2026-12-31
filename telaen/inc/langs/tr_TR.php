@@ -1,9 +1,10 @@
 <?php
+
 /*
  * Turkish (Türkçe) (canonical list and phrasing)
  */
 
-$lang = array();
+$lang = [];
 //
 // Date Format
 // %d = day, %m = month, %y = year, %H = hour, %M = minutes
@@ -341,4 +342,3 @@ $lang['evt_save'] = 'Kaydet';
 $lang['evt_delete'] = 'Sil';
 $lang['evt_stop'] = 'Stop time'; // FIXME: need translation
 $lang['evt_start'] = 'Start time'; // FIXME: need translation
-

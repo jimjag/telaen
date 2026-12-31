@@ -1,4 +1,5 @@
 <?php
+
 /*
  * Record the IMAP transcripts that do not exist yet; the others are left alone.
  * They are the behaviour that changes to the IMAP code must keep, so this only

@@ -1,4 +1,5 @@
 <?php
+
 /*
  * An SMTP server without STARTTLS that takes any password. It prints its port,
  * serves one connection and prints what it was sent.

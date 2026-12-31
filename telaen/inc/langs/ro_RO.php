@@ -1,9 +1,10 @@
 <?php
+
 /*
  * Romanian (Româneşte) (canonical list and phrasing)
  */
 
-$lang = array();
+$lang = [];
 //
 // Date Format
 // %d = day, %m = month, %y = year, %H = hour, %M = minutes
@@ -31,7 +32,7 @@ $lang['total_text'] = 'Total';
 
 // Mail Server Errors
 $lang['err_login_msg'] = 'Eroare Autentificare';
-$lang['err_system_msg'] = 'Eroare de sistem'; 
+$lang['err_system_msg'] = 'Eroare de sistem';
 $lang['error_login'] = 'Vă rugăm să verificați numele de utilizator sau parola și încercați din nou ';
 $lang['error_connect'] = 'Eroare la conectarea cu serverul';
 $lang['error_retrieving'] = 'Eroare la receptionarea mesajelor, Inbox-ul a fost modificat intre timp.';
@@ -330,7 +331,7 @@ $lang['addr_deleted'] = 'Intrare stearsa.';
 $lang['blk_title'] = 'Blocare expeditor';
 $lang['blk_information'] = 'prezinta doar e-mail-uri care nu sunt în filtrul încă ';
 $lang['blk_email'] = 'E-mail';
-$lang['blk_no_address'] = 'Nu adresa disponibile'; 
+$lang['blk_no_address'] = 'Nu adresa disponibile';
 $lang['blk_close'] = 'Închide';
 $lang['blk_save'] = 'Salveaza';
 
@@ -340,4 +341,3 @@ $lang['evt_save'] = 'Salveaza';
 $lang['evt_delete'] = 'Sterge';
 $lang['evt_stop'] = 'Nu mai timp';
 $lang['evt_start'] = 'Start timp';
-

@@ -1,4 +1,5 @@
 <?php
+
 /************************************************************************
 Telaen is a GPL'ed software developed by
 
@@ -18,7 +19,7 @@ $smarty->assign('pageMetas', $pmetas);
 
 extract(Telaen::pullFromArray($_GET, ['nameto', 'mailto'], 'str'));
 extract(Telaen::pullFromArray($_POST, ['to', 'cc', 'bcc', 'subject', 'requireReceipt',
-        'priority', 'is_html', 'textmode', 'todo', 'rtype', 'uidl', ], 'str'));
+    'priority', 'is_html', 'textmode', 'todo', 'rtype', 'uidl', ], 'str'));
 extract(Telaen::pullFromArray($_POST, ['body', 'sig'], 'str', true));
 // Request variables that were not sent exist as null, so isset() still tells them apart.
 extract(array_fill_keys(['nameto', 'mailto', 'to', 'cc', 'bcc', 'subject', 'requireReceipt', 'priority', 'body', 'is_html',
@@ -125,7 +126,7 @@ if (isset($rtype)) {
 
     // To
     $ARTo = array_values($TLN->getNames($msg['headers']['to']));
-    for ($i = 0;$i<count($ARTo);$i++) {
+    for ($i = 0;$i < count($ARTo);$i++) {
         $name = $ARTo[$i]['name'];
         $thismail = $ARTo[$i]['mail'];
 
@@ -143,7 +144,7 @@ if (isset($rtype)) {
 
     // CC
     $ARCC = array_values($TLN->getNames($msg['headers']['cc'] ?? ''));
-    for ($i = 0;$i<count($ARCC);$i++) {
+    for ($i = 0;$i < count($ARCC);$i++) {
         $name = $ARCC[$i]['name'];
         $thismail = $ARCC[$i]['mail'];
 
@@ -229,24 +230,24 @@ $body
     }
 
     switch ($rtype) {
-    case 'reply':
-        if (!preg_match("/^{$lang['reply_prefix']}/i", trim($subject))) {
-            $subject = "{$lang['reply_prefix']} $subject";
-        }
-        $to = $fromreply;
-        break;
-    case 'replyall':
-        if (!preg_match("/^{$lang['reply_prefix']}/i", trim($subject))) {
-            $subject = "{$lang['reply_prefix']} $subject";
-        }
-        $to = $allreply;
-        $cc = $ccreply;
-        break;
-    case 'forward':
-        if (!preg_match("/^{$lang['forward_prefix']}/i", trim($subject))) {
-            $subject = "{$lang['forward_prefix']} $subject";
-        }
-        break;
+        case 'reply':
+            if (!preg_match("/^{$lang['reply_prefix']}/i", trim($subject))) {
+                $subject = "{$lang['reply_prefix']} $subject";
+            }
+            $to = $fromreply;
+            break;
+        case 'replyall':
+            if (!preg_match("/^{$lang['reply_prefix']}/i", trim($subject))) {
+                $subject = "{$lang['reply_prefix']} $subject";
+            }
+            $to = $allreply;
+            $cc = $ccreply;
+            break;
+        case 'forward':
+            if (!preg_match("/^{$lang['forward_prefix']}/i", trim($subject))) {
+                $subject = "{$lang['forward_prefix']} $subject";
+            }
+            break;
     }
 }
 if ($show_advanced) {
@@ -259,8 +260,8 @@ if ($show_advanced) {
 $haveSig = empty($signature) ? 0 : 1;
 $smarty->assign('smHaveSignature', $haveSig);
 
-$strto = (isset($nameto) && preg_match('|\S@\S|', $mailto)) ?
-"<input class='textbox' style='width : 200px;' type='text' size='20' name='to' value='&quot;".htmlspecialchars($nameto)."&quot; <".htmlspecialchars($mailto).">' />
+$strto = (isset($nameto) && preg_match('|\S@\S|', $mailto))
+? "<input class='textbox' style='width : 200px;' type='text' size='20' name='to' value='&quot;".htmlspecialchars($nameto)."&quot; <".htmlspecialchars($mailto).">' />
 " : "<input class='textbox' style='width : 200px;' type='text' size='20' name='to' value='".htmlspecialchars($to ?? '')."' />";
 
 $strcc = "<input class='textbox' style='width : 200px;' type='text' size='20' name='cc' value='".htmlspecialchars($cc ?? '')."' />";

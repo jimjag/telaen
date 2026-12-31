@@ -4,7 +4,7 @@
  * Polish (Polski) (canonical list and phrasing)
  */
 
-$lang = array();
+$lang = [];
 //
 // Date Format
 // %d = day, %m = month, %y = year, %H = hour, %M = minutes
@@ -31,7 +31,7 @@ $lang['last_text'] = 'Last';
 $lang['total_text'] = 'Total';
 
 // Mail Server Errors
-$lang['err_login_msg'] = 'błąd logowania'; 
+$lang['err_login_msg'] = 'błąd logowania';
 $lang['err_system_msg'] = 'błąd systemowy';
 $lang['error_login'] = 'Proszę sprawdzić Nazwa użytkownika lub hasło i spróbuj ponownie';
 $lang['error_connect'] = 'Nie mogê po³±czyæ siê z serwerem';
@@ -341,4 +341,3 @@ $lang['evt_save'] = 'Zapisz';
 $lang['evt_delete'] = 'Usuñ';
 $lang['evt_stop'] = 'Stop time'; // FIXME: need translation
 $lang['evt_start'] = 'Start time'; // FIXME: need translation
-

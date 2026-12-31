@@ -1,9 +1,10 @@
 <?php
+
 /*
  * Dutch (Nederlands) (canonical list and phrasing)
  */
 
-$lang = array();
+$lang = [];
 //
 // Date Format
 // %d = day, %m = month, %y = year, %H = hour, %M = minutes
@@ -340,5 +341,4 @@ $lang['evt_title'] = 'Kalender Event';
 $lang['evt_save'] = 'Opslaan';
 $lang['evt_delete'] = 'Verwijder';
 $lang['evt_stop'] = 'Stop de tijd';
-$lang['evt_start'] = 'Starttijd'; 
-
+$lang['evt_start'] = 'Starttijd';

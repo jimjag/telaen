@@ -14,6 +14,7 @@
  *   License: BSD 2-Clause: http://opensource.org/licenses/BSD-2-Clause
  *
  */
+
 namespace Telaen;
 
 define('MIME_PARSER_START', 1);
@@ -36,7 +37,6 @@ define('MIME_ADDRESS_FIRST', 2);
 
 class Mparser
 {
-
     public $error = '';
     public $error_position = -1;
     public $mbox = 0;
@@ -102,8 +102,8 @@ class Mparser
 
     private function SetPHPError($error, &$php_error_message)
     {
-        if (IsSet($php_error_message) && strlen($php_error_message)) {
-            $error .= ': ' . $php_error_message;
+        if (isset($php_error_message) && strlen($php_error_message)) {
+            $error .= ': '.$php_error_message;
         }
 
         return ($this->SetError($error));
@@ -143,10 +143,10 @@ class Mparser
         }
         for ($character = 0; $character < strlen($separator); $character++) {
             if (is_int($position = strpos($string, $separator[$character]))) {
-                $found = (IsSet($found) ? min($found, $position) : $position);
+                $found = (isset($found) ? min($found, $position) : $position);
             }
         }
-        if (IsSet($found)) {
+        if (isset($found)) {
             $this->next_token = substr($string, $found + 1);
             return (substr($string, 0, $found));
         } else {
@@ -175,8 +175,8 @@ class Mparser
             }
             if (($l = strlen($parameter)) && !strcmp($parameter[$l - 1], '*')) {
                 $parameter = $this->Tokenize($parameter, '*');
-                if (IsSet($parameters[$parameter]) && IsSet($character_sets[$parameter])) {
-                    $value = $parameters[$parameter] . UrlDecode($value);
+                if (isset($parameters[$parameter]) && isset($character_sets[$parameter])) {
+                    $value = $parameters[$parameter].UrlDecode($value);
                 } else {
                     $character_sets[$parameter] = strtolower($this->Tokenize($value, '\''));
                     $languages[$parameter] = $this->Tokenize('\'');
@@ -406,8 +406,8 @@ class Mparser
                                 break;
                             }
                         }
-                        $start = substr($this->buffer, $next, strlen($break . 'From '));
-                        if (!strcmp($break . 'From ', $start)) {
+                        $start = substr($this->buffer, $next, strlen($break.'From '));
+                        if (!strcmp($break.'From ', $start)) {
                             if ($line_break == $this->buffer_position) {
                                 $part = [
                                     'Type' => 'MessageEnd',
@@ -444,7 +444,7 @@ class Mparser
                     if ($next > $this->buffer_position) {
                         $part = [
                             'Type' => 'BodyData',
-                            'Data' => substr($this->buffer, $this->buffer_position, $next + $add - $this->buffer_position) . $append,
+                            'Data' => substr($this->buffer, $this->buffer_position, $next + $add - $this->buffer_position).$append,
                             'Position' => $this->offset + $this->buffer_position,
                         ];
                     } elseif ($end) {
@@ -499,7 +499,7 @@ class Mparser
                 }
                 break;
             default:
-                return ($this->SetPositionedError($this->state . ' is not a valid parser state', $this->buffer_position));
+                return ($this->SetPositionedError($this->state.' is not a valid parser state', $this->buffer_position));
         }
         return true;
     }
@@ -515,7 +515,7 @@ class Mparser
                 return true;
             }
 
-            if (!IsSet($part['Part'])) {
+            if (!isset($part['Part'])) {
                 $part['Part'] = $this->headers['Boundary'];
             }
 
@@ -599,7 +599,7 @@ class Mparser
                                     break;
                                 case '7 bit':
                                 case '8 bit':
-                                    if (!$this->SetPositionedWarning('"' . $this->headers['Encoding'] . '" is an incorrect content transfer encoding type', $part['Position'])) {
+                                    if (!$this->SetPositionedWarning('"'.$this->headers['Encoding'].'" is an incorrect content transfer encoding type', $part['Position'])) {
                                         return false;
                                     }
 
@@ -611,7 +611,7 @@ class Mparser
                                     $this->headers['Base64'] = 1;
                                     break;
                                 default:
-                                    if (!$this->SetPositionedWarning('decoding ' . $this->headers['Encoding'] . ' encoded bodies is not yet supported', $part['Position'])) {
+                                    if (!$this->SetPositionedWarning('decoding '.$this->headers['Encoding'].' encoded bodies is not yet supported', $part['Position'])) {
                                         return false;
                                     }
                             }
@@ -621,14 +621,14 @@ class Mparser
                 break;
             case 'BodyStart':
                 $this->base64_rest = '';
-                if ($this->decode_bodies && IsSet($this->headers['Multipart'])) {
+                if ($this->decode_bodies && isset($this->headers['Multipart'])) {
                     $this->body_parser_state = MIME_PARSER_BODY_START;
                     $this->body_buffer = '';
                     $this->body_buffer_position = 0;
                 }
                 break;
             case 'MessageEnd':
-                if ($this->decode_bodies && IsSet($this->headers['Multipart']) && $this->body_parser_state != MIME_PARSER_BODY_DONE) {
+                if ($this->decode_bodies && isset($this->headers['Multipart']) && $this->body_parser_state != MIME_PARSER_BODY_DONE) {
                     if ($this->body_parser_state != MIME_PARSER_BODY_DATA) {
                         return ($this->SetPositionedError('incomplete message body part', $part['Position']));
                     }
@@ -647,8 +647,8 @@ class Mparser
                         $this->body_buffer .= $part['Data'];
                     }
 
-                    if (IsSet($this->headers['Multipart'])) {
-                        $boundary = '--' . $this->headers['Boundary'];
+                    if (isset($this->headers['Multipart'])) {
+                        $boundary = '--'.$this->headers['Boundary'];
                         switch ($this->body_parser_state) {
                             case MIME_PARSER_BODY_START:
                                 for ($position = $this->body_buffer_position;;) {
@@ -664,7 +664,7 @@ class Mparser
                                             'Position' => $this->body_offset + $next,
                                         ];
                                         $this->parts[] = $part;
-                                        UnSet($this->body_parser);
+                                        unset($this->body_parser);
                                         $this->body_parser = new Mparser();
                                         $this->body_parser->decode_bodies = 1;
                                         $this->body_parser->mbox = 0;
@@ -697,7 +697,7 @@ class Mparser
                                     }
                                     $next = $line_break + strlen($break);
                                     $line = rtrim(substr($this->body_buffer, $position, $line_break - $position));
-                                    if (!strcmp($line, $boundary . '--')) {
+                                    if (!strcmp($line, $boundary.'--')) {
                                         if (!$this->ParseBody(substr($this->body_buffer, 0, $position), 1, $this->body_offset)) {
                                             return false;
                                         }
@@ -737,7 +737,7 @@ class Mparser
                                             'Position' => $this->body_offset + $next,
                                         ];
                                         $this->parts[] = $part;
-                                        UnSet($this->body_parser);
+                                        unset($this->body_parser);
                                         $this->body_parser = new Mparser();
                                         $this->body_parser->decode_bodies = 1;
                                         $this->body_parser->mbox = 0;
@@ -754,9 +754,9 @@ class Mparser
                             case MIME_PARSER_BODY_DONE:
                                 return true;
                             default:
-                                return ($this->SetPositionedError($this->state . ' is not a valid body parser state', $this->body_buffer_position));
+                                return ($this->SetPositionedError($this->state.' is not a valid body parser state', $this->body_buffer_position));
                         }
-                    } elseif (IsSet($this->headers['QuotedPrintable'])) {
+                    } elseif (isset($this->headers['QuotedPrintable'])) {
                         for ($end = strlen($this->body_buffer), $decoded = '', $position = $this->body_buffer_position; $position < $end;) {
                             if (!is_int($equal = strpos($this->body_buffer, '=', $position))) {
                                 $decoded .= substr($this->body_buffer, $position);
@@ -806,7 +806,7 @@ class Mparser
                         $this->body_buffer = substr($this->body_buffer, $position);
                         $this->body_buffer_position = 0;
                         $this->body_offset += $position;
-                    } elseif (IsSet($this->headers['Base64'])) {
+                    } elseif (isset($this->headers['Base64'])) {
                         // a line can be huge, so it goes a slice at a time to keep the copies small
                         for ($part['Data'] = '', $at = $this->body_buffer_position; $at < strlen($this->body_buffer); $at += 1048576) {
                             $part['Data'] .= $this->DecodeBase64(substr($this->body_buffer, $at, 1048576));
@@ -831,20 +831,20 @@ class Mparser
     {
         // nothing is held back, as a part's parser may never hear the end: an unfinished
         // group goes out now, and is decoded again next time to skip what is already out
-        $data = $this->base64_rest . preg_replace('~[^A-Za-z0-9+/=]+~', '', $piece);
+        $data = $this->base64_rest.preg_replace('~[^A-Za-z0-9+/=]+~', '', $piece);
         $decoded = $block = $group = '';
         for ($at = 0; $at < strlen($data); $at += $chars + $pads) {
             $chars = strcspn($data, '=', $at);
             $pads = strspn($data, '=', $at + $chars);
             $block .= substr($data, $at, $chars);
-            $group = substr(substr($block, strlen($block) - strlen($block) % 4) . substr($data, $at + $chars, $pads), 0, 4);
+            $group = substr(substr($block, strlen($block) - strlen($block) % 4).substr($data, $at + $chars, $pads), 0, 4);
             // padding as an encoder writes it ends a block, any other "=" is skipped
             if (base64_encode(base64_decode($group)) === $group) {
                 $decoded .= base64_decode($block);
                 $block = $group = '';
             }
         }
-        $out = substr($decoded . base64_decode($block), strlen(base64_decode($this->base64_rest)));
+        $out = substr($decoded.base64_decode($block), strlen(base64_decode($this->base64_rest)));
         $this->base64_rest = $group;
         return $out;
     }
@@ -860,7 +860,7 @@ class Mparser
             }
 
             if ($end) {
-                if (IsSet($parameters['File'])) {
+                if (isset($parameters['File'])) {
                     $end_of_data = feof($this->file);
                     if ($end_of_data) {
                         break;
@@ -923,7 +923,7 @@ class Mparser
                     switch ($type) {
                         case 'HeaderValue':
                             $value = trim($part['Value']);
-                            if (!IsSet($decoded['Headers'][$header])) {
+                            if (!isset($decoded['Headers'][$header])) {
                                 $h = 0;
                                 $decoded['Headers'][$header] = $value;
                             } elseif (is_string($decoded['Headers'][$header])) {
@@ -933,7 +933,7 @@ class Mparser
                                 $h = count($decoded['Headers'][$header]);
                                 $decoded['Headers'][$header][] = $value;
                             }
-                            if (IsSet($part['Decoded']) && (count($part['Decoded']) > 1 || strcmp($part['Decoded'][0]['Encoding'], 'ASCII') || strcmp($value, trim($part['Decoded'][0]['Value'])))) {
+                            if (isset($part['Decoded']) && (count($part['Decoded']) > 1 || strcmp($part['Decoded'][0]['Encoding'], 'ASCII') || strcmp($value, trim($part['Decoded'][0]['Value'])))) {
                                 $p = $part['Decoded'];
                                 $p[0]['Value'] = ltrim($p[0]['Value']);
                                 $last = count($p) - 1;
@@ -945,7 +945,7 @@ class Mparser
                                     $filename = 'filename';
                                     break;
                                 case 'content-type:':
-                                    if (!IsSet($decoded['FileName'])) {
+                                    if (!isset($decoded['FileName'])) {
                                         $filename = 'name';
                                         break;
                                     }
@@ -954,7 +954,7 @@ class Mparser
                                     break;
                             }
                             if (strlen($filename)) {
-                                if (IsSet($decoded['DecodedHeaders'][$header][$h]) && count($decoded['DecodedHeaders'][$header][$h]) == 1) {
+                                if (isset($decoded['DecodedHeaders'][$header][$h]) && count($decoded['DecodedHeaders'][$header][$h]) == 1) {
                                     $value = $decoded['DecodedHeaders'][$header][$h][0]['Value'];
                                     $encoding = $decoded['DecodedHeaders'][$header][$h][0]['Encoding'];
                                 } else {
@@ -967,17 +967,17 @@ class Mparser
                                     $decoded['FileDisposition'] = $type;
                                 }
 
-                                if (IsSet($header_parameters[$filename])) {
+                                if (isset($header_parameters[$filename])) {
                                     $decoded['FileName'] = $header_parameters[$filename];
-                                    if (IsSet($character_sets[$filename]) && strlen($character_sets[$filename])) {
+                                    if (isset($character_sets[$filename]) && strlen($character_sets[$filename])) {
                                         $decoded['FileNameCharacterSet'] = $character_sets[$filename];
                                     }
 
-                                    if (IsSet($character_sets['language']) && strlen($character_sets['language'])) {
+                                    if (isset($character_sets['language']) && strlen($character_sets['language'])) {
                                         $decoded['FileNameCharacterSet'] = $character_sets[$filename];
                                     }
 
-                                    if (!IsSet($decoded['FileNameCharacterSet']) && strlen($encoding)) {
+                                    if (!isset($decoded['FileNameCharacterSet']) && strlen($encoding)) {
                                         $decoded['FileNameCharacterSet'] = $encoding;
                                     }
                                 }
@@ -990,16 +990,16 @@ class Mparser
                 case MIME_MESSAGE_GET_BODY:
                     switch ($type) {
                         case 'BodyData':
-                            if (IsSet($parameters['SaveBody'])) {
-                                if (!IsSet($decoded['BodyFile'])) {
+                            if (isset($parameters['SaveBody'])) {
+                                if (!isset($decoded['BodyFile'])) {
                                     $directory_separator = (defined('DIRECTORY_SEPARATOR') ? DIRECTORY_SEPARATOR : '/');
-                                    $path = (strlen($parameters['SaveBody']) ? ($parameters['SaveBody'] . (strcmp($parameters['SaveBody'][strlen($parameters['SaveBody']) - 1], $directory_separator) ? $directory_separator : '')) : '');
+                                    $path = (strlen($parameters['SaveBody']) ? ($parameters['SaveBody'].(strcmp($parameters['SaveBody'][strlen($parameters['SaveBody']) - 1], $directory_separator) ? $directory_separator : '')) : '');
                                     $filename = strval($this->body_part_number);
                                     if ($this->use_part_file_names && !$this->GetPartFileName($decoded, $filename)) {
                                         return false;
                                     }
 
-                                    if (file_exists($path . $filename)) {
+                                    if (file_exists($path.$filename)) {
                                         if (is_int($dot = strrpos($filename, '.'))) {
                                             $base = substr($filename, 0, $dot);
                                             $extension = substr($filename, $dot);
@@ -1010,12 +1010,12 @@ class Mparser
                                         $appendix = 0;
                                         do {
                                             ++$appendix;
-                                            $filename = $base . $appendix . $extension;
-                                        } while (file_exists($path . $filename));
+                                            $filename = $base.$appendix.$extension;
+                                        } while (file_exists($path.$filename));
                                     }
                                     $path .= $filename;
                                     if (!($this->body_file = fopen($path, 'wb'))) {
-                                        return ($this->SetPHPError('could not create file ' . $path . ' to save the message body part', $php_errormsg));
+                                        return ($this->SetPHPError('could not create file '.$path.' to save the message body part', $php_errormsg));
                                     }
 
                                     $decoded['BodyFile'] = $path;
@@ -1024,19 +1024,19 @@ class Mparser
                                     $this->body_part_number++;
                                 }
                                 if (strlen($part['Data']) && !fwrite($this->body_file, $part['Data'])) {
-                                    $this->SetPHPError('could not save the message body part to file ' . $decoded['BodyFile'], $php_errormsg);
+                                    $this->SetPHPError('could not save the message body part to file '.$decoded['BodyFile'], $php_errormsg);
                                     fclose($this->body_file);
                                     @unlink($decoded['BodyFile']);
                                     return false;
                                 }
-                            } elseif (IsSet($parameters['SkipBody']) && $parameters['SkipBody']) {
-                                if (!IsSet($decoded['BodyPart'])) {
+                            } elseif (isset($parameters['SkipBody']) && $parameters['SkipBody']) {
+                                if (!isset($decoded['BodyPart'])) {
                                     $decoded['BodyPart'] = $this->body_part_number;
                                     $decoded['BodyLength'] = 0;
                                     $this->body_part_number++;
                                 }
                             } else {
-                                if (IsSet($decoded['Body'])) {
+                                if (isset($decoded['Body'])) {
                                     $decoded['Body'] .= $part['Data'];
                                 } else {
                                     $decoded['Body'] = $part['Data'];
@@ -1059,7 +1059,7 @@ class Mparser
                             $state = MIME_MESSAGE_GET_BODY_PART;
                             continue 3;
                         case 'MessageEnd':
-                            if (IsSet($decoded['BodyFile'])) {
+                            if (isset($decoded['BodyFile'])) {
                                 fclose($this->body_file);
                             }
 
@@ -1075,7 +1075,7 @@ class Mparser
                     }
                     break;
             }
-            return ($this->SetError('unexpected decoded message part type ' . $type . ' in state ' . $state));
+            return ($this->SetError('unexpected decoded message part type '.$type.' in state '.$state));
         }
         return true;
     }
@@ -1084,7 +1084,7 @@ class Mparser
 
     public function GetPartFileName($decoded, &$filename)
     {
-        if (IsSet($decoded['FileName'])) {
+        if (isset($decoded['FileName'])) {
             $filename = basename($decoded['FileName']);
         }
 
@@ -1140,12 +1140,12 @@ class Mparser
         }
         $this->buffer .= $data;
         do {
-            Unset($part);
+            unset($part);
             if (!$this->ParsePart($end, $part, $need_more_data)) {
                 return false;
             }
 
-            if (IsSet($part) && !$this->DecodePart($part)) {
+            if (isset($part) && !$this->DecodePart($part)) {
                 return false;
             }
         } while (!$need_more_data && $this->state != MIME_PARSER_END);
@@ -1168,12 +1168,12 @@ class Mparser
         }
 
         if (!($stream = @fopen($file, 'r'))) {
-            return ($this->SetPHPError('Could not open the file ' . $file, $php_errormsg));
+            return ($this->SetPHPError('Could not open the file '.$file, $php_errormsg));
         }
 
         for ($end = 0; !$end;) {
             if (!($data = @fread($stream, $this->message_buffer_length))) {
-                $this->SetPHPError('Could not read the file ' . $file, $php_errormsg);
+                $this->SetPHPError('Could not read the file '.$file, $php_errormsg);
                 fclose($stream);
                 return false;
             }
@@ -1204,11 +1204,11 @@ class Mparser
 
     public function Decode($parameters, &$decoded)
     {
-        if (IsSet($parameters['File'])) {
+        if (isset($parameters['File'])) {
             if (!($this->file = @fopen($parameters['File'], 'r'))) {
-                return ($this->SetPHPError('could not open the message file to decode ' . $parameters['File'], $php_errormsg));
+                return ($this->SetPHPError('could not open the message file to decode '.$parameters['File'], $php_errormsg));
             }
-        } elseif (IsSet($parameters['Data'])) {
+        } elseif (isset($parameters['Data'])) {
             $this->position = 0;
         } else {
             return ($this->SetError('it was not specified a valid message to decode'));
@@ -1219,7 +1219,7 @@ class Mparser
         for ($message = 0; ($success = $this->DecodeStream($parameters, 0, $end_of_message, $decoded_message)) && !$end_of_message; $message++) {
             $decoded[$message] = $decoded_message;
         }
-        if (IsSet($parameters['File'])) {
+        if (isset($parameters['File'])) {
             fclose($this->file);
         }
 
@@ -1228,17 +1228,17 @@ class Mparser
 
     public function ReadMessageBody($message, &$body, $prefix)
     {
-        if (IsSet($message[$prefix])) {
+        if (isset($message[$prefix])) {
             $body = $message[$prefix];
-        } elseif (IsSet($message[$prefix . 'File'])) {
-            $path = $message[$prefix . 'File'];
+        } elseif (isset($message[$prefix.'File'])) {
+            $path = $message[$prefix.'File'];
             if (!($file = @fopen($path, 'rb'))) {
-                return ($this->SetPHPError('could not open the message body file ' . $path, $php_errormsg));
+                return ($this->SetPHPError('could not open the message body file '.$path, $php_errormsg));
             }
 
             for ($body = '', $end = 0; !$end;) {
                 if (($data = @fread($file, $this->message_buffer_length)) === false) {
-                    $this->SetPHPError('Could not open the message body file ' . $path, $php_errormsg);
+                    $this->SetPHPError('Could not open the message body file '.$path, $php_errormsg);
                     //fclose($stream);
                     return false;
                 }
@@ -1263,7 +1263,7 @@ class Mparser
     public function Analyze($message, &$results)
     {
         $results = [];
-        if (!IsSet($message['Headers']['content-type:'])) {
+        if (!isset($message['Headers']['content-type:'])) {
             $content_type = 'text/plain';
         } elseif (!is_array($message['Headers']['content-type:']) || count($message['Headers']['content-type:']) == 1) {
             $content_type = $message['Headers']['content-type:'];
@@ -1285,7 +1285,7 @@ class Mparser
                 $copy_body = 0;
                 $lp = count($message['Parts']);
                 if ($lp == 0) {
-                    return ($this->SetError($this->decode_bodies ? 'No parts were found in the ' . $content_type . ' part message' : 'It is not possible to analyze multipart messages without parsing the contained message parts. Please set the decode_bodies variable to 1 before parsing the message'));
+                    return ($this->SetError($this->decode_bodies ? 'No parts were found in the '.$content_type.' part message' : 'It is not possible to analyze multipart messages without parsing the contained message parts. Please set the decode_bodies variable to 1 before parsing the message'));
                 }
 
                 $parts = [];
@@ -1328,7 +1328,7 @@ class Mparser
 
                     case 'signed':
                         if (strcmp($parts[1]['Type'], 'signature')) {
-                            $this->SetError('this ' . $content_type . ' message does not contain a signature');
+                            $this->SetError('this '.$content_type.' message does not contain a signature');
                             $this->error = '';
                         }
                         $results = $parts[0];
@@ -1341,7 +1341,7 @@ class Mparser
 
                     case 'appledouble':
                         if (strcmp($parts[0]['Type'], 'applefile')) {
-                            $this->SetError('this ' . $content_type . ' message does not contain an Apple file header');
+                            $this->SetError('this '.$content_type.' message does not contain an Apple file header');
                             $this->error = '';
                         }
                         $results = $parts[1];
@@ -1351,7 +1351,7 @@ class Mparser
                         $results['AppleFileHeader'] = $parts[0];
                         break;
 
-                    // mixed, and what RFC 2046 says to treat like it: report, parallel, digest, ...
+                        // mixed, and what RFC 2046 says to treat like it: report, parallel, digest, ...
                     default:
                         $body = 0;
                         for ($p = 0; $p < $lp; ++$p) {
@@ -1386,24 +1386,24 @@ class Mparser
                     default:
                         $results['Type'] = $type;
                         $results['SubType'] = $sub_type;
-                        $results['Description'] = 'Text file in the ' . strtoupper($sub_type) . ' format';
+                        $results['Description'] = 'Text file in the '.strtoupper($sub_type).' format';
                         break;
                 }
                 break;
             case 'video':
                 $results['Type'] = $type;
                 $results['SubType'] = $sub_type;
-                $results['Description'] = 'Video file in the ' . strtoupper($sub_type) . ' format';
+                $results['Description'] = 'Video file in the '.strtoupper($sub_type).' format';
                 break;
             case 'image':
                 $results['Type'] = $type;
                 $results['SubType'] = $sub_type;
-                $results['Description'] = 'Image file in the ' . strtoupper($sub_type) . ' format';
+                $results['Description'] = 'Image file in the '.strtoupper($sub_type).' format';
                 break;
             case 'audio':
                 $results['Type'] = $type;
                 $results['SubType'] = $sub_type;
-                $results['Description'] = 'Audio file in the ' . strtoupper($sub_type) . ' format';
+                $results['Description'] = 'Audio file in the '.strtoupper($sub_type).' format';
                 break;
             case 'application':
                 switch ($sub_type) {
@@ -1433,7 +1433,7 @@ class Mparser
                         $results['Description'] = 'Spreadsheet in Microsoft Excel format';
                         break;
                     case 'x-compressed':
-                        if (!IsSet($parameters['name']) || !is_int($dot = strpos($parameters['name'], '.')) || strcmp($extension = strtolower(substr($parameters['name'], $dot + 1)), 'zip')) {
+                        if (!isset($parameters['name']) || !is_int($dot = strpos($parameters['name'], '.')) || strcmp($extension = strtolower(substr($parameters['name'], $dot + 1)), 'zip')) {
                             break;
                         }
 
@@ -1494,18 +1494,18 @@ class Mparser
                                 $this->ParseHeaderString($body, $position, $headers);
                                 if (count($headers)) {
                                     $r = count($recipients);
-                                    if (IsSet($headers['action'])) {
+                                    if (isset($headers['action'])) {
                                         $recipients[$r]['Action'] = $headers['action'];
                                     }
 
-                                    if (IsSet($headers['status'])) {
+                                    if (isset($headers['status'])) {
                                         $recipients[$r]['Status'] = $headers['status'];
                                     }
 
-                                    if (IsSet($headers['original-recipient'])) {
+                                    if (isset($headers['original-recipient'])) {
                                         strtok($headers['original-recipient'], ';');
                                         $recipients[$r]['Address'] = trim(strtok(''));
-                                    } elseif (IsSet($headers['final-recipient'])) {
+                                    } elseif (isset($headers['final-recipient'])) {
                                         strtok($headers['final-recipient'], ';');
                                         $recipients[$r]['Address'] = trim(strtok(''));
                                     }
@@ -1529,42 +1529,42 @@ class Mparser
             $results['Type'] = $type;
             $results['SubType'] = $sub_type;
         }
-        if (!IsSet($results['Type'])) {
-            if (IsSet($this->custom_mime_types[$content_type])) {
+        if (!isset($results['Type'])) {
+            if (isset($this->custom_mime_types[$content_type])) {
                 $results['Type'] = $this->custom_mime_types[$content_type]['Type'];
                 $results['Description'] = $this->custom_mime_types[$content_type]['Description'];
             } else {
-                $this->SetError($content_type . ' message parts are not yet recognized. You can define these part type names and descriptions setting the custom_mime_types class variable');
+                $this->SetError($content_type.' message parts are not yet recognized. You can define these part type names and descriptions setting the custom_mime_types class variable');
                 $results['Type'] = $this->error;
                 $this->error = '';
             }
         }
-        if ($type != 'multipart' && IsSet($parameters['charset'])) {
+        if ($type != 'multipart' && isset($parameters['charset'])) {
             $results['Encoding'] = strtolower($parameters['charset']);
         }
 
         if ($copy_body) {
-            if (IsSet($message['BodyFile'])) {
+            if (isset($message['BodyFile'])) {
                 $results['DataFile'] = $message['BodyFile'];
             }
 
-            if (IsSet($message['BodyLength'])) {
+            if (isset($message['BodyLength'])) {
                 $results['DataLength'] = $message['BodyLength'];
             }
 
-            if (IsSet($message['FileName'])) {
+            if (isset($message['FileName'])) {
                 $results['FileName'] = $message['FileName'];
             }
 
-            if (IsSet($message['FileNameCharacterSet'])) {
+            if (isset($message['FileNameCharacterSet'])) {
                 $results['FileNameCharacterSet'] = $message['FileNameCharacterSet'];
             }
 
-            if (IsSet($message['FileDisposition'])) {
+            if (isset($message['FileDisposition'])) {
                 $results['FileDisposition'] = $message['FileDisposition'];
             }
 
-            if (IsSet($message['Headers']['content-id:'])) {
+            if (isset($message['Headers']['content-id:'])) {
                 // a sender can give it twice: the first one counts
                 $content_id = trim(((array) $message['Headers']['content-id:'])[0]);
                 if (str_starts_with($content_id, '<') && str_ends_with($content_id, '>')) {

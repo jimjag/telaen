@@ -1,9 +1,10 @@
 <?php
+
 /*
  * Afrikaans (canonical list and phrasing)
  */
 
-$lang = array();
+$lang = [];
 //
 // Date Format
 // %d = day, %m = month, %y = year, %H = hour, %M = minutes
@@ -341,4 +342,3 @@ $lang['evt_save'] = 'Stoor';
 $lang['evt_delete'] = 'Verwyder';
 $lang['evt_stop'] = 'Stop tyd';
 $lang['evt_start'] = 'Begin tyd';
-

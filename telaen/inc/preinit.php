@@ -1,4 +1,5 @@
 <?php
+
 /************************************************************************
 Telaen is a GPL'ed software developed by
 
@@ -43,12 +44,24 @@ $folder = Telaen::folderName($_POST['folder'] ?? $_GET['folder'] ?? null) ?? 'in
  * Clean up user login info
  */
 $pag = (isset($pag) && abs($pag) > 1) ? abs($pag) : 1;
-if (isset($err)) $err = abs($err);
-if (isset($ix)) $ix = abs($ix);
-if (isset($lng)) $lng = trim($lng);
-if (isset($tem)) $tem = trim($tem);
-if (isset($uidl)) $uidl = trim($uidl);
-if (isset($six)) $six = abs($six);
+if (isset($err)) {
+    $err = abs($err);
+}
+if (isset($ix)) {
+    $ix = abs($ix);
+}
+if (isset($lng)) {
+    $lng = trim($lng);
+}
+if (isset($tem)) {
+    $tem = trim($tem);
+}
+if (isset($uidl)) {
+    $uidl = trim($uidl);
+}
+if (isset($six)) {
+    $six = abs($six);
+}
 
 if (isset($f_email)) {
     if (!PHPMailer::validateAddress($f_email)) {

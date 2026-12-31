@@ -1,9 +1,10 @@
 <?php
+
 /*
  * Irish (Gaedhilge) (canonical list and phrasing)
  */
 
-$lang = array();
+$lang = [];
 //
 // Date Format
 // %d = day, %m = month, %y = year, %H = hour, %M = minutes
@@ -341,4 +342,3 @@ $lang['evt_save'] = 'Sábháil';
 $lang['evt_delete'] = 'Scrios';
 $lang['evt_stop'] = 'Stop am';
 $lang['evt_start'] = 'Tosaigh am';
-

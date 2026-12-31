@@ -1,4 +1,5 @@
 <?php
+
 /************************************************************************
 Telaen is a GPL'ed software developed by
 
@@ -67,7 +68,7 @@ if (file_exists($ofilename)) {
                 $v->adr($a['state'], 'region');
                 $v->adr($a['pcode'], 'postalcode');
                 $v->adr($a['country'], 'country');
-                $v->rev(date("Ymd") . 'T' . date("His") . 'Z');
+                $v->rev(date("Ymd").'T'.date("His").'Z');
                 $newbook[isset($newbook[$a['name']]) ? "{$a['name']} <{$a['email']}>" : $a['name']] = strval($v);
                 unset($v);
             }
@@ -123,8 +124,7 @@ switch ($opt) {
         }
         try {
             $v = new VCard(false, $mab[$id]);
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             $smarty->assign('smOpt', -1);
             $templatename = 'address-results.tpl';
             break;
@@ -165,7 +165,7 @@ switch ($opt) {
         $v->tel($phone, 'pref', 'voice');
         $v->tel($cell, 'cell', 'voice');
         $v->note($note);
-        $v->rev(date("Ymd") . 'T' . date("His") . 'Z');
+        $v->rev(date("Ymd").'T'.date("His").'Z');
 
         // the book is keyed by name: follow a new one, and keep a namesake apart
         if ($renamed) {
@@ -183,7 +183,7 @@ switch ($opt) {
 
         break;
 
-    // add a new contact
+        // add a new contact
     case 'add':
         if (!$has_token) {
             $TLN->redirectAndExit('addressbook.php');
@@ -203,7 +203,7 @@ switch ($opt) {
         $v->tel($phone, 'pref', 'voice');
         $v->tel($cell, 'cell', 'voice');
         $v->note($note);
-        $v->rev(date("Ymd") . 'T' . date("His") . 'Z');
+        $v->rev(date("Ymd").'T'.date("His").'Z');
 
         $key = trim((string) $name);
         while (isset($mab[$key])) {
@@ -217,7 +217,7 @@ switch ($opt) {
 
         break;
 
-    //delete an existing contact
+        //delete an existing contact
     case 'dele':
         if (!$has_token) {
             $TLN->redirectAndExit('addressbook.php');
@@ -230,13 +230,12 @@ switch ($opt) {
 
         break;
 
-    // show the form to edit
+        // show the form to edit
     case 'edit':
         $templatename = 'address-form.tpl';
         try {
             $v = new VCard(false, $mab[$id] ?? false);
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             $smarty->assign('smOpt', -1);
             $templatename = 'address-results.tpl';
             break;
@@ -261,13 +260,12 @@ switch ($opt) {
 
         break;
 
-    // display the details for an especified contact
+        // display the details for an especified contact
     case 'display':
         $templatename = 'address-display.tpl';
         try {
             $v = new VCard(false, $mab[$id] ?? false);
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             $smarty->assign('smOpt', -1);
             $templatename = 'address-results.tpl';
             break;
@@ -291,7 +289,7 @@ switch ($opt) {
 
         break;
 
-    // show the form to a new contact
+        // show the form to a new contact
     case 'new':
 
         $templatename = 'address-form.tpl';
@@ -301,7 +299,7 @@ switch ($opt) {
 
         break;
 
-    // export a contact
+        // export a contact
 
     case 'expo':
         if (!isset($mab[$id])) {
@@ -313,7 +311,7 @@ switch ($opt) {
         echo str_replace("\n", "\r\n", $mab[$id]);
         exit;
 
-    // default is list
+        // default is list
 
     default:
 
@@ -321,18 +319,18 @@ switch ($opt) {
 
         $nummsg = count($mab);
         $reg_pp = $TLN->prefs['rpp'];
-        $start_pos = ($pag-1)*$reg_pp;
-        $end_pos = (($start_pos+$reg_pp) > $nummsg) ? $nummsg : $start_pos+$reg_pp;
+        $start_pos = ($pag - 1) * $reg_pp;
+        $end_pos = (($start_pos + $reg_pp) > $nummsg) ? $nummsg : $start_pos + $reg_pp;
 
         if (($start_pos >= $end_pos) && ($pag != 1)) {
-            $TLN->redirectAndExit("addressbook.php?pag=".($pag-1)."");
+            $TLN->redirectAndExit("addressbook.php?pag=".($pag - 1)."");
         }
 
         $navigation = '';
         if ($nummsg > 0) {
             if ($pag > 1) {
                 $smarty->assign('smFirstLink', "addressbook.php?pag=1");
-                $smarty->assign('smPreviousLink', "addressbook.php?pag=".($pag-1)."");
+                $smarty->assign('smPreviousLink', "addressbook.php?pag=".($pag - 1)."");
             }
 
             for ($i = 1;$i <= ceil($nummsg / $reg_pp);$i++) {
@@ -345,7 +343,7 @@ switch ($opt) {
 
             $totPages = ceil($nummsg / $reg_pp);
             if ($end_pos < $nummsg) {
-                $smarty->assign('smNextLink', "addressbook.php?pag=".($pag+1)."");
+                $smarty->assign('smNextLink', "addressbook.php?pag=".($pag + 1)."");
                 $smarty->assign('smLastLink', "addressbook.php?&pag=".$totPages."");
             }
             $navigation .= " ($pag/".$totPages.")";
@@ -359,8 +357,7 @@ switch ($opt) {
             $k = urlencode($k);
             try {
                 $v = new VCard(false, $a);
-            }
-            catch (\Exception $e) {
+            } catch (\Exception $e) {
                 continue;
             }
 

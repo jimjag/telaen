@@ -1,12 +1,13 @@
 <?php
+
 defined('I_AM_TELAEN') or die('Direct access not permitted');
 /* @var $TLN Telaen */
 
 $mfolders = &$tdb->getFolders();
 $scounter = 0;
 $pcounter = 0;
-$system = array();
-$personal = array();
+$system = [];
+$personal = [];
 foreach ($mfolders as $entry) {
     $entry = $entry['name'];
     $boxname = $entry;

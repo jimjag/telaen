@@ -1,4 +1,5 @@
 <?php
+
 // Run by TlsVersionTest: connects the way Telaen does, for one protocol and security setting
 require __DIR__.'/../bootstrap.php';
 

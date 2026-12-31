@@ -1,4 +1,5 @@
 <?php
+
 /*
  * An IMAP or POP3 server with STARTTLS, whose only password is "secret".
  * With "inject" it follows the STARTTLS OK, in the same write, with clear text

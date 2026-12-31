@@ -1,4 +1,5 @@
 <?php
+
 /************************************************************************
 Telaen is a GPL'ed software developed by
 
@@ -10,7 +11,7 @@ define('I_AM_TELAEN', basename($_SERVER['SCRIPT_NAME']));
 
 use Telaen\Telaen;
 
-@ini_set('output_buffering',      1024);
+@ini_set('output_buffering', 1024);
 @ob_start();
 
 // load session management
@@ -18,7 +19,7 @@ require './inc/init.php';
 /* @var $TLN Telaen */
 
 if (!$auth['auth']) {
-   $TLN->redirectAndExit('index.php?err=4', true);
+    $TLN->redirectAndExit('index.php?err=4', true);
 }
 if (!isset($uidl) || !isset($folder)) {
     $TLN->redirectAndExit('messages.php');
@@ -31,7 +32,7 @@ if (empty($msg)) {
 }
 
 // check if we are downloading an attachment or the entire message
-extract(Telaen::pullFromArray($_GET, array('id', 'name', 'down'), 'str'));
+extract(Telaen::pullFromArray($_GET, ['id', 'name', 'down'], 'str'));
 // Request variables that were not sent exist as null, so isset() still tells them apart.
 extract(array_fill_keys(['id', 'name', 'down'], null), EXTR_SKIP);
 

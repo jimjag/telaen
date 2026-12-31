@@ -1,9 +1,10 @@
 <?php
+
 /*
  * Zulu (canonical list and phrasing)
  */
 
-$lang = array();
+$lang = [];
 
 //
 // Date Format
@@ -258,7 +259,7 @@ $lang['ctc_save'] = 'Londoloza';
 $lang['next_mnu'] = 'Okulandelayo';
 $lang['previous_mnu'] = 'Previous'; // FIXME: need translation
 $lang['back_mnu'] = 'Back'; // FIXME: need translation
-$lang['reply_mnu'] = 'Phendula'; 
+$lang['reply_mnu'] = 'Phendula';
 $lang['reply_all_mnu'] = 'Phendula konke';
 $lang['forward_mnu'] = 'Phambili';
 $lang['headers_mnu'] = 'Isihloko';
@@ -342,4 +343,3 @@ $lang['evt_save'] = 'Londoloza';
 $lang['evt_delete'] = 'Susa';
 $lang['evt_stop'] = 'Yekani nesikhathi';
 $lang['evt_start'] = 'Qala isikhathi';
-

@@ -1,9 +1,10 @@
 <?php
+
 /*
  * Norwegian (Bokmål) (canonical list and phrasing)
  */
 
-$lang = array();
+$lang = [];
 //
 // Date Format
 // %d = day, %m = month, %y = year, %H = hour, %M = minutes
@@ -32,10 +33,10 @@ $lang['total_text'] = 'Total';
 // Mail Server Errors
 $lang['err_login_msg'] = 'Pålogging feil';
 $lang['err_system_msg'] = 'Systemfeil';
-$lang['error_login'] = 'Vennligst sjekk ditt brukernavn eller passord, og prøv igjen'; 
+$lang['error_login'] = 'Vennligst sjekk ditt brukernavn eller passord, og prøv igjen';
 $lang['error_connect'] = 'Kontakt ble ikke oppnådd med server';
 $lang['error_retrieving'] = 'Problemer oppstod under forsøk på å motta dine beskjeder. Din innboks har blitt endret.';
-$lang['error_session_expired'] = 'Økten er utløpt, kan du logge inn på nytt'; 
+$lang['error_session_expired'] = 'Økten er utløpt, kan du logge inn på nytt';
 $lang['error_other'] = 'Systemfeil. Kontakt systemansvarlig.';
 
 // Invalid name of mailbox
@@ -340,4 +341,3 @@ $lang['evt_save'] = 'Lagre';
 $lang['evt_delete'] = 'Slett';
 $lang['evt_stop'] = 'Stop time'; // FIXME: need translation
 $lang['evt_start'] = 'Start time'; // FIXME: need translation
-

@@ -1,4 +1,5 @@
 <?php
+
 /************************************************************************
 Telaen is a GPL'ed software developed by
 
@@ -11,7 +12,7 @@ defined('I_AM_TELAEN') or die('Direct access not permitted');
 
 use PHPMailer\PHPMailer\PHPMailer;
 
-$mail = new class () extends PHPMailer {
+$mail = new class extends PHPMailer {
     /** ErrorInfo keeps the last error only, and preSend() puts "no recipients" over a refused one */
     public $firstError = '';
 
@@ -47,7 +48,7 @@ $htmlFoot = "
 </html>";
 $msg = $TLN->tdb->getMessage($uidl, $folder);
 // build the email
-if ((count($ARTo)+count($ARCc)+count($ARBcc)) > 0) {
+if ((count($ARTo) + count($ARCc) + count($ARBcc)) > 0) {
     // for password authenticated servers
     $mail->SMTPAuth = $TLN->config['use_password_for_smtp'];
 
@@ -110,7 +111,7 @@ if ((count($ARTo)+count($ARCc)+count($ARBcc)) > 0) {
     // add recipients
     $mail->firstError = '';     // from here on, an address that PHPMailer refuses
     if (count($ARTo) != 0) {
-        for ($i = 0;$i<count($ARTo);$i++) {
+        for ($i = 0;$i < count($ARTo);$i++) {
             $name = $ARTo[$i]['name'];
             $email = $ARTo[$i]['mail'];
             if ($name != $email) {
@@ -122,7 +123,7 @@ if ((count($ARTo)+count($ARCc)+count($ARBcc)) > 0) {
     }
 
     if (count($ARCc) != 0) {
-        for ($i = 0;$i<count($ARCc);$i++) {
+        for ($i = 0;$i < count($ARCc);$i++) {
             $name = $ARCc[$i]['name'];
             $email = $ARCc[$i]['mail'];
             if ($name != $email) {
@@ -134,7 +135,7 @@ if ((count($ARTo)+count($ARCc)+count($ARBcc)) > 0) {
     }
 
     if (count($ARBcc) != 0) {
-        for ($i = 0;$i<count($ARBcc);$i++) {
+        for ($i = 0;$i < count($ARBcc);$i++) {
             $name = $ARBcc[$i]['name'];
             $email = $ARBcc[$i]['mail'];
             if ($name != $email) {
@@ -147,7 +148,7 @@ if ((count($ARTo)+count($ARCc)+count($ARBcc)) > 0) {
 
     $attachs = $TLN->tdb->getAttachments(['uidl' => '_upload', 'folder' => '_upload']);
     $missing = [];
-    for ($i = 0;$i<count($attachs);$i++) {
+    for ($i = 0;$i < count($attachs);$i++) {
         $path = $TLN->getPath($attachs[$i])[0];
         if (!file_exists($path)
             || !$mail->AddAttachment($path, $attachs[$i]['name'], 'base64', "{$attachs[$i]['type']}/{$attachs[$i]['subtype']}")) {

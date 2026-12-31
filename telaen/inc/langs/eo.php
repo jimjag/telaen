@@ -1,9 +1,10 @@
 <?php
+
 /*
  * Esperanto (canonical list and phrasing)
  */
 
-$lang = array();
+$lang = [];
 //
 // Date Format
 // %d = day, %m = month, %y = year, %H = hour, %M = minutes
@@ -341,4 +342,3 @@ $lang['evt_save'] = 'Konservi';
 $lang['evt_delete'] = 'Forigi';
 $lang['evt_stop'] = 'Ĉesu tempo';
 $lang['evt_start'] = 'Kreu tempo';
-

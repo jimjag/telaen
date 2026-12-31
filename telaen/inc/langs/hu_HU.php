@@ -1,9 +1,10 @@
 <?php
+
 /*
  * Hungarian (Magyar) (canonical list and phrasing)
  */
 
-$lang = array();
+$lang = [];
 //
 // Date Format
 // %d = day, %m = month, %y = year, %H = hour, %M = minutes
@@ -339,4 +340,3 @@ $lang['evt_title'] = 'Esemény';
 $lang['evt_delete'] = 'TˆrlÈs';
 $lang['evt_stop'] = 'Állj ideje';
 $lang['evt_start'] = 'Start time'; // FIXME: need translation
-

@@ -1,4 +1,5 @@
 <?php
+
 /************************************************************************
 Telaen is a GPL'ed software developed by
 
@@ -68,7 +69,7 @@ foreach ($folders as $key => $val) {
     $totalused += $val['size'];
 }
 
-$smarty->assign('smTotalUsed', ceil($totalused/1024));
+$smarty->assign('smTotalUsed', ceil($totalused / 1024));
 $quota_enabled = ($quota_limit) ? 1 : 0;
 $smarty->assign('smQuotaEnabled', $quota_enabled);
 $smarty->assign('smQuotaLimit', Telaen::bytes2bkmg($quota_limit));
@@ -86,14 +87,14 @@ $smarty->assign('smDateArrow', $date_arrow);
 $smarty->assign('smSizeArrow', $size_arrow);
 
 $reg_pp = $TLN->prefs['rpp'];
-$start_pos = ($pag-1)*$reg_pp;
+$start_pos = ($pag - 1) * $reg_pp;
 $headers = $TLN->mailSortMsgs($TLN->mailListMsgs($folder, $start_pos, $reg_pp), $folder, $sortby, $sortorder);
 $nummsg = $folders[$folder]['count'];
 $newmsgs = $folders[$folder]['unread'];
-$end_pos = (($start_pos+$reg_pp) > $nummsg) ? $nummsg : $start_pos+$reg_pp;
+$end_pos = (($start_pos + $reg_pp) > $nummsg) ? $nummsg : $start_pos + $reg_pp;
 
 if (($start_pos >= $end_pos) && ($pag != 1)) {
-    $TLN->redirectAndExit('messages.php?folder='.urlencode($folder).'&pag='.($pag-1));
+    $TLN->redirectAndExit('messages.php?folder='.urlencode($folder).'&pag='.($pag - 1));
 }
 
 $jsquota = ($exceeded) ? 'true' : 'false';
@@ -168,7 +169,7 @@ $index = 0;
 printf($textout);
 
 if ($nummsg > 0) {
-    for ($i = $start_pos;$i<$end_pos;$i++) {
+    for ($i = $start_pos;$i < $end_pos;$i++) {
         $sender = $TLN->getNames($headers[$i]['headers']['from'] ?? '')[0] ?? ['name' => '', 'mail' => ''];
         $recipient = $TLN->getNames($headers[$i]['headers']['to'] ?? '')[0] ?? ['name' => '', 'mail' => ''];
         $from = $sender['name'];
@@ -255,7 +256,7 @@ $navigation = '';
 if ($nummsg > 0) {
     if ($pag > 1) {
         $smarty->assign('smFirstLink', "messages.php?folder=".urlencode($folder)."&pag=1");
-        $smarty->assign('smPreviousLink', "messages.php?folder=".urlencode($folder)."&pag=".($pag-1)."");
+        $smarty->assign('smPreviousLink', "messages.php?folder=".urlencode($folder)."&pag=".($pag - 1)."");
     }
 
     $start = $pag - 2;
@@ -279,7 +280,7 @@ if ($nummsg > 0) {
     }
 
     if ($end_pos < $nummsg) {
-        $smarty->assign('smNextLink', "messages.php?folder=".urlencode($folder)."&pag=".($pag+1));
+        $smarty->assign('smNextLink', "messages.php?folder=".urlencode($folder)."&pag=".($pag + 1));
         $smarty->assign('smLastLink', "messages.php?folder=".urlencode($folder)."&pag=".$totPages);
     }
     $navigation .= " ($pag/".$totPages.")";

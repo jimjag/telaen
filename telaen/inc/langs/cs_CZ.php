@@ -1,9 +1,10 @@
 <?php
+
 /*
  * Czech (Česky) (canonical list and phrasing)
  */
 
-$lang = array();
+$lang = [];
 //
 // Date Format
 // %d = day, %m = month, %y = year, %H = hour, %M = minutes
@@ -341,4 +342,3 @@ $lang['evt_save'] = 'Uložit';
 $lang['evt_delete'] = 'Odstranit';
 $lang['evt_stop'] = 'Zastavte čas';
 $lang['evt_start'] = 'Čas spuštění';
-

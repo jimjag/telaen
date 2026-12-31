@@ -1,4 +1,5 @@
 <?php
+
 /************************************************************************
 Telaen is a GPL'ed software developed by
 
@@ -36,7 +37,7 @@ if (!$messagecount
     $reg_pp = $TLN->prefs['rpp'];
 
     if (!isset($start_pos)) {
-        $start_pos = (isset($pag) && isset($mlist)) ? ($pag-1)*$reg_pp : 0;
+        $start_pos = (isset($pag) && isset($mlist)) ? ($pag - 1) * $reg_pp : 0;
     }
 
     if (isset($start_pos) && isset($end_pos)) { // eg: messages.php or readmsg.php
@@ -92,8 +93,8 @@ $tdb->syncMessages();
  * they really should checkout the preferences page, since
  * they have likely changed. Offered once.
  */
-if (!Telaen::sameRelease($TLN->prefs['version'] ?? '', $TLN->appversion) ||
-    ($TLN->config['check_first_login'] && empty($TLN->prefs['first-login']))) {
+if (!Telaen::sameRelease($TLN->prefs['version'] ?? '', $TLN->appversion)
+    || ($TLN->config['check_first_login'] && empty($TLN->prefs['first-login']))) {
     $TLN->prefs['first-login'] = 1;
     $TLN->prefs['version'] = $TLN->appversion;
     $TLN->savePrefs($TLN->prefs);

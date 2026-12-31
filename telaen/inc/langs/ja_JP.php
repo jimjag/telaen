@@ -1,9 +1,10 @@
 <?php
+
 /*
  * Japanese (日本語) (canonical list and phrasing)
  */
 
-$lang = array();
+$lang = [];
 //
 // Date Format
 // %d = day, %m = month, %y = year, %H = hour, %M = minutes
@@ -19,7 +20,7 @@ $lang['inbox_extended'] = '受信トレイ';
 $lang['sent_extended'] = 'アイテムを送信済み';
 $lang['trash_extended'] = 'ごみ箱フォルダを';
 $lang['spam_extended'] = 'スパムフォルダ';
-$lang['drafts_extended']= '下書き';
+$lang['drafts_extended'] = '下書き';
 
 // Navigation texts
 $lang['pages_text'] = 'ページ';
@@ -340,4 +341,3 @@ $lang['evt_save'] = '保存';
 $lang['evt_delete'] = '削除';
 $lang['evt_stop'] = '時間を停止します';
 $lang['evt_start'] = '開始時間';
-

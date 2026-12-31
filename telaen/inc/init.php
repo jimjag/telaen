@@ -1,4 +1,5 @@
 <?php
+
 /************************************************************************
 Telaen is a GPL'ed software developed by
 
@@ -75,7 +76,8 @@ if ((I_AM_TELAEN != 'process.php') && empty($auth['auth'])) {
 }
 
 if (!isset($auth['start'])) {
-    $auth['start'] = $TLN->now();;
+    $auth['start'] = $TLN->now();
+    ;
 }
 $start = $auth['start'];
 
@@ -112,7 +114,9 @@ if (!empty($f_pass)) {
      */
     switch (strtoupper($TLN->config['mail_server_type'])) {
         case 'DETECT':
-            if (!isset($f_email)) $TLN->redirectAndExit('index.php');
+            if (!isset($f_email)) {
+                $TLN->redirectAndExit('index.php');
+            }
             $f_server = strtolower(getenv('HTTP_HOST'));
             $f_server = str_replace($TLN->config['mail_detect_remove'], "", $f_server);
             $f_server = $TLN->config['mail_detect_prefix'].$f_server;
@@ -131,7 +135,9 @@ if (!empty($f_pass)) {
             $f_security = $TLN->config['mail_detect_security'] ?? '';
             break;
         case 'ONE-FOR-EACH':
-            if (!isset($f_user)) $TLN->redirectAndExit('index.php');
+            if (!isset($f_user)) {
+                $TLN->redirectAndExit('index.php');
+            }
             $domain = trim($TLN->config['mail_servers'][$six]['domain']);
             $f_email = $f_user.'@'.$domain;
             $f_server = $TLN->config['mail_servers'][$six]['server'];
@@ -147,7 +153,9 @@ if (!empty($f_pass)) {
             }
             break;
         case 'ONE-FOR-ALL':
-            if (!isset($f_email)) $TLN->redirectAndExit('index.php');
+            if (!isset($f_email)) {
+                $TLN->redirectAndExit('index.php');
+            }
             if (preg_match('|(.*)@(.*)|', $f_email, $regs)) {
                 $f_user = trim($regs[1]);
                 $domain = trim($regs[2]);
@@ -178,10 +186,14 @@ if (!empty($f_pass)) {
         die("Bad security setting: '".htmlspecialchars($f_security)."'. Use 'ssl', 'starttls' or ''.");
     }
 
-    if (!$TLN->mailConnect()) $TLN->redirectAndExit('index.php?err=1', true);
+    if (!$TLN->mailConnect()) {
+        $TLN->redirectAndExit('index.php?err=1', true);
+    }
     $TLN->mailCapa();
     $auth['capabilities'] = $TLN->capabilities;
-    if (!$TLN->mailAuth()) $TLN->redirectAndExit('index.php');
+    if (!$TLN->mailAuth()) {
+        $TLN->redirectAndExit('index.php');
+    }
     $auth['auth'] = true;
     $initial_login = true;
 

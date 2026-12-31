@@ -4,8 +4,6 @@ namespace Telaen;
 
 use PHPMailer\PHPMailer\PHPMailer;
 
-
-
 /**
  * Telaen - Main Telaen Class implementing webmail functionality.
  * @package Telaen
@@ -71,13 +69,13 @@ class Telaen extends Telaen_core
     protected $_fresh = [];
 
     /** Added to a server folder named like one of ours when the server uses another for that purpose */
-    const SERVER_SUFFIX = ' (server)';
+    public const SERVER_SUFFIX = ' (server)';
 
     /** The 'prefix' of a folder kept for its mail: empty would mean the server folder of its name */
-    const NOT_ON_SERVER = "\n";
+    public const NOT_ON_SERVER = "\n";
 
-    const RESP_OK =   0;
-    const RESP_NOK = -4;
+    public const RESP_OK =   0;
+    public const RESP_NOK = -4;
 
     /* @var $tdb LocalMbox */
 
@@ -110,7 +108,7 @@ class Telaen extends Telaen_core
      * @param string $string String to convert
      * @return string
      */
-    static public function utf7_8($string)
+    public static function utf7_8($string)
     {
         return mb_convert_encoding($string, 'UTF-8', 'UTF7-IMAP');
     }
@@ -120,7 +118,7 @@ class Telaen extends Telaen_core
      * @param string $string String to convert
      * @return string
      */
-    static public function utf8_7($string)
+    public static function utf8_7($string)
     {
         return mb_convert_encoding($string, 'UTF7-IMAP', 'UTF-8');
     }
@@ -130,9 +128,9 @@ class Telaen extends Telaen_core
      * @param string $string
      * @return boolean
      */
-    static public function isUtf8($string)
+    public static function isUtf8($string)
     {
-            return preg_match('%(?:
+        return preg_match('%(?:
             [\xC2-\xDF][\x80-\xBF]
             |\xE0[\xA0-\xBF][\x80-\xBF]
             |[\xE1-\xEC\xEE\xEF][\x80-\xBF]{2}
@@ -199,7 +197,9 @@ class Telaen extends Telaen_core
     protected function _mailParseResp($string = null)
     {
         $match = [];
-        if ($string == null) $string = $this->mailReadResponse();
+        if ($string == null) {
+            $string = $this->mailReadResponse();
+        }
         $resp = self::RESP_NOK;
         if (preg_match('|^(...)(.*)$|i', trim((string) $string), $match) && strtoupper($match[1]) == '+OK') {
             $resp = self::RESP_OK;
@@ -216,7 +216,9 @@ class Telaen extends Telaen_core
      */
     public function mailOkResp($string = null)
     {
-        if ($string == null) $string = $this->mailReadResponse();
+        if ($string == null) {
+            $string = $this->mailReadResponse();
+        }
         $resp = $this->_mailParseResp($string);
         return ($resp == self::RESP_OK);
     }
@@ -228,7 +230,9 @@ class Telaen extends Telaen_core
      */
     public function mailNokResp($string = null)
     {
-        if ($string == null) $string = $this->mailReadResponse();
+        if ($string == null) {
+            $string = $this->mailReadResponse();
+        }
         $resp = $this->_mailParseResp($string);
         return ($resp < self::RESP_OK);
     }
@@ -273,7 +277,7 @@ class Telaen extends Telaen_core
             }
         }
         $this->debugMsg($output, __FUNCTION__, __LINE__);
-        return (boolean)fwrite($this->_mail_connection, $cmd);
+        return (bool) fwrite($this->_mail_connection, $cmd);
     }
 
     /**
@@ -542,7 +546,7 @@ class Telaen extends Telaen_core
      */
     protected function _keepCopy(&$msg, $raw, $remove)
     {
-        list($path, $dir) = $this->getPath($msg);
+        [$path, $dir] = $this->getPath($msg);
         rewind($raw);
         $head = $this->_markHeader($this->_readHeader($raw), $msg['uidl'])."\r\n\r\n";
         $rest = fstat($raw)['size'] - ftell($raw);
@@ -763,7 +767,7 @@ class Telaen extends Telaen_core
         if (empty($msg['localname']) || !is_file($opath) || !isset($this->tdb->folders[$tofolder])) {
             return false;
         }
-        list($npath, $dir) = $this->getPath($msg, $tofolder);
+        [$npath, $dir] = $this->getPath($msg, $tofolder);
         $this->_mkdir(dirname($dir));
         $this->_mkdir($dir);
         if (file_exists($npath)) {
@@ -911,7 +915,7 @@ class Telaen extends Telaen_core
         }
         $now = ['uidl' => self::md5($have['uidl'].self::uniqID())] + $have;
         $now['localname'] = $this->_createLocalFname($now);
-        list($new, $dir) = $this->getPath($now);
+        [$new, $dir] = $this->getPath($now);
         $this->_mkdir($dir);
         if (!@copy($path, $new) || filesize($path) !== filesize($new)
             || !$this->tdb->renameMessage($have, $now['uidl'], $now['localname'])) {
@@ -995,7 +999,7 @@ class Telaen extends Telaen_core
                 return [];
             }
             foreach ($lines as $line) {
-                list($num, $uidl) = array_pad(preg_split('|\s+|', trim($line)), 2, '');
+                [$num, $uidl] = array_pad(preg_split('|\s+|', trim($line)), 2, '');
                 if (!$has) {
                     // Go by the header then: slow, but the number alone cannot be trusted.
                     $top = $this->_popSend("TOP $num 0") && $this->mailOkResp() ? $this->_popMultiline() : false;
@@ -1194,7 +1198,7 @@ class Telaen extends Telaen_core
         }
         $new = 0;
         foreach ($lines as $line) {
-            list($num, $size) = array_map('intval', array_pad(preg_split('|\s+|', trim($line)), 2, 0));
+            [$num, $size] = array_map('intval', array_pad(preg_split('|\s+|', trim($line)), 2, 0));
             if (!isset($uidls[$num])) {
                 continue;
             }
@@ -1823,7 +1827,7 @@ class Telaen extends Telaen_core
             $msg['headers']['x-tln-uidl'] = $msg['uidl'];
         }
         $msg['localname'] = $this->_createLocalFname($msg);
-        list($filename, $dir) = $this->getPath($msg);
+        [$filename, $dir] = $this->getPath($msg);
         $this->_mkdir($dir);
         $content = $email['header']."\r\n\r\n".$this->blob($email['body'], false);
         $msg['size'] = strlen($content);
@@ -1837,7 +1841,8 @@ class Telaen extends Telaen_core
      * @param string $flag Flag to look for
      * @return boolean
      */
-    public function isFlagSet($msg, $flag) {
+    public function isFlagSet($msg, $flag)
+    {
         return stristr($msg['flags'], $this->flags[$flag]) !== false;
     }
 
@@ -2033,7 +2038,7 @@ class Telaen extends Telaen_core
         if (!empty($this->capabilities['UIDL']) && empty($msg['islocal'])) {
             $this->mailSendCommand("UIDL $id");
             $buffer = $this->mailReadResponse();
-            list($resp, $num, $uidl) = array_pad(preg_split("|\s+|", $buffer), 3, null);
+            [$resp, $num, $uidl] = array_pad(preg_split("|\s+|", $buffer), 3, null);
             if ($resp == '+OK') {
                 $msg['uidl'] = self::md5($uidl);
             }
@@ -2098,8 +2103,12 @@ class Telaen extends Telaen_core
 
         if ($logout) {
             if ($this->mail_protocol == IMAP) {
-                if (!$this->mailConnect()) $this->redirectAndExit('index.php?err=1', true);
-                if (!$this->mailAuth()) $this->redirectAndExit('index.php?err=0');
+                if (!$this->mailConnect()) {
+                    $this->redirectAndExit('index.php?err=1', true);
+                }
+                if (!$this->mailAuth()) {
+                    $this->redirectAndExit('index.php?err=0');
+                }
             }
             foreach (['empty_trash' => 'trash', 'empty_spam' => 'spam'] as $pref => $folder) {
                 if (!empty($this->prefs[$pref])) {
@@ -2160,10 +2169,10 @@ class Telaen extends Telaen_core
             }
         }
         if ($wasstale) {
-        /*
-         * Now is as good a time as whenever to poll the DB log
-         */
-            list($ok, $log) = $this->tdb->status();
+            /*
+             * Now is as good a time as whenever to poll the DB log
+             */
+            [$ok, $log] = $this->tdb->status();
             if (!$ok) {
                 foreach ($log as $l) {
                     $this->debugMsg($l, __FUNCTION__, __LINE__);

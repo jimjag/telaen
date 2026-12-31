@@ -1,4 +1,5 @@
 <?php
+
 // namespace Telaen;
 /************************************************************************
 Telaen is a GPL'ed software developed by
@@ -7,9 +8,8 @@ Telaen is a GPL'ed software developed by
  - http://jimjag.github.io/telaen/
 
 *************************************************************************/
+
 namespace Telaen;
-
-
 
 define('IMAP', 1);
 define('POP3', 2);
@@ -17,16 +17,16 @@ define('STATUS_OK', 0);
 define('STATUS_NOK', 1);
 define('STATUS_NOK_FILE', 2);
 
-define('FL_TYPE_MOVE',      (1 << 0));
-define('FL_TYPE_DELETE',    (1 << 1));
+define('FL_TYPE_MOVE', (1 << 0));
+define('FL_TYPE_DELETE', (1 << 1));
 define('FL_TYPE_MARK_READ', (1 << 2));
-define('FL_TYPE_SPAM',      (1 << 3));
+define('FL_TYPE_SPAM', (1 << 3));
 
-define('FL_FIELD_FROM',    (1 << 0));
+define('FL_FIELD_FROM', (1 << 0));
 define('FL_FIELD_SUBJECT', (1 << 1));
-define('FL_FIELD_TO',      (1 << 2));
-define('FL_FIELD_HEADER',  (1 << 3));
-define('FL_FIELD_BODY',    (1 << 4));
+define('FL_FIELD_TO', (1 << 2));
+define('FL_FIELD_HEADER', (1 << 3));
+define('FL_FIELD_BODY', (1 << 4));
 
 /**
  * Telaen_core - Core Telaen functionality.
@@ -161,7 +161,7 @@ class Telaen_core
         'draft' => '\\DRAFT',
         'flagged' => '\\FLAGGED',
         'recent' => '\\RECENT',
-        'forwarded' => '\\FORWARDED'
+        'forwarded' => '\\FORWARDED',
     ];
 
     // internal
@@ -202,7 +202,8 @@ class Telaen_core
      * Echo out string or stream
      * @param mixed $s What to print/echo
      */
-    static public function myEcho($s) {
+    public static function myEcho($s)
+    {
         if (is_resource($s)) {
             echo(stream_get_contents($s));
         } else {
@@ -213,7 +214,7 @@ class Telaen_core
     /**
      *
      */
-    static public function debugPrintStruct($obj)
+    public static function debugPrintStruct($obj)
     {
         echo('<pre>');
         print_r($obj);
@@ -224,11 +225,13 @@ class Telaen_core
      * @param string $str
      * @return string
      */
-    static public function safePrint($str)
+    public static function safePrint($str)
     {
         return preg_replace_callback(
             '|([^[:print:]])|',
-            function ($match) { return '_x'.dechex(ord($match[1])); },
+            function ($match) {
+                return '_x'.dechex(ord($match[1]));
+            },
             $str
         );
     }
@@ -273,7 +276,7 @@ class Telaen_core
      * @param string $str
      * @return string
      */
-    static public function stripNonHex($str)
+    public static function stripNonHex($str)
     {
         return preg_replace('|[^A-Fa-f0-9]+|', '', $str);
     }
@@ -294,7 +297,7 @@ class Telaen_core
      * @param boolean $delete
      * @return string
      */
-    static public function fsSafeFile($str, $delete = false)
+    public static function fsSafeFile($str, $delete = false)
     {
         $str = htmlentities($str, ENT_QUOTES, 'UTF-8');
         $str = preg_replace('~&([a-z]{1,2})(acute|cedil|circ|grave|lig|orn|ring|slash|th|tilde|uml);~i', '$1', $str);
@@ -305,7 +308,9 @@ class Telaen_core
         }
         return preg_replace_callback(
             '|([^A-Za-z0-9_.-])|',
-            function ($match) { return '_x'.dechex(ord($match[1])); },
+            function ($match) {
+                return '_x'.dechex(ord($match[1]));
+            },
             $str
         );
     }
@@ -335,7 +340,7 @@ class Telaen_core
      * @param string $str
      * @return string
      */
-    static public function fsSafeFolder($str, $delete = true)
+    public static function fsSafeFolder($str, $delete = true)
     {
         $ret = self::fsSafeFile($str);
         return preg_replace('|[^A-Za-z0-9_-]|', ($delete ? '' : '_'), $ret);
@@ -346,10 +351,12 @@ class Telaen_core
      * @param array ref $m Array to add to
      * @param array $n Array to grab from
      */
-    static public function add2me(&$m, $n)
+    public static function add2me(&$m, $n)
     {
-        foreach ($n as $k=>$v) {
-            if ($v === null) continue;
+        foreach ($n as $k => $v) {
+            if ($v === null) {
+                continue;
+            }
             $m[$k] = $v;
         }
     }
@@ -362,7 +369,9 @@ class Telaen_core
      */
     protected function _mkdir($dir, $perm = null)
     {
-        if ($perm === null) $perm = $this->dirperm;
+        if ($perm === null) {
+            $perm = $this->dirperm;
+        }
         if (!is_dir($dir)) {
             if (!@mkdir($dir, $this->dirperm)) {
                 $this->triggerError("mkdir error: $this->userfolder", __FUNCTION__, __LINE__);
@@ -509,7 +518,7 @@ class Telaen_core
     protected function _sXfer($from, $to, $mem = null)
     {
         if ($mem === null) {
-            $mem = $this->ts_buffersz/2;
+            $mem = $this->ts_buffersz / 2;
         }
         rewind($from);
         while (!$this->_feof($from)) {
@@ -560,7 +569,7 @@ class Telaen_core
      */
     public function saveMsg($msg, $content)
     {
-        list($path, $dir) = $this->getPath($msg);
+        [$path, $dir] = $this->getPath($msg);
         if (!$msg['flat']) {
             $this->_mkdir($dir);
         }
@@ -592,9 +601,12 @@ class Telaen_core
      */
     public function mimeEncodeHeaders($string)
     {
-        if ($string == "") return '';
-        if (!preg_match("/^([[:print:]]*)$/", $string))
+        if ($string == "") {
+            return '';
+        }
+        if (!preg_match("/^([[:print:]]*)$/", $string)) {
             $string = "=?".$this->ucharset."?Q?".str_replace("+", "_", str_replace("%", "=", urlencode($string)))."?=";
+        }
         return $string;
     }
 
@@ -605,7 +617,7 @@ class Telaen_core
      * @param string $from Charset to convert from
      * @return string
      */
-    static public function convertCharset($string, $to, $from = 'UTF-8')
+    public static function convertCharset($string, $to, $from = 'UTF-8')
     {
         try {
             return mb_convert_encoding($string, $to, $from);
@@ -620,7 +632,7 @@ class Telaen_core
      * @param string $html HTML to sanitize
      * @return string Sanitized HTML
      */
-    static public function sanitizeHTML($html)
+    public static function sanitizeHTML($html)
     {
         // htmLawed drops these tags but would leave their content behind as text
         // and it takes a tag name with a broken UTF-8 byte in it for a harmless one.
@@ -642,20 +654,20 @@ class Telaen_core
             'schemes' => 'classid:clsid; href: aim, feed, file, ftp, gopher, http, https, irc, mailto, news, nntp, sftp, ssh, telnet; style: nil; *:file, http, https', // clsid allowed in class
             'valid_xhtml' => 0,
             'direct_list_nest' => 1,
-            'balance' => 1
+            'balance' => 1,
         ];
 
         return \htmLawed($html, $config);
     }
 
     /** Attachments a browser can show without running anything in them */
-    const VIEWABLE_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'text/plain'];
+    public const VIEWABLE_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'text/plain'];
 
     /**
      * The charset to show a text file in, judged by its start: the file can be
      * far larger than the memory there is
      */
-    static public function textCharset($path)
+    public static function textCharset($path)
     {
         $head = (string) file_get_contents($path, false, null, 0, 65536);
         // without the character that the read may have cut in two
@@ -666,7 +678,7 @@ class Telaen_core
      * Have the browser load pictures from Telaen only: a remote one can tell
      * the sender that the mail was opened
      */
-    static public function localImagesOnly()
+    public static function localImagesOnly()
     {
         header("Content-Security-Policy: img-src 'self' data:; media-src 'self'", false);
     }
@@ -685,7 +697,7 @@ class Telaen_core
         $out = "<$element";
         foreach ($attributes as $name => $value) {
             if (in_array($name, ['src', 'srcset', 'href', 'background', 'cite', 'longdesc', 'data', 'poster', 'ping',
-                    'action', 'formaction', 'usemap', 'classid', 'codebase', 'archive', 'profile', 'manifest'], true)
+                'action', 'formaction', 'usemap', 'classid', 'codebase', 'archive', 'profile', 'manifest'], true)
                 && !preg_match('~^\s*(#|//|[a-z][a-z0-9+.-]*:)~i', $value)) {
                 continue;
             }
@@ -728,7 +740,7 @@ class Telaen_core
     }
 
     /** Text from a message header, fit to be quoted in mail of our own */
-    static public function shortLine(string $text): string
+    public static function shortLine(string $text): string
     {
         return mb_substr((string) preg_replace('/[\s\p{Cc}]+/u', ' ', mb_scrub($text, 'UTF-8')), 0, 100, 'UTF-8');
     }
@@ -833,14 +845,14 @@ class Telaen_core
 
         while ($pos !== false) {
             $newresult .= substr($string, 0, $pos);
-            $string = substr($string, $pos+2, strlen($string));
+            $string = substr($string, $pos + 2, strlen($string));
             $intpos = strpos($string, "?");
             $charset = substr($string, 0, $intpos);
-            $enctype = strtolower(substr($string, $intpos+1, 1));
-            $string = substr($string, $intpos+3, strlen($string));
+            $enctype = strtolower(substr($string, $intpos + 1, 1));
+            $string = substr($string, $intpos + 3, strlen($string));
             $endpos = strpos($string, "?=");
             $mystring = substr($string, 0, $endpos);
-            $string = substr($string, $endpos+2, strlen($string));
+            $string = substr($string, $endpos + 2, strlen($string));
             if ($enctype == 'q') {
                 $mystring = quoted_printable_decode(preg_replace('|_|', ' ', $mystring));
             } elseif ($enctype == 'b') {
@@ -890,7 +902,7 @@ class Telaen_core
         $headers = preg_split("|[\n\r]+|", $header);
         $decodedheaders = [];
         $lasthead = "";
-        for ($i = 0;$i<count($headers);$i++) {
+        for ($i = 0;$i < count($headers);$i++) {
             // If current header starts with a TAB or is not very standard,
             // attach it at the prev header
             $h = trim($headers[$i]);
@@ -898,14 +910,14 @@ class Telaen_core
                 continue;
             } elseif (($headers[$i][0] == "\t") || !preg_match('|^[A-Z0-9a-z_-]+:|', $h)) {
                 if (!empty($lasthead)) {
-                    $decodedheaders[$lasthead] .= ' ' . $h;
+                    $decodedheaders[$lasthead] .= ' '.$h;
                 }
             } else { // otherwise extract the header
                 $thisheader = trim($headers[$i]);
                 if (!empty($thisheader)) {
                     $dbpoint = strpos($thisheader, ':');
                     $headname = strtolower(substr($thisheader, 0, $dbpoint));
-                    $headvalue = trim(substr($thisheader, $dbpoint+1));
+                    $headvalue = trim(substr($thisheader, $dbpoint + 1));
                     if (!empty($decodedheaders[$headname])) {
                         $decodedheaders[$headname] .= "; $headvalue";
                     } else {
@@ -980,7 +992,7 @@ class Telaen_core
         $gt = '>';
         $closed = 1;
 
-        for ($i = 0;$i<strlen($strmail);$i++) {
+        for ($i = 0;$i < strlen($strmail);$i++) {
             $thischar = $strmail[$i];
             if ($thischar == $lt && $closed) {
                 $closed = 0;
@@ -1004,7 +1016,7 @@ class Telaen_core
             unset($temp);
         }
 
-        for ($i = 0;$i<count($armail);$i++) {
+        for ($i = 0;$i < count($armail);$i++) {
             $thisPart = trim(preg_replace('|^"(.*)"$|iD', "$1", trim($armail[$i])));
             if ($thisPart != "") {
                 $name = '';
@@ -1046,7 +1058,7 @@ class Telaen_core
         $result = '';
         $seen = [];
         $strMail = $this->getNames($strMail);
-        for ($i = 0;$i<count($strMail);$i++) {
+        for ($i = 0;$i < count($strMail);$i++) {
             $thismail = $strMail[$i];
             $thisline = ($thismail['mail'] != $thismail['name']) ? "\"".$thismail['name']."\""." <".$thismail['mail'].">" : $thismail['mail'];
             if ($thismail['mail'] != "" && !isset($seen[$thismail['mail']])) {
@@ -1086,7 +1098,7 @@ class Telaen_core
         $closed = 1;
 
         if (preg_match("/[$chartosplit]/i", $strmail)) {
-            for ($i = 0;$i<strlen($strmail);$i++) {
+            for ($i = 0;$i < strlen($strmail);$i++) {
                 $thischar = $strmail[$i];
                 if ($thischar == $lt && $closed) {
                     $closed = 0;
@@ -1205,7 +1217,7 @@ class Telaen_core
      * @param  string  $val
      * @return boolean
      */
-    static public function isMD5($val)
+    public static function isMD5($val)
     {
         return preg_match('|^[A-Fa-f0-9]{32}$|', (string) $val);
     }
@@ -1217,7 +1229,7 @@ class Telaen_core
      * @param  string  $val String to hash
      * @return string
      */
-    static public function md5($val)
+    public static function md5($val)
     {
         return hash('md5', (string) $val);
     }
@@ -1227,8 +1239,9 @@ class Telaen_core
      * @param string $prefix prefix to prepend
      * @return string
      */
-    static public function uniqID($prefix = '') {
-        return uniqid($prefix).(string)mt_rand();
+    public static function uniqID($prefix = '')
+    {
+        return uniqid($prefix).(string) mt_rand();
     }
 
     /**
@@ -1333,8 +1346,8 @@ class Telaen_core
         $m += ['', '', ''];
         $myarray['type'] = ($ct ? $m[1] : 'text');
         $myarray['subtype'] = ($ct ? $m[2] : 'plain');
-        $myarray['attach'] = ((!strcasecmp($m[1], 'application')) ||
-            ((!strcasecmp($m[1], 'multipart') && (!strcasecmp($m[2], 'mixed') || !strcasecmp($m[1], 'related')))));
+        $myarray['attach'] = ((!strcasecmp($m[1], 'application'))
+            || ((!strcasecmp($m[1], 'multipart') && (!strcasecmp($m[2], 'mixed') || !strcasecmp($m[1], 'related')))));
         /*
          * Date and Subject are top level, as well as in the headers[]
          */
@@ -1349,7 +1362,7 @@ class Telaen_core
      * Convert a TIMESTAMP value into a RFC-compliant date
      * Vola's note: I think it does exactly the opposite...
      */
-    public function buildMimeDate($mydate, $timezone = '+0000', $server_timezone_offset='-0000')
+    public function buildMimeDate($mydate, $timezone = '+0000', $server_timezone_offset = '-0000')
     {
         // check if $timezone is valid
         if (!preg_match('/((\\+|-)[0-9]{4})/', $timezone)) {
@@ -1360,17 +1373,17 @@ class Telaen_core
             return time();
         }
         if (preg_match('/(\\+|-)+([0-9]{2})([0-9]{2})/', $timezone, $regs)) {
-            $datetimezone = ($regs[1].$regs[2]*3600)+($regs[1].$regs[3]*60);
+            $datetimezone = ($regs[1].$regs[2] * 3600) + ($regs[1].$regs[3] * 60);
         } else {
             $datetimezone = 0;
         }
         if (preg_match('/(\\+|-)+([0-9]{2})([0-9]{2})/', $this->prefs['timezone'], $regs)) {
-            $usertimezone = ($regs[1].$regs[2]*3600)+($regs[1].$regs[3]*60);
+            $usertimezone = ($regs[1].$regs[2] * 3600) + ($regs[1].$regs[3] * 60);
         } else {
             $usertimezone = 0;
         }
         if (preg_match('/(\\+|-)+([0-9]{2})([0-9]{2})/', $server_timezone_offset, $regs)) {
-            $servertimezone = ($regs[1].$regs[2]*3600)+($regs[1].$regs[3]*60);
+            $servertimezone = ($regs[1].$regs[2] * 3600) + ($regs[1].$regs[3] * 60);
         } else {
             $servertimezone = 0;
         }
@@ -1381,11 +1394,11 @@ class Telaen_core
         */
 
         // debug echos
-/**		echo "Server offset time config:" .$server_timezone_offset ."<br>";
-        echo "Date time offset:".$timezone ."<br>";
-        echo "Date on function:".$mydate ."<br>";
-        echo "Converted date + date offset + user offset  + server offset:".$intdate." ". $datetimezone ." ". $usertimezone ." ". $servertimezone ."<br>";
-        echo "Returned time:".($intdate - $datetimezone + $usertimezone + $servertimezone) ."<br>"; */
+        /**		echo "Server offset time config:" .$server_timezone_offset ."<br>";
+                echo "Date time offset:".$timezone ."<br>";
+                echo "Date on function:".$mydate ."<br>";
+                echo "Converted date + date offset + user offset  + server offset:".$intdate." ". $datetimezone ." ". $usertimezone ." ". $servertimezone ."<br>";
+                echo "Returned time:".($intdate - $datetimezone + $usertimezone + $servertimezone) ."<br>"; */
 
         return ($intdate - $datetimezone + $usertimezone + $servertimezone);
     }
@@ -1454,7 +1467,7 @@ class Telaen_core
      * @param string $charset That of an RFC 2231 parameter
      * @return string
      */
-    static public function fileName($raw, $charset = '')
+    public static function fileName($raw, $charset = '')
     {
         $name = (string) $raw;
         if ($charset != '' && strcasecmp($charset, 'utf-8') && !str_contains($name, '=?')) {
@@ -1503,103 +1516,103 @@ class Telaen_core
     /** parseBody(), with $work to put the parts in */
     private function _parseInto(&$msg, $work)
     {
-            $path = $this->getPath($msg)[0];
-            $parser = new Mparser();
-            $parser->decode_bodies = 1;
-            //$parser->decode_headers = 0;
-            //$parser->extract_addresses = 0;
-            $parser->ignore_syntax_errors = 1;
-            $parser->track_lines = 0;
-            $parser->use_part_file_names = 0;     // the sender's names may not be fit for files
-            $parser->message_buffer_length = $this->ts_buffersz/2;
-            $p = [
-                'File' => $path,
-                'SkipBody' => 0,
-                'SaveBody' => $work,
+        $path = $this->getPath($msg)[0];
+        $parser = new Mparser();
+        $parser->decode_bodies = 1;
+        //$parser->decode_headers = 0;
+        //$parser->extract_addresses = 0;
+        $parser->ignore_syntax_errors = 1;
+        $parser->track_lines = 0;
+        $parser->use_part_file_names = 0;     // the sender's names may not be fit for files
+        $parser->message_buffer_length = $this->ts_buffersz / 2;
+        $p = [
+            'File' => $path,
+            'SkipBody' => 0,
+            'SaveBody' => $work,
+        ];
+        $decoded = [];
+        if (!$parser->Decode($p, $decoded)) {
+            $this->triggerError("Bad decoding of message[{$msg['folder']}:{$msg['uidl']}",
+                __FUNCTION__, __LINE__);
+            return false;
+        }
+        $a = [];
+        if (!$parser->Analyze($decoded[0], $a)) {
+            $this->triggerError("Bad structure of message[{$msg['folder']}:{$msg['uidl']}] {$parser->error}",
+                __FUNCTION__, __LINE__);
+            return false;
+        }
+        $path .= $this->psuffix;
+        /*
+         * Uggg. when we are treating w/ the actual email
+         * message itself (txt or html) we need to do so
+         * as a string. Hopefully, this is OK since the
+         * actual message is small where it's the attachments
+         * et.al. which are the sizable bits (we hope!)
+         * TODO: Chunk this somehow
+         */
+        // Nothing to show, such as a message that is only an image: offer it as a file.
+        if ((isset($a['DataFile']) || isset($a['FileName']) || ($a['FileDisposition'] ?? '') == 'attachment')
+                && ($a['Type'] ?? '') != 'text') {
+            $a['Attachments'][] = array_diff_key($a, ['Attachments' => 1, 'Alternative' => 1, 'Related' => 1,
+                'Signature' => 1, 'AppleFileHeader' => 1]);
+            unset($a['DataFile'], $a['Encoding']);
+            $a['Type'] = 'text';
+            $a['SubType'] = 'plain';
+        }
+        $data = '';
+        if (isset($a['DataFile'])) {
+            $data = file_get_contents($a['DataFile']);
+        }
+        if (isset($a['Encoding']) && strcasecmp($a['Encoding'], $this->charset)) {
+            $data = self::convertCharset($data, $this->charset, $a['Encoding']);
+        }
+        if (!mb_check_encoding($data, 'UTF-8')) {
+            $data = self::convertCharset($data, $this->charset, 'Windows-1252');
+        }
+        $files = [];
+        $this->_partFiles($a, $files);
+        $tag = bin2hex(random_bytes(6));
+        $rows = [];
+        $complete = true;       // if not, the next view parses the message again
+        foreach ($files as $n => $b) {
+            $filename = self::fileName($b['FileName'] ?? '', $b['FileNameCharacterSet'] ?? '');
+            $row = [
+                'name' => $filename != '' ? $filename : 'attachment-'.($n + 1),
+                'size' => intval($b['DataLength'] ?? 0),
+                'cid' => $b['ContentID'] ?? '',
+                'localname' => $msg['uidl'].'_'.$tag.'_'.$n,
+                'type' => $b['Type'],
+                'subtype' => $b['SubType'],
+                'disposition' => $b['FileDisposition'] ?? '',
+                'flat' => $msg['flat'],
+                'uidl' => $msg['uidl'],
+                'folder' => $msg['folder'],
             ];
-            $decoded = [];
-            if (!$parser->Decode($p, $decoded)) {
-                $this->triggerError("Bad decoding of message[{$msg['folder']}:{$msg['uidl']}",
-                    __FUNCTION__, __LINE__);
-                return false;
+            [$apath, $adir] = $this->getPath($row, '_attachments');
+            $this->_mkdir($adir);
+            $this->debugMsg("Storing attachment: $apath");
+            if (!(isset($b['DataFile']) ? @rename($b['DataFile'], $apath) : @file_put_contents($apath, '') === 0)) {
+                // still listed: the user must know that the file is there
+                $this->triggerError("Cannot store attachment $apath", __FUNCTION__, __LINE__);
+                $complete = false;
             }
-            $a = [];
-            if (!$parser->Analyze($decoded[0], $a)) {
-                $this->triggerError("Bad structure of message[{$msg['folder']}:{$msg['uidl']}] {$parser->error}",
-                    __FUNCTION__, __LINE__);
-                return false;
-            }
-            $path .= $this->psuffix;
-            /*
-             * Uggg. when we are treating w/ the actual email
-             * message itself (txt or html) we need to do so
-             * as a string. Hopefully, this is OK since the
-             * actual message is small where it's the attachments
-             * et.al. which are the sizable bits (we hope!)
-             * TODO: Chunk this somehow
-             */
-            // Nothing to show, such as a message that is only an image: offer it as a file.
-            if ((isset($a['DataFile']) || isset($a['FileName']) || ($a['FileDisposition'] ?? '') == 'attachment')
-                    && ($a['Type'] ?? '') != 'text') {
-                $a['Attachments'][] = array_diff_key($a, ['Attachments' => 1, 'Alternative' => 1, 'Related' => 1,
-                    'Signature' => 1, 'AppleFileHeader' => 1]);
-                unset($a['DataFile'], $a['Encoding']);
-                $a['Type'] = 'text';
-                $a['SubType'] = 'plain';
-            }
-            $data = '';
-            if (isset($a['DataFile'])) {
-                $data = file_get_contents($a['DataFile']);
-            }
-            if (isset($a['Encoding']) && strcasecmp($a['Encoding'], $this->charset)) {
-                $data = self::convertCharset($data, $this->charset, $a['Encoding']);
-            }
-            if (!mb_check_encoding($data, 'UTF-8')) {
-                $data = self::convertCharset($data, $this->charset, 'Windows-1252');
-            }
-            $files = [];
-            $this->_partFiles($a, $files);
-            $tag = bin2hex(random_bytes(6));
-            $rows = [];
-            $complete = true;       // if not, the next view parses the message again
-            foreach ($files as $n => $b) {
-                $filename = self::fileName($b['FileName'] ?? '', $b['FileNameCharacterSet'] ?? '');
-                $row = [
-                    'name' => $filename != '' ? $filename : 'attachment-'.($n + 1),
-                    'size' => intval($b['DataLength'] ?? 0),
-                    'cid' => $b['ContentID'] ?? '',
-                    'localname' => $msg['uidl'].'_'.$tag.'_'.$n,
-                    'type' => $b['Type'],
-                    'subtype' => $b['SubType'],
-                    'disposition' => $b['FileDisposition'] ?? '',
-                    'flat' => $msg['flat'],
-                    'uidl' => $msg['uidl'],
-                    'folder' => $msg['folder'],
-                ];
-                list($apath, $adir) = $this->getPath($row, '_attachments');
-                $this->_mkdir($adir);
-                $this->debugMsg("Storing attachment: $apath");
-                if (!(isset($b['DataFile']) ? @rename($b['DataFile'], $apath) : @file_put_contents($apath, '') === 0)) {
-                    // still listed: the user must know that the file is there
-                    $this->triggerError("Cannot store attachment $apath", __FUNCTION__, __LINE__);
-                    $complete = false;
-                }
-                $rows[] = $row;
-            }
-            // in one step: a request that dies here must not leave the files listed twice
-            $old = $this->tdb->replaceAttachments($msg, $rows);
-            // whichever set of files is not listed now goes; their names are new every time
-            foreach ($old === false ? $rows : $old as $row) {
-                @unlink($this->getPath($row, '_attachments')[0]);
-            }
-            if ($old === false) {
-                return false;
-            }
-            // Saved as received: renderBody() makes it safe each time it is shown.
-            $msg['bparsed'] = $this->saveFile($path, $data) && $complete;
-            $msg['type'] = $a['Type'] ?? 'text';
-            $msg['subtype'] = $a['SubType'] ?? 'plain';
-            $this->tdb->doMessage($msg, ['bparsed', 'type', 'subtype']);
+            $rows[] = $row;
+        }
+        // in one step: a request that dies here must not leave the files listed twice
+        $old = $this->tdb->replaceAttachments($msg, $rows);
+        // whichever set of files is not listed now goes; their names are new every time
+        foreach ($old === false ? $rows : $old as $row) {
+            @unlink($this->getPath($row, '_attachments')[0]);
+        }
+        if ($old === false) {
+            return false;
+        }
+        // Saved as received: renderBody() makes it safe each time it is shown.
+        $msg['bparsed'] = $this->saveFile($path, $data) && $complete;
+        $msg['type'] = $a['Type'] ?? 'text';
+        $msg['subtype'] = $a['SubType'] ?? 'plain';
+        $this->tdb->doMessage($msg, ['bparsed', 'type', 'subtype']);
         return true;
     }
 
@@ -1616,9 +1629,9 @@ class Telaen_core
         if (is_resource($email)) {
             rewind($email);
             while (!$this->_feof($email)) {
-                $line = preg_replace('|\r?\n|',"\r\n", fread($email, $this->buffersz));
-                $pos = strpos($line,"\r\n\r\n");
-                if($pos === false) {
+                $line = preg_replace('|\r?\n|', "\r\n", fread($email, $this->buffersz));
+                $pos = strpos($line, "\r\n\r\n");
+                if ($pos === false) {
                     $header .= $line;
                 } else {
                     $header .= substr($line, 0, $pos);
@@ -1627,7 +1640,7 @@ class Telaen_core
                 }
             }
             while (!$this->_feof($email)) {
-                $line = preg_replace('|\r?\n|',"\r\n", fread($email, $this->buffersz));
+                $line = preg_replace('|\r?\n|', "\r\n", fread($email, $this->buffersz));
                 fwrite($body, $line);
             }
             rewind($body);
@@ -1662,7 +1675,7 @@ class Telaen_core
      * @param string $str Message to convert
      * @return string
      */
-    static public function html2Text($str)
+    public static function html2Text($str)
     {
         $converter = new \Html2Text\Html2Text($str);
         return $converter->getText();
@@ -1679,8 +1692,8 @@ class Telaen_core
         $encode = "";
         foreach ($lines as $line) {
             if ($line != '') {
-                $count = (ord($line[0])-32)%64;
-                $count = ceil(($count*4)/3);
+                $count = (ord($line[0]) - 32) % 64;
+                $count = ceil(($count * 4) / 3);
                 $encode .= substr(ltrim($line), 1, $count);
             }
         }
@@ -1716,25 +1729,26 @@ class Telaen_core
      * @param  string $folder Directory to clean up
      * @return void
      */
-    static public function cleanupDir($folder)
+    public static function cleanupDir($folder)
     {
         if (file_exists($folder) && is_dir($folder)) {
             foreach (scandir($folder) as $entry) {
                 if ($entry != '.' && $entry != '..' && $entry != "") {
-                    if (is_file($folder.'/'.$entry))
+                    if (is_file($folder.'/'.$entry)) {
                         unlink($folder.'/'.$entry);
-                    elseif (is_dir($folder.'/'.$entry))
+                    } elseif (is_dir($folder.'/'.$entry)) {
                         self::cleanupDir($folder.'/'.$entry);
+                    }
                 }
             }
         }
     }
 
-    static public function getMicrotime()
+    public static function getMicrotime()
     {
         $mtime = microtime();
         $mtime = explode(' ', $mtime);
-        $mtime = (double) ($mtime[1]) + (double) ($mtime[0]);
+        $mtime = (float) ($mtime[1]) + (float) ($mtime[0]);
 
         return ($mtime);
     }
@@ -1743,7 +1757,7 @@ class Telaen_core
      * Best guess on server name
      * @return string
      */
-    static public function getServerName()
+    public static function getServerName()
     {
         if (isset($_SERVER) && !empty($_SERVER['SERVER_NAME'])) {
             return $_SERVER['SERVER_NAME'];
@@ -1756,12 +1770,12 @@ class Telaen_core
         }
     }
 
-    static public function simpleOutput($p1)
+    public static function simpleOutput($p1)
     {
         printf($p1);
     }
 
-    static public function getUsageGraphic($used, $aval)
+    public static function getUsageGraphic($used, $aval)
     {
         if ($used >= $aval) {
             $redsize = 100;
@@ -1770,9 +1784,9 @@ class Telaen_core
             $greesize = 100;
             $graph = "<img src=\"images/green.gif\" height=\"10\" width=\"$greesize\" alt=\"\" />";
         } else {
-            $usedperc = $used*100/$aval;
+            $usedperc = $used * 100 / $aval;
             $redsize = ceil($usedperc);
-            $greesize = ceil(100-$redsize);
+            $greesize = ceil(100 - $redsize);
             $red = "<img src=\"images/red.gif\" height=\"10\" width=\"$redsize\" alt=\"\" />";
             $green = "<img src=\"images/green.gif\" height=\"10\" width=\"$greesize\" alt=\"\" />";
             $graph = $red.$green;
@@ -1785,7 +1799,7 @@ class Telaen_core
      * Create TLS/SSL aware URL for server (eg: http://www.example.com/)
      * @return string
      */
-    static public function createHttpUrl()
+    public static function createHttpUrl()
     {
         $hurl = 'http';
         if ((strtolower($_SERVER['HTTPS']) == 'on') || ($_SERVER['SERVER_PORT'] == 443)) {
@@ -1804,7 +1818,7 @@ class Telaen_core
      * @param  boolean $add_scheme_host Whether we need http: part
      * @return string
      */
-    static public function createAbsUrl($url, $add_scheme_host = true)
+    public static function createAbsUrl($url, $add_scheme_host = true)
     {
         $nurl = "";
         if ($add_scheme_host) {
@@ -1852,9 +1866,9 @@ ENDOFREDIRECT;
         } else {
             Header("Location: $url");
         }
- //       if (ob_get_level()) {
- //           ob_end_flush();
- //       }
+        //       if (ob_get_level()) {
+        //           ob_end_flush();
+        //       }
         exit;
     }
 
@@ -1865,7 +1879,7 @@ ENDOFREDIRECT;
      * @param int|string $timestamp
      * @return string
      */
-    static public function formatDate($format, $timestamp)
+    public static function formatDate($format, $timestamp)
     {
         static $map = [
             'd' => 'd', 'e' => 'j', 'm' => 'm', 'y' => 'y', 'Y' => 'Y',
@@ -1889,7 +1903,7 @@ ENDOFREDIRECT;
     /**
      *
      */
-    static public function arrayQsort2ic(&$array, $column = 0, $order = 'ASC')
+    public static function arrayQsort2ic(&$array, $column = 0, $order = 'ASC')
     {
         if (!is_array($array)) {
             return;
@@ -1899,10 +1913,10 @@ ENDOFREDIRECT;
         reset($array);
     }
 
-     /**
-     *
-     */
-    static public function arrayQsort2(&$array, $column = 0, $order = 'ASC')
+    /**
+    *
+    */
+    public static function arrayQsort2(&$array, $column = 0, $order = 'ASC')
     {
         if (!is_array($array)) {
             return;
@@ -1915,7 +1929,7 @@ ENDOFREDIRECT;
     /**
      *
      */
-    static public function arrayQsort2int(&$array, $column = 0, $order = 'ASC')
+    public static function arrayQsort2int(&$array, $column = 0, $order = 'ASC')
     {
         // The column value must be an int value
         if (!is_array($array)) {
@@ -1935,7 +1949,7 @@ ENDOFREDIRECT;
      * @param string $file Prefs filename
      * @return void
      */
-    public function loadPrefs($user='unknown@example.com', $file = 'prefs.upf')
+    public function loadPrefs($user = 'unknown@example.com', $file = 'prefs.upf')
     {
         $pref_file = $this->userdatafolder.'/'.self::fsSafeFile($file);
 
@@ -2011,7 +2025,7 @@ ENDOFREDIRECT;
      * @param string $ours
      * @return boolean
      */
-    static public function sameRelease($theirs, $ours)
+    public static function sameRelease($theirs, $ours)
     {
         [$theirMajor, $theirMinor] = array_pad(explode('.', (string) $theirs), 2, null);
         [$major, $minor, , $dev] = array_pad(explode('.', $ours), 4, null);
@@ -2024,13 +2038,15 @@ ENDOFREDIRECT;
      * @param boolean $merge Merge w/ existing stored config
      * @return array
      */
-    public function loadConfig($cfile='configv2', $merge=true)
+    public function loadConfig($cfile = 'configv2', $merge = true)
     {
         $cfile = self::fsSafeFile($cfile);
         $config = [];
         @include_once './inc/config/'.$cfile.'-default.php';
         @include_once './inc/config/'.$cfile.'.php';
-        if ($merge) $this->config = array_merge($this->config, $config);
+        if ($merge) {
+            $this->config = array_merge($this->config, $config);
+        }
         return $config;
     }
 
@@ -2039,7 +2055,7 @@ ENDOFREDIRECT;
      * @param string $strfile File to read headers from
      * @return string
      */
-    static public function getHeadersFromCache($strfile)
+    public static function getHeadersFromCache($strfile)
     {
         if (!file_exists($strfile)) {
             return '';
@@ -2068,7 +2084,7 @@ ENDOFREDIRECT;
      * @param boolean $multiline Keep line breaks and tabs
      * @return string
      */
-    static public function cleanText($text, $multiline = false)
+    public static function cleanText($text, $multiline = false)
     {
         if (!is_scalar($text)) {
             return '';
@@ -2085,7 +2101,7 @@ ENDOFREDIRECT;
      * folder can differ by nothing but a space at the end.
      * @return string|null
      */
-    static public function folderName($name)
+    public static function folderName($name)
     {
         return is_string($name) && !preg_match('/[\x00-\x1F\x7F]/', $name) ? mb_scrub($name, 'UTF-8') : null;
     }
@@ -2096,22 +2112,27 @@ ENDOFREDIRECT;
      * @param mixed $cast Type to cast $var to
      * @return mixed
      */
-    static public function caster($var, $cast = 'string')
+    public static function caster($var, $cast = 'string')
     {
         switch (gettype($cast)) {
             case 'boolean':
-                $var = (boolean) $var; break;
+                $var = (bool) $var;
+                break;
             case 'integer':
-                $var = (integer) $var; break;
+                $var = (int) $var;
+                break;
             case 'double':
-                $var = (double) $var; break;
+                $var = (float) $var;
+                break;
             case 'string':
                 $var = self::cleanText($var);
                 break;
             case 'array':
-                $var = (array) $var; break;
+                $var = (array) $var;
+                break;
             case 'object':
-                $var = (object) $var; break;
+                $var = (object) $var;
+                break;
         }
 
         return $var;
@@ -2125,7 +2146,7 @@ ENDOFREDIRECT;
      * @param boolean $multiline These are texts: keep their line breaks
      * @return array
      */
-    static public function pullFromArray(&$whofrom, $my_vars = [], $cast = 'string', $multiline = false)
+    public static function pullFromArray(&$whofrom, $my_vars = [], $cast = 'string', $multiline = false)
     {
         $whoto = [];
         foreach ($my_vars as $to_pull) {
@@ -2142,10 +2163,10 @@ ENDOFREDIRECT;
      * @param int $val Number of bytes
      * @return string Converted value
      */
-    static public function bytes2bkmg($val)
+    public static function bytes2bkmg($val)
     {
         $a = "";
-        foreach (array('b', 'k', 'M', 'G') as $a) {
+        foreach (['b', 'k', 'M', 'G'] as $a) {
             if ($val > 1024) {
                 $val /= 1024;
             } else {
@@ -2160,7 +2181,7 @@ ENDOFREDIRECT;
      * @param string $val Size
      * @return int Number of bytes
      */
-    static public function bkmg2bytes($val)
+    public static function bkmg2bytes($val)
     {
         switch (substr(trim($val), -1)) {
             case 'k':
@@ -2178,11 +2199,11 @@ ENDOFREDIRECT;
             case 'b':
             case 'B':
                 break;
-      }
-      return intval($val);
+        }
+        return intval($val);
     }
 
-    static protected function _feof($handle)
+    protected static function _feof($handle)
     {
         if (!isset($handle) || !is_resource($handle)) {
             return true;
@@ -2248,7 +2269,7 @@ ENDOFREDIRECT;
      * @param string $thread
      * @return array
      */
-    static public function parseThread($thread)
+    public static function parseThread($thread)
     {
         $thread = preg_replace('|[^ ()[:alnum:]]|', '', $thread);
         $end = strlen($thread);

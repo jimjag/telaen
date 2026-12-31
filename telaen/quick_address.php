@@ -1,4 +1,5 @@
 <?php
+
 /************************************************************************
 Telaen is a GPL'ed software developed by
 
@@ -25,15 +26,15 @@ $mab = $TLN->loadAddressBook($filename);
 ksort($mab);
 
 switch ($where) {
-case 'cc':
-    $listbox = "<select name=\"contacts\" size=\"10\" onDblClick=\"Add('cc')\">\r\n";
-    break;
-case 'bcc':
-    $listbox = "<select name=\"contacts\" size=\"10\" onDblClick=\"Add('bcc')\">\r\n";
-    break;
-default:
-    $listbox = "<select name=\"contacts\" size=\"10\" onDblClick=\"Add('to')\">\r\n";
-    break;
+    case 'cc':
+        $listbox = "<select name=\"contacts\" size=\"10\" onDblClick=\"Add('cc')\">\r\n";
+        break;
+    case 'bcc':
+        $listbox = "<select name=\"contacts\" size=\"10\" onDblClick=\"Add('bcc')\">\r\n";
+        break;
+    default:
+        $listbox = "<select name=\"contacts\" size=\"10\" onDblClick=\"Add('to')\">\r\n";
+        break;
 }
 
 foreach ($mab as $k => $a) {

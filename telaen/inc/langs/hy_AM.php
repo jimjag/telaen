@@ -1,9 +1,10 @@
 <?php
+
 /*
  * Armenian (Հայերեն) (canonical list and phrasing)
  */
 
-$lang = array();
+$lang = [];
 //
 // Date Format
 // %d = day, %m = month, %y = year, %H = hour, %M = minutes
@@ -341,4 +342,3 @@ $lang['evt_save'] = 'Պահպանել';
 $lang['evt_delete'] = 'Ջնջել';
 $lang['evt_stop'] = 'Stop ժամանակ';
 $lang['evt_start'] = 'Սկիզբ ժամանակ';
-

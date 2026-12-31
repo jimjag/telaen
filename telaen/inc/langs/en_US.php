@@ -1,9 +1,10 @@
 <?php
+
 /*
  * US English (canonical list and phrasing)
  */
 
-$lang = array();
+$lang = [];
 //
 // Date Format
 // %d = day, %m = month, %y = year, %H = hour, %M = minutes
@@ -347,4 +348,3 @@ $lang['receipt_subject'] = 'Read:';
 $lang['receipt_failed'] = 'The receipt was not sent.';
 $lang['receipt_body'] = 'Your message "%s" was opened.';
 $lang['attachment_missing'] = 'Not sent. These files are no longer here:';
-
