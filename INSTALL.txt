@@ -40,12 +40,12 @@ INSTALL
 
 - Check your installation setup by performing the following
   tasks:
-      o Rename extra/check_install.php.txt to extra/check_install.php
+      o Create the folder public_html/extra and copy
+        scripts/check_install.php into it
       o Access check_install.php via your browser, eg:
              http://your.server/webmail/extra/check_install.php
       o Make any required changes.
-      o Be SURE to REMOVE check_install.php or RENAME it back to
-        check_install.php.txt !!!
+      o Be SURE to REMOVE public_html/extra/check_install.php !!!
 
 - Ensure that the ./inc/ directory cannot be accessed directly.
   There are many ways to do this, but the easiest is using
