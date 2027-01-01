@@ -184,6 +184,39 @@ class MessageBodyTest extends TestCase
         }
     }
 
+    /** The editor takes data-mce-href and the like in place of the attributes that are shown */
+    public function testSanitizerDropsDataAttributes(): void
+    {
+        $this->assertSame(
+            '<a href="https://example.org/">x</a><img src="https://example.org/i.png" alt="i" /><span class="c">kept</span>',
+            Telaen_core::sanitizeHTML('<a href="https://example.org/" data-mce-href="javascript:x()" DATA-MCE-HREF=x>x</a>'
+                .'<img src="https://example.org/i.png" alt="i" data-mce-src=\'https://evil.example/\' data-x="1" />'
+                .'<span class="c" data-mce-style="display:none" data-mce-type="bookmark">kept</span>')
+        );
+    }
+
+    public static function oddNames(): array
+    {
+        return array_map(fn ($name) => [$name], ['@data-mce-href', 'x"data-mce-href', '!data-mce-href', '.data-mce-href',
+            ";data-mce-href", "\u{a0}data-mce-href", '@data-mce-type!onerror', 'data-mce-type!onerror', '@onerror']);
+    }
+
+    /** The editor reads the data-mce- or on... part of such a name */
+    #[DataProvider('oddNames')]
+    public function testSanitizerDropsAttributesWithOddNames(string $name): void
+    {
+        $out = Telaen_core::sanitizeHTML('<a href="https://example.org/" '.$name.'="https://evil.example/">x</a>');
+        $this->assertSame('<a href="https://example.org/">x</a>', $out);
+    }
+
+    public function testSanitizerKeepsNamesWithColonsAndHyphens(): void
+    {
+        $this->assertSame(
+            '<p xml:lang="en" aria-label="a" title="t">x</p>',
+            Telaen_core::sanitizeHTML('<p xml:lang="en" aria-label="a" TITLE="t">x</p>')
+        );
+    }
+
     public function testSanitizerCommentsAndSize(): void
     {
         $out = Telaen_core::sanitizeHTML('<p>one</p><!-- <style> --><p>two</p><style>a{}</style><p>three</p>');

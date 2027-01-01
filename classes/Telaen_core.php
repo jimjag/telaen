@@ -647,7 +647,8 @@ class Telaen_core
             'comment' => 1,
             'cdata' => 1,
             'css_expression' => 1,
-            'deny_attribute' => 'on*,style',
+            // the editor in a reply puts data-mce-href and the like in place of what is shown
+            'deny_attribute' => 'on*,style,data*',
             'unique_ids' => 0,
             'elements' => '*-applet-base-embed-form-iframe-input-link-meta-object-script-style-textarea-title',
             'keep_bad' => 0,
@@ -696,6 +697,10 @@ class Telaen_core
         }
         $out = "<$element";
         foreach ($attributes as $name => $value) {
+            // htmLawed allows any name that contains data-, such as @data-x, which an editor reads as data-x
+            if (!preg_match('/^[a-z][a-z:-]*\z/', $name)) {
+                continue;
+            }
             if (in_array($name, ['src', 'srcset', 'href', 'background', 'cite', 'longdesc', 'data', 'poster', 'ping',
                 'action', 'formaction', 'usemap', 'classid', 'codebase', 'archive', 'profile', 'manifest'], true)
                 && !preg_match('~^\s*(#|//|[a-z][a-z0-9+.-]*:)~i', $value)) {
