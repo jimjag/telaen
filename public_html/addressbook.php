@@ -107,7 +107,9 @@ function refreshlist() { location = 'addressbook.php' }
 ";
 
 $smarty->assign('smJS', $jssource);
-$smarty->assign('smGoBack', 'addressbook.php');
+$pag = (int) $pag;
+$smarty->assign('smPag', $pag);
+$smarty->assign('smGoBack', $pag > 1 ? "addressbook.php?pag=$pag" : 'addressbook.php');
 $smarty->assign('smToken', $auth['token']);
 
 extract(Telaen::pullFromArray($_GET, ['opt', 'id'], 'str'));
@@ -334,7 +336,7 @@ switch ($opt) {
         $smarty->assign('smNew', 'addressbook.php?opt=new');
 
         $nummsg = count($mab);
-        $reg_pp = $TLN->prefs['rpp'];
+        $reg_pp = max(1, (int) $TLN->prefs['rpp']);
         $start_pos = ($pag - 1) * $reg_pp;
         $end_pos = (($start_pos + $reg_pp) > $nummsg) ? $nummsg : $start_pos + $reg_pp;
 
@@ -366,6 +368,8 @@ switch ($opt) {
         }
 
         $smarty->assign('smNavBar', $navigation);
+        $smarty->assign('smPages', Telaen::pageList($pag, (int) ceil($nummsg / $reg_pp), 'addressbook.php?pag='));
+        $smarty->assign('smPrevLink', $pag > 1 ? 'addressbook.php?pag='.($pag - 1) : '');
 
         $addresslist = [];
         $i = 0;
@@ -388,6 +392,8 @@ switch ($opt) {
         }
         $templatename = 'address-list.tpl';
         $smarty->assign('smAddressList', $addresslist);
+        // the old theme lists every contact on each page
+        $smarty->assign('smRows', array_slice($addresslist, $start_pos, $reg_pp));
 }
 
 $smarty->display("$themez/$templatename");

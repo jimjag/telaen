@@ -934,36 +934,6 @@ class MailSafetyTest extends MailTestCase
         $this->assertSame(0, (int) self::bySubject($t, 'Read')['Mail 1']['unread']);
         $this->assertSame([1, 0, 4], [$t->tdb->folders['Read']['count'], $t->tdb->folders['Read']['unread'], $t->tdb->folders['inbox']['unread']]);
     }
-    /**
-     * Run $do with Telaen connected to a server that says what $on tells it to
-     * @return string[] The commands that it got
-     */
-    private function scripted(Telaen $t, array $on, callable $do): array
-    {
-        $ok = "%t OK done\r\n";
-        $proc = proc_open([PHP_BINARY, __DIR__.'/smoke/imapscript.php'], [['pipe', 'r'], ['pipe', 'w']], $pipes);
-        fwrite($pipes[0], base64_encode(serialize(['greeting' => "* OK ready\r\n", 'on' => $on + [
-            'CAPABILITY' => ["* CAPABILITY IMAP4rev1 UIDPLUS\r\n$ok"],
-            'LOGIN' => ["%t OK [CAPABILITY IMAP4rev1 UIDPLUS] in\r\n"],
-            'SELECT' => ["* 1 EXISTS\r\n* OK [UIDVALIDITY 7] ok\r\n%t OK [READ-WRITE] done\r\n"],
-            'UID FETCH' => ["* 1 FETCH (UID 2 RFC822.SIZE 40 FLAGS () BODY[HEADER] {17}\r\nSubject: Found\r\n\r\n)\r\n$ok"],
-        ]]))."\n");
-        $port = (int) fgets($pipes[1]);
-        $t->mailDisconnect();
-        [$real, $t->mail_port] = [$t->mail_port, $port];
-        try {
-            @$do();
-            @$t->mailDisconnect();
-        } finally {
-            $t->mail_port = $real;
-            fclose($pipes[0]);
-            $log = unserialize(stream_get_contents($pipes[1]), ['allowed_classes' => false]);
-            fclose($pipes[1]);
-            proc_close($proc);
-        }
-
-        return array_values(array_map(fn ($e) => rtrim(explode(' ', $e[3], 2)[1] ?? ''), array_filter($log, fn ($e) => $e[2] === 'C')));
-    }
 
     /** "Junk" is the server's spam folder, so its ordinary folder "spam" is "spam (server)" here */
     private function twoSpams(array $prefs = []): Telaen

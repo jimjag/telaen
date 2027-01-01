@@ -94,6 +94,7 @@ $smarty->assign('newsTemplate', $news_template);
 $smarty->assign('headerTemplate', $header_template);
 $smarty->assign('footerTemplate', $footer_template);
 $smarty->assign('popupHeaderTemplate', $popup_header_template);
+$smarty->assign('smThemeUrl', "inc/themes/$themez");
 
 // For debug in smarty
 //$smarty->debugging = true;
@@ -197,6 +198,7 @@ if (!empty($f_pass)) {
         $TLN->redirectAndExit('index.php?err=0');
     }
     $auth['auth'] = true;
+    unset($auth['unseen']);     // may be from another user
     $initial_login = true;
 
     $refr = 1;
@@ -262,7 +264,12 @@ $AuthSession->Save($auth);
 $mymo = new MyMonth($TLN->userdatafolder, $TLN->dirperm);
 $mycal = $mymo->monthAsDiv();
 $smarty->assign('smCalendar', $mycal);
+$smarty->assign('smCal', $mymo->monthData());
 $smarty->assign('smSystemNews', $TLN->config['systemNews']);
+$smarty->assign('smToken', $auth['token']);
+$smarty->assign('smFolder', $folder);
+$smarty->assign('smUserEmail', $auth['email']);
+$smarty->assign('smLanguage', $lid);
 
 $TLN->ucharset = $lang['default_char_set'];
 
@@ -299,6 +306,7 @@ EOD;
 
 // Include also folder list
 require_once './inc/folder_list.php';
+require_once './inc/rail.php';
 
 // Sort rules
 

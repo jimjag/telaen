@@ -1,0 +1,76 @@
+/* The print page. The mail is in this page: start each selector at the body, so that none matches inside it. */
+
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("../../vendor/fonts/source-sans-3-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("../../vendor/fonts/source-sans-3-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("../../vendor/fonts/source-sans-3-cyrillic-wght-normal.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("../../vendor/fonts/source-sans-3-greek-wght-normal.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+
+body {
+  margin: 0; background: #fff; color: #14232d;
+  font: 1rem/1.45 "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+}
+body > header, body > main, body > footer { max-width: 57rem; margin: 0 auto; padding: 0 1.5rem; }
+
+body > header { padding-top: 1.5rem; }
+body > header > h1 { margin: 0 0 1rem; font-size: 1.5rem; font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
+body > header > dl {
+  display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.15rem 0.75rem;
+  margin: 0; padding-bottom: 1rem; border-bottom: 1px solid #d5dfe6; font-size: 0.9375rem;
+}
+body > header > dl > dt { color: #566773; }
+body > header > dl > dd { margin: 0; overflow-wrap: anywhere; }
+body > header > dl > dd > a { color: #0a6fae; text-underline-offset: 0.15em; }
+body > header > dl > dd > b { font-size: 1rem; }
+body > header > dl > dd > b > a { color: inherit; text-decoration: none; }
+body > header > dl > dd > span { color: #566773; }
+
+/* The mail may not show above its box, over the heads. Not "contain: layout": Chrome would cut off wide mail on paper. */
+body > main { display: flow-root; transform: translate(0); overflow: auto hidden; padding-top: 1rem; padding-bottom: 1rem; overflow-wrap: break-word; }
+
+body > footer { padding-bottom: 1.5rem; }
+body > footer > h2 { margin: 0.75rem 0 0.6rem; padding-top: 1rem; border-top: 1px solid #d5dfe6; font-size: 0.9375rem; font-weight: 600; }
+body > footer > ul { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+body > footer > ul > li {
+  box-sizing: border-box; display: flex; align-items: center; gap: 0.65rem; width: 17.5rem; max-width: 100%;
+  padding: 0.5rem 0.75rem; border: 1px solid #d5dfe6; border-radius: 8px; break-inside: avoid;
+}
+body > footer > ul > li > div { flex: 1 1 auto; min-width: 0; line-height: 1.25; }
+body > footer > ul > li > div > a { font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+body > footer > ul > li > div > small { display: block; color: #566773; font-size: 0.875rem; }
+body > footer > ul > li > a, body > footer > ul > li > div > a { color: #0a6fae; text-underline-offset: 0.15em; }
+
+@media (max-width: 767.98px) {
+  body > header > h1 { font-size: 1.3rem; }
+  body > footer > ul > li { width: 100%; }
+}
+@media print {
+  body > header, body > main, body > footer { max-width: none; padding-left: 0; padding-right: 0; }
+  body > header { padding-top: 0; }
+  body > main { overflow: visible clip; }
+  body > header > dl > dd > a, body > footer > ul > li > div > a { color: inherit; text-decoration: none; }
+  body > footer > ul > li > a { display: none; }
+}

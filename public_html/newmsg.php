@@ -10,6 +10,7 @@ Telaen is a GPL'ed software developed by
 define('I_AM_TELAEN', basename($_SERVER['SCRIPT_NAME']));
 
 use Telaen\Telaen;
+use Telaen\VCard;
 
 require './inc/init.php';
 /* @var $TLN Telaen */
@@ -61,6 +62,10 @@ $forms = "<input type='hidden' name='todo' value='create' />
 <input type='hidden' name='textmode' value='".htmlspecialchars($textmode ?? '')."' />
 ";
 $smarty->assign('smForms', $forms);
+$smarty->assign('smIsHtml', (bool) $show_advanced);
+$smarty->assign('smTextmode', $textmode ?? '');
+$smarty->assign('smUidl', $uidl ?? '');
+$smarty->assign('smSignature', $signature);
 
 $jssource = $commonJS;
 
@@ -268,6 +273,30 @@ $strcc = "<input class='textbox' style='width : 200px;' type='text' size='20' na
 $strbcc = "<input class='textbox' style='width : 200px;' type='text' size='20' name='bcc' value='".htmlspecialchars($bcc ?? '')."' />";
 $strsubject = "<input class='textbox' style='width : 200px;' type='text' size='20' name='subject' value='".htmlspecialchars($subject ?? '')."' />";
 
+$smarty->assign('smToValue', isset($nameto) && preg_match('|\S@\S|', $mailto ?? '') ? "\"$nameto\" <$mailto>" : $to ?? '');
+$smarty->assign('smCcValue', $cc ?? '');
+$smarty->assign('smBccValue', $bcc ?? '');
+$smarty->assign('smSubjectValue', $subject ?? '');
+
+$mab = $TLN->loadAddressBook($TLN->userdatafolder.'/'.$addressBook);
+ksort($mab);
+$contacts = [];
+foreach ($mab as $card) {
+    $v = VCard::read($card);
+    if ($v === null) {
+        continue;
+    }
+    $contact = ['name' => trim($v->first('fn')), 'email' => trim($v->first('email'))];
+    if ($contact['email'] != '') {
+        $contacts[] = $contact;
+    }
+}
+$smarty->assign('smContacts', $contacts);
+
+$upload_limit = ini_parse_quantity(ini_get('upload_max_filesize'));
+$smarty->assign('smUploadLimit', $upload_limit);
+$smarty->assign('smUploadLimitText', Telaen::bytes2bkmg($upload_limit));
+
 /* We use the special _upload/_upload attachments for to-include attachments; clear it */
 $TLN->tdb->delAttachments(['uidl' => '_upload', 'folder' => '_upload']);
 Telaen::cleanupDir($TLN->userfolder.'_upload/');
@@ -276,6 +305,7 @@ Telaen::cleanupDir($TLN->userfolder.'_upload/');
 $attachs = isset($rtype) && $rtype == 'forward' ? $TLN->tdb->getAttachments($msg) : [];
 $num = count($attachs);
 $attachlist = [];
+$files = [];
 for ($i = 0; $i < $num; $i++) {
     $attachlist[$i]['name'] = htmlspecialchars($attachs[$i]['name']);
     $attachlist[$i]['size'] = Telaen::bytes2bkmg($attachs[$i]['size']);
@@ -290,6 +320,8 @@ for ($i = 0; $i < $num; $i++) {
     $to = $TLN->getPath($attachs[$i])[0];
     symlink($from, $to);
     $TLN->tdb->addAttachment($attachs[$i]);
+    $files[] = ['id' => $attachs[$i]['localname'], 'name' => $attachs[$i]['name'],
+        'size' => $attachlist[$i]['size'], 'type' => $attachlist[$i]['type']];
 }
 
 if (!isset($txtarea)) {
@@ -311,5 +343,6 @@ $smarty->assign('smSubject', $strsubject);
 $smarty->assign('smTextEditor', $txtarea);
 $smarty->assign('smAdvancedEditor', $advEdit);
 $smarty->assign('smAttachList', $attachlist);
+$smarty->assign('smFiles', $files);
 
 $smarty->display("$themez/newmsg.tpl");

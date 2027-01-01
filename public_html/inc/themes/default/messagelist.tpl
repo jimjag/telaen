@@ -48,7 +48,7 @@
           </tr>
           {/section}
           <tr>
-            <td colspan="7" class="default"><img src="./themes/hungi.mozilla/images/arrowblue.gif" alt=""> <a class="menu" href="javascript:markmsg()">{$smLabel.mark_selected_mnu}</a> :: <a class="menu" href="javascript:unmarkmsg()">{$smLabel.unmark_selected_mnu}</a> :: <a class="menu" href="javascript:delemsg()">{$smLabel.delete_selected_mnu}</a> :: <a class="menu" href="javascript:movemsg()">{$smLabel.move_selected_mnu}</a>
+            <td colspan="7" class="default"><img src="inc/themes/default/images/arrowblue.gif" alt=""> <a class="menu" href="javascript:markmsg()">{$smLabel.mark_selected_mnu}</a> :: <a class="menu" href="javascript:unmarkmsg()">{$smLabel.unmark_selected_mnu}</a> :: <a class="menu" href="javascript:delemsg()">{$smLabel.delete_selected_mnu}</a> :: <a class="menu" href="javascript:movemsg()">{$smLabel.move_selected_mnu}</a>
               <select name="aval_folders">
 
 						{section name=i loop=$smAvalFolders}

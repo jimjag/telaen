@@ -30,6 +30,7 @@ if ($TLN->isValidFname($newfolder)) {
 // check and delete the especified folder: system folders can not be deleted
 if ($has_token && $TLN->isValidFname($delfolder)) {
     $TLN->mailDeleteBox($delfolder);
+    unset($auth['unseen'][$delfolder]);
 }
 
 // require './folder_list.php';
@@ -40,6 +41,7 @@ if ($has_token && isset($empty) && isset($tdb->folders[$empty])) {
         $auth['havespam'] = false;
         $AuthSession->Save($auth);
     }
+    unset($auth['unseen'][$empty], $auth['unseen']['trash']);
     if (isset($goback)) {
         $TLN->redirectAndExit('process.php?folder='.urlencode($folder));
     }
@@ -71,8 +73,10 @@ $totalused = 0;
 foreach ($boxes as $entry => $f) {
     // prep vars
     if (!$TLN->isSystemFolder($entry)) {
-        $delete = '<a href="folders.php?delfolder='.urlencode($entry).'&folder='.urlencode($folder).'&token='.$auth['token'].'">OK</a>';
+        $dellink = 'folders.php?delfolder='.urlencode($entry).'&folder='.urlencode($folder).'&token='.$auth['token'];
+        $delete = '<a href="'.$dellink.'">OK</a>';
     } else {
+        $dellink = '';
         $delete = '&nbsp;';
     }
     $boxname = $entry;
@@ -87,7 +91,10 @@ foreach ($boxes as $entry => $f) {
         $system[$scounter]['entry'] = $entry;
         $system[$scounter]['name'] = $boxname;
         $system[$scounter]['msgs'] = $f['count']."/$unread";
+        $system[$scounter]['count'] = $f['count'];
+        $system[$scounter]['unread'] = $f['unread'];
         $system[$scounter]['del'] = $delete;
+        $system[$scounter]['dellink'] = $dellink;
         $system[$scounter]['boxsize'] = Telaen::bytes2bkmg($f['size']);
         $system[$scounter]['chlink'] = 'process.php?folder='.urlencode($entry)."";
         $system[$scounter]['emptylink'] = 'folders.php?empty='.urlencode($entry).'&folder='.urlencode($entry).'&token='.$auth['token'];
@@ -96,7 +103,10 @@ foreach ($boxes as $entry => $f) {
         $personal[$pcounter]['entry'] = $entry;
         $personal[$pcounter]['name'] = $boxname;
         $personal[$pcounter]['msgs'] = $f['count']."/$unread";
+        $personal[$pcounter]['count'] = $f['count'];
+        $personal[$pcounter]['unread'] = $f['unread'];
         $personal[$pcounter]['del'] = $delete;
+        $personal[$pcounter]['dellink'] = $dellink;
         $personal[$pcounter]['boxsize'] = Telaen::bytes2bkmg($f['size']);
         $personal[$pcounter]['chlink'] = 'process.php?folder='.urlencode($entry)."";
         $personal[$pcounter]['emptylink'] = 'folders.php?empty='.urlencode($entry).'&folder='.urlencode($entry).'&token='.$auth['token'];

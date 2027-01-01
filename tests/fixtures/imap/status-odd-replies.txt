@@ -1,0 +1,53 @@
+== connect("bob", "secret")
+-- connection 1
+S: * OK ready
+C: A0001 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0001 OK done
+C: A0002 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0002 OK done
+C: A0003 LOGIN "bob" "secret"
+S: A0003 OK [CAPABILITY IMAP4rev1 UIDPLUS] in
+=> true
+   connected
+== unseen("Lists")
+C: A0004 STATUS Lists (UNSEEN)
+S: A0004 OK done
+=> false
+== unseen("Lists")
+C: A0005 STATUS Lists (UNSEEN)
+S: * STATUS Other (UNSEEN 9)
+S: A0005 OK done
+=> false
+== unseen("Lists")
+C: A0006 STATUS Lists (UNSEEN)
+S: * STATUS Lists (MESSAGES 4)
+S: A0006 OK done
+=> false
+== unseen("Lists")
+C: A0007 STATUS Lists (UNSEEN)
+S: * STATUS Lists (UNSEEN)
+S: A0007 OK done
+=> false
+== unseen("lists")
+C: A0008 STATUS lists (UNSEEN)
+S: * status lists (unseen 2 messages 5)
+S: A0008 OK done
+=> 2
+== unseen("Lists")
+C: A0009 STATUS Lists (UNSEEN)
+S: * STATUS Lists (UNSEEN 3
+S: A0009 OK done
+=> false
+== unseen("Lists")
+C: A0010 STATUS Lists (UNSEEN)
+S: * STATUS Lists (UNSEEN 99999999999999999999)
+S: A0010 OK done
+=> false
+== close()
+C: A0011 LOGOUT
+S: * BYE
+S: A0011 OK bye
+=> null
+   not connected

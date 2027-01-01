@@ -3,6 +3,7 @@ OUT="$WORK/out"; JAR="$WORK/cookies.txt"
 mkdir -p "$OUT"; : > "$JAR"
 curl -s -o /dev/null "$BASE/index.php" || { echo "no site at $BASE" >&2; exit 1; }
 N=0; FAILED=0
+. "$HERE/markup-${TLN_THEME:-default}.sh"
 
 # req <name> <path> [curl args...]: fetch, follow redirects, keep the body
 req() {
@@ -40,7 +41,11 @@ scripts() {
     if ! command -v node >/dev/null; then
         echo "--- node not found: scripts not checked"; return
     fi
-    node "$HERE/jscheck.js" "$OUT"/*.html "$HERE"/../../public_html/inc/js/*.js > "$WORK/scripts.txt"
+    set -- "$OUT"/*.html "$HERE"/../../public_html/inc/js/*.js
+    for f in "$HERE"/../../public_html/inc/themes/*/telaen.js; do
+        [ -f "$f" ] && set -- "$@" "$f"
+    done
+    node "$HERE/jscheck.js" "$@" > "$WORK/scripts.txt"
     if ! grep -q '^checked [1-9]' "$WORK/scripts.txt"; then
         echo "  MISSING: no script was checked"; FAILED=$((FAILED + 1))
     fi

@@ -100,7 +100,12 @@ if (isset($_POST['action'])) {
             // Regen the calendar
         case 'replaceCal':
             $newcal = new MyMonth($TLN->userdatafolder, $TLN->dirperm, ($_POST['cal_year']), intval($_POST['cal_month']));
-            $newcal->showMonthAsTable();
+            if (str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'text/html-fragment') && $smarty->templateExists("$themez/cal.tpl")) {
+                $smarty->assign('smCal', $newcal->monthData());
+                $smarty->display("$themez/cal.tpl");
+            } else {
+                $newcal->showMonthAsTable();
+            }
             break;
         default:
             echo 'error: this action does not exist';

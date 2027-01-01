@@ -92,6 +92,84 @@ class MyMonthTest extends TestCase
         $this->assertStringContainsString('12:15 am ==> 12:30 pm', $m->monthAsTable());
     }
 
+    public function testMonthDataLaysOutTheWeeks(): void
+    {
+        // 1 July 2026 is a Wednesday, 31 July a Friday
+        $data = (new MyMonth($this->dir, 0750, 2026, 7))->monthData();
+        $this->assertSame(['July', 7, 2026], [$data['month'], $data['mon'], $data['year']]);
+        $this->assertCount(5, $data['weeks']);
+        foreach ($data['weeks'] as $week) {
+            $this->assertCount(7, $week);
+            $this->assertTrue(array_is_list($week));
+        }
+        $this->assertSame([null, null, null], array_slice($data['weeks'][0], 0, 3));
+        $this->assertSame(['day' => 1, 'id' => 'd_20260701', 'today' => false, 'events' => []], $data['weeks'][0][3]);
+        $this->assertSame(31, $data['weeks'][4][5]['day']);
+        $this->assertNull($data['weeks'][4][6]);
+    }
+
+    public function testMonthDataOfWholeWeeksAndOfALeapYear(): void
+    {
+        // February 2015 starts on a Sunday and ends on a Saturday
+        $weeks = (new MyMonth($this->dir, 0750, 2015, 2))->monthData()['weeks'];
+        $this->assertCount(4, $weeks);
+        $this->assertNotContains(null, array_merge(...$weeks));
+
+        $days = array_filter(array_merge(...(new MyMonth($this->dir, 0750, 2028, 2))->monthData()['weeks']));
+        $this->assertSame(range(1, 29), array_column($days, 'day'));
+        $this->assertSame('d_20280229', end($days)['id']);
+    }
+
+    public function testMonthDataFlagsTodayInTheCurrentMonthOnly(): void
+    {
+        $flagged = fn (array $data) => array_column(array_filter(array_merge(...$data['weeks']), fn ($d) => $d && $d['today']), 'id');
+        $now = (new MyMonth($this->dir))->monthData();
+        $this->assertSame([date('\\d_Ymd')], $flagged($now));
+        $this->assertSame(['mon' => (int) date('n'), 'year' => (int) date('Y')], $now['today']);
+
+        // the same month of another year, and another month
+        $year = (int) date('Y') + 1;
+        foreach ([[$year, (int) date('n')], [2020, 2]] as [$y, $m]) {
+            $other = (new MyMonth($this->dir, 0750, $y, $m))->monthData();
+            $this->assertSame([], $flagged($other));
+            $this->assertSame($now['today'], $other['today']);
+        }
+    }
+
+    public function testMonthDataAcrossTheYearEnd(): void
+    {
+        $jan = (new MyMonth($this->dir, 0750, 2021, 1))->monthData();
+        $this->assertSame(['mon' => 12, 'year' => 2020], $jan['prev']);
+        $this->assertSame(['mon' => 2, 'year' => 2021], $jan['next']);
+        $dec = (new MyMonth($this->dir, 0750, 2020, 12))->monthData();
+        $this->assertSame(['mon' => 11, 'year' => 2020], $dec['prev']);
+        $this->assertSame(['mon' => 1, 'year' => 2021], $dec['next']);
+    }
+
+    public function testMonthDataListsTheEventsOfADayInTimeOrder(): void
+    {
+        $m = new MyMonth($this->dir, 0750, 2020, 2);
+        $m->setEvent(5, '143000', '151500', '<b>Later</b>');
+        $m->setEvent(5, '000500', '083000', 'Earlier');
+        $this->assertTrue($m->saveEvents());
+
+        $days = array_column(array_filter(array_merge(...(new MyMonth($this->dir, 0750, 2020, 2))->monthData()['weeks'])), null, 'day');
+        $this->assertSame([
+            ['start' => '00:05', 'stop' => '08:30', 'text' => 'Earlier'],
+            ['start' => '14:30', 'stop' => '15:15', 'text' => '<b>Later</b>'],
+        ], $days[5]['events']);
+        $this->assertSame([], $days[4]['events']);
+        $this->assertSame([], $days[6]['events']);
+    }
+
+    public function testSaveSaysWhenItCannotWrite(): void
+    {
+        file_put_contents($this->dir.'/calendar', 'in the way');
+        $m = new MyMonth($this->dir, 0750, 2020, 2);
+        $m->setEvent(5, '093000', '101500', 'Lost');
+        $this->assertFalse($m->saveEvents());
+    }
+
     public function testReadsCalendarWrittenByOldIcalcreator(): void
     {
         mkdir($this->dir.'/calendar/2010/3', 0700, true);

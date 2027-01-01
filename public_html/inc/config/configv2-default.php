@@ -472,9 +472,7 @@ $config['default_language'] = 'en_US'; //key of language
 // Themes
 $config['themes'] = [
     'default' => 'Telaen Default',
-    'jagumail' => 'jaguMail',
-    'hungi.mozilla' => 'Hungi Mozilla',
-    'outlook' => 'MS Outlook',
+    'refresh' => 'Telaen Refresh',
 ];
 
 // Languages

@@ -21,7 +21,9 @@ extract(array_fill_keys(['srcFrom', 'srcSubject', 'srcBody'], null), EXTR_SKIP);
 $smarty->assign('pageMetas', $pmetas);
 
 $used = array_sum(array_column($tdb->getFolders(), 'size'));
-$jsquota = ($quota_limit && $used >= $quota_limit) ? 'true' : 'false';
+$exceeded = $quota_limit && $used >= $quota_limit;
+$jsquota = $exceeded ? 'true' : 'false';
+$smarty->assign('smQuotaExceeded', $exceeded);
 
 $jssource = $commonJS;
 $jssource .= "
@@ -109,7 +111,8 @@ if ($find['from'] || $find['subject'] || $find['body']) {
                 'size' => ceil($msg['size'] / 1024),
                 'folder' => $box,
                 'foldername' => extended_name($box),
-            ];
+                'uidl' => $msg['uidl'],
+            ] + $TLN->rowState($msg);
         }
     }
     $TLN->mailDisconnect();
@@ -119,6 +122,10 @@ if ($find['from'] || $find['subject'] || $find['body']) {
     }
     Telaen::arrayQsort2int($messagelist, 'date', 'DESC');
     $smarty->assign('smMessageList', $messagelist);
+    $smarty->assign('smRows', array_map(
+        fn ($row) => ['readlink' => 'readmsg.php?folder='.urlencode($row['folder'])."&uidl={$row['uidl']}"] + $row,
+        $messagelist
+    ));
     $smarty->assign('smDoSearch', 1);
 } else {
     $smarty->assign('smDoSearch', 0);

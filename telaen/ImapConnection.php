@@ -220,6 +220,32 @@ class ImapConnection
         return array_map('strtolower', (array) ($this->serverData['LIST'][$folder] ?? []));
     }
 
+    /**
+     * Ask about a folder without selecting it
+     * @param string[] $items UNSEEN, MESSAGES and so on
+     * @return array<string, int>|false Item in capitals => number, without those the server did not answer;
+     *                                  false if it said nothing about the folder
+     */
+    public function status(string $folder, array $items): array|false
+    {
+        $tag = $this->nextTag();
+        if (!$this->writeCommand("$tag STATUS ".self::escape($folder).' ('.implode(' ', $items).')')) {
+            $this->setError(self::ERROR_COMMAND, 'Failed to send STATUS command');
+
+            return false;
+        }
+        $found = false;
+        do {
+            $line = $this->readLineWithLiterals();
+            $numbers = self::statusNumbers($line, $folder);
+            if ($numbers !== null) {
+                $found = $numbers + ($found ?: []);
+            }
+        } while (!$this->endsReply($line, "$tag "));
+
+        return $this->parseStatus($line, 'STATUS: ') === self::ERROR_OK ? $found : false;
+    }
+
     public function createFolder(string $folder): bool
     {
         return $this->execute('CREATE', [self::escape($folder)], self::STATUS_ONLY) === self::ERROR_OK;
@@ -980,6 +1006,37 @@ class ImapConnection
         }
 
         return $this->errorCode;
+    }
+
+    /**
+     * @return array<string, int>|null Null if the line is not a whole STATUS reply about this folder
+     */
+    private static function statusNumbers(string $line, string $folder): ?array
+    {
+        if (!preg_match('/^\* STATUS (.+) \(([^()]*)\)\s*$/is', $line, $m)) {
+            return null;
+        }
+        [, $name, $list] = $m;
+        if (preg_match('/^\{([0-9]+)\}\r\n/', $name, $m)) {
+            $name = substr($name, strlen($m[0]));
+            if (strlen($name) !== (int) $m[1]) {
+                return null;
+            }
+        } elseif (preg_match('/^"((?:[^"\\\\]|\\\\.)*+)"$/D', $name, $m)) {
+            $name = preg_replace('/\\\\(.)/', '$1', $m[1]);
+        }
+        if ($name !== $folder && (strcasecmp($name, 'INBOX') || strcasecmp($folder, 'INBOX'))) {
+            return null;
+        }
+        $numbers = [];
+        foreach (array_chunk(explode(' ', $list), 2) as $pair) {
+            // too many digits for an int make a float
+            if (preg_match('/^[0-9]+$/D', $pair[1] ?? '') && is_int($pair[1] + 0)) {
+                $numbers[strtoupper($pair[0])] = (int) $pair[1];
+            }
+        }
+
+        return $numbers;
     }
 
     /**

@@ -76,6 +76,10 @@ if (!$messagecount
             $TLN->mailExpunge();
         }
     }
+    if (isset($decision)) {
+        // what is deleted may go to the trash
+        unset($auth['unseen'][$folder], $auth['unseen'][$aval_folders ?? $folder], $auth['unseen']['trash']);
+    }
     if (!empty($mlist)) {
         $TLN->mailListMsgs($folder, $start_pos, $reg_pp);
     }

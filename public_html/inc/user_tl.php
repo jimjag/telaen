@@ -52,5 +52,4 @@ $header_template = "$themez/header.tpl";
 $footer_template = "$themez/footer.tpl";
 $popup_header_template = "$themez/popup-header.tpl";
 
-// Pull in correct $lang[] array for select language
-require_once 'langs/'.$langz.'.php';
+$lang = $TLN::loadLang(__DIR__.'/langs', $langz);

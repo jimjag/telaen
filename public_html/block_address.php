@@ -9,8 +9,6 @@ Telaen is a GPL'ed software developed by
 *************************************************************************/
 define('I_AM_TELAEN', basename($_SERVER['SCRIPT_NAME']));
 
-use PHPMailer\PHPMailer\PHPMailer;
-
 require './inc/init.php';
 /* @var $TLN Telaen */
 
@@ -20,25 +18,14 @@ if (empty($msg)) {
 }
 
 $filters = $TLN->loadFilters();
-$blocked = [];
-foreach ($filters as $f) {
-    if ($f['type'] == FL_TYPE_DELETE && $f['field'] == FL_FIELD_FROM) {
-        $blocked[strtolower($f['match'])] = true;
-    }
-}
-
-$emails = [];
-foreach ($TLN->getNames($msg['headers']['from'] ?? '') as $from) {
-    // anything else would be matched as part of an address, and could hit everyone
-    if (PHPMailer::validateAddress($from['mail']) && !isset($blocked[strtolower($from['mail'])])) {
-        $from['index'] = count($emails);
-        $emails[] = $from;
-    }
-}
+$emails = $TLN->blockable($msg, $filters);
+$to_read = ($_POST['back'] ?? '') === 'read';
 
 if (isset($_POST['fFilter'])) {
+    // the numbers change with the filters, so a dialog posts the address that it showed for each
+    $shown = $_POST['address'] ?? null;
     foreach ((array) $_POST['fFilter'] as $i) {
-        if (isset($emails[$i])) {
+        if (isset($emails[$i]) && ($shown === null || (is_array($shown) && ($shown[$i] ?? '') === $emails[$i]['mail']))) {
             $filters[] = [
                 'type' => FL_TYPE_DELETE,
                 'field' => FL_FIELD_FROM,
@@ -48,8 +35,13 @@ if (isset($_POST['fFilter'])) {
         }
     }
     $TLN->saveFilters($filters);
-    echo '<script type="text/javascript">self.close();</script>';
-    exit;
+    if (!$to_read) {
+        echo '<script type="text/javascript">self.close();</script>';
+        exit;
+    }
+}
+if ($to_read) {
+    $TLN->redirectAndExit('readmsg.php?folder='.urlencode($folder).'&uidl='.urlencode($msg['uidl']));
 }
 
 $smarty->assign('pageMetas', $pmetas);

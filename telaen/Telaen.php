@@ -74,6 +74,9 @@ class Telaen extends Telaen_core
     /** The 'prefix' of a folder kept for its mail: empty would mean the server folder of its name */
     public const NOT_ON_SERVER = "\n";
 
+    /** How long a page may ask for unread counts */
+    private const ASK_SECONDS = 5;
+
     public const RESP_OK =   0;
     public const RESP_NOK = -4;
 
@@ -1847,6 +1850,28 @@ class Telaen extends Telaen_core
     }
 
     /**
+     * The marks beside a message in a list
+     * @return array{status: string, attach: bool, priority: string}
+     */
+    public function rowState(array $msg): array
+    {
+        return [
+            'status' => match (true) {
+                !empty($msg['unread']) => 'unread',
+                $this->isFlagSet($msg, 'answered') => 'answered',
+                $this->isFlagSet($msg, 'forwarded') => 'forwarded',
+                default => 'read',
+            },
+            'attach' => !empty($msg['attach']),
+            'priority' => match ((int) ($msg['headers']['priority'] ?? 3)) {
+                1, 2 => 'high',
+                4, 5 => 'low',
+                default => '',
+            },
+        ];
+    }
+
+    /**
      * Set flags on specific email message
      * @param  string  $msg      Email message to set flag for
      * @param  string  $flagname Flag to set
@@ -2205,5 +2230,172 @@ class Telaen extends Telaen_core
     {
         $this->tdb->folders[$folder]['refreshed'] = $this->_now;
         $this->tdb->updateFolderField($folder, 'refreshed');
+    }
+
+    /**
+     * How many messages are unread, for the folder list on every page
+     * @param string $current The open folder
+     * @param array<string, array{n: int|null, at: int}> $cache What the last call returned to keep
+     * @return array{0: array<string, int>, 1: array<string, array{n: int|null, at: int}>}
+     *         Folder => count, without the folders it is not known for, and what to keep;
+     *         there n is null for a folder that the server gave no number for, and '' is
+     *         there if the server could not be reached
+     */
+    public function railCounts(string $current, array $cache, int $now): array
+    {
+        $counts = $ask = [];
+        $cache = array_filter($cache, fn ($kept) => $now - $kept['at'] < $this->prefs['refresh_time'] * 60);
+        $keep = array_intersect_key($cache, ['' => true]);
+        foreach ($this->tdb->folders as $name => $row) {
+            if ($this->mail_protocol != IMAP || ($row['prefix'] ?? '') === self::NOT_ON_SERVER) {
+                $counts[$name] = (int) $row['unread'];
+            } elseif ((string) $name === $current) {
+                // 0 is also what a folder has that was never listed
+                if ($row['unread'] || !empty($row['refreshed'])) {
+                    $counts[$name] = (int) $row['unread'];
+                }
+            } elseif (isset($cache[$name])) {
+                $keep[$name] = $cache[$name];
+            } elseif ($name !== '') {
+                $ask[] = (string) $name;
+            }
+        }
+        foreach ($ask && !isset($keep['']) ? $this->_askUnseen($ask) : [] as $name => $n) {
+            $keep[$name] = ['n' => $n, 'at' => $now];
+        }
+
+        return [$counts + array_filter(array_map(fn ($kept) => $kept['n'], $keep), is_int(...)), $keep];
+    }
+
+    /**
+     * @param string[] $names
+     * @return array<string, int|null> Null if the server gives no number, and for '' if it could not be reached;
+     *                                 without those there was no time for
+     */
+    private function _askUnseen(array $names): array
+    {
+        $counts = [];
+        // @ would not keep a lost connection out of the log: our error handler is called all the same
+        set_error_handler(fn () => true);
+        try {
+            $imap = $this->_imapReady();
+            $end = microtime(true) + self::ASK_SECONDS;     // from here, so that each page gets one count at least
+            foreach ($names as $name) {
+                if ($counts && microtime(true) >= $end) {
+                    break;
+                }
+                $box = $imap?->connected() ? $this->_imapName($name) : '';
+                if ($box === '') {
+                    break;      // connection lost, or the server does not list its folders
+                }
+                $n = $imap->unseen($box);
+                if ($n !== false || $imap->connected()) {
+                    $counts[$name] = $n === false ? null : $n;
+                }
+            }
+            if (!$imap?->connected()) {
+                $counts[''] = null;
+            }
+        } finally {
+            restore_error_handler();
+        }
+
+        return $counts;
+    }
+
+    /**
+     * The folder list on every page: system folders first, then the others by name
+     * @param string $current The open folder
+     * @param array<string, int> $counts From railCounts()
+     */
+    public function railFolders(string $current, array $counts): array
+    {
+        $order = array_flip(['inbox', 'sent', 'drafts', 'spam', 'trash']);
+        $list = [];
+        foreach ($this->tdb->folders as $name => $row) {
+            $name = (string) $name;
+            $list[] = [
+                'name' => $name,
+                'display' => extended_name($name),
+                'system' => (bool) $this->isSystemFolder($name),
+                'current' => $name === $current,
+                'count' => (int) $row['count'],
+                'unread' => $counts[$name] ?? null,
+                'link' => 'process.php?folder='.urlencode($name),
+            ];
+        }
+        $place = fn ($f) => $f['system'] ? $order[$f['name']] ?? count($order) : PHP_INT_MAX;
+        usort($list, fn ($a, $b) => $place($a) <=> $place($b) ?: strcasecmp($a['name'], $b['name']));
+
+        return $list;
+    }
+
+    /**
+     * @param int $used Bytes
+     * @param int $limit Bytes, 0 for no limit
+     * @return array{enabled: bool, percent: int, used: string, limit: string, exceeded: bool}
+     */
+    public static function quotaState(int $used, int $limit): array
+    {
+        return [
+            'enabled' => $limit > 0,
+            'percent' => $limit > 0 ? (int) min(100, ceil(max(0, $used) * 100 / $limit)) : 0,
+            'used' => self::bytes2bkmg($used),
+            'limit' => self::bytes2bkmg($limit),
+            'exceeded' => $limit > 0 && $used >= $limit,
+        ];
+    }
+
+    /**
+     * The people in a message who are not in the address book
+     * @param array $book From loadAddressBook()
+     * @return array<int, array{name: string, mail: string, index: int}>
+     */
+    public function newContacts(array $msg, array $book): array
+    {
+        $known = [];
+        foreach ($book as $card) {
+            $known[strtolower((string) VCard::read($card)?->first('email'))] = true;
+        }
+
+        $list = [];
+        foreach (['from', 'to', 'cc'] as $field) {
+            foreach ($this->getNames($msg['headers'][$field] ?? '') as $a) {
+                $mail = strtolower($a['mail']);
+                if (!isset($known[$mail]) && \PHPMailer\PHPMailer\PHPMailer::validateAddress($a['mail'])) {
+                    $known[$mail] = true;
+                    $a['index'] = count($list);
+                    $list[] = $a;
+                }
+            }
+        }
+
+        return $list;
+    }
+
+    /**
+     * The senders of a message that no filter deletes yet
+     * @param array $filters From loadFilters()
+     * @return array<int, array{name: string, mail: string, index: int}>
+     */
+    public function blockable(array $msg, array $filters): array
+    {
+        $blocked = [];
+        foreach ($filters as $f) {
+            if ($f['type'] == FL_TYPE_DELETE && $f['field'] == FL_FIELD_FROM) {
+                $blocked[strtolower($f['match'])] = true;
+            }
+        }
+
+        $list = [];
+        foreach ($this->getNames($msg['headers']['from'] ?? '') as $from) {
+            // anything else would be matched as part of an address, and could hit everyone
+            if (\PHPMailer\PHPMailer\PHPMailer::validateAddress($from['mail']) && !isset($blocked[strtolower($from['mail'])])) {
+                $from['index'] = count($list);
+                $list[] = $from;
+            }
+        }
+
+        return $list;
     }
 }

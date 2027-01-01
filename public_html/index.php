@@ -47,6 +47,7 @@ $smarty->assign('webmailTitle', $TLN->config['webmail_title']);
 // the header and footer paths because inc.php is not loaded in index
 $smarty->assign('headerTemplate', $header_template);
 $smarty->assign('footerTemplate', $footer_template);
+$smarty->assign('smThemeUrl', "inc/themes/$themez");
 
 // Detect errors
 if (isset($_GET['err'])) {
@@ -55,6 +56,9 @@ if (isset($_GET['err'])) {
 } else {
     $smarty->assign('error', 'false');
 }
+// 3 is the code for any other error
+$smarty->assign('smErrorCode', isset($_GET['err'])
+    ? filter_var($_GET['err'], FILTER_VALIDATE_INT, ['options' => ['default' => 3]]) : null);
 
 $jssource = "
 <script language=\"javascript\" type=\"text/javascript\">
@@ -113,6 +117,12 @@ switch ($mail_server_type) {
             $strServers .= "</select>\r";
         }
         $smarty->assign('smServer', $strServers);
+        $servers = [];
+        foreach ($TLN->config['mail_servers'] as $key => $server) {
+            $servers[$key] = '@'.$server['domain'];
+        }
+        $smarty->assign('smServerList', $servers);
+        $smarty->assign('smServerIndex', isset($servers[$six ?? '']) ? $six : array_key_first($servers));
         break;
     default:
         die("Bad mail_server_type: {$mail_server_type}");
@@ -135,28 +145,38 @@ $smarty->assign('smAllowSelectLanguage', $TLN->config['allow_user_change_languag
 printf($textout);
 
 if ($TLN->config['allow_user_change_language']) {
+    $languages = [];
     $langsel = "<select name=\"lng\" onchange=\"selectLanguage()\">\r";
     foreach ($TLN->config['languages'] as $key => $val) {
         if (!is_file("./inc/langs/{$key}.php")) {
             continue;
         }
+        $languages[$key] = $val;
         $selected = ($langz == $key) ? "selected=\"selected\"" : "";
         $langsel .= "<option value=\"$key\" $selected>".$val."</option> \r";
     }
     $langsel .= "</select>\r";
     $smarty->assign("smLanguages", $langsel);
+    $smarty->assign('smLanguageList', $languages);
 }
+$smarty->assign('smLanguage', $langz);
 
 $smarty->assign('smAllowSelectTheme', $TLN->config['allow_user_change_theme']);
 
 if ($TLN->config['allow_user_change_theme']) {
+    $themes = [];
     $themsel = "<select name=\"tem\" onchange=\"selectLanguage()\">\r";
     foreach ($TLN->config['themes'] as $key => $val) {
+        if (is_dir("./inc/themes/$key")) {
+            $themes[$key] = $val;
+        }
         $selected = ($themez == $key) ? "selected=\"selected\"" : "";
         $themsel .= "<option value=\"$key\" $selected>".$val."</option> \r";
     }
     $themsel .= "</select>\r";
     $smarty->assign('smThemes', $themsel);
+    $smarty->assign('smThemeList', $themes);
 }
+$smarty->assign('smTheme', $themez);
 
 $smarty->display("$themez/login.tpl");

@@ -183,6 +183,14 @@ class ImapClient
     }
 
     /**
+     * @return int|false How many messages are unread; the folder is not selected
+     */
+    public function unseen(string $folder): int|false
+    {
+        return $this->imap->status(self::box($folder), ['UNSEEN'])['UNSEEN'] ?? false;
+    }
+
+    /**
      * @return array<int, array{size: int, flags: string}>|false uid => size and flags
      */
     public function messages(string $folder): array|false

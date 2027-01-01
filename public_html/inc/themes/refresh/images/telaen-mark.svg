@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 48" role="img" aria-label="Telaen">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#35B8F0"/>
+      <stop offset="1" stop-color="#0A6FAE"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(-8 32 24)">
+    <rect x="9" y="8" width="46" height="32" rx="4" fill="#fff" stroke="url(#g)" stroke-width="4.5"/>
+    <path d="M11 11.5 32 27l21-15.5" fill="none" stroke="url(#g)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M11.5 37 24 24.5M52.5 37 40 24.5" fill="none" stroke="url(#g)" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1801,6 +1801,30 @@ class Telaen_core
     }
 
     /**
+     * The page numbers to show under a list
+     * @param string $prefix The address of a page, up to its number
+     * @return list<array{n: int, link: string, current: bool}|array{gap: true}> Empty for a single page
+     */
+    public static function pageList(int $page, int $total, string $prefix): array
+    {
+        if ($total < 2) {
+            return [];
+        }
+        $page = max(1, min($page, $total));
+        $list = [];
+        $last = 0;
+        foreach (array_unique([1, ...range(max(1, $page - 2), min($total, $page + 2)), $total]) as $n) {
+            if ($n > $last + 1) {
+                $list[] = ['gap' => true];
+            }
+            $list[] = ['n' => $n, 'link' => $prefix.$n, 'current' => $n === $page];
+            $last = $n;
+        }
+
+        return $list;
+    }
+
+    /**
      * Create TLS/SSL aware URL for server (eg: http://www.example.com/)
      * @return string
      */
@@ -2053,6 +2077,22 @@ ENDOFREDIRECT;
             $this->config = array_merge($this->config, $config);
         }
         return $config;
+    }
+
+    /**
+     * The strings of a language, in English where it has none
+     * @param string $dir Directory of the language files
+     * @param string $lang Name of the language file, without .php
+     * @return array
+     */
+    public static function loadLang(string $dir, string $lang): array
+    {
+        $read = static function (string $file): array {
+            $lang = [];
+            require $file;
+            return $lang;
+        };
+        return array_replace($read("$dir/en_US.php"), $read("$dir/$lang.php"));
     }
 
     /**

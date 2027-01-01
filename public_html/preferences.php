@@ -32,6 +32,10 @@ function dis() {
 
 $smarty->assign('smJS', $jssource);
 
+// the tab that a theme with tabs opens on
+$filterAction = in_array($_POST['action'] ?? '', ['addFilter', 'delFilter'], true);
+$smarty->assign('smPrefsTab', $filterAction ? 'filters' : 'prefs');
+
 // load filters
 $filters = $TLN->loadFilters();
 

@@ -1,0 +1,35 @@
+== connect("bob", "secret")
+-- connection 1
+S: * OK ready
+C: A0001 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0001 OK done
+C: A0002 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0002 OK done
+C: A0003 LOGIN "bob" "secret"
+S: A0003 OK [CAPABILITY IMAP4rev1 UIDPLUS] in
+=> true
+   connected
+== unseen("Pi<C3><A8>ces d'<C3><A9>t<C3><A9>")
+C: A0004 STATUS "Pi&AOg-ces d'&AOk-t&AOk-" (UNSEEN)
+S: * STATUS "Pi&AOg-ces d'&AOk-t&AOk-" (UNSEEN 4)
+S: A0004 OK done
+=> 4
+== unseen("a "b" \c")
+C: A0005 STATUS "a \"b\" \\c" (UNSEEN)
+S: * STATUS "a \"b\" \\c" (UNSEEN 5)
+S: A0005 OK done
+=> 5
+== unseen("A (x)")
+C: A0006 STATUS "A (x)" (UNSEEN)
+S: * STATUS {5}
+S: A (x) (UNSEEN 6)
+S: A0006 OK done
+=> 6
+== close()
+C: A0007 LOGOUT
+S: * BYE
+S: A0007 OK bye
+=> null
+   not connected

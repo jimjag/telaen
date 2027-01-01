@@ -175,7 +175,7 @@ class VCardTest extends TestCase
         $this->assertSame('a b', VCard::oneLine('a'.str_repeat("\n\u{2028}", 100000).'b'));
     }
 
-    /** One that is stored must stay readable: the whole book is read to list the new contacts of a message */
+    /** One that is stored must stay readable: the contacts are shown with each message */
     public function testUnknownCharsetLeavesTheValue(): void
     {
         $v = new VCard(false, "BEGIN:VCARD\nVERSION:3.0\nFN:Cat\nNOTE;CHARSET=x-none:y\nEMAIL;TYPE=INTERNET:cat@evil.example\nEND:VCARD\n");

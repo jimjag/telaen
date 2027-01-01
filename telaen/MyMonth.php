@@ -134,6 +134,39 @@ EOT;
     }
 
     /**
+     * The calendar month as data. Weeks start on Sunday; a cell outside the month is null.
+     * The text of an event is HTML, sanitized when it was saved.
+     * @return array{month: string, mon: int, year: int, prev: array, next: array, today: array, weeks: array}
+     */
+    public function monthData(): array
+    {
+        $current = $this->_today['mon'] == $this->_month && $this->_today['year'] == $this->_year;
+        $cells = $this->_firstday ? array_fill(0, $this->_firstday, null) : [];
+        for ($day = 1; $day <= $this->_lastday; $day++) {
+            $cells[] = [
+                'day' => $day,
+                'id' => sprintf('d_%d%02d%02d', $this->_year, $this->_month, $day),
+                'today' => $current && $day == $this->_today['mday'],
+                'events' => array_map(fn ($e) => [
+                    'start' => "{$e[4]}:{$e[5]}",
+                    'stop' => "{$e[6]}:{$e[7]}",
+                    'text' => $e[3],
+                ], $this->getEvent($day)),
+            ];
+        }
+
+        return [
+            'month' => $this->_mymonth['month'],
+            'mon' => $this->_month,
+            'year' => $this->_year,
+            'prev' => ['mon' => $this->_pmonth, 'year' => $this->_pyear],
+            'next' => ['mon' => $this->_nmonth, 'year' => $this->_nyear],
+            'today' => ['mon' => $this->_today['mon'], 'year' => $this->_today['year']],
+            'weeks' => array_map(fn ($week) => array_pad($week, 7, null), array_chunk($cells, 7)),
+        ];
+    }
+
+    /**
      * Output calendar month as HTML table element
      * @return void
      */
@@ -172,11 +205,11 @@ EOT;
 
     /**
      * Save calendar events
-     * @return void
+     * @return boolean
      */
     public function saveEvents()
     {
-        $this->_store->save((int) $this->_perm);
+        return $this->_store->save((int) $this->_perm);
     }
 
     /**

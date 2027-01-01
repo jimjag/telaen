@@ -58,6 +58,16 @@ if (isset($rem) && $rem != "") {
 }
 
 $attch = $TLN->tdb->getAttachments(['uidl' => '_upload', 'folder' => '_upload']);
+if (str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json')) {
+    header('Content-Type: application/json');
+    $files = [];
+    foreach ($attch as $a) {
+        $files[] = ['id' => $a['localname'], 'name' => $a['name'],
+            'size' => Telaen::bytes2bkmg($a['size']), 'type' => $a['type'].'/'.$a['subtype']];
+    }
+    echo json_encode($files, JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE);
+    exit;
+}
 echo '<table width="100%" border=0 cellspacing=1 cellpadding=0>'."\n";
 foreach ($attch as $a) {
     echo "

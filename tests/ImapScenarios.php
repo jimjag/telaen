@@ -20,7 +20,7 @@ class ImapScenarios
     /** @return array<string, array{server: array, calls: list<array>, client: array, trusted: bool}> */
     public static function all(): array
     {
-        return self::greeting() + self::login() + self::tls() + self::folders() + self::select() + self::listing()
+        return self::greeting() + self::login() + self::tls() + self::folders() + self::status() + self::select() + self::listing()
             + self::message() + self::flags() + self::copy() + self::expunge() + self::append() + self::injection()
             + self::lost() + self::bugs();
     }
@@ -253,6 +253,31 @@ class ImapScenarios
         ];
     }
 
+    private static function status(): array
+    {
+        $say = fn (string ...$replies) => ['STATUS' => array_map(fn ($r) => "$r\r\n".self::OK, $replies)];
+        $lists = ['unseen', 'Lists'];
+
+        return [
+            'status-unseen' => self::in([$lists, ['unseen', 'inbox']], $say('* STATUS Lists (UNSEEN 3)', '* STATUS INBOX (UNSEEN 0)')),
+            'status-refused' => self::in([['unseen', 'Gone'], ['folders']], ['STATUS' => "%t NO [NONEXISTENT] no such folder\r\n"]),
+            'status-odd-replies' => self::in([$lists, $lists, $lists, $lists, ['unseen', 'lists'], $lists, $lists], ['STATUS' => [self::OK, ...$say('* STATUS Other (UNSEEN 9)', '* STATUS Lists (MESSAGES 4)',
+                '* STATUS Lists (UNSEEN)', '* status lists (unseen 2 messages 5)', '* STATUS Lists (UNSEEN 3', '* STATUS Lists (UNSEEN 99999999999999999999)')['STATUS']]]),
+            'status-folder-names' => self::in([['unseen', "Pi\xC3\xA8ces d'\xC3\xA9t\xC3\xA9"], ['unseen', 'a "b" \c'], ['unseen', 'A (x)']],
+                $say('* STATUS "Pi&AOg-ces d\'&AOk-t&AOk-" (UNSEEN 4)', '* STATUS "a \"b\" \\\\c" (UNSEEN 5)', "* STATUS {5}\r\nA (x) (UNSEEN 6)")),
+            'status-lost' => self::in([$lists, ['connected'], $lists, ['imap->status', 'Lists', ['UNSEEN']]], ['STATUS' => [['DROP']]]),
+            'status-not-done' => self::in(array_fill(0, 5, $lists), ['STATUS' => ["* STATUS Lists (UNSEEN 3)\r\n%t NO [INUSE] busy\r\n", "%t BAD what?\r\n",
+                "* STATUS Lists (UNSEEN 3)\r\n* BAD what?\r\n", "* STATUS Lists (UNSEEN 3)\r\n%t PERHAPS\r\n", "* STATUS Lists (UNSEEN 3)\r\n* BYE down for repair\r\n"]]),
+            'status-among-other-replies' => self::in([$lists, $lists], $say(
+                "* 5 EXISTS\r\n* LIST () \"/\" {27}\r\n\r\n* STATUS Lists (UNSEEN 8)\r\n* STATUS Lists (UNSEEN 3)\r\n* STATUS Other (UNSEEN 9)\r\n* STATUS Lists (MESSAGES 4)",
+                "* STATUS Lists (UNSEEN 3)\r\n* STATUS Lists (UNSEEN 2)")),
+            // the folder that is open stays open
+            'status-below-client' => self::in([['message', 'Old', 2], ['imap->status', 'Lists', ['UNSEEN', 'MESSAGES']], ['imap->status', 'Lists', ['UNSEEN']],
+                ['imap->status', "\xFF", ['UNSEEN']], ['imap->status', "\xFF", ['UNSEEN']], ['imap->fetch', 'Old', 2, ['UID']]],
+                ['LITERAL' => ["+ go\r\n", "%t NO too big\r\n"]] + $say('* STATUS Lists (unseen 3 Messages 4)', '* STATUS Lists ()', "* STATUS {1}\r\n\xFF (UNSEEN 1)")),
+        ];
+    }
+
     private static function select(): array
     {
         $two = [['uidValidity', 'inbox'], ['messages', 'inbox'], ['setFlag', 'inbox', 2, 'seen', true]];
@@ -472,6 +497,8 @@ class ImapScenarios
                 ['createFolder', $name], ['deleteFolder', $name], ['copy', $name, 2, $name], ['expunge', $name, [2]], ['append', $name, "x\r\n"], ['systemFolders', $name]],
                 ['UID FETCH' => "* 1 FETCH (UID 2)\r\n".self::OK]),
             'injection-folder-name-quoted' => self::in([['uidValidity', 'x" (A99 DELETE INBOX) "\\'], ['createFolder', "x\0{3}\r\nA99 NOOP"], ['createFolder', '* % ] {12}'], ['createFolder', "\xFF\xC3A99"]]),
+            'injection-status' => self::in([['unseen', "x\r\nA99 DELETE INBOX"]]),
+            'injection-status-below-client' => self::in([['imap->status', "x\r\nA99 DELETE INBOX", ['UNSEEN']]]),
             'injection-uid-list' => self::in([['headers', 'inbox', ["2 (UID)\r\nA99 DELETE INBOX"]], ['headers', 'inbox', ['2', '3) (FLAGS']], ['headers', 'inbox', ["3\r\nA99 NOOP", "9\r\nA99 NOOP"]],
                 ['expunge', 'inbox', [$uid]], ['expunge', 'inbox', ['*']], ['headers', 'inbox', ['1:*']], ['headers', 'inbox', ['x']]]),
             'injection-uid-list-uidplus-late' => self::in([['expunge', 'inbox', [$uid]]],

@@ -1,0 +1,11 @@
+From: =?UTF-8?Q?=22=3E=3Cxss9=3E?= <nine@evil.example>
+To: bob@example.com
+Cc: =?UTF-8?Q?=22=3E=3Cxss9=3E=E2=80=AEcc?= <cc@evil.example>, =?UTF-8?Q?=27=3E=3Cxss9=3E?= <other@evil.example>
+Subject: Nine
+Date: Sun, 01 Mar 2020 09:00:00 +0000
+Message-ID: <nine@evil.example>
+X-Payload: "><xss9>
+X-Turned: ‮right to left
+Content-Type: text/plain; charset=utf-8
+
+Nine.

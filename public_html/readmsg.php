@@ -81,20 +81,29 @@ $redir_path = 'redir.php';    // why not just relative?? Now is relative (due to
 
 $bodyLink = "show_body.php?folder=".urlencode($folder)."&uidl={$msg['uidl']}";
 $body = "<iframe name='msgbody' src='$bodyLink' width='100%' height='600' frameborder='0'></iframe>";
-if (preg_match('~<[^>]+\s(?:src|srcset|background)="\s*(?:https?:|//)~i', $TLN->renderBody($msg, $shown))) {
+$remoteImages = (bool) preg_match('~<[^>]+\s(?:src|srcset|background)="\s*(?:https?:|//)~i', $TLN->renderBody($msg, $shown));
+if ($remoteImages) {
     $label = htmlspecialchars($lang['load_remote_images'] ?? 'Load remote images');
     $body = "<a href='$bodyLink&images=1' target='msgbody'>$label</a><br>$body";
 }
 $smarty->assign('smMessageBody', $body);
+$smarty->assign('smBodyLink', $bodyLink);
+$smarty->assign('smRemoteImages', $remoteImages);
+$smarty->assign('smUidl', $uidl);
+$smarty->assign('smIx', $ix);
+$smarty->assign('smPag', $pag);
+$smarty->assign('smBackLink', 'messages.php?folder='.urlencode($folder)."&pag=$pag");
+$smarty->assign('smPrintLink', 'printmsg.php?folder='.urlencode($folder)."&uidl=$uidl");
+$smarty->assign('smDownloadLink', 'download.php?folder='.urlencode($folder)."&uidl=$uidl");
 
 $ARFrom = array_values($TLN->getNames($msg['headers']['from']));
 $useremail = $auth['email'];
 
 // from
-$name = $ARFrom[0]['name'];
-$thismail = $ARFrom[0]['mail'];
-$ARFrom[0]['link'] = 'newmsg.php?nameto='.urlencode($name)."&mailto=".urlencode($thismail);
-$ARFrom[0]['title'] = "$name <$thismail>";
+foreach ($ARFrom ?: [['name' => '', 'mail' => '']] as $i => ['name' => $name, 'mail' => $thismail]) {
+    $ARFrom[$i]['link'] = 'newmsg.php?nameto='.urlencode($name)."&mailto=".urlencode($thismail);
+    $ARFrom[$i]['title'] = "$name <$thismail>";
+}
 
 $smarty->assign('smFromList', $ARFrom);
 
@@ -122,6 +131,10 @@ if (count($ARCC) > 0) {
     }
     $smarty->assign('smCCList', $ARCC);
 }
+
+$smarty->assign('smHeaders', preg_replace('/\t/', '&nbsp;&nbsp;&nbsp;&nbsp;', nl2br(htmlspecialchars($msg['header']))));
+$smarty->assign('smCatchList', $TLN->newContacts($msg, $TLN->loadAddressBook($TLN->userdatafolder.'/'.$addressBook)));
+$smarty->assign('smBlockList', $TLN->blockable($msg, $TLN->loadFilters()));
 
 $smarty->assign('smTitle', $msg['subject']);
 
@@ -152,9 +165,12 @@ function openwin(targetUrl) { window.open(targetUrl); }
 </script>
 ";
 
+$smarty->assign('smAskReceipt', $askReceipt);
 if ($askReceipt) {
     $js = fn ($s) => json_encode((string) $s, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE);
     $question = str_replace('%s', $receiptTo, $lang['send_receipt_confirm'] ?? 'The sender asks for a read receipt. Send one to %s?');
+    $smarty->assign('smReceiptQuestion', $question);
+    $smarty->assign('smReceiptFailed', $lang['receipt_failed'] ?? 'The receipt was not sent.');
     $jssource .= "
 <script type='text/javascript'>
 //<![CDATA[
@@ -203,11 +219,14 @@ foreach ($TLN->tdb->getAttachments($msg) as $a) {
     $link = "download.php?folder=".urlencode($folder)."&uidl={$msg['uidl']}&id=".urlencode($a['localname'])
         ."&name=".urlencode($a['name']);
     // what can be shown opens in a window of its own, the rest is downloaded
-    $window = in_array(strtolower($a['type'].'/'.$a['subtype']), Telaen::VIEWABLE_TYPES, true)
+    $viewable = in_array(strtolower($a['type'].'/'.$a['subtype']), Telaen::VIEWABLE_TYPES, true);
+    $window = $viewable
         ? " onclick=\"window.open(this.href, 'attachment', 'width=800,height=600,resizable=1,scrollbars=1'); return false;\""
         : '';
     $attachAr[] = [
         'name' => $a['name'],
+        'link' => $link,
+        'viewable' => $viewable,
         'normlink' => "<a href='$link'$window>",
         'downlink' => "<a href='$link&down=1'>",
         'size' => $TLN->bytes2bkmg($a['size']),

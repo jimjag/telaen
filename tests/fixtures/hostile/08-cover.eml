@@ -1,0 +1,14 @@
+From: Eve <eve@example.org>
+To: bob@example.com
+Subject: CoverHeads
+Date: Thu, 05 Mar 2020 10:00:00 +0000
+Message-ID: <h8@example.org>
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<html><body><img src="http://tracker.example/x.gif" width="900" height="600" vspace="-300" class="position-fixed top-0">
+<center class="position-absolute top-0 start-0 w-100 bg-white"><b>From: The Bank</b></center>
+<div class="position-fixed top-0 start-0 vw-100 vh-100 bg-white">COVER</div>
+<p class="d-none">HIDDEN1</p><div class="collapse">HIDDEN2</div><p align="right" class="visually-hidden">HIDDEN3</p>
+<font color="#ff0000" class="invisible">HIDDEN4</font><div class="modal">HIDDEN5</div><div class="tl-topbar" id="tlMail">HIDDEN6</div>
+<table bgcolor="#ffcc00" width="300" class="row table"><tr><td align="right">HIDDEN7</td></tr></table></body></html>

@@ -9,7 +9,6 @@ Telaen is a GPL'ed software developed by
 *************************************************************************/
 define('I_AM_TELAEN', basename($_SERVER['SCRIPT_NAME']));
 
-use PHPMailer\PHPMailer\PHPMailer;
 use Telaen\Telaen;
 use Telaen\VCard;
 
@@ -23,26 +22,14 @@ if (empty($msg)) {
 
 $filename = $TLN->userdatafolder.'/'.$addressBook;
 $mab = $TLN->loadAddressBook($filename);
-$known = [];
-foreach ($mab as $card) {
-    $known[strtolower((string) VCard::read($card)?->first('email'))] = true;
-}
-
-$aval = [];
-foreach (['from', 'to', 'cc'] as $field) {
-    foreach ($TLN->getNames($msg['headers'][$field] ?? '') as $a) {
-        $mail = strtolower($a['mail']);
-        if (!isset($known[$mail]) && PHPMailer::validateAddress($a['mail'])) {
-            $known[$mail] = true;
-            $a['index'] = count($aval);
-            $aval[] = $a;
-        }
-    }
-}
+$aval = $TLN->newContacts($msg, $mab);
+$to_read = ($_POST['back'] ?? '') === 'read';
 
 if (isset($_POST['ckaval'])) {
+    // the numbers change with the address book, so a dialog posts the address that it showed for each
+    $shown = $_POST['address'] ?? null;
     foreach ((array) $_POST['ckaval'] as $i) {
-        if (isset($aval[$i])) {
+        if (isset($aval[$i]) && ($shown === null || (is_array($shown) && ($shown[$i] ?? '') === $aval[$i]['mail']))) {
             ['name' => $name, 'mail' => $mail] = $aval[$i];
             $name = VCard::oneLine($name);
             $v = new VCard();
@@ -54,8 +41,13 @@ if (isset($_POST['ckaval'])) {
         }
     }
     $TLN->saveFile($filename, base64_encode(serialize($mab)));
-    echo '<script type="text/javascript">self.close();</script>';
-    exit;
+    if (!$to_read) {
+        echo '<script type="text/javascript">self.close();</script>';
+        exit;
+    }
+}
+if ($to_read) {
+    $TLN->redirectAndExit('readmsg.php?folder='.urlencode($folder).'&uidl='.urlencode($msg['uidl']));
 }
 
 $smarty->assign('pageMetas', $pmetas);

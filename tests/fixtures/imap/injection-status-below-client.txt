@@ -1,0 +1,27 @@
+== connect("bob", "secret")
+-- connection 1
+S: * OK ready
+C: A0001 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0001 OK done
+C: A0002 CAPABILITY
+S: * CAPABILITY IMAP4rev1
+S: A0002 OK done
+C: A0003 LOGIN "bob" "secret"
+S: A0003 OK [CAPABILITY IMAP4rev1 UIDPLUS] in
+=> true
+   connected
+== imap->status("x<0D><0A>A99 DELETE INBOX", ["UNSEEN"])
+C: A0004 STATUS {19}
+S: + go
+C literal: x
+C literal: A99 DELETE INBOX <no line end>
+C:  (UNSEEN)
+S: A0004 OK done
+=> false
+== close()
+C: A0005 LOGOUT
+S: * BYE
+S: A0005 OK bye
+=> null
+   not connected

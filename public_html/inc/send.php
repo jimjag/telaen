@@ -177,10 +177,11 @@ if ((count($ARTo) + count($ARCc) + count($ARBcc)) > 0) {
 
         if ($TLN->prefs['save_to_sent']) {
             $TLN->mailSaveMessage('sent', $mail->getSentMIMEMessage());
+            unset($auth['unseen']['sent']);
         }
     }
 } else {
-    die("<script language='javascript' type='text/javascript'>location = 'index.php?err=3';</script>");
+    $TLN->redirectAndExit('index.php?err=3');
 }
 
 $jssource = $commonJS;

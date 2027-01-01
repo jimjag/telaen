@@ -86,7 +86,7 @@ $smarty->assign('smToArrow', $toname_arrow);
 $smarty->assign('smDateArrow', $date_arrow);
 $smarty->assign('smSizeArrow', $size_arrow);
 
-$reg_pp = $TLN->prefs['rpp'];
+$reg_pp = max(1, (int) $TLN->prefs['rpp']);
 $start_pos = ($pag - 1) * $reg_pp;
 $headers = $TLN->mailSortMsgs($TLN->mailListMsgs($folder, $start_pos, $reg_pp), $folder, $sortby, $sortorder);
 $nummsg = $folders[$folder]['count'];
@@ -165,6 +165,7 @@ $smarty->assign('smUserEmail', $auth['email']);
 $smarty->assign('smFolder', $folder);
 
 $messagelist = [];
+$rows = [];
 $index = 0;
 printf($textout);
 
@@ -222,12 +223,39 @@ if ($nummsg > 0) {
         $messagelist[$index]['attachimg'] = $attachimg;
         $messagelist[$index]['priorimg'] = $img_prior;
         $messagelist[$index]['size'] = Telaen::bytes2bkmg($size);
+        $rows[] = [
+            'ix' => $i,
+            'uidl' => $headers[$i]['uidl'],
+            'readlink' => 'readmsg.php?folder='.urlencode($folder)."&ix=$i&uidl={$headers[$i]['uidl']}",
+        ] + $TLN->rowState($headers[$i]) + $messagelist[$index];
         $index++;
     }
 }
 $smarty->assign('smNumMessages', $nummsg);
 $smarty->assign('smNumUnread', $newmsgs);
 $smarty->assign('smMessageList', $messagelist);
+$smarty->assign('smRows', $rows);
+
+$sortlinks = [];
+foreach ([$folder == 'sent' ? 'toname' : 'fromname', 'subject', 'date', 'size'] as $col) {
+    $order = ($col == $column && $sortorder == 'ASC') ? 'DESC' : 'ASC';
+    $sortlinks[$col] = 'process.php?folder='.urlencode($folder)."&pag=$pag&sortby=$col&sortorder=$order";
+}
+$smarty->assign('smSortColumn', $column);
+$smarty->assign('smSortOrder', $sortorder);
+$smarty->assign('smSorted', $TLN->mail_protocol == IMAP || $folder != 'inbox');
+$smarty->assign('smSortLinks', $sortlinks);
+$smarty->assign('smRefreshLink', $refreshurl);
+$smarty->assign('smQuotaExceeded', $exceeded);
+
+$pages = (int) ceil($nummsg / $reg_pp);
+$pagelink = 'messages.php?folder='.urlencode($folder).'&pag=';
+$smarty->assign('smPag', $pag);
+$smarty->assign('smStartPos', $start_pos);
+$smarty->assign('smEndPos', $end_pos);
+$smarty->assign('smTotalPages', $pages);
+$smarty->assign('smPages', Telaen::pageList($pag, $pages, $pagelink));
+$smarty->assign('smPrevLink', $pag > 1 ? $pagelink.($pag - 1) : '');
 
 $display = extended_name($folder);
 

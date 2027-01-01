@@ -20,7 +20,7 @@ $lang['inbox_extended'] = 'Inbox';
 $lang['sent_extended'] = 'Sent items';
 $lang['trash_extended'] = 'Trash folder';
 $lang['spam_extended'] = 'Spam folder';
-$lang['drafts_extened'] = 'Drafts';
+$lang['drafts_extended'] = 'Drafts';
 
 // Navigation texts
 $lang['pages_text'] = 'Pages';
@@ -348,3 +348,17 @@ $lang['receipt_subject'] = 'Read:';
 $lang['receipt_failed'] = 'The receipt was not sent.';
 $lang['receipt_body'] = 'Your message "%s" was opened.';
 $lang['attachment_missing'] = 'Not sent. These files are no longer here:';
+$lang['remote_images_blocked'] = 'Remote images in this message were not loaded.';
+
+// [Controls]
+$lang['menu_title'] = 'Menu';
+$lang['select_all'] = 'Select all';
+$lang['select_one'] = 'Select';
+$lang['sort_by'] = 'Sort';
+$lang['search_in'] = 'Search in';
+$lang['more_actions'] = 'More';
+$lang['prev_month'] = 'Previous month';
+$lang['next_month'] = 'Next month';
+$lang['close_btn'] = 'Close';
+$lang['up_no_file'] = 'Select a file first.';
+$lang['up_too_big'] = 'This file is too big. The limit is %s.';

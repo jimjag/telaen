@@ -157,6 +157,20 @@ class ImapClientTest extends TestCase
         $this->assertFalse($c->uidValidity('Nowhere'));
     }
 
+    public function testUnseenCountsUnreadMessages(): void
+    {
+        $c = $this->client();
+        $f = $this->folderWith($c, 'Counted', 3);
+        $this->assertSame(3, $c->unseen($f));
+        $this->assertTrue($c->setFlag($f, 2, 'SEEN', true));
+        $this->assertSame(2, $c->unseen($f));
+        $this->assertFalse($c->unseen('Nowhere'));
+        $odd = $this->folderWith($c, "Été (x) \"b\" \\ & {5}", 1);
+        $this->assertSame(1, $c->unseen($odd));
+        $this->assertSame(0, $c->unseen($this->folderWith($c, 'Nothing', 0)));
+        $this->assertSame(count($c->messages('inbox')), $c->unseen('inbox'));
+    }
+
     public function testNewMailIsSeenWithoutReconnecting(): void
     {
         $c = $this->client();

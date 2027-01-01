@@ -30,4 +30,8 @@ if (!isset($_GET['images'])) {
 }
 header('X-Content-Type-Options: nosniff');
 echo($pmetas);
+echo '<style>body {font-family: "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif; color: #14232d} img, table {max-width: 100%} '
+    // not "height: auto", which draws a blocked picture as high as it is wide; 16px are the margins of the page
+    .'@supports (height: calc(1px * attr(height type(<number>)))) {img[width][height]:not([width*="%"], [width*="x"], [height*="%"], [height*="x"]) '
+    .'{height: min(1px * attr(height type(<number>)), (100vw - 16px) * attr(height type(<number>)) / attr(width type(<number>), 1))}}</style>';
 $TLN->myEcho($TLN->renderBody($msg));

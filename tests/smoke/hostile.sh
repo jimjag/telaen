@@ -13,9 +13,13 @@ local_images() {
     grep -qi "^Content-Security-Policy:.*img-src 'self' data:" "$WORK/headers.txt"
 }
 
+# the folder made below, in an address and as text
+X="%27%22%3E%3Cxss8%3E"
+RAIL='f&#039;&quot;&gt;&lt;xss8&gt;'
+
 # clean: no payload tag, handler or script survived in the last response
 clean() {
-    for bad in '<xss' '<script>XSS' 'onclick="XSS' 'href="javascript:XSS' "');XSSJS()"; do
+    for bad in '<xss' 'xss2>' '<script>XSS' 'onclick="XSS' 'href="javascript:XSS' "');XSSJS()"; do
         reject "$bad"
     done
 }
@@ -27,12 +31,22 @@ req prefs-save preferences.php -d action=savePrefs -d real_name=Bob -d reply_to=
 req messages 'messages.php?folder=inbox'
 expect 'MultiHtml'
 clean
-IDS=$(LC_ALL=C grep -oE "readmsg\([0-9]+,'[0-9a-f]+'\)" "$LAST" | sed -E "s/.*'([0-9a-f]+)'.*/\1/" | uniq)
-[ "$(echo "$IDS" | wc -l)" -eq 9 ] || { echo "  expected 9 messages"; FAILED=$((FAILED + 1)); }
+expect_shell
+IDS=$(listed_uidls)
+[ "$(echo "$IDS" | wc -l)" -eq 12 ] || { echo "  expected 12 messages"; FAILED=$((FAILED + 1)); }
 n=0
 for u in $IDS; do
     n=$((n + 1))
     req "read-$n" "readmsg.php?folder=inbox&uidl=$u"; clean
+    expect_shell
+    expect_dialogs
+    CONTACTS=$(offered ckaval); SENDERS=$(offered fFilter)
+    case $n in
+        9) reject '<xss9>'; expect '&lt;xss9&gt;'; reject_turns ;;    # in its headers and a name
+        3) expect_sender "$(printf 'x\377@evil.example')" ;;            # not UTF-8
+        5) reject_turns; expect_sender "$(printf 'xss2&gt;@example.org\342\200 \256')" ;;    # its address and its file name have one
+        6) expect_sender 'security@bank.example .evil.example' ;;        # padded with 12,000 characters, and without a name
+    esac
     req "body-$n" "show_body.php?folder=inbox&uidl=$u" -D "$WORK/headers.txt"; clean
     grep -qi "^Content-Security-Policy:.*script-src 'none'" "$WORK/headers.txt" \
         || { echo "  MISSING: script-blocking policy on the body page"; FAILED=$((FAILED + 1)); }
@@ -51,37 +65,48 @@ for u in $IDS; do
            req "shown-$n" "show_body.php?folder=inbox&uidl=$u&images=1" -D "$WORK/headers.txt"
            local_images && { echo "  UNEXPECTED: remote images blocked when asked for"; FAILED=$((FAILED + 1)); }
            req "attached-$n" "readmsg.php?folder=inbox&uidl=$u"
+           expect_shell
            expect 'after-picture.txt'      # listed, though an embedded picture comes first
            expect 'Load remote images'
            reject 'name=embedded.png' ;;
+        # the sanitizer writes styles of its own beside the class names of the mail
+        8) expect 'class="position-fixed top-0 start-0 vw-100 vh-100 bg-white"'; expect 'style="'; expect 'margin-top: -300px' ;;
     esac
     [ $n -eq 4 ] && { req "cid-only-$n" "readmsg.php?folder=inbox&uidl=$u"; reject 'Load remote images'; }
     req "reply-$n" newmsg.php -d rtype=reply -d "uidl=$u" -d folder=inbox -D "$WORK/headers.txt"; clean
+    expect_shell
     local_images || { echo "  MISSING: remote images are not blocked while replying"; FAILED=$((FAILED + 1)); }
     reject '&lt;script&gt;XSS'
     req "forward-$n" newmsg.php -d rtype=forward -d "uidl=$u" -d folder=inbox -D "$WORK/headers.txt"; clean
+    expect_shell
     local_images || { echo "  MISSING: remote images are not blocked while forwarding"; FAILED=$((FAILED + 1)); }
     req "headers-$n" "headers.php?folder=inbox&uidl=$u"; clean
     req "print-$n" "printmsg.php?folder=inbox&uidl=$u" -D "$WORK/headers.txt"; clean
     grep -qi "^Content-Security-Policy: script-src 'self' 'nonce-" "$WORK/headers.txt" \
         || { echo "  MISSING: script policy on the print page"; FAILED=$((FAILED + 1)); }
     local_images || { echo "  MISSING: remote images are not blocked on the print page"; FAILED=$((FAILED + 1)); }
+    expect_print_page
     req "catch-$n" "catch.php?folder=inbox&uidl=$u"; clean
+    expect_offer ckaval "$CONTACTS"
     req "block-$n" "block_address.php?folder=inbox&uidl=$u"; clean
+    expect_offer fFilter "$SENDERS"
 done
 
 # names that hold lines of a contact card: saved, they are names, and every page still opens
-CHARSET=$(echo "$IDS" | sed -n 8p); INJECT=$(echo "$IDS" | sed -n 9p)
+CHARSET=$(echo "$IDS" | sed -n 10p); INJECT=$(echo "$IDS" | sed -n 11p)
 for u in $CHARSET $INJECT; do
-    req card-save catch.php -d folder=inbox -d "uidl=$u" -d 'ckaval[]=0'
-    expect 'self.close'
+    req card-save catch.php -d folder=inbox -d "uidl=$u" -d 'ckaval[]=0' -d "$DIALOG_BACK"
+    expect_dialog_done
     req card-again "catch.php?folder=inbox&uidl=$u"
-    expect 'bob@example.com'
-    reject '.example</td>'    # the sender is a contact now
+    [ "$(offered ckaval)" -eq 1 ] || { echo "  MISSING in $(basename "$LAST"): only bob, the sender is a contact now"; FAILED=$((FAILED + 1)); }
 done
-OTHER=$(echo "$IDS" | sed -n 6p)
+req card-read "readmsg.php?folder=inbox&uidl=$CHARSET"
+expect 'Charset'
+expect_shell
+OTHER=$(echo "$IDS" | sed -n 2p)
 req card-read "readmsg.php?folder=inbox&uidl=$OTHER"
-expect 'Neighbour'
+expect 'MixedPlain'
+expect_shell
 req card-catch "catch.php?folder=inbox&uidl=$OTHER"
 expect 'eve@example.org'
 req card-quick 'quick_address.php?where=to'; clean
@@ -91,11 +116,30 @@ req card-list addressbook.php; clean
 expect 'mailto=cat%40evil.example'
 expect 'mailto=ann%40bank.example'
 reject 'mailto=attacker'
-ID=$(LC_ALL=C grep -o 'opt=dele&id=Cat[^"]*' "$LAST" | head -1)
-req card-delete "addressbook.php?$ID"
+expect_shell
+TOKEN=$(grep -oE 'token=[0-9a-f]{32}' "$LAST" | head -1)
+req card-delete "addressbook.php?$(contact_link dele Cat)"
+expect_shell
 req card-deleted addressbook.php
 expect 'mailto=ann%40bank.example'
 reject 'cat%40evil.example'
+
+# the same payload in every field of a contact
+V="v$X%22%2Fonfocus%3DXSS%3C%2Ftextarea%3E%3Cxss8%3E"
+req contact-add "addressbook.php?opt=add&$TOKEN" -d "name=$V" -d "email=$V" -d "street=$V" -d "city=$V" -d "state=$V" \
+    -d "work=$V" -d "phone=$V" -d "cell=$V" -d "note=$V"
+req contact-list addressbook.php; clean
+expect_shell
+expect 'v&#039;&quot;&gt;&lt;xss8&gt;&quot;/onfocus=XSS'
+VID=$(contact_link display v | sed 's/.*id=//')
+for opt in display edit; do
+    req "contact-$opt" "addressbook.php?opt=$opt&id=$VID"; clean
+    expect_shell
+    expect 'v&#039;&quot;&gt;&lt;xss8&gt;&quot;/onfocus=XSS'
+    reject '"/onfocus=XSS'
+    reject 'XSS</textarea>'
+done
+req contact-delete "addressbook.php?opt=dele&id=$VID&$TOKEN"
 
 set -- $IDS
 req evil-attachment "download.php?folder=inbox&uidl=$2&name=evil.html" -D "$WORK/headers.txt"
@@ -103,33 +147,84 @@ grep -qi '^Content-Disposition: attachment' "$WORK/headers.txt" && grep -qi '^X-
     || { echo "  MISSING: HTML attachment is not forced to download"; FAILED=$((FAILED + 1)); }
 
 req evil-listed "readmsg.php?folder=inbox&uidl=$2"
-expect "name=evil.html'>"    # a plain link: it is downloaded, never opened
+expect_download_only evil.html    # a plain link: it is downloaded, never opened
+expect_shell
 
 req search search.php -d srcSubject=t --data-urlencode "srcFrom='\"><xss8>" -d srcBody=e; clean
 expect 'Hdr'
+expect_shell
 
 # request parameters that are echoed back
-X="%27%22%3E%3Cxss8%3E"
 req param-uidl "newmsg.php?folder=inbox&uidl=$X"; clean
 req param-read "readmsg.php?folder=inbox&uidl=$X"; clean
 req param-id "addressbook.php?opt=edit&id=$X"; clean
+expect_shell
 req param-textmode newmsg.php -d "textmode=$X"; clean
 req param-sort "messages.php?folder=inbox&sortby=date%27%3BXSSJS%28%29%3B%2F%2F"
 reject "date';XSSJS()"
-req param-user "index.php?f_user=$X&f_email=$X&err=$X"; clean
+expect_shell
+A="$X%22%20onfocus%3DXSS"    # one that would end the value and add a handler
+for p in "textmode=$A" "uidl=$A" "todo=send&to=$A&cc=&bcc=&subject=x&body=x&priority=3"; do
+    req param-compose newmsg.php -d "$p"; clean; expect_shell
+    reject '" onfocus=XSS'
+done
+req param-mailto "newmsg.php?nameto=$A&mailto=a@b$A"; clean; expect_shell
+reject '" onfocus=XSS'
+req param-user "index.php?f_user=$A&f_email=$A&err=$A&lng=$A&tem=$A&six=$A"; clean
+expect '&quot; onfocus=XSS'
+reject '" onfocus=XSS'
+for field in srcFrom srcSubject srcBody; do
+    req param-search search.php -d "$field=$A"; clean
+    expect '&quot; onfocus=XSS'
+    reject '" onfocus=XSS'
+done
+
+# the text of an event, in the month and in its form
+DAY=d_$(date -u +%Y%m)15
+req event-save event.php -d "edate=$DAY" -d eventn=0 -d evsave=1 -d starthour=09 -d startmin=30 -d stophour=10 -d stopmin=15 \
+    --data-urlencode "etext_0=<b>Standup</b><script>x()</script></textarea></div><xss8 onclick=\"XSS()\"><img src=x onerror=XSS() title='\"><xss8>'>"
+for page in folders.php "event.php?edate=$DAY"; do
+    req event-shown "$page" -H "Accept: $FRAGMENT"; clean
+    expect 'Standup'
+    reject '<script>x()'
+    reject 'onerror'
+done
+expect '&lt;b&gt;Standup'
+# a contact, in the address picker
+req contact-page addressbook.php
+TOKEN=$(grep -oE 'token=[0-9a-f]{32}' "$LAST" | head -1)
+req contact-save "addressbook.php?opt=add&$TOKEN" -d "name=$A" -d "email=c@example.org$A"; clean
+req contact-compose newmsg.php; clean; expect_shell
+expect_contact '&#039;&quot;&gt;&lt;xss8&gt;&quot; onfocus=XSS' 'c@example.org&#039;&quot;&gt;&lt;xss8&gt;&quot; onfocus=XSS'
+reject '" onfocus=XSS'
 
 # a folder name, wherever it is shown
-req folder-new folders.php -d "newfolder=f$X"; clean
-req folder-move process.php -d decision=move -d "aval_folders=f$X" -d start_pos=0 -d end_pos=20 -d "msg_$2=1" -d folder=inbox; clean
-req folder-list "messages.php?folder=f$X"; clean
+listed_clean() {
+    clean
+    expect_rail_folder "f$X" "$RAIL"
+}
+req folder-new folders.php -d "newfolder=f$X"; listed_clean
+expect_shell
+req folder-open "folders.php?folder=f$X"; listed_clean
+expect_shell
+req folder-move process.php -d decision=move -d "aval_folders=f$X" -d start_pos=0 -d end_pos=20 -d "msg_$2=1" -d folder=inbox; listed_clean
+req folder-list "messages.php?folder=f$X"; listed_clean
+expect_shell
 expect 'MixedPlain'
-req folder-compose "newmsg.php?folder=f$X"; clean
-req folder-prefs preferences.php; clean
-req folder-read "readmsg.php?folder=inbox&uidl=$1"; clean
+req folder-compose "newmsg.php?folder=f$X"; listed_clean
+expect_shell
+req folder-prefs preferences.php; listed_clean
+expect_shell
+req folder-filter preferences.php -d action=addFilter -d filter_type=1 -d filter_field=2 -d "filter_match=m$X" -d "filter_folder=f$X"; listed_clean
+expect_shell
+expect_filter_cell 'm&#039;&quot;&gt;&lt;xss8&gt;'
+expect_filter_cell "$RAIL"
+req folder-read "readmsg.php?folder=inbox&uidl=$1"; listed_clean
+expect_shell
 
 # deleting from the read page goes on to the next message in the list
 req again 'messages.php?folder=inbox'
-set -- $(LC_ALL=C grep -oE "readmsg\([0-9]+,'[0-9a-f]+'\)" "$LAST" | sed -E "s/.*'([0-9a-f]+)'.*/\1/" | uniq)
+set -- $(listed_uidls)
 req delete-middle process.php -d decision=delete -d back=true -d start_pos=2 -d end_pos=3 -d pag=1 -d "msg_$3=1" -d folder=inbox
 at "readmsg.php?folder=inbox&pag=1&uidl=$4"
 report

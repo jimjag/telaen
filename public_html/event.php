@@ -31,6 +31,7 @@ $eventuid = $ymd.'_'.$dayuid;
 $newevent = [$ymd.'_0', $ymd.'T090000', $ymd.'T100000', '-- new event --', '09', '00', '10', '00'];
 $event = [];
 $actionDone = false;
+$stored = false;
 // Minor error-check
 if ($year > 2009 && $year < 2050 && $month > 0 && $month <  13 && $day > 0 && $day < 32) {
     /*
@@ -41,7 +42,7 @@ if ($year > 2009 && $year < 2050 && $month > 0 && $month <  13 && $day > 0 && $d
 
     if (isset($evdelete) && $dayuid) {
         $events->delEvent($eventuid);
-        $events->saveEvents();
+        $stored = $events->saveEvents();
         $actionDone = true;
     }
     if (isset($evsave) && $etext) {
@@ -49,14 +50,21 @@ if ($year > 2009 && $year < 2050 && $month > 0 && $month <  13 && $day > 0 && $d
         $stoptime = sprintf('%02s%02s00', $stophour, $stopmin);
         // Clean it when we store it
         $etext = Telaen::sanitizeHTML($etext);
-        $events->setEvent($day, $starttime, $stoptime, $etext, $dayuid);
-        $events->saveEvents();
+        $stored = $events->setEvent($day, $starttime, $stoptime, $etext, $dayuid) && $events->saveEvents();
         $actionDone = true;
     }
 } else {
     /* if out of bounds, just ignore */
     $actionDone = true;
 }
+
+$accept = $_SERVER['HTTP_ACCEPT'] ?? '';
+if (str_contains($accept, 'application/json')) {
+    header('Content-Type: application/json');
+    echo json_encode(['ok' => $stored]);
+    exit;
+}
+$smarty->assign('smFragment', str_contains($accept, 'text/html-fragment'));
 
 $jssource = ($jssource ?? '').<<<EOT
 	<script type="text/javascript" src="./inc/js/calendar.js"></script>
@@ -72,6 +80,7 @@ if ($actionDone) {
 } else {
     $event[] = $newevent;    // tack on new event at bottom of list
     $timestamp = mktime(0, 0, 0, $month, 1, 2010);
+    $smarty->assign('smEventDate', date('M', $timestamp)." $day, $year");
     $mdate = ':: &nbsp;&nbsp; '.date('M', $timestamp)." $day, $year &nbsp;&nbsp; ::<br/>";
     $smarty->assign('smEvent', $event);
     $smarty->assign('smShowEventForm', 'YES');
