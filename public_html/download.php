@@ -15,7 +15,7 @@ use Telaen\Telaen;
 @ob_start();
 
 // load session management
-require './inc/init.php';
+require '../include/init.php';
 /* @var $TLN Telaen */
 
 if (!$auth['auth']) {

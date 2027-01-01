@@ -59,7 +59,7 @@ class ThemeChoiceTest extends TestCase
             }
         };
         $TLN->config['default_theme'] = $configured;
-        require __DIR__.'/../public_html/inc/user_tl.php';
+        require __DIR__.'/../include/user_tl.php';
 
         return [$themez, $auth['tid']];
     }

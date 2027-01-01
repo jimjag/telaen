@@ -24,7 +24,7 @@ class FormatDateTest extends TestCase
     public function testEveryLanguageFileFormatIsSupported(): void
     {
         $n = 0;
-        foreach (glob('inc/langs/*.php') as $file) {
+        foreach (glob('../include/langs/*.php') as $file) {
             if (preg_match("/\\\$lang\['date_format'\]\s*=\s*'([^']*)'/", file_get_contents($file), $m)) {
                 $n++;
                 $this->assertStringNotContainsString('%', Telaen_core::formatDate($m[1], $this->ts), $file);

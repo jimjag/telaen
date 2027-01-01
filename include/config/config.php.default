@@ -25,19 +25,19 @@ $languages      = Array();
 # Language & themes settings
 ########################################################################
 
-require('./inc/config/config.languages.php');
+require('../include/config/config.languages.php');
 
 ########################################################################
 # Security related settings
 ########################################################################
 
-require('./inc/config/config.security.php');
+require('../include/config/config.security.php');
 
 ########################################################################
 # Read in $systemNews (not required)
 ########################################################################
 
-@include('./inc/news/news.system.php');
+@include('../include/news/news.system.php');
 
 ########################################################################
 # Location of the Smarty template installation.

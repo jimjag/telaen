@@ -30,6 +30,9 @@ CHANGELOG:
    `telaen`. Point your web server at `public_html`; see
    public_html/docs/UPGRADE.txt. In a development copy, remove `src` or
    `classes` and run `composer install` again
+ * Settings, languages, news and the PHP include files are in `include`, out of
+   the web folder. In a development copy, move `configv2.php` to
+   `include/config/`
  * TLS 1.2 or later for IMAP, POP3 and SMTP
  * An SMTP password is sent only over TLS, unless `smtp_server` names only
    localhost, 127.0.0.1 or [::1]; see `smtp_require_tls`

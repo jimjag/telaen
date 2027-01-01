@@ -8,11 +8,11 @@ INSTALL
 - Telaen needs PHP 8.2 or later with the mbstring, openssl and sqlite3
   extensions.
 
-- Keep 'public_html', 'telaen' and 'vendor' side by side, and make only the
-  'public_html' folder public webspace.
+- Keep 'public_html', 'include', 'telaen' and 'vendor' side by side, and make
+  only the 'public_html' folder public webspace.
   eg /home/httpd/webmail/public_html (*unix) or
   c:\inetpub\wwwroot\webmail\public_html (Win32).
-  The 'telaen' and 'vendor' folders must not be web-shared.
+  The 'include', 'telaen' and 'vendor' folders must not be web-shared.
 
 - If there is no 'vendor' folder (eg: a git checkout), run
   "composer install --no-dev" in the folder that holds composer.json.
@@ -24,8 +24,8 @@ INSTALL
   need permission to write on this folder. It is best to make
   it owned by the webserver ID and mode 700.
 
-- The default configuration is stored in "inc/config/configv2-default.php".
-  Any and all changes should be placed in the "inc/config/configv2.php"
+- The default configuration is stored in "include/config/configv2-default.php".
+  Any and all changes should be placed in the "include/config/configv2.php"
   file; there is no need to copy over settings which don't have any
   local changes, but if you prefer to just copy configv2-default.php
   to configv2.php and make your edits there, that is fine too.

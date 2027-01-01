@@ -236,16 +236,25 @@ body,td,th {
             echo('You should move your local changes to <span class="codish">./inc</span>!');
             $warn = true;
         }
+
+        $stale_files = array_filter(array('inc/config', 'inc/langs', 'inc/news', 'inc/init.php'), 'file_exists');
+
+        if ($stale_files) {
+            echo('<span class="warn">&lt; WARNING &gt;</span><br/>Telaen no longer reads these, but they are still in your public space:<br/>');
+            echo('<span class="codishsml">'.implode('<br/>', $stale_files).'</span><br/>');
+            echo('Move your own files to <span class="codish">../include</span>, then delete these.<br/>');
+            $warn = true;
+        }
 ?>
-        <hr><hr><h2>Testing inc/config/configv2.php</h2>
+        <hr><hr><h2>Testing include/config/configv2.php</h2>
         <span class="notice">(if the script stops here, there are parsing problems with your file; try getting a fresh copy and re-editing it)</span><br/>
 
-        <span class="Description">Telaen configuration is located in the </span><span class="codish">./inc/config folder</span><span class="Description"> in </span><span class="codish">configv2-default.php</span><span class="Description"> and
+        <span class="Description">Telaen configuration is located in the </span><span class="codish">include/config folder</span><span class="Description"> in </span><span class="codish">configv2-default.php</span><span class="Description"> and
         </span><span class="codish">configv2.php</span><span class="Description">. Checking now:</span><br/>
 
 <?php
 $config = array();
-@include './inc/config/configv2.php';
+@include '../include/config/configv2.php';
 if (count($config) == 0) {
     $nconfig = array();
     echo('<span class="fail">!! FAILED !!</span><br/>I don\'t see, or cannot read, your <span class="codish">configv2.php</span> file.');
@@ -255,7 +264,7 @@ if (count($config) == 0) {
     $keep = array('appname', 'themes', 'languages', 'default_theme',
         'default_language', 'log_errors', 'log_fname');
     // $config = array();
-    @include './inc/config/configv2-default.php';
+    @include '../include/config/configv2-default.php';
     if (count($config) > 0) {
         foreach ($config as $key => $value) {
             if (!in_array($key, $keep) && ($value != ${$key})) {
@@ -280,7 +289,7 @@ if (count($config) == 0) {
             } else {
                 fwrite($fp, "/* \$config['appname'] = '<whatever>'; */\n");
             }
-            fwrite($fp, "@include('./inc/news/news.system.php');\n");
+            fwrite($fp, "@include('../include/news/news.system.php');\n");
             fwrite($fp, "\$config['systemNews'] = \$systemNews;\n");
             fwrite($fp, "/*\n");
             fwrite($fp, " * Local diffs from configv2-default.php\n");

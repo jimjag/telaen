@@ -18,7 +18,7 @@ Telaen is a GPL'ed software developed by
 
 defined('I_AM_TELAEN') or die('Direct access not permitted');
 
-require_once __DIR__.'/../../vendor/autoload.php';
+require_once __DIR__.'/../vendor/autoload.php';
 
 use Telaen\Telaen;
 use PHPMailer\PHPMailer\PHPMailer;
@@ -28,7 +28,7 @@ if (version_compare(PHP_VERSION, '8.2.0', '<')) {
 }
 /*
  * "emulate" register_globals ON: These are semi-global
- * vars used by just about all main entry points (see inc/init.php)
+ * vars used by just about all main entry points (see init.php)
  */
 
 extract(Telaen::pullFromArray($_GET, ['pag', 'err', 'ix'], 1));

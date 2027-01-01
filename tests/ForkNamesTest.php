@@ -31,7 +31,7 @@ class ForkNamesTest extends TestCase
         }
         $this->assertSame([], $found);
         $this->assertContains('telaen/ImapConnection.php', $seen);
-        $this->assertContains('public_html/inc/init.php', $seen);
+        $this->assertContains('include/init.php', $seen);
     }
 
     public function testNamesAreFoundButCommentsAreNot(): void

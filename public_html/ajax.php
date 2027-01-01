@@ -16,7 +16,7 @@ use Telaen\Telaen;
  * This file provides a support for ajax calls
  * All parameters must be sended via POST and the 'action' is mandatory
  */
-require './inc/init.php';
+require '../include/init.php';
 /* @var $TLN Telaen */
 
 use PHPMailer\PHPMailer\PHPMailer;

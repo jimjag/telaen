@@ -9,7 +9,7 @@ class LangFallbackTest extends TestCase
 {
     use TempDir;
 
-    private const REAL = __DIR__.'/../public_html/inc/langs';
+    private const REAL = __DIR__.'/../include/langs';
 
     private string $dir;
 

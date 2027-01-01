@@ -32,9 +32,20 @@ which must not be web-shared. Do not install 2.0 over the old web
 folder: save your local settings, move your temporary_directory
 out of it if it is inside, remove it, unpack 2.0, and point your
 web server at 'public_html'. Put your settings in
-public_html/inc/config/configv2.php. Also remove your old Smarty
+include/config/configv2.php. Also remove your old Smarty
 directory and drop SMARTY_DIR from your configuration. Users will
 need to log in again after the upgrade.
+
+Settings, languages, news and the PHP include files are now in
+'include', beside 'public_html'; it must not be web-shared either.
+Earlier 2.0 development copies had them in public_html/inc/. Move
+your configv2.php from public_html/inc/config/ to include/config/,
+your news.system.php to include/news/ and any language file of your
+own to include/langs/. Then delete public_html/inc/config,
+public_html/inc/langs, public_html/inc/news and the PHP files
+directly in public_html/inc. Telaen no longer reads them. If your configv2.php includes
+./inc/news/news.system.php, change that path to
+../include/news/news.system.php.
 
 Themes made for 1.x no longer work, and 'default' is the only one
 that comes with Telaen. Take any other out of $config['themes'] and

@@ -33,7 +33,7 @@ session_start();
 $sid = session_id();
 /* We grab the actual session data below with the Session class */
 
-require_once './inc/preinit.php';
+require_once '../include/preinit.php';
 
 /* @var $TLN Telaen */
 $TLN = new Telaen();
@@ -53,12 +53,12 @@ if (!empty($TLN->config['appname'])) {
 }
 umask($TLN->config['default_umask']);
 
-require_once './inc/errorhandler.php';
+require_once '../include/errorhandler.php';
 
 $smarty = new Smarty();
 $smarty_compile_dir  = $TLN->config['temporary_directory'].'/smarty_ct/';
 $smarty->setCompileDir($smarty_compile_dir);
-$smarty->setConfigDir('./inc/langs');
+$smarty->setConfigDir('../include/langs');
 $smarty->setTemplateDir('./inc/themes');
 
 $smarty->setUseSubDirs(true);
@@ -85,7 +85,7 @@ $start = $auth['start'];
  * Now load in stored tid and lid, if they exist.
  * otherwise, we init them and store them
  */
-require './inc/user_tl.php';
+require '../include/user_tl.php';
 
 $smarty->assign('smThemeUrl', "inc/themes/$themez");
 
@@ -272,8 +272,8 @@ Don't remove the following lines, or you will have problems with browser's cache
 @header('Pragma: no-cache');
 
 // Include also folder list
-require_once './inc/folder_list.php';
-require_once './inc/rail.php';
+require_once '../include/folder_list.php';
+require_once '../include/rail.php';
 
 // Sort rules
 

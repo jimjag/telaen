@@ -340,7 +340,7 @@ class RailTest extends MailTestCase
         [$folder, $quota_limit] = ['inbox', 1048576];
         $auth = &$AuthSession->Load('telaen_sess');
         $smarty->setCompileDir($this->home.'ct');
-        require __DIR__.'/../public_html/inc/rail.php';
+        require __DIR__.'/../include/rail.php';
 
         // what pages do between init.php and display()
         $t->tdb->delMessage($msg);

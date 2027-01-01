@@ -1,6 +1,6 @@
 #!/bin/sh
-# Build a throwaway web root that mirrors public_html/ through symlinks but has
-# its own config, then start the mail servers and PHP's built-in server.
+# Build a throwaway copy of public_html/ and include/ through symlinks, with its
+# own config, then start the mail servers and PHP's built-in server.
 # IMAP is a private Dovecot; POP3 and SMTP come from mailsim.php.
 #
 #   site.sh start <workdir> <pop3|imap>     site.sh stop <workdir>
@@ -23,15 +23,15 @@ PROTO=${3:-pop3}
 [ "$PROTO" = imap ] && MPORT=$IMAP || MPORT=$POP3
 
 [ -e "$WORK/site" ] && { echo "$WORK is already in use; give a new directory" >&2; exit 1; }
-mkdir -p "$WORK/site/inc/config" "$WORK/data" "$WORK/spool"
+mkdir -p "$WORK/site" "$WORK/include/config" "$WORK/data" "$WORK/spool"
 for f in "$ROOT"/public_html/*; do
-    [ "$(basename "$f")" = inc ] || ln -s "$f" "$WORK/site/"
+    ln -s "$f" "$WORK/site/"
 done
-for f in "$ROOT"/public_html/inc/*; do
-    [ "$(basename "$f")" = config ] || ln -s "$f" "$WORK/site/inc/"
+for f in "$ROOT"/include/*; do
+    [ "$(basename "$f")" = config ] || ln -s "$f" "$WORK/include/"
 done
-ln -s "$ROOT/public_html/inc/config/configv2-default.php" "$WORK/site/inc/config/"
-cat > "$WORK/site/inc/config/configv2.php" <<CONF
+ln -s "$ROOT/include/config/configv2-default.php" "$WORK/include/config/"
+cat > "$WORK/include/config/configv2.php" <<CONF
 <?php
 defined('I_AM_TELAEN') or die('Direct access not permitted');
 \$config['display_all_errors'] = true;

@@ -13,7 +13,7 @@ use Telaen\Telaen;
 
 // @ini_set('output_buffering',      1024);
 // @ob_start();
-require './inc/init.php';
+require '../include/init.php';
 /* @var $TLN Telaen */
 
 extract(Telaen::pullFromArray($_GET, ['decision'], 'str'));

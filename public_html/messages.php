@@ -11,7 +11,7 @@ define('I_AM_TELAEN', basename($_SERVER['SCRIPT_NAME']));
 
 use Telaen\Telaen;
 
-require './inc/init.php';
+require '../include/init.php';
 /* @var $TLN Telaen */
 
 $smarty->assign('smUser', $f_user);

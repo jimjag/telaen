@@ -13,7 +13,7 @@ use Telaen\Telaen;
 use PHPMailer\PHPMailer\PHPMailer;
 
 //defines
-require './inc/init.php';
+require '../include/init.php';
 /* @var $TLN Telaen */
 
 $msgs = $TLN->mailSortMsgs($TLN->tdb->getMessages($folder), $folder, $sortby, $sortorder);

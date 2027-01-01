@@ -17,8 +17,8 @@ defined('I_AM_TELAEN') or die('Direct access not permitted');
 # Read in $systemNews (not required)
 */
 
-@include('./inc/news/news.system.php');
-$config['systemNews'] = $systemNews;
+@include('../include/news/news.system.php');
+$config['systemNews'] = $systemNews ?? '';
 
 
 /*

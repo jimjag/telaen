@@ -2051,8 +2051,8 @@ ENDOFREDIRECT;
     {
         $cfile = self::fsSafeFile($cfile);
         $config = [];
-        @include_once './inc/config/'.$cfile.'-default.php';
-        @include_once './inc/config/'.$cfile.'.php';
+        include_once '../include/config/'.$cfile.'-default.php';
+        @include_once '../include/config/'.$cfile.'.php';
         if ($merge) {
             $this->config = array_merge($this->config, $config);
         }

@@ -9,24 +9,24 @@ Telaen is a GPL'ed software developed by
 *************************************************************************/
 define('I_AM_TELAEN', basename($_SERVER['SCRIPT_NAME']));
 
-require_once './inc/preinit.php';
+require_once '../include/preinit.php';
 
 use Telaen\Telaen;
 use Smarty\Smarty;
 
 $TLN = new Telaen();
 $TLN->loadConfig();
-require_once './inc/errorhandler.php';
+require_once '../include/errorhandler.php';
 
 extract(Telaen::pullFromArray($_GET, ['f_email', 'f_user', 'lng', 'tem', 'six'], 's'));
 // Request variables that were not sent exist as null, so isset() still tells them apart.
 extract(array_fill_keys(['f_email', 'f_user', 'lng', 'tem', 'six'], null), EXTR_SKIP);
-require_once './inc/user_tl.php';
+require_once '../include/user_tl.php';
 
 $smarty = new Smarty();
 $smarty_compile_dir  = $TLN->config['temporary_directory'].'/smarty_ct/';
 $smarty->setCompileDir($smarty_compile_dir);
-$smarty->setConfigDir('./inc/langs');
+$smarty->setConfigDir('../include/langs');
 $smarty->setTemplateDir('./inc/themes');
 
 $smarty->setUseSubDirs(true);
@@ -44,7 +44,7 @@ if (!isset($TLN->config['webmail_title'])) {
 }
 $smarty->assign('webmailTitle', $TLN->config['webmail_title']);
 
-// inc/init.php is not loaded here
+// init.php is not loaded here
 $smarty->assign('smThemeUrl', "inc/themes/$themez");
 
 // 3 is the code for any other error
@@ -93,7 +93,7 @@ printf($textout);
 if ($TLN->config['allow_user_change_language']) {
     $languages = [];
     foreach ($TLN->config['languages'] as $key => $val) {
-        if (is_file("./inc/langs/{$key}.php")) {
+        if (is_file("../include/langs/{$key}.php")) {
             $languages[$key] = $val;
         }
     }

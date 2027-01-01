@@ -28,7 +28,7 @@ req login-kept 'index.php?lng=de_DE&f_email=a%2Bb%40example.com'
 expect '<option value="de_DE" selected="selected">'
 expect 'value="a+b@example.com"'
 # the login page of a site with other settings
-CONFIG="$WORK/site/inc/config/configv2.php"
+CONFIG="$WORK/include/config/configv2.php"
 /bin/cp "$CONFIG" "$WORK/configv2.kept"
 cat >> "$CONFIG" <<'CONF'
 $config['mail_server_type'] = 'ONE-FOR-EACH';
@@ -97,7 +97,7 @@ echo "  uidls: $U1 $U2 $U3"
 req rail folders.php
 expect_shell
 expect_rail_unread inbox "$UNREAD"
-grep -q "'imap'" "$WORK/site/inc/config/configv2.php" || reject 'delfolder='      # no folder but Telaen's own yet
+grep -q "'imap'" "$WORK/include/config/configv2.php" || reject 'delfolder='      # no folder but Telaen's own yet
 
 req read-plain "readmsg.php?folder=inbox&ix=$IX1&uidl=$U1"
 expect_shell
@@ -818,7 +818,7 @@ expect_rail_unread trash $((TRASH_NEW + 1))
 req count-emptied "folders.php?empty=Counted&folder=inbox&$TOKEN"
 expect_rail_unread Counted 0
 expect_rail_unread trash $((TRASH_NEW + 2))
-if grep -q "'imap'" "$WORK/site/inc/config/configv2.php"; then
+if grep -q "'imap'" "$WORK/include/config/configv2.php"; then
     # a message that comes later is counted from the next login on
     printf 'From: s@example.org\r\nTo: bob@example.com\r\nSubject: late\r\nMessage-ID: <late@x>\r\n\r\ntext\r\n' \
         > "$WORK/dv/mail/bob/.Counted/new/1583000098.Mlate.test"
@@ -926,7 +926,7 @@ at 'messages.php?folder=Sized'
 listed AC
 # the POP3 inbox keeps the server's order, so it has no arrow
 req sized-inbox 'process.php?folder=inbox&pag=1&sortby=date&sortorder=ASC'
-if grep -q "'imap'" "$WORK/site/inc/config/configv2.php"; then
+if grep -q "'imap'" "$WORK/include/config/configv2.php"; then
     expect_sorted date ASC
 else
     reject_sorted
@@ -1000,7 +1000,7 @@ JS
 fi
 
 # IMAP folder names may end in a space, and "Work " is not "Work"
-if grep -q "'imap'" "$WORK/site/inc/config/configv2.php"; then
+if grep -q "'imap'" "$WORK/include/config/configv2.php"; then
     cat > "$WORK/folders-cli.php" <<'PHP'
 <?php
 // make: the folders below, one message each. Always: print "[name]:messages" for every folder
@@ -1060,7 +1060,7 @@ PHP
 fi
 
 # IMAP: the notice of spam that was moved stays until the Spam folder is opened
-if grep -q "'imap'" "$WORK/site/inc/config/configv2.php"; then
+if grep -q "'imap'" "$WORK/include/config/configv2.php"; then
     # arrive <word>: deliver spam, and let the inbox be due for another look
     arrive() {
         printf 'From: s@example.org\r\nTo: bob@example.com\r\nSubject: *****SPAM***** %s\r\nMessage-ID: <%s@x>\r\n\r\ntext\r\n' "$1" "$1" \
@@ -1119,7 +1119,7 @@ UA=$(row_uidl Ask-again)
 req tls-read "readmsg.php?folder=sent&uidl=$UA"
 # configure <line>: add it, and log in again, as the session keeps the configuration
 configure() {
-    printf '%s\n' "$1" >> "$WORK/site/inc/config/configv2.php"
+    printf '%s\n' "$1" >> "$WORK/include/config/configv2.php"
     : > "$WORK/cookies.txt"
     req tls-login-page index.php
     req tls-login process.php -d 'f_email=bob@example.com' -d 'f_pass=secret' -d 'f_doing_login=1'
@@ -1160,7 +1160,7 @@ expect 'Please check your username or password'
 req takeover-inbox 'messages.php?folder=inbox'
 expect 'name="f_pass"'
 reject 'alice@example.com'
-if grep -q "'imap'" "$WORK/site/inc/config/configv2.php"; then
+if grep -q "'imap'" "$WORK/include/config/configv2.php"; then
     # an account that is new and empty
     req empty-login process.php -d 'f_email=new@example.com' -d 'f_pass=secret' -d 'f_doing_login=1'
     req empty-folders folders.php

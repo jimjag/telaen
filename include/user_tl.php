@@ -33,7 +33,7 @@ if (!is_file("./inc/themes/$themez/login.tpl")) {
     $themez = $tid = 'default';
 }
 if ($TLN->config['allow_user_change_language'] && isset($lng)) {
-    if (isset($TLN->config['languages'][$lng]) && is_file("./inc/langs/{$lng}.php")) {
+    if (isset($TLN->config['languages'][$lng]) && is_file("../include/langs/{$lng}.php")) {
         $langz = $lid = $lng;
     }
 }

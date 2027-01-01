@@ -12,7 +12,7 @@ define('I_AM_TELAEN', basename($_SERVER['SCRIPT_NAME']));
 use Telaen\Telaen;
 use Telaen\VCard;
 
-require './inc/init.php';
+require '../include/init.php';
 /* @var $TLN Telaen */
 
 extract(Telaen::pullFromArray($_GET, ['nameto', 'mailto'], 'str'));
@@ -24,7 +24,7 @@ extract(array_fill_keys(['nameto', 'mailto', 'to', 'cc', 'bcc', 'subject', 'requ
     'textmode', 'sig', 'todo', 'rtype', 'uidl'], null), EXTR_SKIP);
 
 if ($todo == 'send') {
-    require './inc/send.php';
+    require '../include/send.php';
     exit;
 }
 // priority

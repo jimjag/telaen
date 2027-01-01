@@ -12,7 +12,7 @@ define('I_AM_TELAEN', basename($_SERVER['SCRIPT_NAME']));
 use Telaen\Telaen;
 use Telaen\MyMonth;
 
-require './inc/init.php';
+require '../include/init.php';
 /* @var $TLN Telaen */
 
 extract(Telaen::pullFromArray($_GET, ['edate'], 'str'));

@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const config = path.join(process.argv[3], 'site/inc/config/configv2.php');
+const config = path.join(process.argv[3], 'include/config/configv2.php');
 
 async function login(page) {
     await page.type('[name=f_email]', 'bob@example.com');
