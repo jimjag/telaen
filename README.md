@@ -56,6 +56,8 @@ preserve the credits of author. Please read LICENSE.txt (version 2),
 LICENSE-GPL3.txt (version 3) and telaen/docs/NOTICE.txt for information on the
 software availability and distribution.
 
+All code written and committed by Jim Jagielski (`jimjag`), unless explicitly stated otherwise, is under the Apache License version 2 (`ALv2`).
+
 ## Features
 
 - SMTP Compatible
