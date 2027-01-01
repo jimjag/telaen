@@ -40,7 +40,7 @@ scripts() {
     if ! command -v node >/dev/null; then
         echo "--- node not found: scripts not checked"; return
     fi
-    node "$HERE/jscheck.js" "$OUT"/*.html "$HERE"/../../telaen/inc/js/*.js > "$WORK/scripts.txt"
+    node "$HERE/jscheck.js" "$OUT"/*.html "$HERE"/../../public_html/inc/js/*.js > "$WORK/scripts.txt"
     if ! grep -q '^checked [1-9]' "$WORK/scripts.txt"; then
         echo "  MISSING: no script was checked"; FAILED=$((FAILED + 1))
     fi

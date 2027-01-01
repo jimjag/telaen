@@ -44,7 +44,7 @@ S„o Paulo - Brasil
  */
 
 /**
- * Telaen IMAP library (classes/ImapConnection.php)
+ * Telaen IMAP library (telaen/ImapConnection.php)
  *
  * The Telaen IMAP library is a fork made for Telaen, derived from and based on
  * the IMAP client of Roundcube Webmail. It does not track that project.
@@ -91,7 +91,7 @@ For licensing, see LICENSE.md or http://ckeditor.com/license
 
  htmLawed is free and open-source software dual copyrighted by Santosh Patnaik, MD, PhD, and licensed under LGPL license version 3:- http://www.gnu.org/licenses/lgpl-3.0.txt, and GPL license version 2:- http://www.gnu.org/licenses/gpl-2.0.txt (or later).
 
-vCard parser (classes/VCard.php), https://github.com/jimjag/vCard-parser
+vCard parser (telaen/VCard.php), https://github.com/jimjag/vCard-parser
 
 The MIT License
 

@@ -23,8 +23,10 @@ CHANGELOG:
  * Explicit error handler
  * Communication w/ IMAP and POP3 servers now uses PHP streams
  * 3rd party libraries are installed with Composer
- * The `src` folder is now `classes`. In a development copy, remove `src` and
-   run `composer install` again
+ * The web folder `telaen` is now `public_html`, and the `src` folder is now
+   `telaen`. Point your web server at `public_html`; see
+   public_html/docs/UPGRADE.txt. In a development copy, remove `src` or
+   `classes` and run `composer install` again
  * TLS 1.2 or later for IMAP, POP3 and SMTP
  * An SMTP password is sent only over TLS, unless `smtp_server` names only
    localhost, 127.0.0.1 or [::1]; see `smtp_require_tls`

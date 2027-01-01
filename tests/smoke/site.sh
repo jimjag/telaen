@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build a throwaway web root that mirrors telaen/ through symlinks but has
+# Build a throwaway web root that mirrors public_html/ through symlinks but has
 # its own config, then start the mail servers and PHP's built-in server.
 # IMAP is a private Dovecot; POP3 and SMTP come from mailsim.php.
 #
@@ -24,13 +24,13 @@ PROTO=${3:-pop3}
 
 [ -e "$WORK/site" ] && { echo "$WORK is already in use; give a new directory" >&2; exit 1; }
 mkdir -p "$WORK/site/inc/config" "$WORK/data" "$WORK/spool"
-for f in "$ROOT"/telaen/*; do
+for f in "$ROOT"/public_html/*; do
     [ "$(basename "$f")" = inc ] || ln -s "$f" "$WORK/site/"
 done
-for f in "$ROOT"/telaen/inc/*; do
+for f in "$ROOT"/public_html/inc/*; do
     [ "$(basename "$f")" = config ] || ln -s "$f" "$WORK/site/inc/"
 done
-ln -s "$ROOT/telaen/inc/config/configv2-default.php" "$WORK/site/inc/config/"
+ln -s "$ROOT/public_html/inc/config/configv2-default.php" "$WORK/site/inc/config/"
 cat > "$WORK/site/inc/config/configv2.php" <<CONF
 <?php
 defined('I_AM_TELAEN') or die('Direct access not permitted');

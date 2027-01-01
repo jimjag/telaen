@@ -1,7 +1,7 @@
 <?php
 
 $finder = (new PhpCsFixer\Finder())
-    ->in([__DIR__.'/classes',__DIR__.'/telaen', __DIR__.'/tests'])
+    ->in([__DIR__.'/public_html', __DIR__.'/telaen', __DIR__.'/tests'])
     ->exclude('inc/vendor')        // third-party editors
     ->notName('configv2.php');     // the local configuration
 

@@ -8,11 +8,11 @@ INSTALL
 - Telaen needs PHP 8.2 or later with the mbstring, openssl and sqlite3
   extensions.
 
-- Keep 'telaen', 'classes' and 'vendor' side by side, and make only the
-  'telaen' folder public webspace.
-  eg /home/httpd/webmail/telaen (*unix) or
-  c:\inetpub\wwwroot\webmail\telaen (Win32).
-  The 'classes' and 'vendor' folders must not be web-shared.
+- Keep 'public_html', 'telaen' and 'vendor' side by side, and make only the
+  'public_html' folder public webspace.
+  eg /home/httpd/webmail/public_html (*unix) or
+  c:\inetpub\wwwroot\webmail\public_html (Win32).
+  The 'telaen' and 'vendor' folders must not be web-shared.
 
 - If there is no 'vendor' folder (eg: a git checkout), run
   "composer install --no-dev" in the folder that holds composer.json.
@@ -42,7 +42,7 @@ INSTALL
   tasks:
       o Rename extra/check_install.php.txt to extra/check_install.php
       o Access check_install.php via your browser, eg:
-             http://jimjag.github.io/telaen/telaen/extra/check_install.php
+             http://your.server/webmail/extra/check_install.php
       o Make any required changes.
       o Be SURE to REMOVE check_install.php or RENAME it back to
         check_install.php.txt !!!

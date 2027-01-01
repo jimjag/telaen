@@ -16,7 +16,7 @@
     </testsuites>
     <source>
         <include>
-            <directory>classes</directory>
+            <directory>telaen</directory>
         </include>
     </source>
 </phpunit>
