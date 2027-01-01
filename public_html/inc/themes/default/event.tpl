@@ -1,61 +1,44 @@
-{include file=$popupHeaderTemplate pageTitle=$smLabel.evt_title}
+{* smFragment: the forms alone, for the dialog. Pages with the old markup open the whole page in a window. *}
+{if !$smFragment}{include file=$popupHeaderTemplate pageTitle=$smLabel.evt_title}
 
 <body>
 <div id="popup">
+{/if}
 {if $smShowEventForm == "YES"}
-{section name=i loop=$smEvent}
-<form name="form{$smarty.section.i.index}" action="event.php" method="post">
-  <table cellspacing="2" cellpadding="0" border="0" align="center" bgcolor="White" width="100%">
-
-      <th colspan="2" align="center"> {$smEventHeader} </th>
-    <tr>
-      <td>{$smLabel.evt_start}</td>
-      <td><select name="starthour">
-
-					{html_options values=$hours output=$dhours selected=$smEvent[i][4]}
-
-        </select>
-        <select name="startmin">
-
-					{html_options values=$mins output=$mins selected=$smEvent[i][5]}
-
-        </select></td>
-    </tr>
-    <tr>
-      <td>{$smLabel.evt_stop}</td>
-      <td><select name="stophour">
-
-					{html_options values=$hours output=$dhours selected=$smEvent[i][6]}
-
-        </select>
-        <select name="stopmin">
-
-					{html_options values=$mins output=$mins selected=$smEvent[i][7]}
-
-        </select></td>
-    </tr>
-    <tr>
-      <td class="default" colspan="2" align="center"><textarea cols="50" rows="15" id="etext_{$smarty.section.i.index}" name="etext_{$smarty.section.i.index}">{$smEvent[i][3]|escape:"html"}</textarea></td>
-    <tr>
-    <tr>
-      <td colspan="2">&nbsp;</td>
-    </tr>
-    <tr>
-      <td align="left"><input type="submit" name="evsave" value="&nbsp;{$smLabel.evt_save}&nbsp;" /></td>
-      <td align="right"><input type="submit" name="evdelete" value="&nbsp;{$smLabel.evt_delete}&nbsp;" /></td>
-    </tr>
-  </table>
-  <input type="hidden" name="edate" value="e_{$smEvent[i][0]}">
-  <input type="hidden" name="eventn" value="{$smarty.section.i.index}">
+<p class="fw-semibold">{$smEventDate}</p>
+{foreach $smEvent as $e}
+<form action="event.php" method="post"{if !$e@last} class="mb-4 pb-4 border-bottom"{/if}>
+  <input type="hidden" name="edate" value="e_{$e[0]|escape:"html"}">
+  <input type="hidden" name="eventn" value="{$e@index}">
+  <div class="row g-3">
+    <div class="col-sm-6">
+      <label class="form-label" for="tlStart{$e@index}">{$smLabel.evt_start}</label>
+      <div class="input-group">
+        <select class="form-select" id="tlStart{$e@index}" name="starthour">{html_options values=$hours output=$dhours selected=$e[4]}</select>
+        <select class="form-select" name="startmin" aria-label="{$smLabel.evt_start|escape:"html":"ISO-8859-1"}">{html_options values=$mins output=$mins selected=$e[5]}</select>
+      </div>
+    </div>
+    <div class="col-sm-6">
+      <label class="form-label" for="tlStop{$e@index}">{$smLabel.evt_stop}</label>
+      <div class="input-group">
+        <select class="form-select" id="tlStop{$e@index}" name="stophour">{html_options values=$hours output=$dhours selected=$e[6]}</select>
+        <select class="form-select" name="stopmin" aria-label="{$smLabel.evt_stop|escape:"html":"ISO-8859-1"}">{html_options values=$mins output=$mins selected=$e[7]}</select>
+      </div>
+    </div>
+    {* the last one is for a new event *}
+    <div class="col-12"><textarea class="form-control" rows="3" name="etext_{$e@index}" aria-label="{$smLabel.evt_title|escape:"html":"ISO-8859-1"}" required>{if !$e@last}{$e[3]|escape:"html"}{/if}</textarea></div>
+    <div class="col-12 d-flex justify-content-between">
+      <button class="btn btn-primary" type="submit" name="evsave" value="1">{$smLabel.evt_save}</button>
+      {if !$e@last}<button class="btn btn-outline-danger" type="submit" name="evdelete" value="1" formnovalidate><i class="bi bi-trash3 me-1"></i>{$smLabel.evt_delete}</button>{/if}
+    </div>
+  </div>
 </form>
-<hr align="center" width="75%">
-{/section}
-{else}
+{/foreach}
+{elseif !$smFragment}
 <script type="text/javascript">
 //<![CDATA[
 	refreshParent();
 //]]>
 </script>
 {/if}
-
-{include file=$footerTemplate}
+{if !$smFragment}{include file=$footerTemplate}{/if}

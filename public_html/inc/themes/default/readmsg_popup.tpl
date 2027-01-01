@@ -51,7 +51,7 @@
             <td class="headers">&nbsp;<b>{$smLabel.attch_type_hea}</b></td>
             {section name=i loop=$smAttachList}
           <tr bgcolor=white>
-            <td class="default">&nbsp;{$smAttachList[i].normlink}{$smAttachList[i].name|truncate:30:"...":true|escape:"html"}</a> &nbsp;&nbsp;&nbsp;&nbsp;{$smAttachList[i].downlink}<img src="inc/themes/default/images/download.gif" width="12" height="12" border="0" alt=""></a></td>
+            <td class="default">&nbsp;{$smAttachList[i].normlink}{$smAttachList[i].name|truncate:30:"...":true|escape:"html"}</a> &nbsp;&nbsp;&nbsp;&nbsp;{$smAttachList[i].downlink}<img src="{$smThemeUrl}/images/download.gif" width="12" height="12" border="0" alt=""></a></td>
             <td class="right">{$smAttachList[i].size}Kb &nbsp;</td>
             <td class="default">&nbsp;{$smAttachList[i].type}</td>
             {/section}

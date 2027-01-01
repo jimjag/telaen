@@ -1,11 +1,11 @@
 const fs = require('fs');
 const path = require('path');
 
-// The print page of the refresh theme: it asks to print, fits, and shows the mail
+// The print page of the default theme: it asks to print, fits, and shows the mail
 // as the mail has it, whatever class names that uses.
 module.exports = async (page, t) => {
     const refused = t.refuses('http://tracker.example/x.gif'); // a picture in the mail
-    await page.login('refresh');
+    await page.login('default');
     const address = await page.eval(`(async () => {
         const list = await (await fetch('messages.php?folder=inbox')).text();
         const ids = new Set([...list.matchAll(/(?:uidl=|readmsg\\(\\d+,')([0-9a-f]+)/g)].map((m) => m[1]));
@@ -58,7 +58,7 @@ module.exports = async (page, t) => {
     // a mail that tries to cover the heads and to hide its text, sent to have it sanitized as any other
     const cover = fs.readFileSync(path.join(__dirname, '../../fixtures/hostile/08-cover.eml'), 'utf8').split('\n\n').slice(1).join('\n\n')
         // a picture that is refused is not drawn at its size
-        .replace('http://tracker.example/x.gif', `${new URL(page.url()).origin}/inc/themes/refresh/images/telaen_logo.jpg`);
+        .replace('http://tracker.example/x.gif', `${new URL(page.url()).origin}/inc/themes/default/images/telaen_logo.jpg`);
     await page.goto('messages.php?folder=sent');
     const covering = await page.eval(`(async () => {
         await (await fetch('newmsg.php', { method: 'POST', body: new URLSearchParams({ todo: 'send', to: 'alice@example.org', cc: '', bcc: '',

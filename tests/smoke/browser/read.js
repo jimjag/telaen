@@ -1,4 +1,4 @@
-// The read page of the refresh theme: the frame of the body, remote images, the attachments,
+// The read page of the default theme: the frame of the body, remote images, the attachments,
 // the actions, and the question whether to send a receipt.
 const fs = require('fs');
 const path = require('path');
@@ -143,7 +143,7 @@ module.exports = async (page, t) => {
         await page.width(1440);
     };
 
-    await page.login('refresh');
+    await page.login('default');
 
     // a receipt is asked for once, and sent
     const lunch = await uidl('inbox', 'Lunch on Friday?');
@@ -225,7 +225,7 @@ module.exports = async (page, t) => {
 
     // a picture that is made narrower keeps its shape; a line, and one that is not there, keep their height
     await page.eval("document.querySelector('iframe').style.height = '9000px'");     // room, so that no scroll bar comes
-    const icon = 'inc/themes/refresh/images/touch-icon.png';
+    const icon = 'inc/themes/default/images/touch-icon.png';
     for (const [what, src, width, height, room] of [['wide', icon, 2000, 1000], ['wide, missing', 'data:image/gif,x', 2000, 1000],
         ['flat', icon, 600, 10], ['flat, missing', 'data:image/gif,x', 600, 10], ['wide, in a table,', icon, 2000, 1000, 'table']]) {
         const size = await page.eval(`new Promise((done) => {
@@ -293,7 +293,7 @@ module.exports = async (page, t) => {
     await page.wait("location.pathname.endsWith('/index.php') && location.search === '?err=4'");
     t.ok(page.dialogs().pop().includes(`Send one to ${long.receiptTo}?`), 'the question names the address');
 
-    await page.login('refresh');
+    await page.login('default');
     for (const width of [1440, 390]) {
         await page.width(width);
         await open('Asking', ids[long.subject]);

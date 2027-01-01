@@ -1,57 +1,25 @@
-{include file=$headerTemplate pageTitle=$smLabel.adr_title}
-<table width="100%" border="0" cellspacing="0" cellpadding="2" align="center" bgcolor="white">
-  <tr>
-    <td valign=top width="20%"> {include file=$menuTemplate refresh="false"}
-      {include file=$calendarTemplate}			
-      {include file=$newsTemplate} </td>
-    <td bgcolor="white" valign="top"><form name="form1" method="post" action="addressbook.php?token={$smToken}">
-        <input type="hidden" name="id" value="{$smAddrID|escape:"html"}">
-        <input type="hidden" name="opt" value="{$smOpt|escape:"html"}">
-        <table width="500" border="0" cellspacing="1" cellpadding="0">
-          <tr>
-            <td class="headerright" size="20%">{$smLabel.adr_name} &nbsp;</td>
-            <td><input size="40" type=text name="name" value="{$smAddrName|escape:"html"}" class="textbox"></td>
-          </tr>
-          <tr>
-            <td class="headerright">{$smLabel.adr_email} &nbsp;</td>
-            <td><input size="40" type=text name="email" value="{$smAddrEmail|escape:"html"}" class="textbox"></td>
-          </tr>
-          <tr>
-            <td class="headerright">{$smLabel.adr_street} &nbsp;</td>
-            <td><input size="40" type=text name="street" value="{$smAddrStreet|escape:"html"}" class="textbox"></td>
-          </tr>
-          <tr>
-            <td class="headerright">{$smLabel.adr_city} &nbsp;</td>
-            <td><input size="40" type=text name="city" value="{$smAddrCity|escape:"html"}" class="textbox"></td>
-          </tr>
-          <tr>
-            <td class="headerright">{$smLabel.adr_state} &nbsp;</td>
-            <td><input size="3" type=text name="state" value="{$smAddrState|escape:"html"}" class="textbox" maxlength=2></td>
-          </tr>
-          <tr>
-            <td class="headerright">{$smLabel.adr_work} &nbsp;</td>
-            <td><input size="40" type=text name="work" value="{$smAddrWork|escape:"html"}" class="textbox"></td>
-          </tr>
-          <tr>
-            <td class="headerright">{$smLabel.adr_phone} &nbsp;</td>
-            <td><input size="40" type=text name="phone" value="{$smAddrPhone|escape:"html"}" class="textbox"></td>
-          </tr>
-          <tr>
-            <td class="headerright">{$smLabel.adr_cell} &nbsp;</td>
-            <td><input size="40" type=text name="cell" value="{$smAddrCell|escape:"html"}" class="textbox"></td>
-          </tr>
-          <tr>
-            <td class="headerright">{$smLabel.adr_note} &nbsp;</td>
-            <td><textarea cols="40" rows="5" type=text name="note" class="textbox">{$smAddrNote|escape:"html"}</textarea></td>
-          </tr>
-          <tr>
-            <td>&nbsp;</td>
-            <td><input type=submit value="{$smLabel.adr_save}" class=button>
-              &nbsp;
-              <input type=button value="{$smLabel.adr_back}" class=button onClick="location = '{$smGoBack}'"></td>
-          </tr>
-        </table>
-      </form></td>
-  </tr>
-</table>
-{include file=$footerTemplate} 
+{include file="default/shell-top.tpl" pageTitle=$smLabel.adr_title railActive="addressbook"}
+{function name="tl_label"}{$text|escape:"html":"ISO-8859-1"}{/function}
+{* A value that is not UTF-8 has to come out blank: addressbook.php then keeps the old one when the form is saved. *}
+{function name="tl_input" mode="" more=""}
+    <div class="row mb-3"><label class="col-sm-5 col-form-label" for="a_{$field}">{tl_label text=$label}</label><div class="col-sm-7"><input class="form-control" id="a_{$field}" type="text" name="{$field}" value="{$value|escape:"html"}"{if $mode} inputmode="{$mode}"{/if}{$more}></div></div>
+{/function}
+<div class="tl-panel-pad">
+  <div class="tl-pagehead"><h1 class="tl-title">{tl_label text=$smLabel.adr_title}</h1></div>
+  <form class="tl-form" name="form1" method="post" action="addressbook.php?token={$smToken}">
+    <input type="hidden" name="id" value="{$smAddrID|escape:"html"}">
+    <input type="hidden" name="opt" value="{$smOpt|escape:"html"}">
+    {if $smPag gt 1}<input type="hidden" name="pag" value="{$smPag}">{/if}
+{tl_input field="name" label=$smLabel.adr_name value=$smAddrName}
+{tl_input field="email" label=$smLabel.adr_email value=$smAddrEmail mode="email" more=' autocapitalize="none" spellcheck="false"'}
+{tl_input field="street" label=$smLabel.adr_street value=$smAddrStreet}
+{tl_input field="city" label=$smLabel.adr_city value=$smAddrCity}
+{tl_input field="state" label=$smLabel.adr_state value=$smAddrState more=' maxlength="2"'}
+{tl_input field="work" label=$smLabel.adr_work value=$smAddrWork}
+{tl_input field="phone" label=$smLabel.adr_phone value=$smAddrPhone mode="tel"}
+{tl_input field="cell" label=$smLabel.adr_cell value=$smAddrCell mode="tel"}
+    <div class="row mb-3"><label class="col-sm-5 col-form-label" for="a_note">{tl_label text=$smLabel.adr_note}</label><div class="col-sm-7"><textarea class="form-control" id="a_note" name="note" rows="5">{$smAddrNote|escape:"html"}</textarea></div></div>
+    <div class="mt-4 d-flex flex-wrap gap-2"><button class="btn btn-primary" type="submit">{tl_label text=$smLabel.adr_save}</button><a class="btn btn-outline-secondary" href="{$smGoBack|escape:"html"}">{tl_label text=$smLabel.adr_back}</a></div>
+  </form>
+</div>
+{include file="default/shell-bottom.tpl"}

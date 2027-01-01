@@ -1,4 +1,4 @@
-// The calendar in the rail of the refresh theme, and the dialog with a day's events.
+// The calendar in the rail of the default theme, and the dialog with a day's events.
 const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
     'August', 'September', 'October', 'November', 'December'];
 
@@ -28,7 +28,7 @@ module.exports = async (page, t) => {
     };
     const loginPage = () => page.wait("location.pathname.endsWith('/index.php') && location.search === '?err=4' && document.readyState === 'complete'");
 
-    await page.login('refresh');
+    await page.login('default');
     for (const width of [1440, 390]) {
         await page.width(width);
         await page.goto('folders.php');
@@ -130,7 +130,7 @@ module.exports = async (page, t) => {
         await page.click('#tlEvent [name=evsave]');
         await loginPage();
         t.ok(await page.eval("document.body.innerText.includes('Your session is expired')"), `at ${width} saving after the session ended says so`);
-        await page.login('refresh');
+        await page.login('default');
         for (const link of ['#tlCalNext', day(now, 10)]) {
             await page.goto('folders.php');
             if (width === 390) await openRail();
@@ -138,7 +138,7 @@ module.exports = async (page, t) => {
             await page.click(link);
             await loginPage();
             t.ok(await has('[name=f_pass]'), `at ${width} ${link} after the session ended leads to the login page`);
-            await page.login('refresh');
+            await page.login('default');
         }
     }
 
@@ -184,7 +184,7 @@ module.exports = async (page, t) => {
     await page.click('#tlCalNext');
     await loginPage();
     t.ok(await has('[name=f_pass]'), 'the login page is known by its form');
-    await page.login('refresh');
+    await page.login('default');
 
     // a half-written message is not lost
     await page.width(1440);

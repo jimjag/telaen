@@ -2,16 +2,16 @@
 <html>
 <head>
 <title>{$webmailTitle} - {$pageTitle}</title>
-<link rel="stylesheet" href="inc/themes/default/webmail.css" type="text/css" >
+<link rel="stylesheet" href="{$smThemeUrl}/webmail.css" type="text/css" >
 {$pageMetas}
 <meta http-equiv="Content-Type" content="text/html; charset={$smLabel.default_char_set}" >
-<script type="text/javascript" src="inc/themes/default/webmail.js"></script>
+<script type="text/javascript" src="{$smThemeUrl}/webmail.js"></script>
 {$smJS}
 </head>
 
 <body onload="{$onLoad}">
 <div id="content">
 {if $showLogo neq "false"}
-<div id="logo"> <img src="inc/themes/default/images/telaen_logo.jpg" width="310" height="73" alt="{$webmailTitle}" title="{$webmailTitle}"> </div>
+<div id="logo"> <img src="{$smThemeUrl}/images/telaen_logo.jpg" width="310" height="73" alt="{$webmailTitle}" title="{$webmailTitle}"> </div>
 {/if} 
 <!-- Page header end --> 

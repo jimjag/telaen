@@ -3,7 +3,7 @@
 <html>
 <head>
 <title>Telaen Webmail - {$smLabel.err_title}</title>
-<link rel="stylesheet" href="inc/themes/default/webmail.css" type="text/css">
+<link rel="stylesheet" href="{$smThemeUrl}/webmail.css" type="text/css">
 <meta http-equiv="Content-Type" content="text/html; charset={$smLabel.default_char_set}">
 </head>
 
@@ -13,7 +13,7 @@
 <br>
 <table width="500" border="0" cellspacing="0" cellpadding="2" align="center">
   <tr>
-    <td><img src="inc/themes/default/images/telaen-logo2.jpg" width="500" height="118" border=0 alt="Telaen Webmail"></td>
+    <td><img src="{$smThemeUrl}/images/telaen-logo2.jpg" width="500" height="118" border=0 alt="Telaen Webmail"></td>
   </tr>
   <tr>
     <td bgcolor=white><table width="100%" border="0" cellspacing="1" cellpadding="1" align="center">

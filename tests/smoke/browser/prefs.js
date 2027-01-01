@@ -1,4 +1,4 @@
-// The preferences of the refresh theme: two tabs, options that depend on another one,
+// The preferences of the default theme: two tabs, options that depend on another one,
 // and filters that are added and deleted one by one.
 module.exports = async (page, t) => {
     const checked = (name) => page.eval(`document.querySelector('[name=${name}]').checked`);
@@ -36,7 +36,7 @@ module.exports = async (page, t) => {
     const post = (where, fields) => page.eval(`fetch('${where}', { method: 'POST', body: new URLSearchParams(${JSON.stringify(fields)}) })
         .then((r) => r.text()).then(() => true)`);
 
-    await page.login('refresh');
+    await page.login('default');
     await page.goto('preferences.php');
     await page.wait('document.fonts.ready.then(() => true)');
     t.ok(await page.eval("document.querySelector('h1').innerText === 'Preferences'"), 'the page has its title');

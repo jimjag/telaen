@@ -1,4 +1,4 @@
-// The message list of the refresh theme: select, mark, sort, move and open, wide and
+// The message list of the default theme: select, mark, sort, move and open, wide and
 // narrow, with long names and in several languages.
 module.exports = async (page, t) => {
     const text = (selector) => page.eval(`document.querySelector(${JSON.stringify(selector)})?.innerText.trim() ?? ''`);
@@ -34,7 +34,7 @@ module.exports = async (page, t) => {
         .find((e) => e.querySelector('.tl-msg-subject').innerText.trim() === ${JSON.stringify(subject)})?.dataset.uidl`);
     const rowOf = (uidl) => `[data-uidl="${uidl}"]`;
 
-    await page.login('refresh');
+    await page.login('default');
     for (const width of [1440, 820, 390]) {
         await page.width(width);
         await page.goto('messages.php?folder=inbox');

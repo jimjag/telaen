@@ -1,5 +1,5 @@
 // The login page leads to the inbox, with its messages. First in the theme of the
-// site, then in the refresh theme: wide, narrow, in German, and with an error.
+// site, then in the default theme: wide, narrow, in German, and with an error.
 async function login(page) {
     await page.type('[name=f_email]', 'bob@example.com');
     await page.type('[name=f_pass]', 'secret');
@@ -16,7 +16,7 @@ module.exports = async (page, t) => {
 
     for (const width of [1440, 390]) {
         await page.width(width);
-        await page.goto('index.php?tem=refresh');
+        await page.goto('index.php?tem=default');
         await page.wait('document.fonts.ready.then(() => true)');
         t.ok(await page.eval("document.activeElement.name === 'f_email'"), `at ${width} the first field has the focus`);
         t.ok(await page.eval("[...document.fonts].some((f) => f.family.includes('Source Sans 3') && f.status === 'loaded')"), `at ${width} the font is loaded`);
@@ -26,13 +26,13 @@ module.exports = async (page, t) => {
         await t.fits();
         await page.shot('login');
 
-        await page.goto('index.php?tem=refresh&err=0');
+        await page.goto('index.php?tem=default&err=0');
         t.ok(await page.eval("document.querySelector('[role=alert]')?.innerText.includes('Please check your username')"),
             `at ${width} an error is shown`);
         await t.fits();
         await page.shot('login-error');
 
-        await page.goto('index.php?tem=refresh');
+        await page.goto('index.php?tem=default');
         await page.type('[name=f_email]', 'a+b&c=d@example.com');
         await page.eval(`(() => {
             const select = document.querySelector('[name=lng]');
@@ -43,11 +43,11 @@ module.exports = async (page, t) => {
         t.ok(await page.eval("document.documentElement.lang === 'de-DE'"), 'the page says it is in German');
         t.ok(await page.eval("document.querySelector('[type=submit]').innerText.trim() === 'Anmelden'"), 'the button is in German');
         t.ok(await page.eval("document.querySelector('[name=f_email]').value === 'a+b&c=d@example.com'"), 'the address is kept');
-        t.ok(await page.eval("document.querySelector('[name=tem]').value === 'refresh'"), 'the theme is kept');
+        t.ok(await page.eval("document.querySelector('[name=tem]').value === 'default'"), 'the theme is kept');
         await t.fits();
         await page.shot('login-german');
 
-        await page.goto('index.php?tem=refresh');
+        await page.goto('index.php?tem=default');
         await login(page);
         t.ok(await page.eval("document.body.innerText.includes('Lunch on Friday?')"), `at ${width} login ends at the inbox`);
     }

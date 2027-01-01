@@ -1,49 +1,36 @@
-{include file=$headerTemplate pageTitle=#folders_to#|cat:" "|cat:$smUserEmail}
-<table cellspacing="2" cellpadding="0" border="0" align="center" bgcolor="White" width="100%">
-  <tr>
-    <td valign=top width="20%"> {include file=$menuTemplate}
-      {include file=$calendarTemplate}
-      {include file=$newsTemplate} </td>
-    <td valign=top><table cellspacing=1 cellpadding=1 width="100%" border=0 bgcolor=White>
-        <tr>
-          <td width="30%" class="headers">.: {$smLabel.fld_name_hea} :.</td>
-          <td width="20%" class="headers">.: {$smLabel.fld_messages_hea} :.</td>
-          <td width="15%" class="headers">.: {$smLabel.fld_size_hea} :.</td>
-          <td width="15%" class="headers">.: {$smLabel.fld_empty_hea} :.</td>
-          <td width="20%" class="headers">.: {$smLabel.fld_delete_hea} :.</td>
-        </tr>
-        {section name=i loop=$smFolderList}
-        <tr>
-          <td class="default"><a href="{$smFolderList[i].chlink}">{$smFolderList[i].name|escape:"html"}</a></td>
-          <td class="cent">{$smFolderList[i].msgs}</td>
-          <td class="right">{$smFolderList[i].boxsize} &nbsp;</td>
-          <td class="cent"><a href="{$smFolderList[i].emptylink}">OK</a></td>
-          <td class="cent">{$smFolderList[i].del}</td>
-        </tr>
-        {/section}
-        <tr>
-          <td class="default">&nbsp;</td>
-          <td class="right"><b>{$smLabel.fld_total}</b> &nbsp;</td>
-          <td class="right"><b>{$smTotalUsed}</b> &nbsp;</td>
-          <td class="cent">&nbsp;</td>
-          <td class="cent">&nbsp;</td>
-        </tr>
-        {if $smQuotaEnabled eq 1}
-        <tr>
-          <td class="cent" colspan=5>&nbsp; {$smLabel.quota_usage_info}: {$smLabel.quota_usage_used} <b>{$smTotalUsed}</b> {$smLabel.quota_usage_of} <b>{$smQuotaLimit}</b> {$smLabel.quota_usage_avail}<br>
-            {$smUsageGraph}</td>
-        </tr>
-        {/if}
-        <tr>
-          <td class="default" colspan="5">
-            <form name="form1" action="folders.php" method="post" onsubmit="return create();">
-              <input type=Text name=newfolder value="" class="textbox">
-              &nbsp;
-              <input type=button value="{$smLabel.fld_make_new}" class=button onClick="create()">
-            </form>
-          </td>
-        </tr>
-      </table></td>
-  </tr>
-</table>
-{include file=$footerTemplate} 
+{include file="default/shell-top.tpl" pageTitle=$smLabel.folders_mnu railActive="folders"}
+<div class="tl-panel-pad">
+  <div class="tl-pagehead"><h1 class="tl-title">{$smLabel.folders_mnu}</h1></div>
+  <div class="table-responsive">
+  <table class="table tl-table">
+    <thead><tr><th scope="col">{$smLabel.fld_name_hea}</th><th scope="col" class="tl-num">{$smLabel.fld_messages_hea}</th><th scope="col" class="tl-num">{$smLabel.fld_size_hea}</th><th scope="col" class="tl-acts"><span class="d-none d-md-inline">{$smLabel.fld_empty_hea}</span></th><th scope="col" class="tl-acts"><span class="d-none d-md-inline">{$smLabel.fld_delete_hea}</span></th></tr></thead>
+    <tbody>
+      {foreach $smFolderList as $f}
+      <tr>
+        <td><i class="bi {$tlFolderIcons[$f.entry]|default:"bi-folder"}"></i><a class="tl-rowlink" href="{$f.chlink|escape:"html"}">{$f.name|escape:"html":"ISO-8859-1"}</a></td>
+        <td class="tl-num">{$f.count}/{$f.unread}</td>
+        <td class="tl-num">{$f.boxsize}</td>
+        <td class="tl-acts"><a class="btn btn-sm btn-outline-secondary" href="{$f.emptylink|escape:"html"}" title="{$smLabel.fld_empty_hea|escape:"html":"ISO-8859-1"}" aria-label="{$smLabel.fld_empty_hea|escape:"html":"ISO-8859-1"}"><i class="bi bi-x-circle d-md-none"></i><span class="d-none d-md-inline">{$smLabel.fld_empty_hea}</span></a></td>
+        <td class="tl-acts">{if $f.dellink}<a class="tl-iconbtn d-inline-flex" href="{$f.dellink|escape:"html"}" title="{$smLabel.fld_delete_hea|escape:"html":"ISO-8859-1"}" aria-label="{$smLabel.fld_delete_hea|escape:"html":"ISO-8859-1"}"><i class="bi bi-trash3"></i></a>{/if}</td>
+      </tr>
+      {/foreach}
+    </tbody>
+    <tfoot><tr><td class="text-end text-secondary" colspan="2">{$smLabel.fld_total}</td><td class="tl-num fw-bold">{$smTotalUsed}</td><td colspan="2"></td></tr></tfoot>
+  </table>
+  </div>
+  {if $smQuota.enabled}
+  <div class="tl-quota mt-3" style="max-width:28rem">
+    <div class="mb-1">{$smLabel.quota_usage_info}: {$smLabel.quota_usage_used} <b>{$smQuota.used}</b> {$smLabel.quota_usage_of} <b>{$smQuota.limit}</b> {$smLabel.quota_usage_avail}</div>
+    <div class="progress" role="progressbar" aria-label="{$smLabel.quota_usage_info|escape:"html":"ISO-8859-1"}" aria-valuenow="{$smQuota.percent}" aria-valuemin="0" aria-valuemax="100" style="height:10px"><div class="progress-bar" style="width:{$smQuota.percent}%"></div></div>
+  </div>
+  {/if}
+  <h2 class="tl-section">{$smLabel.fld_make_new}</h2>
+  {* the string for a refused name, without the words before its dash *}
+  {assign var="nameHelp" value=$smLabel.error_invalid_name|regex_replace:'/^.*?\s-\s+/':''}
+  <form class="row g-2" style="max-width:28rem" action="folders.php" method="post">
+    <div class="col" style="min-width:9rem"><input class="form-control" type="text" name="newfolder" aria-label="{$smLabel.fld_name_hea|escape:"html":"ISO-8859-1"}"{if $nameHelp neq $smLabel.error_invalid_name} aria-describedby="nfhelp"{/if}></div>
+    <div class="col-auto"><button class="btn btn-primary" type="submit"><i class="bi bi-folder-plus me-1"></i>{$smLabel.fld_make_new}</button></div>
+    {if $nameHelp neq $smLabel.error_invalid_name}<div class="form-text" id="nfhelp">{$nameHelp}</div>{/if}
+  </form>
+</div>
+{include file="default/shell-bottom.tpl"}

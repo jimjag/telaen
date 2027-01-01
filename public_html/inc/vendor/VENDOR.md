@@ -4,7 +4,7 @@ Bundled here:
 
 * [jquery](https://jquery.com)
 * [CKEditor](http://ckeditor.com)
-* [TinyMCE](https://www.tiny.cloud) 4, in `editors/`, for the default theme
+* [TinyMCE](https://www.tiny.cloud) 4, in `editors/`, for the orig theme
 
 Fetched by tests/tools/fetch-vendor.sh, which checks the SHA-256 of each tarball:
 

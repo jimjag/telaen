@@ -1,51 +1,22 @@
-{include file=$headerTemplate pageTitle=$smLabel.adr_title}
-<table width="100%" border="0" cellspacing="0" cellpadding="2" align="center" bgcolor="white">
-  <tr>
-    <td valign=top width="20%"> {include file=$menuTemplate refresh="false"}
-      {include file=$calendarTemplate}			
-      {include file=$newsTemplate} </td>
-    <td bgcolor="white" valign="top"><table width="500" border="0" cellspacing="1" cellpadding="0">
-        <tr>
-          <td class="headerright" size="20%">{$smLabel.adr_name} &nbsp;</td>
-          <td class=default>&nbsp;{$smAddrName|escape:"html"}</td>
-        </tr>
-        <tr>
-          <td class="headerright">{$smLabel.adr_email} &nbsp;</td>
-          <td class=default>&nbsp;{$smAddrEmail|escape:"html"}</td>
-        </tr>
-        <tr>
-          <td class="headerright">{$smLabel.adr_street} &nbsp;</td>
-          <td class=default>&nbsp;{$smAddrStreet|escape:"html"}</td>
-        </tr>
-        <tr>
-          <td class="headerright">{$smLabel.adr_city} &nbsp;</td>
-          <td class=default>&nbsp;{$smAddrCity|escape:"html"}</td>
-        </tr>
-        <tr>
-          <td class="headerright">{$smLabel.adr_state} &nbsp;</td>
-          <td class=default>&nbsp;{$smAddrState|escape:"html"}</td>
-        </tr>
-        <tr>
-          <td class="headerright">{$smLabel.adr_work} &nbsp;</td>
-          <td class=default>&nbsp;{$smAddrWork|escape:"html"}</td>
-        </tr>
-        <tr>
-          <td class="headerright">{$smLabel.adr_phone} &nbsp;</td>
-          <td class=default>&nbsp;{$smAddrPhone|escape:"html"}</td>
-        </tr>
-        <tr>
-          <td class="headerright">{$smLabel.adr_cell} &nbsp;</td>
-          <td class=default>&nbsp;{$smAddrCell|escape:"html"}</td>
-        </tr>
-        <tr>
-          <td class="headerright">{$smLabel.adr_note} &nbsp;</td>
-          <td class=default>&nbsp;{$smAddrNote|escape:"html"}</td>
-        </tr>
-        <tr>
-          <td class="default9" colspan=2 align=center><br>
-            <a href="{$smGoBack}">{$smLabel.adr_back}</a></td>
-        </tr>
-      </table></td>
-  </tr>
-</table>
-{include file=$footerTemplate} 
+{include file="default/shell-top.tpl" pageTitle=$smLabel.adr_title railActive="addressbook"}
+{include file="default/text.tpl"}
+{function name="tl_label"}{$text|escape:"html":"ISO-8859-1"}{/function}
+{function name="tl_detail"}
+    <div class="row mb-3"><dt class="col-sm-5 fw-normal text-secondary">{tl_label text=$label}</dt><dd class="col-sm-7 mb-0 text-break">{call tl_plain text=$text|default:""}</dd></div>
+{/function}
+<div class="tl-panel-pad">
+  <div class="tl-pagehead"><h1 class="tl-title">{tl_label text=$smLabel.adr_title}</h1></div>
+  <dl class="tl-form mb-0">
+{tl_detail label=$smLabel.adr_name text=$smAddrName}
+{tl_detail label=$smLabel.adr_email text=$smAddrEmail}
+{tl_detail label=$smLabel.adr_street text=$smAddrStreet}
+{tl_detail label=$smLabel.adr_city text=$smAddrCity}
+{tl_detail label=$smLabel.adr_state text=$smAddrState}
+{tl_detail label=$smLabel.adr_work text=$smAddrWork}
+{tl_detail label=$smLabel.adr_phone text=$smAddrPhone}
+{tl_detail label=$smLabel.adr_cell text=$smAddrCell}
+{tl_detail label=$smLabel.adr_note text=$smAddrNote}
+  </dl>
+  <div class="mt-4"><a class="btn btn-outline-secondary" href="{$smGoBack|escape:"html"}">{tl_label text=$smLabel.adr_back}</a></div>
+</div>
+{include file="default/shell-bottom.tpl"}

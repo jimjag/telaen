@@ -2,10 +2,10 @@
 <html>
 <head>
 <title>{$webmailTitle} - {$pageTitle}</title>
-<link rel="stylesheet" href="inc/themes/default/webmail.css" type="text/css" >
+<link rel="stylesheet" href="{$smThemeUrl}/webmail.css" type="text/css" >
 
 {$pageMetas}
 <meta http-equiv="Content-Type" content="text/html; charset={$smLabel.default_char_set}" >
-<script type="text/javascript" src="inc/themes/default/webmail.js"></script> 
+<script type="text/javascript" src="{$smThemeUrl}/webmail.js"></script> 
 {$smJS}
 </head>

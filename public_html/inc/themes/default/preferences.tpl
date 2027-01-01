@@ -1,215 +1,120 @@
-{include file=$headerTemplate pageTitle=#prf_title# onLoad="dis()"}
-<table cellspacing="2" cellpadding="0" border="0" align="center" bgcolor="white" width="100%">
-  <tr>
-    <td valign="top" width="20%"> {include file=$menuTemplate refresh="false"}
-      {include file=$calendarTemplate}			
-      {include file=$newsTemplate} </td>
-    <td valign="top"><form id="prefs_form" name="prefs_form" action="preferences.php" method="post">
-        <input type="hidden" name="action" value="savePrefs">
-        <table cellspacing="1" cellpadding="1" width="100%" border="0" bgcolor="white">
-          <tr>
-            <td colspan="2" class="headers"><b>{$smLabel.prf_general_title}</b></td>
-          </tr>
-          <tr>
-            <td class="default">&nbsp;{$smLabel.prf_name}</td>
-            <td class="default"><input type="text" name="real_name" size="30" value="{$realName|escape:"html"}" class="textbox"></td>
-          </tr>
-          <tr>
-            <td class="default">&nbsp;{$smLabel.prf_reply_to}</td>
-            <td class="default"><input type="text" name="reply_to" size="30" value="{$replyTo|escape:"html"}" class="textbox"></td>
-          </tr>
-          <tr>
-            <td class="default">&nbsp;{$smLabel.prf_time_zone}</td>
-            <td class="default"><select name="timezone">
+{include file="default/shell-top.tpl" pageTitle=$smLabel.prf_title}
+{* Many language files close the bold of these labels as "</ b>", which would leave it open. *}
+{function name="tlPrefCheck" folder="" on=false needs=""}
+    <div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="p_{$field}" name="{$field}" value="1"{if $on} checked="checked"{/if}{if $needs} data-tl-needs="{$needs}"{/if}><label class="form-check-label" for="p_{$field}">{$label|regex_replace:'/<b>(.*?)<\/?\s*b\s*\/?>/i':'<b>$1</b>'}{if $folder} "<b>{$folder}</b>"{/if}</label></div>
+{/function}
+<div class="tl-panel-pad">
+  <div class="tl-pagehead"><h1 class="tl-title">{$smLabel.prf_title}</h1></div>
+  <ul class="nav nav-tabs mb-4" role="tablist">
+    <li class="nav-item" role="presentation"><button class="nav-link{if $smPrefsTab neq "filters"} active{/if}" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#pane-prefs" id="tab-prefs" aria-controls="pane-prefs" aria-selected="{if $smPrefsTab neq "filters"}true{else}false{/if}">{$smLabel.prf_title}</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link{if $smPrefsTab eq "filters"} active{/if}" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#pane-filters" id="tab-filters" aria-controls="pane-filters" aria-selected="{if $smPrefsTab eq "filters"}true{else}false{/if}">{$smLabel.filter_title}</button></li>
+  </ul>
+  <div class="tab-content">
+  <div class="tab-pane{if $smPrefsTab neq "filters"} active{/if}" id="pane-prefs" role="tabpanel" aria-labelledby="tab-prefs">
+  {if $message eq "1"}<div class="alert alert-success py-2 tl-form" role="status"><i class="bi bi-check-circle me-2"></i>{$smLabel.prf_msg_saved}</div>{/if}
+  <form class="tl-form" id="prefs_form" name="prefs_form" action="preferences.php" method="post">
+    <input type="hidden" name="action" value="savePrefs">
+    <h2 class="tl-section">{$smLabel.prf_general_title}</h2>
+    <div class="row mb-3"><label class="col-sm-5 col-form-label" for="p_name">{$smLabel.prf_name}</label><div class="col-sm-7"><input class="form-control" id="p_name" type="text" name="real_name" value="{$realName|escape:"html"}" autocomplete="name"></div></div>
+    <div class="row mb-3"><label class="col-sm-5 col-form-label" for="p_reply">{$smLabel.prf_reply_to}</label><div class="col-sm-7"><input class="form-control" id="p_reply" type="text" name="reply_to" value="{$replyTo|escape:"html"}" inputmode="email" autocapitalize="none" spellcheck="false" autocomplete="email"></div></div>
+    <div class="row mb-3"><label class="col-sm-5 col-form-label" for="p_tz">{$smLabel.prf_time_zone}</label><div class="col-sm-7"><select class="form-select" id="p_tz" name="timezone">
+      {html_options options=$timezoneVals selected=$timezone}
+    </select></div></div>
+    <div class="row mb-3"><label class="col-sm-5 col-form-label" for="p_ed">{$smLabel.prf_default_editor_mode}</label><div class="col-sm-7"><select class="form-select" id="p_ed" name="editor_mode">
+      <option value="text"{if $editorMode eq "text"} selected{/if}>{$smLabel.prf_default_editor_mode_text}</option>
+      <option value="html"{if $editorMode eq "html"} selected{/if}>{$smLabel.prf_default_editor_mode_html}</option>
+    </select></div></div>
 
-						{html_options options=$timezoneVals selected=$timezone}
+    <h2 class="tl-section">{$smLabel.prf_trash_title}</h2>
+{tlPrefCheck field="save_trash" label=$smLabel.prf_save_to_trash folder=$smLabel.trash_extended on=$saveTrash}
+{tlPrefCheck field="st_only_read" label=$smLabel.prf_save_only_read folder=$smLabel.trash_extended on=$saveTrashOnlyRead needs="save_trash"}
+{tlPrefCheck field="empty_trash_on_exit" label=$smLabel.prf_empty_on_exit on=$emptyTrashOnExit}
+{tlPrefCheck field="unmark_read_on_exit" label=$smLabel.prf_unmark_read_on_exit on=$unmarkReadOnExit}
 
-              </select></td>
-          </tr>
-          <tr>
-            <td class="default">&nbsp;{$smLabel.prf_default_editor_mode}</td>
-            <td class="default"><select name="editor_mode">
-                <option value="text"{if $editorMode eq "text"} selected{/if}>{$smLabel.prf_default_editor_mode_text}</option>
-                <option value="html"{if $editorMode eq "html"} selected{/if}>{$smLabel.prf_default_editor_mode_html}</option>
-              </select></td>
-          </tr>
-          <tr>
-            <td colspan="2" class="headers"><b>{$smLabel.prf_trash_title}</b></td>
-          </tr>
-          <tr>
-            <td class="default" colspan="2"><input type="checkbox" name="save_trash" onclick="dis()" value="1"{if $saveTrash eq true} checked="checked"{/if}>
-              {$smLabel.prf_save_to_trash} "<b>{$smLabel.trash_extended}</b>" </td>
-          </tr>
-          <tr>
-            <td class="default" colspan="2"><input type="checkbox" name="st_only_read" onclick="dis()" value="1"{if $saveTrashOnlyRead eq true} checked="checked"{/if}>
-              {$smLabel.prf_save_only_read} "<b>{$smLabel.trash_extended}</b>" </td>
-          </tr>
-          <tr>
-            <td class="default" colspan="2"><input type="checkbox" name="empty_trash_on_exit" value="1"{if $emptyTrashOnExit eq true} checked="checked"{/if}>
-              {$smLabel.prf_empty_on_exit} </td>
-          </tr>
-          <tr>
-            <td class="default" colspan="2"><input type="checkbox" name="unmark_read_on_exit" value="1"{if $unmarkReadOnExit eq true} checked="checked"{/if}>
-              {$smLabel.prf_unmark_read_on_exit} </td>
-          </tr>
-          <tr>
-            <td colspan="2"  class="headers"><b>{$smLabel.spam_extended}</b></td>
-          </tr>
-          <tr>
-            <td class="default">&nbsp;{$smLabel.prf_spam_level}</td>
-            <td class="default"><select name="spamlevel">
+    <h2 class="tl-section">{$smLabel.spam_extended}</h2>
+    <div class="row mb-3"><label class="col-sm-5 col-form-label" for="p_spam">{$smLabel.prf_spam_level}</label><div class="col-sm-7"><select class="form-select w-auto" id="p_spam" name="spamlevel">
+      {html_options values=$spamLevelVals output=$spamLevelVals selected=$spamLevel}
+    </select></div></div>
+{tlPrefCheck field="empty_spam_on_exit" label=$smLabel.prf_empty_spam_on_exit on=$emptySpamOnExit}
 
-						{html_options values=$spamLevelVals output=$spamLevelVals selected=$spamLevel}
+    <h2 class="tl-section">{$smLabel.prf_sent_title}</h2>
+{tlPrefCheck field="save_sent" label=$smLabel.prf_save_sent folder=$smLabel.sent_extended on=$saveSent}
 
-              </select></td>
-          </tr>
-          <tr>
-            <td class="default" colspan="2"><input type="checkbox" name="empty_spam_on_exit" value="1" {if $emptySpamOnExit eq true} checked="checked"{/if}>
-              {$smLabel.prf_empty_spam_on_exit} </td>
-          </tr>
-          <tr>
-            <td colspan="2" class="headers"><b>{$smLabel.prf_sent_title}</b></td>
-          </tr>
-          <tr>
-            <td class="default" colspan="2"><input type="checkbox" name="save_sent" value="1"{if $saveSent eq true} checked="checked"{/if}>
-              {$smLabel.prf_save_sent} "<b>{$smLabel.sent_extended}</b>" </td>
-          </tr>
-          <tr>
-            <td colspan="2" class="headers"><b>{$smLabel.prf_messages_title}</b></td>
-          </tr>
-          <tr>
-            <td class="default">&nbsp;{$smLabel.prf_page_limit}</td>
-            <td class="default"><select name="rpp">
+    <h2 class="tl-section">{$smLabel.prf_messages_title}</h2>
+    <div class="row mb-3"><label class="col-sm-5 col-form-label" for="p_rpp">{$smLabel.prf_page_limit}</label><div class="col-sm-7"><select class="form-select w-auto" id="p_rpp" name="rpp">
+      {html_options values=$msgPerPageVals output=$msgPerPageVals selected=$msgPerPage}
+    </select></div></div>
+    <div class="row mb-3"><label class="col-sm-5 col-form-label" for="p_ref">{$smLabel.prf_time_to_refesh}</label><div class="col-sm-7"><select class="form-select w-auto" id="p_ref" name="refresh_time">
+      {html_options values=$refreshTimeVals output=$refreshTimeVals selected=$refreshTime}
+    </select></div></div>
+{tlPrefCheck field="display_images" label=$smLabel.prf_display_images on=$displayImages}
+{tlPrefCheck field="require_receipt" label=$smLabel.prf_auto_require_receipt on=$requireReceipt}
 
-						{html_options values=$msgPerPageVals output=$msgPerPageVals selected=$msgPerPage}
+    <h2 class="tl-section">{$smLabel.prf_signature_title}</h2>
+    {* preferences.php has escaped the signature *}
+    <div class="row mb-3"><label class="col-sm-5 col-form-label" for="p_sig">{$smLabel.prf_signature}</label><div class="col-sm-7"><textarea class="form-control" id="p_sig" name="sig" rows="3">{$signature}</textarea></div></div>
+{tlPrefCheck field="add_sig" label=$smLabel.prf_auto_add_sign on=$addSignature}
 
-              </select></td>
-          </tr>
-          <tr>
-            <td class="default">&nbsp;{$smLabel.prf_time_to_refesh}</td>
-            <td class="default"><select name="refresh_time">
+    <div class="mt-4"><button class="btn btn-primary" type="submit">{$smLabel.prf_save_button}</button></div>
+  </form>
+  </div>
 
-						{html_options values=$refreshTimeVals output=$refreshTimeVals selected=$refreshTime}
+  <div class="tab-pane{if $smPrefsTab eq "filters"} active{/if}" id="pane-filters" role="tabpanel" aria-labelledby="tab-filters">
+  {if $message eq "4"}<div class="alert alert-success py-2 tl-form" role="status"><i class="bi bi-check-circle me-2"></i>{$smLabel.filter_msg_added}</div>{/if}
+  {if $message eq "5"}<div class="alert alert-success py-2 tl-form" role="status"><i class="bi bi-check-circle me-2"></i>{$smLabel.filter_msg_deleted}</div>{/if}
+  <h2 class="tl-section">{$smLabel.filter_list}</h2>
+  {if $filterList}
+  {* The row buttons have a form of their own, or they would delete the ticked rows too. *}
+  <form id="filter_row_form" action="preferences.php" method="post"><input type="hidden" name="action" value="delFilter"></form>
+  <form id="filters_form" name="filters_form" action="preferences.php" method="post">
+    <input type="hidden" name="action" value="delFilter">
+    <div class="table-responsive">
+    <table class="table tl-table tl-filters">
+      <thead><tr><td></td><th scope="col">{$smLabel.filter_field}</th><th scope="col">{$smLabel.filter_match}</th><th scope="col">{$smLabel.filter_type}</th><th scope="col">{$smLabel.filter_folder}</th><td></td></tr></thead>
+      <tbody>
+        {foreach $filterList as $f}
+        <tr>
+          <td><input class="form-check-input" type="checkbox" name="filters_array[]" value="{$f@index}" aria-label="{$smLabel.select_one|escape:"html":"ISO-8859-1"}: {$f.match|escape:"html"}"></td>
+          <td>{if $f.field eq 1}{$smLabel.filter_field_from}{elseif $f.field eq 2}{$smLabel.filter_field_subject}{elseif $f.field eq 4}{$smLabel.filter_field_to}{/if}</td>
+          <td class="text-break">{$f.match|escape:"html"}</td>
+          <td>{if $f.type eq 1}{$smLabel.filter_type_move}{elseif $f.type eq 2}{$smLabel.filter_type_delete}{elseif $f.type eq 4}{$smLabel.filter_type_mark}{/if}</td>
+          <td class="text-break">{$f.moveto|escape:"html"}</td>
+          <td class="tl-acts"><button class="tl-iconbtn d-inline-flex" type="submit" form="filter_row_form" name="filters_array[]" value="{$f@index}" title="{$smLabel.filter_delete|escape:"html":"ISO-8859-1"}" aria-label="{$smLabel.filter_delete|escape:"html":"ISO-8859-1"}: {$f.match|escape:"html"}"><i class="bi bi-trash3"></i></button></td>
+        </tr>
+        {/foreach}
+      </tbody>
+    </table>
+    </div>
+    <button class="btn btn-sm btn-outline-secondary mt-2" type="submit" id="filter_delete_selected"><i class="bi bi-trash3 me-1"></i>{$smLabel.filter_delete_selected}</button>
+  </form>
+  {else}
+  <p class="text-secondary">{$smLabel.filter_msg_nofilters}</p>
+  {/if}
 
-              </select></td>
-          </tr>
-          <tr>
-            <td colspan="2" class="default"><input type="checkbox" name="display_images" value="1"{if $displayImages eq true} checked="checked"{/if}>
-              {$smLabel.prf_display_images} </td>
-          </tr>
-          <tr>
-            <td class="default" colspan="2"><input type="checkbox" name="require_receipt" value="1"{if $requireReceipt eq true} checked="checked"{/if}>
-              {$smLabel.prf_auto_require_receipt} </td>
-          </tr>
-          <tr>
-            <td colspan="2" class="headers"><b>{$smLabel.prf_signature_title}</b></td>
-          </tr>
-          <tr>
-            <td class="default" valign="top">&nbsp;{$smLabel.prf_signature}</td>
-            <td class="default"><textarea cols="40" rows="3" name="sig" class="textarea">{$signature}</textarea></td>
-          </tr>
-          <tr>
-            <td class="default" colspan="2"><input type="checkbox" name="add_sig" value="1"{if $addSignature eq true} checked="checked"{/if}>
-              {$smLabel.prf_auto_add_sign} </td>
-          </tr>
-          <tr>
-            <td class="default" colspan="2" align="center"><input type="submit" value="{$smLabel.prf_save_button}" class="button"></td>
-          </tr>
-          <tr>
-            <td colspan="2" class="default" align="center">&nbsp; {if $message eq "1"}{$smLabel.prf_msg_saved}{/if} &nbsp; </td>
-          </tr>
-        </table>
-      </form>
-      <br>
-
-      <!-- filters section -->
-
-      <form action="preferences.php" method="post">
-        <input type="hidden" name="action" value="addFilter">
-        <table cellspacing="1" cellpadding="1" width="100%" border="0" bgcolor="white">
-          <tr>
-            <td class="headers" colspan="2"><b>{$smLabel.filter_new}</b></td>
-          </tr>
-          <tr>
-            <td class="default"> {$smLabel.filter_field}: </td>
-            <td class="default"><select name="filter_field">
-                <option value="1">{$smLabel.filter_field_from}</option>
-                <option value="2">{$smLabel.filter_field_subject}</option>
-                <option value="4">{$smLabel.filter_field_to}</option>
-              </select></td>
-          </tr>
-          <tr>
-            <td class="default"> {$smLabel.filter_match}: </td>
-            <td class="default"><input type="text" class="textbox" name="filter_match" size="30"></td>
-          </tr>
-          <tr>
-            <td class="default"> {$smLabel.filter_type}: </td>
-            <td class="default"><select name="filter_type" onchange="checkMove();">
-                <option value="1">{$smLabel.filter_type_move}</option>
-                <option value="2">{$smLabel.filter_type_delete}</option>
-                <option value="4">{$smLabel.filter_type_mark}</option>
-              </select></td>
-          </tr>
-          <tr>
-            <td class="default"> {$smLabel.filter_folder}: </td>
-            <td class="default"><select name="filter_folder">
-
-						{section name=i loop=$smPersonalFolders}
-
-                <option value="{$smPersonalFolders[i].name|escape:"html"}">{$smPersonalFolders[i].name|escape:"html"}</option>
-
-						{/section}
-
-              </select></td>
-          </tr>
-          <tr>
-            <td class="default" align="center" colspan="2"><input type="submit" class="button" value="{$smLabel.filter_add}"></td>
-          </tr>
-          <tr>
-            <td colspan="2" class="default" align="center">&nbsp; {if $message eq "4"}{$smLabel.filter_msg_added}{/if} &nbsp; </td>
-          </tr>
-        </table>
-      </form>
-      <form id="filters_form" name="filters_form" action="preferences.php" method="post">
-        <input type="hidden" name="action" value="delFilter">
-        <table cellspacing="1" cellpadding="1" width="100%" border="0" bgcolor="white">
-          <tr>
-            <td class="headers" colspan="6"><b>{$smLabel.filter_list}</b></td>
-          </tr>
-          <tr>
-            <td class="headers">&nbsp;</td>
-            <td class="headers">{$smLabel.filter_field}</td>
-            <td class="headers">{$smLabel.filter_match}</td>
-            <td class="headers">{$smLabel.filter_type}</td>
-            <td class="headers">{$smLabel.filter_folder}</td>
-            <td class="headers">&nbsp;</td>
-          </tr>
-          {section name=filter loop=$filterList}
-          <tr>
-            <td class="default" width="18" align="center"><input type="checkbox" id="cb{$smarty.section.filter.index}" name="filters_array[]" value="{$smarty.section.filter.index}"></td>
-            <td class="default"> {if $filterList[filter].field eq 1}{$smLabel.filter_field_from}
-              {elseif $filterList[filter].field eq 2}{$smLabel.filter_field_subject}
-              {elseif $filterList[filter].field eq 4}{$smLabel.filter_field_to}{/if} </td>
-            <td class="default">{$filterList[filter].match|escape:"html"}</td>
-            <td class="default"> {if $filterList[filter].type eq 1}{$smLabel.filter_type_move}
-              {elseif $filterList[filter].type eq 2}{$smLabel.filter_type_delete}
-              {elseif $filterList[filter].type eq 4}{$smLabel.filter_type_mark}{/if} </td>
-            <td class="default">{$filterList[filter].moveto|escape:"html"}</td>
-            <td class="default" align="center"><a href="#" class="menu" onclick="filterDelete({$smarty.section.filter.index});return false;">[{$smLabel.filter_delete}]</a></td>
-          </tr>
-          {sectionelse}
-          <tr>
-            <td class="default" align="center" colspan="6">{$smLabel.filter_msg_nofilters}</td>
-          </tr>
-          {/section}
-          <tr>
-            <td colspan="6" class="default"><img src="inc/themes/default/images/arrowblue.gif" alt=""> <a href="#" class="menu" onclick="document.filters_form.submit();return false;">{$smLabel.filter_delete_selected}</a></td>
-          </tr>
-          <tr>
-            <td colspan="2" class="default" align="center">&nbsp; {if $message eq "5"}{$smLabel.filter_msg_deleted}{/if} &nbsp; </td>
-          </tr>
-        </table>
-      </form></td>
-  </tr>
-</table>
-{include file=$footerTemplate} 
+  <h2 class="tl-section">{$smLabel.filter_new}</h2>
+  <form class="tl-form" action="preferences.php" method="post">
+    <input type="hidden" name="action" value="addFilter">
+    {* A disabled select is not sent, and preferences.php refuses a filter without this field. *}
+    <input type="hidden" name="filter_folder" value="">
+    <div class="row mb-3"><label class="col-sm-5 col-form-label" for="fl_f">{$smLabel.filter_field}</label><div class="col-sm-7"><select class="form-select" id="fl_f" name="filter_field">
+      <option value="1">{$smLabel.filter_field_from}</option>
+      <option value="2">{$smLabel.filter_field_subject}</option>
+      <option value="4">{$smLabel.filter_field_to}</option>
+    </select></div></div>
+    <div class="row mb-3"><label class="col-sm-5 col-form-label" for="fl_m">{$smLabel.filter_match}</label><div class="col-sm-7"><input class="form-control" id="fl_m" type="text" name="filter_match" required pattern=".*\S.*"></div></div>
+    <div class="row mb-3"><label class="col-sm-5 col-form-label" for="fl_t">{$smLabel.filter_type}</label><div class="col-sm-7"><select class="form-select" id="fl_t" name="filter_type">
+      <option value="1"{if !$smPersonalFolders} disabled{/if}>{$smLabel.filter_type_move}</option>
+      <option value="2">{$smLabel.filter_type_delete}</option>
+      <option value="4">{$smLabel.filter_type_mark}</option>
+    </select></div></div>
+    <div class="row mb-3"><label class="col-sm-5 col-form-label" for="fl_d">{$smLabel.filter_folder}</label><div class="col-sm-7"><select class="form-select" id="fl_d" name="filter_folder" data-tl-needs="filter_type=1">
+      {foreach $smPersonalFolders as $folder}
+      <option value="{$folder.name|escape:"html"}">{$folder.name|escape:"html"}</option>
+      {/foreach}
+    </select></div></div>
+    <button class="btn btn-primary" type="submit" id="filter_add"><i class="bi bi-funnel me-1"></i>{$smLabel.filter_add}</button>
+  </form>
+  </div>
+  </div>
+</div>
+{include file="default/shell-bottom.tpl"}
