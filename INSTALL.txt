@@ -8,11 +8,11 @@ INSTALL
 - Telaen needs PHP 8.2 or later with the mbstring, openssl and sqlite3
   extensions.
 
-- Keep 'telaen', 'src' and 'vendor' side by side, and make only the
+- Keep 'telaen', 'classes' and 'vendor' side by side, and make only the
   'telaen' folder public webspace.
   eg /home/httpd/webmail/telaen (*unix) or
   c:\inetpub\wwwroot\webmail\telaen (Win32).
-  The 'src' and 'vendor' folders must not be web-shared.
+  The 'classes' and 'vendor' folders must not be web-shared.
 
 - If there is no 'vendor' folder (eg: a git checkout), run
   "composer install --no-dev" in the folder that holds composer.json.

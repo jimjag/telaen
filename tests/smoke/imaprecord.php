@@ -13,7 +13,7 @@ use Telaen\Tests\ImapScenarios;
 use Telaen\Tests\ImapTranscript;
 
 $root = dirname(__DIR__, 2);
-$code = array_map('file_get_contents', [...glob("$root/lib/*/*.php"), "$root/src/ImapClient.php"]);
+$code = array_map('file_get_contents', [...glob("$root/lib/*/*.php"), "$root/classes/ImapClient.php"]);
 if (sha1(implode('', $code)) !== '3ac1536881ccf45c0c906e6faef10d8b2acbc03c') {
     fwrite(STDERR, "The IMAP code has changed. Record in a copy of 98d3c0b8 with these tests.\n");
     exit(1);

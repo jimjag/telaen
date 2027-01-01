@@ -30,7 +30,7 @@ class ForkNamesTest extends TestCase
             }
         }
         $this->assertSame([], $found);
-        $this->assertContains('src/ImapConnection.php', $seen);
+        $this->assertContains('classes/ImapConnection.php', $seen);
         $this->assertContains('telaen/inc/init.php', $seen);
     }
 

@@ -45,7 +45,7 @@ class ImapTranscriptTest extends TestCase
     {
         $open = array_filter((new \ReflectionClass(ImapConnection::class))->getProperties(), fn ($p) => !$p->isPrivate());
         $this->assertSame([], array_column($open, 'name'));
-        $this->assertDoesNotMatchRegularExpression('/imap->\w++(?!\()/', file_get_contents(dirname(__DIR__).'/src/ImapClient.php'));
+        $this->assertDoesNotMatchRegularExpression('/imap->\w++(?!\()/', file_get_contents(dirname(__DIR__).'/classes/ImapClient.php'));
     }
 
     public function testEveryTranscriptIsPlayed(): void

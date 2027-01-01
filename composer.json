@@ -57,7 +57,7 @@
     ],
     "autoload": {
         "psr-4": {
-            "Telaen\\": "src/"
+            "Telaen\\": "classes/"
         }
     },
     "autoload-dev": {
