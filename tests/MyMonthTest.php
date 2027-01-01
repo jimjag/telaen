@@ -25,29 +25,20 @@ class MyMonthTest extends TestCase
     {
         $m = new MyMonth($this->dir, 0750, 2020, 2);
         $this->assertSame([], $m->getEvent(1));
-        $html = $m->monthAsTable();
+        $data = $m->monthData();
         // 1 Feb 2020 is a Saturday, and 2020 is a leap year
-        $this->assertStringContainsString("<td class='blankday' colspan='6'>", $html);
-        $this->assertStringContainsString("id='d_20200229'", $html);
-        $this->assertStringNotContainsString("id='d_20200230'", $html);
-        $this->assertStringContainsString('February - 2020', $html);
-        $this->assertStringContainsString('replaceCal(1, 2020)', $html);
-        $this->assertStringContainsString('replaceCal(3, 2020)', $html);
-    }
-
-    public function testYearRollover(): void
-    {
-        $html = (new MyMonth($this->dir, 0750, 2020, 12))->monthAsTable();
-        $this->assertStringContainsString('replaceCal(11, 2020)', $html);
-        $this->assertStringContainsString('replaceCal(1, 2021)', $html);
-        $html = (new MyMonth($this->dir, 0750, 2021, 1))->monthAsTable();
-        $this->assertStringContainsString('replaceCal(12, 2020)', $html);
+        $this->assertSame(['February', 2020], [$data['month'], $data['year']]);
+        $this->assertSame(array_fill(0, 6, null), array_slice($data['weeks'][0], 0, 6));
+        $this->assertSame('d_20200201', $data['weeks'][0][6]['id']);
+        $this->assertSame(range(1, 29), array_column(array_filter(array_merge(...$data['weeks'])), 'day'));
+        $this->assertSame(['mon' => 1, 'year' => 2020], $data['prev']);
+        $this->assertSame(['mon' => 3, 'year' => 2020], $data['next']);
     }
 
     public function testOutOfRangeFallsBackToCurrentMonth(): void
     {
-        $html = (new MyMonth($this->dir, 0750, 1999, 13))->monthAsTable();
-        $this->assertStringContainsString(date('F').' - '.date('Y'), $html);
+        $data = (new MyMonth($this->dir, 0750, 1999, 13))->monthData();
+        $this->assertSame([(int) date('n'), (int) date('Y')], [$data['mon'], $data['year']]);
     }
 
     public function testSetSaveReloadReplaceDelete(): void
@@ -78,18 +69,8 @@ class MyMonthTest extends TestCase
         $this->assertSame($ev[1][0], $ev2[0][0]);
         $this->assertSame('Moved', $ev2[0][3]);
         $this->assertSame('11', $ev2[0][4]);
-        $html = $m->monthAsTable();
-        $this->assertMatchesRegularExpression("/<td id='d_20200205' class='evt'>/", $html);
-        $this->assertStringContainsString('11:00 am ==> 12:00 pm', $html);
-        $this->assertStringContainsString('Moved</div>', $html);
-    }
-
-    public function testMidnightAndNoonOnATwelveHourClock(): void
-    {
-        $m = new MyMonth($this->dir, 0750, 2020, 2);
-        $m->setEvent(5, '001500', '123000', 'Long');
-        $m->saveEvents();
-        $this->assertStringContainsString('12:15 am ==> 12:30 pm', $m->monthAsTable());
+        $days = array_column(array_filter(array_merge(...$m->monthData()['weeks'])), null, 'day');
+        $this->assertSame([['start' => '11:00', 'stop' => '12:00', 'text' => 'Moved']], $days[5]['events']);
     }
 
     public function testMonthDataLaysOutTheWeeks(): void

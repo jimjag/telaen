@@ -472,7 +472,6 @@ $config['default_language'] = 'en_US'; //key of language
 // Themes
 $config['themes'] = [
     'default' => 'Telaen Default',
-    'orig' => 'Telaen Original',
 ];
 
 // Languages

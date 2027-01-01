@@ -1,4 +1,4 @@
-// The shell of the default theme, seen on the Folders page: the rail beside the page or
+// The shell, seen on the Folders page: the rail beside the page or
 // as a drawer, the account menu, the header search, and many or long folder names.
 module.exports = async (page, t) => {
     const shown = (selector) => page.eval(`(() => {
@@ -18,7 +18,7 @@ module.exports = async (page, t) => {
     const railFits = () => page.eval("(() => { const r = document.querySelector('#tlRail'); return r.scrollWidth <= r.clientWidth; })()");
     const linked = (name) => page.eval(`[...document.querySelectorAll('#tlRail .tl-nav-label')].some((e) => e.textContent === ${JSON.stringify(name)})`);
 
-    await page.login('default');
+    await page.login();
     await page.goto('folders.php');
     // the server's month: Chrome may be in another time zone
     const eventDay = `d_${await page.eval("(() => { const d = document.querySelector('#tlCal').dataset; return d.tlYear + d.tlMon.padStart(2, '0'); })()")}15`;

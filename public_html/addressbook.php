@@ -35,8 +35,6 @@ function phoneAndCell(VCard $v)
 require './inc/init.php';
 /* @var $TLN Telaen */
 
-// meta assigned to smarty
-$smarty->assign('pageMetas', $pmetas);
 $filename = $TLN->userdatafolder.'/'.$addressBook;
 $mab = $TLN->loadAddressBook($filename);
 
@@ -97,16 +95,6 @@ foreach ($mab as $k => $a) {
 }
 ksort($mab);
 
-$jssource = $commonJS;
-$jssource .= "
-<script type=\"text/javascript\">
-//<![CDATA[
-function refreshlist() { location = 'addressbook.php' }
-//]]>
-</script>
-";
-
-$smarty->assign('smJS', $jssource);
 $pag = (int) $pag;
 $smarty->assign('smPag', $pag);
 $smarty->assign('smGoBack', $pag > 1 ? "addressbook.php?pag=$pag" : 'addressbook.php');
@@ -344,32 +332,9 @@ switch ($opt) {
             $TLN->redirectAndExit("addressbook.php?pag=".($pag - 1)."");
         }
 
-        $navigation = '';
-        if ($nummsg > 0) {
-            if ($pag > 1) {
-                $smarty->assign('smFirstLink', "addressbook.php?pag=1");
-                $smarty->assign('smPreviousLink', "addressbook.php?pag=".($pag - 1)."");
-            }
-
-            for ($i = 1;$i <= ceil($nummsg / $reg_pp);$i++) {
-                if ($pag == $i) {
-                    $navigation .= "[<b>$i</b>] ";
-                } else {
-                    $navigation .= "<a href=\"addressbook.php?pag=$i\" class=\"navigation\">$i</a> ";
-                }
-            }
-
-            $totPages = ceil($nummsg / $reg_pp);
-            if ($end_pos < $nummsg) {
-                $smarty->assign('smNextLink', "addressbook.php?pag=".($pag + 1)."");
-                $smarty->assign('smLastLink', "addressbook.php?&pag=".$totPages."");
-            }
-            $navigation .= " ($pag/".$totPages.")";
-        }
-
-        $smarty->assign('smNavBar', $navigation);
         $smarty->assign('smPages', Telaen::pageList($pag, (int) ceil($nummsg / $reg_pp), 'addressbook.php?pag='));
         $smarty->assign('smPrevLink', $pag > 1 ? 'addressbook.php?pag='.($pag - 1) : '');
+        $smarty->assign('smNextLink', $end_pos < $nummsg ? 'addressbook.php?pag='.($pag + 1) : '');
 
         $addresslist = [];
         $i = 0;
@@ -391,8 +356,6 @@ switch ($opt) {
             $i++;
         }
         $templatename = 'address-list.tpl';
-        $smarty->assign('smAddressList', $addresslist);
-        // the old theme lists every contact on each page
         $smarty->assign('smRows', array_slice($addresslist, $start_pos, $reg_pp));
 }
 

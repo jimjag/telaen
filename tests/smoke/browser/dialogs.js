@@ -1,4 +1,4 @@
-// The dialogs of the read page of the default theme: the headers, new contacts and senders to block.
+// The dialogs of the read page: the headers, new contacts and senders to block.
 module.exports = async (page, t) => {
     const post = (where, fields) => page.eval(`fetch(${JSON.stringify(where)}, { method: 'POST',
         body: new URLSearchParams(${JSON.stringify(fields)}) }).then((r) => r.text()).then(() => true)`);
@@ -47,7 +47,7 @@ module.exports = async (page, t) => {
     };
     const titles = { tlHeaders: 'Header', tlCatch: 'Add to address book', tlBlock: 'Block sender' };
 
-    await page.login('default');
+    await page.login();
     const photo = await uidl('inbox', 'sum\u00e9 and photo');
     const prize = await uidl('inbox', 'You have won');
 

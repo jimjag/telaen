@@ -90,7 +90,6 @@
 <form action="{$action}" method="post">
   <input type="hidden" name="folder" value="{$smFolder|escape:"html":"ISO-8859-1"}">
   <input type="hidden" name="uidl" value="{$smUidl|escape:"html"}">
-  <input type="hidden" name="back" value="read">
   <p class="text-secondary">{$note}</p>
   {foreach $list as $p}
   <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="{$field}[]" value="{$p.index}" id="{$field}{$p.index}" checked>
@@ -102,7 +101,7 @@
 <p class="mb-0">{$empty}</p>
 {/if}
 {/function}
-{* headers.php has escaped them in the same way *}
+{* readmsg.php has escaped them *}
 {capture name="headers"}<div class="tl-headers" dir="ltr">{$smHeaders|regex_replace:$odd:' '}</div>{/capture}
 {include file="default/dialog.tpl" id="tlHeaders" title=$smLabel.headers_mnu body=$smarty.capture.headers}
 {capture name="contacts"}{tl_choice list=$smCatchList action="catch.php" field="ckaval" note=$smLabel.ctc_information save=$smLabel.ctc_save empty=$smLabel.ctc_no_address}{/capture}

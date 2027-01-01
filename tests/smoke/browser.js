@@ -8,7 +8,6 @@ const fs = require('fs');
 const path = require('path');
 
 const [address, work, base] = process.argv.slice(2);
-const theme = process.env.TLN_THEME || 'default';
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 process.exitCode = 1; // until the walk has ended well
 
@@ -286,8 +285,8 @@ async function openPage() {
             fs.mkdirSync(path.join(work, 'shots'), { recursive: true });
             fs.writeFileSync(path.join(work, 'shots', `${name}-${width}.png`), Buffer.from(data, 'base64'));
         },
-        async login(tem = theme) {
-            await page.goto(`index.php?tem=${encodeURIComponent(tem)}`);
+        async login() {
+            await page.goto('index.php');
             await page.type('[name=f_email]', 'bob@example.com');
             await page.type('[name=f_pass]', 'secret');
             await page.click('[type=submit]');

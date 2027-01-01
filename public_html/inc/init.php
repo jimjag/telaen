@@ -87,13 +87,6 @@ $start = $auth['start'];
  */
 require './inc/user_tl.php';
 
-// Assing to smarty the paths for include dinamically menu/header/footer
-$smarty->assign('menuTemplate', $menu_template);
-$smarty->assign('calendarTemplate', $calendar_template);
-$smarty->assign('newsTemplate', $news_template);
-$smarty->assign('headerTemplate', $header_template);
-$smarty->assign('footerTemplate', $footer_template);
-$smarty->assign('popupHeaderTemplate', $popup_header_template);
 $smarty->assign('smThemeUrl', "inc/themes/$themez");
 
 // For debug in smarty
@@ -262,8 +255,6 @@ $TLN->sanitize = ($TLN->config['sanitize_html'] || !$TLN->config['allow_scripts'
 $AuthSession->Save($auth);
 
 $mymo = new MyMonth($TLN->userdatafolder, $TLN->dirperm);
-$mycal = $mymo->monthAsDiv();
-$smarty->assign('smCalendar', $mycal);
 $smarty->assign('smCal', $mymo->monthData());
 $smarty->assign('smSystemNews', $TLN->config['systemNews']);
 $smarty->assign('smToken', $auth['token']);
@@ -279,30 +270,6 @@ Don't remove the following lines, or you will have problems with browser's cache
 //@Header('Expires: Wed, 11 Nov 1998 11:11:11 GMT');
 @header('Cache-Control: private, no-cache, no-store, must-revalidate, post-check=0, pre-check=0');
 @header('Pragma: no-cache');
-
-// No cache metas
-$pmetas = "
-	<meta http-equiv=\"Cache-Control\" content=\"no-cache\" />
-	<meta http-equiv=\"Expires\" content=\"-1\" />
-	<meta http-equiv=\"Pragma\" content=\"no-cache\" />
-	<meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\" />";
-
-// Common js included system-wide
-$js_folder = urlencode($folder);
-$commonJS = <<<EOD
-	<script type='text/javascript' src='./inc/vendor/jquery-1.11.3.min.js'></script>
-	<script type='text/javascript' src='./inc/vendor/jquery.form.min.js'></script>
-	<script type='text/javascript' src='./inc/js/common.js'></script>
-	<script language='javascript' type='text/javascript'>
-	//<![CDATA[
-	function newmsg() { location = 'newmsg.php'; }
-	function folderlist() { location = 'folders.php?folder=$js_folder'; }
-	function emptytrash() { location = 'folders.php?empty=trash&folder=$js_folder&goback=true&token={$auth['token']}'; }
-	function goend() { location = 'logout.php?token={$auth['token']}'; }
-	function search() { location = 'search.php?folder=$js_folder'; }
-	//]]>
-	</script>
-EOD;
 
 // Include also folder list
 require_once './inc/folder_list.php';

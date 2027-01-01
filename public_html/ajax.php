@@ -77,8 +77,8 @@ if (isset($_POST['action'])) {
             $mail->AddAddress($recipient);
 
             $subject = Telaen::shortLine($msg['subject']);
-            $mail->Subject = ($lang['receipt_subject'] ?? 'Read:').' '.$subject;
-            $mail->Body = str_replace('%s', $subject, $lang['receipt_body'] ?? 'Your message "%s" was opened.');
+            $mail->Subject = $lang['receipt_subject'].' '.$subject;
+            $mail->Body = str_replace('%s', $subject, $lang['receipt_body']);
             $mail->addCustomHeader('Auto-Submitted: auto-replied');
 
             // send
@@ -100,12 +100,8 @@ if (isset($_POST['action'])) {
             // Regen the calendar
         case 'replaceCal':
             $newcal = new MyMonth($TLN->userdatafolder, $TLN->dirperm, ($_POST['cal_year']), intval($_POST['cal_month']));
-            if (str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'text/html-fragment') && $smarty->templateExists("$themez/cal.tpl")) {
-                $smarty->assign('smCal', $newcal->monthData());
-                $smarty->display("$themez/cal.tpl");
-            } else {
-                $newcal->showMonthAsTable();
-            }
+            $smarty->assign('smCal', $newcal->monthData());
+            $smarty->display("$themez/cal.tpl");
             break;
         default:
             echo 'error: this action does not exist';

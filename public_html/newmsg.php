@@ -15,9 +15,6 @@ use Telaen\VCard;
 require './inc/init.php';
 /* @var $TLN Telaen */
 
-// assign metas
-$smarty->assign('pageMetas', $pmetas);
-
 extract(Telaen::pullFromArray($_GET, ['nameto', 'mailto'], 'str'));
 extract(Telaen::pullFromArray($_POST, ['to', 'cc', 'bcc', 'subject', 'requireReceipt',
     'priority', 'is_html', 'textmode', 'todo', 'rtype', 'uidl', ], 'str'));
@@ -38,7 +35,6 @@ if (!isset($textmode)) {
     $textmode = null;
 }
 $show_advanced = ((!$textmode) && ($TLN->prefs['editor_mode'] != 'text')) ? 1 : 0;
-$js_advanced = ($show_advanced) ? 'true' : 'false';
 
 $signature = $TLN->prefs['signature'];
 if ($show_advanced) {
@@ -53,31 +49,10 @@ $smarty->assign('smAddSignature', $addSignature);
 $rr = ($TLN->prefs['require_receipt']) ? true : false;
 $smarty->assign('requireReceipt', $rr);
 
-// hidden inputs ---- Note: these should be moved into template...
-$forms = "<input type='hidden' name='todo' value='create' />
-<input type='hidden' name='is_html' value='$js_advanced' />
-<input type='hidden' name='folder' value='".htmlspecialchars($folder)."' />
-<input type='hidden' name='uidl' value='".htmlspecialchars($uidl ?? '')."' />
-<input type='hidden' name='sig' value='".htmlspecialchars($signature)."' />
-<input type='hidden' name='textmode' value='".htmlspecialchars($textmode ?? '')."' />
-";
-$smarty->assign('smForms', $forms);
 $smarty->assign('smIsHtml', (bool) $show_advanced);
 $smarty->assign('smTextmode', $textmode ?? '');
 $smarty->assign('smUidl', $uidl ?? '');
 $smarty->assign('smSignature', $signature);
-
-$jssource = $commonJS;
-
-if ($show_advanced) {
-    $jssource .= "
-<script type='text/javascript' src='inc/vendor/editors/tinymce/tinymce.gzip.js'></script>
-<script type='text/javascript' src='inc/vendor/editors/tinymce/tiny_init.js'></script>
-    ";
-}
-
-require './inc/js/newmsg_js.php';
-$smarty->assign('smJS', $jssource);
 
 $body = ''; // we are crafting from scratch. Ignore any params
 $msg = $TLN->tdb->getMessage($uidl, $folder);
@@ -265,14 +240,6 @@ if ($show_advanced) {
 $haveSig = empty($signature) ? 0 : 1;
 $smarty->assign('smHaveSignature', $haveSig);
 
-$strto = (isset($nameto) && preg_match('|\S@\S|', $mailto))
-? "<input class='textbox' style='width : 200px;' type='text' size='20' name='to' value='&quot;".htmlspecialchars($nameto)."&quot; <".htmlspecialchars($mailto).">' />
-" : "<input class='textbox' style='width : 200px;' type='text' size='20' name='to' value='".htmlspecialchars($to ?? '')."' />";
-
-$strcc = "<input class='textbox' style='width : 200px;' type='text' size='20' name='cc' value='".htmlspecialchars($cc ?? '')."' />";
-$strbcc = "<input class='textbox' style='width : 200px;' type='text' size='20' name='bcc' value='".htmlspecialchars($bcc ?? '')."' />";
-$strsubject = "<input class='textbox' style='width : 200px;' type='text' size='20' name='subject' value='".htmlspecialchars($subject ?? '')."' />";
-
 $smarty->assign('smToValue', isset($nameto) && preg_match('|\S@\S|', $mailto ?? '') ? "\"$nameto\" <$mailto>" : $to ?? '');
 $smarty->assign('smCcValue', $cc ?? '');
 $smarty->assign('smBccValue', $bcc ?? '');
@@ -304,13 +271,8 @@ Telaen::cleanupDir($TLN->userfolder.'_upload/');
 /* A forwarded message takes its files with it; a reply does not send them back */
 $attachs = isset($rtype) && $rtype == 'forward' ? $TLN->tdb->getAttachments($msg) : [];
 $num = count($attachs);
-$attachlist = [];
 $files = [];
 for ($i = 0; $i < $num; $i++) {
-    $attachlist[$i]['name'] = htmlspecialchars($attachs[$i]['name']);
-    $attachlist[$i]['size'] = Telaen::bytes2bkmg($attachs[$i]['size']);
-    $attachlist[$i]['type'] = $attachs[$i]['type'].'/'.$attachs[$i]['subtype'];
-    $attachlist[$i]['link'] = '"javascript:void(0)" onclick="delatt(\''.urlencode('u__'.$attachs[$i]['localname']).'\')"';
     /* Now prep all attachments as to-include attachments */
     $from = $TLN->getPath($attachs[$i], '_attachments')[0];
     $attachs[$i]['uidl'] = '_upload';
@@ -321,7 +283,7 @@ for ($i = 0; $i < $num; $i++) {
     symlink($from, $to);
     $TLN->tdb->addAttachment($attachs[$i]);
     $files[] = ['id' => $attachs[$i]['localname'], 'name' => $attachs[$i]['name'],
-        'size' => $attachlist[$i]['size'], 'type' => $attachlist[$i]['type']];
+        'size' => Telaen::bytes2bkmg($attachs[$i]['size']), 'type' => $attachs[$i]['type'].'/'.$attachs[$i]['subtype']];
 }
 
 if (!isset($txtarea)) {
@@ -336,13 +298,8 @@ if (!isset($txtarea)) {
 $advEdit = 0;
 
 $smarty->assign('smBody', $body);
-$smarty->assign('smTo', $strto);
-$smarty->assign('smCc', $strcc);
-$smarty->assign('smBcc', $strbcc);
-$smarty->assign('smSubject', $strsubject);
 $smarty->assign('smTextEditor', $txtarea);
 $smarty->assign('smAdvancedEditor', $advEdit);
-$smarty->assign('smAttachList', $attachlist);
 $smarty->assign('smFiles', $files);
 
 $smarty->display("$themez/newmsg.tpl");

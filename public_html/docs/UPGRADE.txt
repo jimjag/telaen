@@ -36,10 +36,13 @@ public_html/inc/config/configv2.php. Also remove your old Smarty
 directory and drop SMARTY_DIR from your configuration. Users will
 need to log in again after the upgrade.
 
+Themes made for 1.x no longer work, and 'default' is the only one
+that comes with Telaen. Take any other out of $config['themes'] and
+$config['default_theme'] in your settings.
+
 Tell your users about these changes:
 
- - Telaen has a new look. The old one can still be picked on the
-   login page, as "Telaen Original".
+ - Telaen has a new look.
  - Mail filters work again. Filters they saved earlier, including the
    ones that delete, will act on mail as it arrives, not on mail that
    is already there. Mail deleted by a filter goes to the trash.

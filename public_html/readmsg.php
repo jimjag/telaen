@@ -29,9 +29,6 @@ if (empty($msg)) {
 $uidl = $msg['uidl'];
 $ix = (int) array_search($uidl, array_column($msgs, 'uidl'), true);
 
-$is_attached = false;
-$arAttachment = [];
-
 if (!($TLN->mailRetrMsg($msg, false))) {
     $TLN->redirectAndExit('messages.php?err=2&folder='.urlencode($folder)."&refr=true");
 }
@@ -74,19 +71,8 @@ if ($ix < (count($msgs) - 1)) {
     $smarty->assign('smNextLink', $smNextLink);
 }
 
-// message download JS and links
-$smarty->assign('pageMetas', $pmetas);
-$smarty->assign('downloadLink', 'download.php?folder='.urlencode($folder).'&uidl='.$uidl);
-$redir_path = 'redir.php';    // why not just relative?? Now is relative (due to problems on https servers)!
-
 $bodyLink = "show_body.php?folder=".urlencode($folder)."&uidl={$msg['uidl']}";
-$body = "<iframe name='msgbody' src='$bodyLink' width='100%' height='600' frameborder='0'></iframe>";
 $remoteImages = (bool) preg_match('~<[^>]+\s(?:src|srcset|background)="\s*(?:https?:|//)~i', $TLN->renderBody($msg, $shown));
-if ($remoteImages) {
-    $label = htmlspecialchars($lang['load_remote_images'] ?? 'Load remote images');
-    $body = "<a href='$bodyLink&images=1' target='msgbody'>$label</a><br>$body";
-}
-$smarty->assign('smMessageBody', $body);
 $smarty->assign('smBodyLink', $bodyLink);
 $smarty->assign('smRemoteImages', $remoteImages);
 $smarty->assign('smUidl', $uidl);
@@ -136,77 +122,11 @@ $smarty->assign('smHeaders', preg_replace('/\t/', '&nbsp;&nbsp;&nbsp;&nbsp;', nl
 $smarty->assign('smCatchList', $TLN->newContacts($msg, $TLN->loadAddressBook($TLN->userdatafolder.'/'.$addressBook)));
 $smarty->assign('smBlockList', $TLN->blockable($msg, $TLN->loadFilters()));
 
-$smarty->assign('smTitle', $msg['subject']);
-
-$jssource = $commonJS;
-$jssource .= "
-<script type='text/javascript'>
-//<![CDATA[
-function deletemsg() {
-	if(confirm('".preg_replace("/'/", "\\'", $lang['confirm_delete'])."'))
-		with(document.move) { decision.value = 'delete'; submit(); }
-}
-function reply() { document.msg.submit(); }
-function movemsg() { document.move.submit(); }
-function headers() { mywin = window.open('headers.php?folder=".urlencode($folder)."&uidl=$uidl','Headers','width=550, top=100, left=100, height=320,directories=no,toolbar=no,status=no,scrollbars=yes,resizable=yes'); }
-function catch_addresses() { window.open('catch.php?folder=".urlencode($folder)."&uidl=$uidl','Catch','width=550, top=100, left=100, height=320,directories=no,toolbar=no,status=no,scrollbars=yes'); }
-function block_addresses() { window.open('block_address.php?folder=".urlencode($folder)."&uidl=$uidl','Block','width=550, top=100, left=100, height=320,directories=no,toolbar=no,status=no,scrollbars=yes'); }
-
-function replyall() { with(document.msg) { rtype.value = 'replyall'; submit(); } }
-function forward() { with(document.msg) { rtype.value = 'forward'; submit(); } }
-function goback() { location = 'messages.php?folder=".urlencode($folder)."&pag=$pag'; }
-function printit() { window.open('printmsg.php?folder=".urlencode($folder)."&uidl={$msg['uidl']}','PrintView','resizable=1,top=10,left=10,width=700,height=500,scrollbars=1,status=0'); }
-function openmessage(attach) { window.open('readmsg.php?folder=".urlencode($folder)."&uidl=".$msg['uidl']."&name='+attach,'','resizable=1,top=10,left=10,width=700,height=500,scrollbars=1,status=0'); }
-function openwin(targetUrl) { window.open(targetUrl); }
-
-
-
-//]]>
-</script>
-";
-
 $smarty->assign('smAskReceipt', $askReceipt);
 if ($askReceipt) {
-    $js = fn ($s) => json_encode((string) $s, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE);
-    $question = str_replace('%s', $receiptTo, $lang['send_receipt_confirm'] ?? 'The sender asks for a read receipt. Send one to %s?');
-    $smarty->assign('smReceiptQuestion', $question);
-    $smarty->assign('smReceiptFailed', $lang['receipt_failed'] ?? 'The receipt was not sent.');
-    $jssource .= "
-<script type='text/javascript'>
-//<![CDATA[
-$(function () {
-    if (confirm(".$js($question).")) {
-        $.post('ajax.php', {action: 'sendReceipt', folder: ".$js($folder).", uidl: ".$js($uidl)."}, function (reply) {
-            if (reply.indexOf('success') !== 0) {
-                // anything else is a page, as when the session has ended
-                alert(reply.indexOf('error') === 0 ? reply : ".$js($lang['receipt_failed'] ?? 'The receipt was not sent.').");
-            }
-        });
-    }
-});
-//]]>
-</script>
-";
+    $smarty->assign('smReceiptQuestion', str_replace('%s', $receiptTo, $lang['send_receipt_confirm']));
+    $smarty->assign('smReceiptFailed', $lang['receipt_failed']);
 }
-
-$smDeleteForm = "<input type='hidden' name='decision' value='move' />
-<input type='hidden' name='folder' value='".htmlspecialchars($folder)."' />
-<input type='hidden' name='pag' value='$pag' />
-<input type='hidden' name='start_pos' value='$ix' />
-<input type='hidden' name='end_pos' value='".($ix + 1)."' />
-<input type='hidden' name='msg_{$msg['uidl']}' value='X' />
-<input type='hidden' name='back' value='true' />";
-
-$smReplyForm = "<form name='msg' action='newmsg.php' method='post'>
-	<input type='hidden' name='rtype' value='reply' />
-	<input type='hidden' name='folder' value='".htmlspecialchars($folder)."' />
-	<input type='hidden' name='uidl' value='{$msg['uidl']}' />
-</form>
-";
-
-$smarty->assign('smDeleteForm', $smDeleteForm);
-$smarty->assign('smReplyForm', $smReplyForm);
-$smarty->assign('smJS', $jssource);
 
 $smarty->assign('smSubject', $msg['subject']);
 $smarty->assign('smDate', $msg['date']);
@@ -218,17 +138,12 @@ foreach ($TLN->tdb->getAttachments($msg) as $a) {
     }
     $link = "download.php?folder=".urlencode($folder)."&uidl={$msg['uidl']}&id=".urlencode($a['localname'])
         ."&name=".urlencode($a['name']);
-    // what can be shown opens in a window of its own, the rest is downloaded
+    // what can be shown opens in a tab of its own, the rest is downloaded
     $viewable = in_array(strtolower($a['type'].'/'.$a['subtype']), Telaen::VIEWABLE_TYPES, true);
-    $window = $viewable
-        ? " onclick=\"window.open(this.href, 'attachment', 'width=800,height=600,resizable=1,scrollbars=1'); return false;\""
-        : '';
     $attachAr[] = [
         'name' => $a['name'],
         'link' => $link,
         'viewable' => $viewable,
-        'normlink' => "<a href='$link'$window>",
-        'downlink' => "<a href='$link&down=1'>",
         'size' => $TLN->bytes2bkmg($a['size']),
         'type' => $a['type'].'/'.$a['subtype'],
     ];
@@ -247,8 +162,4 @@ foreach ($folders as $a) {
 }
 $smarty->assign('smAvalFolders', $avalfolders);
 
-if ($is_attached) {
-    $smarty->display("$themez/readmsg_popup.tpl");
-} else {
-    $smarty->display("$themez/readmsg.tpl");
-}
+$smarty->display("$themez/readmsg.tpl");

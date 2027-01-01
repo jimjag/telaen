@@ -14,8 +14,6 @@ use Telaen\Telaen;
 require './inc/init.php';
 /* @var $TLN Telaen */
 
-$smarty->assign('pageMetas', $pmetas);
-
 extract(Telaen::pullFromArray($_POST, ['rem'], 'str'));
 // Request variables that were not sent exist as null, so isset() still tells them apart.
 extract(array_fill_keys(['rem'], null), EXTR_SKIP);
@@ -58,35 +56,10 @@ if (isset($rem) && $rem != "") {
 }
 
 $attch = $TLN->tdb->getAttachments(['uidl' => '_upload', 'folder' => '_upload']);
-if (str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json')) {
-    header('Content-Type: application/json');
-    $files = [];
-    foreach ($attch as $a) {
-        $files[] = ['id' => $a['localname'], 'name' => $a['name'],
-            'size' => Telaen::bytes2bkmg($a['size']), 'type' => $a['type'].'/'.$a['subtype']];
-    }
-    echo json_encode($files, JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE);
-    exit;
-}
-echo '<table width="100%" border=0 cellspacing=1 cellpadding=0>'."\n";
+header('Content-Type: application/json');
+$files = [];
 foreach ($attch as $a) {
-    echo "
-    <script language='javascript' type='text/javascript'>
-//<![CDATA[
-    function delatt2(rem) {
-        $.post('upload.php', {rem: rem}, function(data) {
-            $('#nm_attachs').html(data);
-        });
-        return false;
-    }
-//]]>
-    </script>
-    <tr>
-     <td width='50%' class='default'>".htmlspecialchars($a['name'])."</td>
-     <td width='10%' class='right'>".Telaen::bytes2bkmg($a['size'])."</td>
-     <td width='30%' class='default' align='center'>".htmlspecialchars($a['type'].'/'.$a['subtype'])."</td>
-     <td width='10%' class='default' align='center'><a href='javascript:void(0)' onclick='delatt2(\"".urlencode($a['localname'])."\")'>OK</a></td>
-     </tr>
-";
+    $files[] = ['id' => $a['localname'], 'name' => $a['name'],
+        'size' => Telaen::bytes2bkmg($a['size']), 'type' => $a['type'].'/'.$a['subtype']];
 }
-echo '</table>'."\n";
+echo json_encode($files, JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE);

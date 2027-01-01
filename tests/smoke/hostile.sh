@@ -40,7 +40,6 @@ for u in $IDS; do
     req "read-$n" "readmsg.php?folder=inbox&uidl=$u"; clean
     expect_shell
     expect_dialogs
-    CONTACTS=$(offered ckaval); SENDERS=$(offered fFilter)
     case $n in
         9) reject '<xss9>'; expect '&lt;xss9&gt;'; reject_turns ;;    # in its headers and a name
         3) expect_sender "$(printf 'x\377@evil.example')" ;;            # not UTF-8
@@ -80,24 +79,18 @@ for u in $IDS; do
     req "forward-$n" newmsg.php -d rtype=forward -d "uidl=$u" -d folder=inbox -D "$WORK/headers.txt"; clean
     expect_shell
     local_images || { echo "  MISSING: remote images are not blocked while forwarding"; FAILED=$((FAILED + 1)); }
-    req "headers-$n" "headers.php?folder=inbox&uidl=$u"; clean
     req "print-$n" "printmsg.php?folder=inbox&uidl=$u" -D "$WORK/headers.txt"; clean
     grep -qi "^Content-Security-Policy: script-src 'self' 'nonce-" "$WORK/headers.txt" \
         || { echo "  MISSING: script policy on the print page"; FAILED=$((FAILED + 1)); }
     local_images || { echo "  MISSING: remote images are not blocked on the print page"; FAILED=$((FAILED + 1)); }
     expect_print_page
-    req "catch-$n" "catch.php?folder=inbox&uidl=$u"; clean
-    expect_offer ckaval "$CONTACTS"
-    req "block-$n" "block_address.php?folder=inbox&uidl=$u"; clean
-    expect_offer fFilter "$SENDERS"
 done
 
 # names that hold lines of a contact card: saved, they are names, and every page still opens
 CHARSET=$(echo "$IDS" | sed -n 10p); INJECT=$(echo "$IDS" | sed -n 11p)
 for u in $CHARSET $INJECT; do
-    req card-save catch.php -d folder=inbox -d "uidl=$u" -d 'ckaval[]=0' -d "$DIALOG_BACK"
+    req card-save catch.php -d folder=inbox -d "uidl=$u" -d 'ckaval[]=0'
     expect_dialog_done
-    req card-again "catch.php?folder=inbox&uidl=$u"
     [ "$(offered ckaval)" -eq 1 ] || { echo "  MISSING in $(basename "$LAST"): only bob, the sender is a contact now"; FAILED=$((FAILED + 1)); }
 done
 req card-read "readmsg.php?folder=inbox&uidl=$CHARSET"
@@ -107,11 +100,10 @@ OTHER=$(echo "$IDS" | sed -n 2p)
 req card-read "readmsg.php?folder=inbox&uidl=$OTHER"
 expect 'MixedPlain'
 expect_shell
-req card-catch "catch.php?folder=inbox&uidl=$OTHER"
-expect 'eve@example.org'
-req card-quick 'quick_address.php?where=to'; clean
-expect 'cat@evil.example&gt;'
-expect 'ann@bank.example&gt;'
+expect_offer catch 'eve@example.org'
+req card-picker newmsg.php; clean
+expect 'data-tl-email="cat@evil.example"'
+expect 'data-tl-email="ann@bank.example"'
 req card-list addressbook.php; clean
 expect 'mailto=cat%40evil.example'
 expect 'mailto=ann%40bank.example'
@@ -174,7 +166,7 @@ req param-user "index.php?f_user=$A&f_email=$A&err=$A&lng=$A&tem=$A&six=$A"; cle
 expect '&quot; onfocus=XSS'
 reject '" onfocus=XSS'
 for field in srcFrom srcSubject srcBody; do
-    req param-search search.php -d "$field=$A"; clean
+    req param-search search.php -d "$field=$A"; clean; expect_shell
     expect '&quot; onfocus=XSS'
     reject '" onfocus=XSS'
 done

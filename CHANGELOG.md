@@ -14,7 +14,7 @@ CHANGELOG:
 
 2.0.0-dev
 
- * A new default theme. The old one is still there, as `orig`
+ * A new theme, in place of the old one. Themes made for 1.x no longer work
  * Vcard support via https://github.com/jimjag/vCard-parser
  * Use better HTML sanitizer: *htmLawed*
  * Use better HTML->Txt converter: *Html2Text*
@@ -31,7 +31,7 @@ CHANGELOG:
  * TLS 1.2 or later for IMAP, POP3 and SMTP
  * An SMTP password is sent only over TLS, unless `smtp_server` names only
    localhost, 127.0.0.1 or [::1]; see `smtp_require_tls`
- * Updated *PHPMailer* (7.5.3), *Smarty* (5.9.5), *tinymce* (4.1.6)
+ * Updated *PHPMailer* (7.5.3), *Smarty* (5.9.5)
  * *iCalcreator* replaced by our own code
  * IMAP now uses our own fork of the client from *Roundcube*
  * TLS for IMAP and POP3 can be set in the configuration

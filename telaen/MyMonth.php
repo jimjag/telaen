@@ -72,68 +72,6 @@ class MyMonth
     }
 
     /**
-     * Return string which has calendar month as HTML table element
-     * @return string
-     */
-    public function monthAsTable()
-    {
-        $ret = <<<EOT
-<table class="month"><tr>
-  <th class="week" onclick="replaceCal({$this->_pmonth}, {$this->_pyear}); doDays();"> &laquo; </th>
-  <th class="week" onclick="replaceCal({$this->_today["mon"]}, {$this->_today["year"]}); doDays();" colspan="5"> {$this->_mymonth["month"]} - {$this->_mymonth["year"]} </th>
-  <th class="week" onclick="replaceCal({$this->_nmonth}, {$this->_nyear}); doDays();"> &raquo; </th>\n</tr>
-  <tr class="days"><td>Su</td><td>Mo</td><td>Tu</td><td>We</td><td>Th</td><td>Fr</td><td>Sa</td></tr>
-EOT;
-        if (($this->_today["mon"] == $this->_month) && ($this->_today["year"] == $this->_year)) {
-            $today = $this->_today["mday"];
-        } else {
-            $today = -1;
-        }
-
-        $weekday = $this->_firstday;
-        $smonth = sprintf("%02s", $this->_month);
-        $ret .= "<tr>";
-        if ($weekday > 0) {
-            $ret .= "<td class='blankday' colspan='{$weekday}'>&nbsp;</td>";
-        }
-        for ($day = 1; $day <= $this->_lastday; $day++, $weekday++) {
-            if ($weekday == 7) {
-                $weekday = 0;
-                $ret .= "</tr>\n<tr>";
-            }
-            $dclass = "regday";
-            if ($day == $today) {
-                $dclass = "today";
-            }
-            $fullevent = "";
-            $event = $this->getEvent($day);
-            if ($event) {
-                $dclass = "evt";
-                if ($day == $today) {
-                    $dclass = "tevt";
-                }
-                $fullevent = "<div class='einfo'>| {$this->_mymonth['month']} {$day}, {$this->_year} |<hr/>";
-                foreach ($event as $foo) {
-                    $start = $this->_xtime($foo[1]);
-                    $stop = $this->_xtime($foo[2]);
-                    $fullevent .= "<div id='e_{$foo[0]}'>";
-                    $fullevent .= "<div class='etimes'> {$start} ==> {$stop} </div><br/>";
-                    $fullevent .= $foo[3]."</div><hr/>";
-                }
-                $fullevent .= "</div>";
-            }
-            $sday = sprintf("%02s", $day);
-            $ret .= "<td id='d_{$this->_year}{$smonth}{$sday}' class='{$dclass}'> $day $fullevent </td>";
-        }
-        if ($weekday != 7) {
-            $ret .= "<td class='blankday' colspan=".(7 - $weekday).">&nbsp;</td>";
-        }
-        $ret .= "</tr>\n</table>";
-
-        return $ret;
-    }
-
-    /**
      * The calendar month as data. Weeks start on Sunday; a cell outside the month is null.
      * The text of an event is HTML, sanitized when it was saved.
      * @return array{month: string, mon: int, year: int, prev: array, next: array, today: array, weeks: array}
@@ -164,43 +102,6 @@ EOT;
             'today' => ['mon' => $this->_today['mon'], 'year' => $this->_today['year']],
             'weeks' => array_map(fn ($week) => array_pad($week, 7, null), array_chunk($cells, 7)),
         ];
-    }
-
-    /**
-     * Output calendar month as HTML table element
-     * @return void
-     */
-    public function showMonthAsTable()
-    {
-        echo $this->monthAsTable();
-    }
-
-    /**
-     * Return string of calendar month as HTML DIV element
-     * @return string
-     */
-    public function monthAsDiv()
-    {
-        $end = <<<EOT
-</div>
-<script type="text/javascript">
-//<![CDATA[
-	doDays();
-//]]>
-</script>
-EOT;
-        $ret = "<script type='text/javascript' src='./inc/js/calendar.js'></script>\n<div id='calendar'>".$this->monthAsTable().$end;
-
-        return $ret;
-    }
-
-    /**
-     * Output calendar month as HTML DIV element
-     * @return void
-     */
-    public function showMonthAsDiv()
-    {
-        echo $this->monthAsDiv();
     }
 
     /**
@@ -267,18 +168,5 @@ EOT;
     public function delEvent($eventuid)
     {
         return $this->_store->delete($eventuid);
-    }
-
-    /**
-     * Returns time (eg: 07:43 am) from DTstamp string (eg: 20100311T071500)
-     */
-    private function _xtime($dt)
-    {
-        $hour = substr($dt, 9, 2);
-        $min = substr($dt, 11, 2);
-        $suf = $hour >= 12 ? 'pm' : 'am';
-        $hour = $hour % 12 ?: 12;
-
-        return (sprintf('%02s:%s %s', $hour, $min, $suf));
     }
 }

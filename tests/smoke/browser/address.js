@@ -1,4 +1,4 @@
-// The address book of the default theme: an empty book, a contact from its form to its
+// The address book: an empty book, a contact from its form to its
 // deletion, odd and long contacts at each width, and the pages of a longer book.
 module.exports = async (page, t) => {
     const text = (selector) => page.eval(`document.querySelector(${JSON.stringify(selector)})?.innerText.trim() ?? ''`);
@@ -26,7 +26,7 @@ module.exports = async (page, t) => {
     const edit = 'a[href*="&id="][aria-label=Edit]';
     const remove = 'a[href*="&token="][aria-label=Delete]';
 
-    await page.login('default');
+    await page.login();
     const token = await page.eval(`document.querySelector('a[href^="logout.php"]').href.split('token=')[1]`);
     const add = (fields) => post(`addressbook.php?opt=add&token=${token}`, fields);
 

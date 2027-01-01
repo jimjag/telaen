@@ -23,7 +23,6 @@ if (empty($msg)) {
 $filename = $TLN->userdatafolder.'/'.$addressBook;
 $mab = $TLN->loadAddressBook($filename);
 $aval = $TLN->newContacts($msg, $mab);
-$to_read = ($_POST['back'] ?? '') === 'read';
 
 if (isset($_POST['ckaval'])) {
     // the numbers change with the address book, so a dialog posts the address that it showed for each
@@ -41,18 +40,6 @@ if (isset($_POST['ckaval'])) {
         }
     }
     $TLN->saveFile($filename, base64_encode(serialize($mab)));
-    if (!$to_read) {
-        echo '<script type="text/javascript">self.close();</script>';
-        exit;
-    }
 }
-if ($to_read) {
-    $TLN->redirectAndExit('readmsg.php?folder='.urlencode($folder).'&uidl='.urlencode($msg['uidl']));
-}
-
-$smarty->assign('pageMetas', $pmetas);
-$smarty->assign('smFolder', $folder);
-$smarty->assign('smUidl', $msg['uidl']);
-$smarty->assign('smAvailableAddresses', count($aval));
-$smarty->assign('smAddressList', $aval);
-$smarty->display("$themez/catch-address.tpl");
+// the dialog that posts here is part of the read page
+$TLN->redirectAndExit('readmsg.php?folder='.urlencode($folder).'&uidl='.urlencode($msg['uidl']));

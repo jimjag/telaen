@@ -1,4 +1,4 @@
-// The read page of the default theme: the frame of the body, remote images, the attachments,
+// The read page: the frame of the body, remote images, the attachments,
 // the actions, and the question whether to send a receipt.
 const fs = require('fs');
 const path = require('path');
@@ -9,12 +9,12 @@ const long = { subject: 'S'.repeat(300), name: 'N'.repeat(120), receiptTo: "pat.
 module.exports = async (page, t) => {
     const post = (where, fields) => page.eval(`fetch(${JSON.stringify(where)}, { method: 'POST',
         body: new URLSearchParams(${JSON.stringify(fields)}) }).then((r) => r.text()).then(() => true)`);
-    // the row of the message in the list of either theme names its uidl
+    // the row of the message in the list names its uidl
     const uidl = async (folder, subject) => {
         const found = await page.eval(`fetch('messages.php?folder=${folder}').then((r) => r.text()).then((html) => {
-            const row = [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('tr, [data-uidl]')]
+            const row = [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('[data-uidl]')]
                 .filter((e) => e.textContent.includes(${JSON.stringify(subject.slice(0, 20))})).pop();
-            return row?.dataset.uidl ?? row?.innerHTML.match(/readmsg\\(\\d+,'([0-9a-f]+)'/)?.[1];
+            return row?.dataset.uidl;
         })`);
         if (!found) throw new Error(`${folder} does not list ${subject.slice(0, 30)}`);
         return found;
@@ -143,7 +143,7 @@ module.exports = async (page, t) => {
         await page.width(1440);
     };
 
-    await page.login('default');
+    await page.login();
 
     // a receipt is asked for once, and sent
     const lunch = await uidl('inbox', 'Lunch on Friday?');
@@ -293,7 +293,7 @@ module.exports = async (page, t) => {
     await page.wait("location.pathname.endsWith('/index.php') && location.search === '?err=4'");
     t.ok(page.dialogs().pop().includes(`Send one to ${long.receiptTo}?`), 'the question names the address');
 
-    await page.login('default');
+    await page.login();
     for (const width of [1440, 390]) {
         await page.width(width);
         await open('Asking', ids[long.subject]);

@@ -29,7 +29,7 @@ if (!isset($_GET['images'])) {
     Telaen::localImagesOnly();
 }
 header('X-Content-Type-Options: nosniff');
-echo($pmetas);
+echo '<meta http-equiv="Content-Type" content="text/html; charset=utf-8">';
 echo '<style>body {font-family: "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif; color: #14232d} img, table {max-width: 100%} '
     // not "height: auto", which draws a blocked picture as high as it is wide; 16px are the margins of the page
     .'@supports (height: calc(1px * attr(height type(<number>)))) {img[width][height]:not([width*="%"], [width*="x"], [height*="%"], [height*="x"]) '

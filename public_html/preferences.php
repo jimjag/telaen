@@ -12,27 +12,7 @@ define('I_AM_TELAEN', basename($_SERVER['SCRIPT_NAME']));
 require './inc/init.php';
 /* @var $TLN Telaen */
 
-// assign metas
-$smarty->assign('pageMetas', $pmetas);
-
-$jssource = $commonJS;
-$jssource .= "
-<script type='text/javascript'>
-//<![CDATA[
-function dis() {
-	var f = $('prefs_form');
-	f.st_only_read.disabled = !f.save_trash.checked;
-	if(f.st_only_read.checked) {
-		f.st_only_read.checked = f.save_trash.checked;
-	}
-}
-//]]>
-</script>
-";
-
-$smarty->assign('smJS', $jssource);
-
-// the tab that a theme with tabs opens on
+// the tab that the page opens on
 $filterAction = in_array($_POST['action'] ?? '', ['addFilter', 'delFilter'], true);
 $smarty->assign('smPrefsTab', $filterAction ? 'filters' : 'prefs');
 

@@ -11,6 +11,7 @@ expect_field_named f_pass
 expect_login_page
 reject 'error:</b>'
 expect '<option value="en_US" selected="selected">English (US)</option>'
+reject_only_theme      # there is one theme, so nothing to choose
 req login-bad-page 'index.php?err=1&lng=1&tem=0'
 expect '<b>System error:</b> Error connecting to the server'
 req login-err-0 'index.php?err=0'
@@ -33,6 +34,7 @@ cat >> "$CONFIG" <<'CONF'
 $config['mail_server_type'] = 'ONE-FOR-EACH';
 $config['mail_servers'] = [['domain' => 'one.example'], ['domain' => 'two.example']];
 $config['themes']['gone'] = 'No such directory';
+$config['themes']['old'] = 'A second one';
 CONF
 req login-servers 'index.php?six=1&f_user=bob'
 expect_field_named f_user
@@ -40,6 +42,7 @@ reject_field_named f_email
 expect 'value="bob"'
 expect '<option value="1" selected="selected">@two.example</option>'
 expect 'name="tem"'
+expect 'value="old"'
 reject_missing_theme gone
 cat >> "$CONFIG" <<'CONF'
 $config['mail_servers'] = [['domain' => 'one.example']];
@@ -113,7 +116,7 @@ expect 'Are you free for lunch on Friday?'
 req read-multipart "readmsg.php?folder=inbox&ix=$IX2&uidl=$U2"
 expect 'pixel.png'
 expect 'notes.txt'
-# the name of a picture or a text opens it in a window of its own
+# the name of a picture or a text opens it in a tab of its own
 expect_viewable pixel.png
 expect_viewable notes.txt
 req view-text "download.php?folder=inbox&ix=$IX2&uidl=$U2&name=notes.txt" -D "$WORK/headers.txt"
@@ -129,17 +132,32 @@ req read-html "readmsg.php?folder=inbox&ix=$IX3&uidl=$U3"
 expect 'You have won'
 req body-html "show_body.php?folder=inbox&ix=$IX3&uidl=$U3"
 expect 'spam.example/claim'
-req headers "headers.php?folder=inbox&ix=$IX1&uidl=$U1"
-expect 'plain-1@example.org'
+req headers "readmsg.php?folder=inbox&ix=$IX1&uidl=$U1"
+expect_headers 'plain-1@example.org'
 req download "download.php?folder=inbox&ix=$IX2&uidl=$U2&name=notes.txt&down=1"
 expect 'attached notes'
 req download-inline "download.php?folder=inbox&ix=$IX2&uidl=$U2&name=pixel.png"
+
+# the old pages and scripts are gone, and the dialog endpoints show no page of their own
+gone gone-headers "headers.php?folder=inbox&uidl=$U1"
+gone gone-picker 'quick_address.php?where=to'
+for f in inc/js/common.js inc/js/newmsg_js.php inc/js/calendar.js inc/vendor/jquery-1.11.3.min.js inc/vendor/jquery.form.min.js \
+    inc/vendor/editors/tinymce/tinymce.gzip.js inc/themes/default/webmail.js inc/themes/default/webmail.css \
+    inc/themes/default/header.tpl inc/themes/orig/webmail.js inc/themes/orig/login.tpl images/logo.gif; do
+    gone gone-file "$f"
+done
+for page in catch.php block_address.php; do
+    req gone-window "$page?folder=inbox&uidl=$U2"
+    at "readmsg.php?folder=inbox&uidl=$U2"
+done
+req gone-event "event.php?edate=d_$(date +%Y%m)15"
+at messages.php
 
 req compose newmsg.php
 expect_field_named subject
 expect_shell
 req compose-to 'newmsg.php?nameto=Alice&mailto=alice@example.org'
-expect_linked_field to '&quot;Alice&quot; &lt;alice@example.org&gt;'
+expect_field to '&quot;Alice&quot; &lt;alice@example.org&gt;'
 req reply newmsg.php -d rtype=reply -d "uidl=$U1" -d folder=inbox
 expect 'Lunch on Friday?'
 req reply-all newmsg.php -d rtype=replyall -d "uidl=$U2" -d folder=inbox
@@ -190,7 +208,9 @@ grep -q '^To: alice@example.org' "$WORK/spool/003.eml" && grep -q 'Lunch on Frid
 req receipt-twice ajax.php -d action=sendReceipt -d folder=inbox -d "uidl=$U1"
 reject 'success'
 [ ! -f "$WORK/spool/004.eml" ] || { echo "  UNEXPECTED: a second receipt"; FAILED=$((FAILED + 1)); }
-req upload-page upload.php
+req upload-page upload.php -D "$WORK/headers.txt"
+grep -qi '^Content-Type: application/json' "$WORK/headers.txt" \
+    || { echo "  MISSING: upload.php did not answer with JSON"; FAILED=$((FAILED + 1)); }
 printf 'smoke attachment\n' > "$WORK/att.txt"
 req compose-again newmsg.php
 upload upload -F "userfile=@$WORK/att.txt;type=text/plain"
@@ -232,16 +252,17 @@ req mark-again process.php -d decision=mark -d start_pos=0 -d end_pos=20 -d "msg
 req delete process.php -d decision=delete -d start_pos=0 -d end_pos=20 -d "msg_$U1=1" -d folder=inbox
 req trash 'messages.php?folder=trash'
 expect 'Lunch on Friday?'
-req block "block_address.php?folder=Projects&uidl=$(row_uidl 'You have won' "$MOVED")"
-expect 'win@spam.example'
+BLOCK="readmsg.php?folder=Projects&uidl=$(row_uidl 'You have won' "$MOVED")"
+req block "$BLOCK"
+expect_offer block_address 'win@spam.example'
 # the address that was shown for a number must still be the one it stands for
 req block-stale block_address.php -d folder=Projects -d "uidl=$(row_uidl 'You have won' "$MOVED")" -d 'fFilter[]=0' -d 'address[0]=other@example.org'
-req block-kept "block_address.php?folder=Projects&uidl=$(row_uidl 'You have won' "$MOVED")"
-expect 'win@spam.example'
-req block-save block_address.php -d folder=Projects -d "uidl=$(row_uidl 'You have won' "$MOVED")" -d 'fFilter[]=0' -d "$DIALOG_BACK"
+req block-kept "$BLOCK"
+expect_offer block_address 'win@spam.example'
+req block-save block_address.php -d folder=Projects -d "uidl=$(row_uidl 'You have won' "$MOVED")" -d 'fFilter[]=0'
 expect_dialog_done
-req block-again "block_address.php?folder=Projects&uidl=$(row_uidl 'You have won' "$MOVED")"
-reject 'win@spam.example'
+req block-again "$BLOCK"
+reject_offer block_address 'win@spam.example'
 req block-listed preferences.php
 expect 'win@spam.example'
 expect '<option value="-0300" selected="selected">'
@@ -325,32 +346,28 @@ grep -qi "^Content-Security-Policy: script-src 'self' 'nonce-" "$WORK/headers.tx
 expect_print_page
 expect 'zoe@example.org'
 
-req catch "catch.php?folder=inbox&uidl=$U2"
-expect 'zoe@example.org'
+CATCH="readmsg.php?folder=inbox&uidl=$U2"
+req catch "$CATCH"
+expect_offer catch 'zoe@example.org'
 for shown in 'address[0]=dan@example.org' 'address[1]=zoe@example.org' 'address=zoe@example.org' 'address[0][]=zoe@example.org'; do
     req catch-stale catch.php -d folder=inbox -d "uidl=$U2" -d 'ckaval[]=0' -d "$shown"
-    req catch-kept "catch.php?folder=inbox&uidl=$U2"
-    expect 'zoe@example.org'
+    req catch-kept "$CATCH"
+    expect_offer catch 'zoe@example.org'
 done
-req catch-save catch.php -d folder=inbox -d "uidl=$U2" -d 'ckaval[]=0' -d "$DIALOG_BACK"
+req catch-save catch.php -d folder=inbox -d "uidl=$U2" -d 'ckaval[]=0'
 expect_dialog_done
-req catch-again "catch.php?folder=inbox&uidl=$U2"
-reject 'zoe@example.org'
-expect 'dan@example.org'
+req catch-again "$CATCH"
+reject_offer catch 'zoe@example.org'
+expect_offer catch 'dan@example.org'
 req catch-shown catch.php -d folder=inbox -d "uidl=$U2" -d 'ckaval[]=1' -d 'address[1]=dan@example.org'
-req catch-dan "catch.php?folder=inbox&uidl=$U2"
-reject 'dan@example.org'
-expect 'carol@example.net'
-# only a dialog of the read page asks to go back there
-req catch-window catch.php -d folder=inbox -d "uidl=$U2" -d 'ckaval[]=99'
-at catch.php
-expect 'self.close'
-req block-window block_address.php -d folder=inbox -d "uidl=$U2" -d 'fFilter[]=99' -d back=elsewhere
-at block_address.php
-expect 'self.close'
-# with nothing ticked the browser sends no field for it
-for form in catch.php block_address.php; do
-    req dialog-none "$form" -d folder=inbox -d "uidl=$U2" -d back=read
+req catch-dan "$CATCH"
+reject_offer catch 'dan@example.org'
+expect_offer catch 'carol@example.net'
+# a number that was not offered, or nothing ticked and so no field, leads back all the same
+for form in catch.php:ckaval block_address.php:fFilter; do
+    req dialog-none "${form%:*}" -d folder=inbox -d "uidl=$U2"
+    at "readmsg.php?folder=inbox&uidl=$U2"
+    req dialog-unknown "${form%:*}" -d folder=inbox -d "uidl=$U2" -d "${form#*:}[]=99"
     at "readmsg.php?folder=inbox&uidl=$U2"
 done
 req ab addressbook.php
@@ -412,9 +429,8 @@ printf '%s' "$("${PHP:-php}" -r 'echo base64_encode(serialize([["name"=>"Old Pal
 req ab-import addressbook.php
 expect 'old@example.com'
 expect 'ann@example.com'
-req quick 'quick_address.php?where=to'
-expect 'ann@example.com'
 req compose-contacts newmsg.php
+expect 'data-tl-email="ann@example.com"'
 expect_contact 'Old Pal' old@example.com
 req ab-dele-no-token "addressbook.php?opt=dele&id=$ABID"
 expect 'ann@example.com'
@@ -510,12 +526,7 @@ reject 'id=Pal%0A'
     "No text" => [1], "No name" => "BEGIN:VCARD\nEND:VCARD\n"]));' > "$(find "$WORK/data" -type d -name _infos)/addressbook.vcf"
 req bad-read "readmsg.php?folder=inbox&uidl=$U2"
 expect 'pixel.png'
-req bad-catch "catch.php?folder=inbox&uidl=$U2"
-expect 'zoe@example.org'
-req bad-quick 'quick_address.php?where=to'
-expect 'good@example.org'
-expect 'cat@evil.example'
-expect '</html>'
+expect_offer catch 'zoe@example.org'
 req bad-compose newmsg.php
 expect '</html>'
 expect_contact Good good@example.org
@@ -548,9 +559,11 @@ reject 'opt=edit'
 req ab-page-1 addressbook.php
 expect_contact_pages 1 20
 expect 'addressbook.php?pag=2'
+expect '<a class="page-link" href="addressbook.php?pag=2">Next</a>'
 expect '>P10</a>'
 req ab-page-2 'addressbook.php?pag=2'
 expect_contact_pages 2 2
+reject '>Next</a>'
 expect '>P31</a>'
 # a contact of the second page leads back there
 expect_new_contact 2
@@ -579,10 +592,11 @@ req ab-page-gone 'addressbook.php?pag=3'
 at 'pag=2'
 
 DAY=d_$(date +%Y%m)15
-req event "event.php?edate=$DAY"
+req event "event.php?edate=$DAY" -H "Accept: $FRAGMENT"
 req event-save event.php -d "edate=$DAY" -d eventn=0 -d evsave=1 -d starthour=09 -d startmin=30 -d stophour=10 -d stopmin=15 \
     -d 'etext_0=<b>Standup</b><script>x()</script>'
-req event-again "event.php?edate=$DAY"
+at messages.php      # saved, though nothing asked for an answer it could show
+req event-again "event.php?edate=$DAY" -H "Accept: $FRAGMENT"
 expect 'Standup'
 reject '<script>x()'
 req cal ajax.php -H "Accept: $FRAGMENT" -d action=replaceCal -d "cal_year=$(date +%Y)" -d "cal_month=$(date +%m)"
@@ -610,9 +624,6 @@ req event-left "event.php?edate=$DAY" -H "Accept: $FRAGMENT"
 expect 'By script'
 reject 'Standup'
 reject 'Never'
-# a theme without a template for the month answers as it always did
-req cal-part ajax.php -H 'Accept: text/html-fragment' -d action=replaceCal -d "cal_year=$(date +%Y)" -d "cal_month=$(date +%m)"
-expect_event_day
 req ping ajax.php -d action=pingSession
 
 # what is typed in the preferences is stored as typed, and escaped where it is shown
@@ -713,16 +724,16 @@ req link-sent 'messages.php?folder=sent'
 TO=$(row_link Both-ways); ODD=$(row_link Name-like-address)
 L=$(row_uidl Both-ways)
 req link-to "${TO:-no-link}"
-expect_linked_field to "$NASTY"
+expect_field to "$NASTY"
 req link-to-odd "${ODD:-no-link}"
-expect_linked_field to '&quot;old@work.example&quot; &lt;new@home.example&gt;'
+expect_field to '&quot;old@work.example&quot; &lt;new@home.example&gt;'
 # outside Sent the list shows, and links, the sender
 req link-folder folders.php -d newfolder=Linked
 req link-move process.php -d decision=move -d aval_folders=Linked -d start_pos=0 -d end_pos=20 -d "msg_$L=1" -d folder=sent
 req link-moved 'messages.php?folder=Linked'
 FROM=$(row_link Both-ways)
 req link-from "${FROM:-no-link}"
-expect_linked_field to "$NASTY"
+expect_field to "$NASTY"
 req link-restore preferences.php -d action=savePrefs -d 'real_name=Bob Tester' -d 'reply_to=bob@example.com' \
     -d save_trash=1 -d st_only_read=1 -d save_sent=1 -d rpp=20 -d add_sig=1 -d 'sig=-- Bob' -d timezone=-0300 \
     -d display_images=1 -d editor_mode=text -d refresh_time=10 -d spamlevel=0
@@ -893,9 +904,11 @@ rpp 2
 req sized-page-1 'messages.php?folder=Sized'
 listed AB
 expect_page_link Sized 2
+expect '<a class="page-link" href="messages.php?folder=Sized&amp;pag=2">Next</a>'
 req sized-page-2 'messages.php?folder=Sized&pag=2'
 listed CD
 expect_page_link Sized 1
+reject '>Next</a>'
 rpp 20
 # a folder without a To heading sorts by date instead, and shows that
 req sized-no-to 'process.php?folder=Sized&pag=1&sortby=toname&sortorder=ASC'
@@ -969,23 +982,20 @@ spooled "To: alice@example.org, bob@example.org"
 spooled "Cc: carol@example.net, dan@example.net"
 # a link to an address with accents fills the To field
 req accent-to 'newmsg.php?nameto=Jos%C3%A9&mailto=jos%C3%A9@example.com'
-expect_linked_field to '&quot;José&quot; &lt;josé@example.com&gt;'
+expect_field to '&quot;José&quot; &lt;josé@example.com&gt;'
 # the browser's own check lets through what can be sent
 if command -v node >/dev/null; then
     cat > "$WORK/check-mail.js" <<'JS'
-const page = require('fs').readFileSync(process.argv[2], 'utf8');
-const [check] = page.match(/function check_mail\(strmail\) \{[\s\S]*?\n\}/)
-    ?? [page.match(/function badRecipients\(list\) \{[\s\S]*?\n  \}/)[0]
-        + ' function check_mail(list) { error_msg = error_msg.concat(badRecipients(list)); }'];
+const script = require('fs').readFileSync(process.argv[2], 'utf8');
+const [check] = script.match(/function badRecipients\(list\) \{[\s\S]*?\n  \}/);
 const [good, bad] = [["josé@example.com", "o'@example.com", "bob@münchen.de", "Bob <a&b@example.com>",
     "pat.o'neil@example.com, bob@example.com (Bob)", 'Team: a@example.org, b@example.org'], ['bob', '@example.com', 'bob @example.com']];
-const errors = new Function('list', 'var error_msg = []; ' + check + ' list.forEach(check_mail); return error_msg;');
+const errors = new Function('list', check + ' return list.flatMap((text) => badRecipients(text));');
 if (errors(good).length) console.log('refused: ' + errors(good).join(' | '));
 for (const b of bad) if (!errors([b]).length) console.log('accepted: ' + b);
 console.log('done');
 JS
-    req check-mail newmsg.php
-    GOT=$(node "$WORK/check-mail.js" "$(check_mail_file)" 2>&1)
+    GOT=$(node "$WORK/check-mail.js" "$HERE/../../public_html/inc/themes/default/telaen.js" 2>&1)
     [ "$GOT" = done ] || { echo "  UNEXPECTED from check_mail: $GOT"; FAILED=$((FAILED + 1)); }
 fi
 

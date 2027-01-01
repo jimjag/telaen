@@ -77,7 +77,7 @@ module.exports = async (page, t) => {
     };
 
     await page.before(`for (const name of ['XSS', 'XSSBODY', 'XSSJS']) window[name] = () => { top.xssRan = true; };`);
-    await page.login('default');
+    await page.login();
     const prefs = { action: 'savePrefs', real_name: 'Bob', reply_to: 'bob@example.com', save_trash: 1, st_only_read: 1, save_sent: 1,
         rpp: 50, sig: signature, timezone: 0, display_images: 1, editor_mode: 'html', refresh_time: 10, spamlevel: 0 };
     await post('preferences.php', prefs);

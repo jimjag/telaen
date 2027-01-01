@@ -47,7 +47,7 @@ module.exports = async (page, t) => {
     };
     const loggedOut = "location.search === '?err=4' && document.readyState === 'complete' && document.querySelector('[name=f_pass]') !== null";
 
-    await page.login('default');
+    await page.login();
     await prefs({});
 
     // nothing yet: no contacts and no files
@@ -340,7 +340,7 @@ module.exports = async (page, t) => {
     await remember.remove();
 
     for (const what of ['an upload', 'a removal']) {
-        await page.login('default');
+        await page.login();
         await compose();
         if (what === 'a removal') {
             await upload('a.txt', "'a'");

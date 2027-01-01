@@ -1,4 +1,4 @@
-// The search page of the default theme: the form, the header box, what is found and what is not,
+// The search page: the form, the header box, what is found and what is not,
 // wide and narrow, with long names and in several languages.
 module.exports = async (page, t) => {
     const text = (selector) => page.eval(`document.querySelector(${JSON.stringify(selector)})?.innerText.trim() ?? ''`);
@@ -41,7 +41,7 @@ module.exports = async (page, t) => {
         .map((e) => e.outerHTML.slice(0, 120)).join(' ')`);
     const nothing = 'No messages matching your criteria have been found';
 
-    await page.login('default');
+    await page.login();
     const long = { folder: 'L'.repeat(60), subject: `Harbour ${'M'.repeat(300)}`, name: `Seeker ${'F'.repeat(120)}` };
     await save('Seeker');
     await send('Harbour dues', 'The crane is free on Monday.');

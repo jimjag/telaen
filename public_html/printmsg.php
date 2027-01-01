@@ -28,7 +28,6 @@ if ($TLN->sanitize) {
     header("Content-Security-Policy: script-src 'self' 'nonce-$nonce'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'");
 }
 $smarty->assign('smNonce', $nonce);
-$smarty->assign('pageMetas', $pmetas);
 Telaen::localImagesOnly();
 $smarty->assign('smMessageBody', $TLN->renderBody($msg, $shown));
 

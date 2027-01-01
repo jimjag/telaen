@@ -28,6 +28,10 @@ if ($TLN->config['allow_user_change_theme'] && isset($tem)) {
         $themez = $tid = $tem;
     }
 }
+// a session or a setting can still name a theme that has since gone
+if (!is_dir("./inc/themes/$themez")) {
+    $themez = $tid = 'default';
+}
 if ($TLN->config['allow_user_change_language'] && isset($lng)) {
     if (isset($TLN->config['languages'][$lng]) && is_file("./inc/langs/{$lng}.php")) {
         $langz = $lid = $lng;
@@ -40,16 +44,5 @@ if (isset($auth) && is_array($auth)) {
 }
 
 $addressBook = 'addressbook.vcf';
-
-/********************************************************
-Templates
-********************************************************/
-
-$menu_template = "$themez/menu.tpl";
-$calendar_template = "$themez/calendar.tpl";
-$news_template = "$themez/news.tpl";
-$header_template = "$themez/header.tpl";
-$footer_template = "$themez/footer.tpl";
-$popup_header_template = "$themez/popup-header.tpl";
 
 $lang = $TLN::loadLang(__DIR__.'/langs', $langz);

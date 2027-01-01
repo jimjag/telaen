@@ -167,8 +167,7 @@ if ((count($ARTo) + count($ARCc) + count($ARBcc)) > 0) {
     if ($missing) {
         // better not sent than sent without them
         $smarty->assign('smMailSent', false);
-        $smarty->assign('smErrorMessage', ($lang['attachment_missing'] ?? 'Not sent. These files are no longer here:')
-            .' '.implode(', ', $missing));
+        $smarty->assign('smErrorMessage', $lang['attachment_missing'].' '.implode(', ', $missing));
     } elseif (!$ready || $error != '' || !$mail->postSend()) {
         $smarty->assign('smMailSent', false);
         $smarty->assign('smErrorMessage', $error ?: $mail->ErrorInfo);
@@ -183,8 +182,5 @@ if ((count($ARTo) + count($ARCc) + count($ARBcc)) > 0) {
 } else {
     $TLN->redirectAndExit('index.php?err=3');
 }
-
-$jssource = $commonJS;
-$smarty->assign('smJS', $jssource);
 
 $smarty->display("$themez/newmsg-result.tpl");

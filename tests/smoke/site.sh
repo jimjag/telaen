@@ -45,7 +45,6 @@ defined('I_AM_TELAEN') or die('Direct access not permitted');
 \$config['mailer_type'] = 'smtp';
 \$config['smtp_server'] = '127.0.0.1:$SMTP';
 \$config['redirects_are_relative'] = true;
-\$config['default_theme'] = '${TLN_THEME:-default}';
 CONF
 
 FIXTURES=${TLN_FIXTURES:-$ROOT/tests/fixtures/mail}

@@ -1,14 +1,14 @@
 const fs = require('fs');
 const path = require('path');
 
-// The print page of the default theme: it asks to print, fits, and shows the mail
+// The print page: it asks to print, fits, and shows the mail
 // as the mail has it, whatever class names that uses.
 module.exports = async (page, t) => {
     const refused = t.refuses('http://tracker.example/x.gif'); // a picture in the mail
-    await page.login('default');
+    await page.login();
     const address = await page.eval(`(async () => {
         const list = await (await fetch('messages.php?folder=inbox')).text();
-        const ids = new Set([...list.matchAll(/(?:uidl=|readmsg\\(\\d+,')([0-9a-f]+)/g)].map((m) => m[1]));
+        const ids = new Set([...list.matchAll(/uidl=([0-9a-f]+)/g)].map((m) => m[1]));
         for (const id of ids) {
             const where = 'printmsg.php?folder=inbox&uidl=' + id;
             if ((await (await fetch(where)).text()).includes('notes.txt')) return where;
@@ -58,13 +58,13 @@ module.exports = async (page, t) => {
     // a mail that tries to cover the heads and to hide its text, sent to have it sanitized as any other
     const cover = fs.readFileSync(path.join(__dirname, '../../fixtures/hostile/08-cover.eml'), 'utf8').split('\n\n').slice(1).join('\n\n')
         // a picture that is refused is not drawn at its size
-        .replace('http://tracker.example/x.gif', `${new URL(page.url()).origin}/inc/themes/default/images/telaen_logo.jpg`);
+        .replace('http://tracker.example/x.gif', `${new URL(page.url()).origin}/inc/themes/default/images/touch-icon.png`);
     await page.goto('messages.php?folder=sent');
     const covering = await page.eval(`(async () => {
         await (await fetch('newmsg.php', { method: 'POST', body: new URLSearchParams({ todo: 'send', to: 'alice@example.org', cc: '', bcc: '',
             subject: 'CoverHeads', is_html: 'true', body: ${JSON.stringify(cover)} }) })).text();
         const list = await (await fetch('messages.php?folder=sent')).text();
-        const ids = new Set([...list.matchAll(/(?:uidl=|readmsg\\(\\d+,')([0-9a-f]+)/g)].map((m) => m[1]));
+        const ids = new Set([...list.matchAll(/uidl=([0-9a-f]+)/g)].map((m) => m[1]));
         for (const id of ids) {
             const where = 'printmsg.php?folder=sent&uidl=' + id;
             if ((await (await fetch(where)).text()).includes('HIDDEN1')) return where;

@@ -19,7 +19,6 @@ if (empty($msg)) {
 
 $filters = $TLN->loadFilters();
 $emails = $TLN->blockable($msg, $filters);
-$to_read = ($_POST['back'] ?? '') === 'read';
 
 if (isset($_POST['fFilter'])) {
     // the numbers change with the filters, so a dialog posts the address that it showed for each
@@ -35,18 +34,6 @@ if (isset($_POST['fFilter'])) {
         }
     }
     $TLN->saveFilters($filters);
-    if (!$to_read) {
-        echo '<script type="text/javascript">self.close();</script>';
-        exit;
-    }
 }
-if ($to_read) {
-    $TLN->redirectAndExit('readmsg.php?folder='.urlencode($folder).'&uidl='.urlencode($msg['uidl']));
-}
-
-$smarty->assign('pageMetas', $pmetas);
-$smarty->assign('smFolder', $folder);
-$smarty->assign('smUidl', $msg['uidl']);
-$smarty->assign('smAvailableAddresses', count($emails));
-$smarty->assign('smAddressList', $emails);
-$smarty->display("$themez/block-address.tpl");
+// the dialog that posts here is part of the read page
+$TLN->redirectAndExit('readmsg.php?folder='.urlencode($folder).'&uidl='.urlencode($msg['uidl']));

@@ -1,9 +1,4 @@
-{* smFragment: the forms alone, for the dialog. Pages with the old markup open the whole page in a window. *}
-{if !$smFragment}{include file=$popupHeaderTemplate pageTitle=$smLabel.evt_title}
-
-<body>
-<div id="popup">
-{/if}
+{* The forms for the events of a day, shown in the dialog. *}
 {if $smShowEventForm == "YES"}
 <p class="fw-semibold">{$smEventDate}</p>
 {foreach $smEvent as $e}
@@ -34,11 +29,4 @@
   </div>
 </form>
 {/foreach}
-{elseif !$smFragment}
-<script type="text/javascript">
-//<![CDATA[
-	refreshParent();
-//]]>
-</script>
 {/if}
-{if !$smFragment}{include file=$footerTemplate}{/if}
