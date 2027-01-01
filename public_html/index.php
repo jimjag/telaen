@@ -14,6 +14,7 @@ require_once '../include/preinit.php';
 use Telaen\Telaen;
 use Smarty\Smarty;
 
+Telaen::pagePolicy();
 $TLN = new Telaen();
 $TLN->loadConfig();
 require_once '../include/errorhandler.php';

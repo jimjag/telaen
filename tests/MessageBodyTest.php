@@ -144,10 +144,110 @@ class MessageBodyTest extends TestCase
         );
     }
 
+    /** In the frame of the read page, a link that stays would replace the message, or with _top the whole page */
+    public static function linksThatLeave(): array
+    {
+        $a = '<a href="https://example.org/"';
+
+        return array_map(fn ($h) => [$h], [
+            "$a>x</a>", "$a target=\"_self\">x</a>", "$a target=\"_top\">x</a>", "$a TARGET=_parent REL=opener>x</a>",
+            "$a target=\"msgbody\" rel=\"nofollow\">x</a>", "<A HREF=\"https://example.org/\"\ntarget=\"_top\">x</A>",
+            '<a href="mailto:a@b.c">x</a>',
+            // an address that only looks like a jump within the mail
+            '<a href="">x</a>', '<a href>x</a>', '<a href="x#y">x</a>', '<a href="?a#y">x</a>', '<a href="/#y">x</a>',
+            '<a href="//example.org/#y">x</a>', '<a href="https://example.org/#y">x</a>', '<a href="javascript:#y">x</a>',
+            '<a href="&nbsp;#y">x</a>', '<a href="&amp;#35;y">x</a>', "<a href=\"\u{a0}#y\">x</a>",
+            '<map name="m"><area href="https://example.org/" target="_top" shape="rect" coords="0,0,9,9"></map>',
+            '<table><tr><td><p><a href="https://example.org/">unclosed',
+            '<details><summary><a href="https://example.org/" target="_self">x</a></summary></details>',
+            '<a href="https://example.org/"><div><a href="https://example.net/" target="_top">in</a></div></a>',
+        ]);
+    }
+
+    /** Every a and area in $html, as its tag */
+    private function assertEveryLinkLeaves(string $html): void
+    {
+        preg_match_all('~<(?:a|area)\b[^>]*>~i', $html, $m);
+        $this->assertNotEmpty($m[0], $html);
+        foreach ($m[0] as $tag) {
+            $this->assertSame(1, preg_match_all('~\starget\s*=~i', $tag), $tag);
+            $this->assertSame(1, preg_match_all('~\srel\s*=~i', $tag), $tag);
+            $this->assertStringContainsString(' target="_blank"', $tag);
+            $this->assertStringContainsString(' rel="noopener noreferrer"', $tag);
+        }
+    }
+
+    #[DataProvider('linksThatLeave')]
+    public function testSanitizerOpensEveryLinkOutsideTheFrame(string $in): void
+    {
+        $this->assertEveryLinkLeaves(Telaen_core::sanitizeHTML($in));
+    }
+
+    public static function linksThatStay(): array
+    {
+        return array_map(fn ($h) => [$h], [
+            '<a href="#top">x</a>', '<a href="#top" target="_top" rel="opener">x</a>', '<a href="#">x</a>',
+            '<a href=" #top" TARGET=_parent>x</a>', "<a href=\"\t\n#top\">x</a>", '<a href="#a:b?c">x</a>',
+            '<a href="https://example.org/" href="#top">x</a>',
+            '<map name="m"><area href="#top" target="_top" coords="0,0,9,9"></map>',
+        ]);
+    }
+
+    #[DataProvider('linksThatStay')]
+    public function testSanitizerLeavesAJumpWithinTheMailInPlace(string $in): void
+    {
+        $out = Telaen_core::sanitizeHTML($in);
+        $this->assertMatchesRegularExpression('~<(a|area) [^>]*href="#~', $out);
+        $this->assertDoesNotMatchRegularExpression('~\s(target|rel)=~i', $out);
+    }
+
+    /** Without an address, as the sanitizer leaves one written with an entity, there is no link */
+    public function testSanitizerGivesAnAnchorThatIsNoLinkNothing(): void
+    {
+        $this->assertSame('<a name="n" id="n">x</a><a>y</a><a>z</a>',
+            Telaen_core::sanitizeHTML('<a name="n" target="_top" rel="opener">x</a><a>y</a><a href="&#35;top" target="_top">z</a>'));
+    }
+
+    /** Nothing but a and area takes the browser somewhere once these are gone */
+    public function testSanitizerLeavesNoOtherWayOutOfTheFrame(): void
+    {
+        $out = Telaen_core::sanitizeHTML('<base href="https://example.org/" target="_top"><meta http-equiv="refresh" content="0;url=https://example.org/">'
+            .'<form action="https://example.org/" target="_top"><input type="submit"><button>go</button></form>'
+            .'<svg><a xlink:href="https://example.org/">s</a></svg><math href="https://example.org/"><mi href="https://example.org/">m</mi></math>'
+            .'<isindex action="https://example.org/"><frameset><frame src="https://example.org/"></frameset>kept');
+        $this->assertDoesNotMatchRegularExpression('~<(base|meta|form|input|svg|math|mi|frame|frameset)\b|\s(action|href|xlink:href)=~i', $out);
+        $this->assertStringContainsString('kept', $out);
+    }
+
+    public function testEveryLinkOfAShownHtmlMessageLeavesTheFrame(): void
+    {
+        $msg = $this->parsedText("Content-Type: text/html\n\n<a href=\"https://example.org/\">a</a>"
+            ."<map name=\"m\"><area href=\"https://example.org/\" target=\"_top\" coords=\"0,0,9,9\"></map>\n");
+        $html = $this->tln->renderBody($msg);
+        $this->assertSame(2, preg_match_all('~<(?:a|area)\b~', $html));
+        $this->assertEveryLinkLeaves($html);
+    }
+
+    /** An address at the start of a text is made a link by another rule than one further on */
+    public static function firstAddresses(): array
+    {
+        // an https address at the very start is not made a link at all
+        return [['http://example.org/a', 4], ['https://example.org/a', 3], ['www.example.org', 4], ['bob@example.org', 4]];
+    }
+
+    #[DataProvider('firstAddresses')]
+    public function testEveryLinkOfAShownTextMessageLeavesTheFrame(string $first, int $links): void
+    {
+        $msg = $this->parsedText("Content-Type: text/plain\n\n$first\n see http://example.org/b and www.example.net\n or eve@example.net\n");
+        $html = $this->tln->renderBody($msg);
+        $this->assertSame($links, preg_match_all('~<a\b~', $html), $html);
+        $this->assertEveryLinkLeaves($html);
+    }
+
     public function testSanitizerKeepsOrdinaryMarkup(): void
     {
         $this->assertSame(
-            '<table><tr><td><a href="https://example.org/?a=1&amp;b=2">x</a></td></tr></table>',
+            '<table><tr><td><a href="https://example.org/?a=1&amp;b=2" target="_blank" rel="noopener noreferrer">x</a></td></tr></table>',
             trim(Telaen_core::sanitizeHTML('<html><head><style>td{color:red}</style></head><body><table><tr><td><a href="https://example.org/?a=1&b=2">x</a></td></tr></table></body></html>'))
         );
         $this->assertSame('', Telaen_core::sanitizeHTML(''));
@@ -188,7 +288,7 @@ class MessageBodyTest extends TestCase
     public function testSanitizerDropsDataAttributes(): void
     {
         $this->assertSame(
-            '<a href="https://example.org/">x</a><img src="https://example.org/i.png" alt="i" /><span class="c">kept</span>',
+            '<a href="https://example.org/" target="_blank" rel="noopener noreferrer">x</a><img src="https://example.org/i.png" alt="i" /><span class="c">kept</span>',
             Telaen_core::sanitizeHTML('<a href="https://example.org/" data-mce-href="javascript:x()" DATA-MCE-HREF=x>x</a>'
                 .'<img src="https://example.org/i.png" alt="i" data-mce-src=\'https://evil.example/\' data-x="1" />'
                 .'<span class="c" data-mce-style="display:none" data-mce-type="bookmark">kept</span>')
@@ -206,7 +306,7 @@ class MessageBodyTest extends TestCase
     public function testSanitizerDropsAttributesWithOddNames(string $name): void
     {
         $out = Telaen_core::sanitizeHTML('<a href="https://example.org/" '.$name.'="https://evil.example/">x</a>');
-        $this->assertSame('<a href="https://example.org/">x</a>', $out);
+        $this->assertSame('<a href="https://example.org/" target="_blank" rel="noopener noreferrer">x</a>', $out);
     }
 
     public function testSanitizerKeepsNamesWithColonsAndHyphens(): void

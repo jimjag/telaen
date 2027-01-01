@@ -63,7 +63,7 @@ function forget(sessionId, loaderId) {
 
 // The enable calls are answered before the page runs: it is held until the last one.
 function watch(sessionId, target) {
-    const tab = { targetId: target.targetId, url: target.url };
+    const tab = { targetId: target.targetId, url: target.url, type: target.type };
     tabs.set(sessionId, tab);
     const setup = [['Runtime.enable'], ['Log.enable'], ['Network.enable']];
     if (target.type === 'page' || target.type === 'iframe') {
@@ -197,6 +197,20 @@ async function openPage() {
         // The next dialog is accepted if this gives true; it may do something first. Others are accepted.
         answerNext: (answer) => { answers.push(answer); },
         endSession: () => send('Storage.clearCookies'),
+        // The address of the tab that this opens, once it has loaded; the tab is closed again.
+        async opens(open) {
+            const known = new Set(tabs.keys());
+            await open();
+            const [session, other] = await until('a new tab', () => [...tabs].find(([id, t]) =>
+                !known.has(id) && t.type === 'page' && t.ready && t.url && t.url !== 'about:blank'));
+            await until(`${other.url} to load`, async () => (await send('Runtime.evaluate',
+                { expression: "document.readyState === 'complete'", returnByValue: true }, session)).result.value, 15000);
+            await sleep(200); // what the page refuses is reported a little later
+            const { url } = other;
+            await send('Target.closeTarget', { targetId: other.targetId });
+            await until('the tab to close', () => !tabs.has(session));
+            return url;
+        },
         async goto(where) {
             const { errorText, loaderId } = await call('Page.navigate', { url: new URL(where, `${base}/`).href });
             if (errorText) throw new Error(`${where}: ${errorText}`);
@@ -226,6 +240,9 @@ async function openPage() {
         },
         async click(selector) {
             const spot = await page.hover(selector);
+            await page.clickAt(spot);
+        },
+        async clickAt(spot) {
             for (const type of ['mousePressed', 'mouseReleased']) {
                 await call('Input.dispatchMouseEvent', { type, ...spot, button: 'left', clickCount: 1 });
             }

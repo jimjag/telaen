@@ -58,6 +58,9 @@ expect_field_named f_pass
 reject '<select'
 /bin/cp "$WORK/configv2.kept" "$CONFIG"
 req login process.php -d 'f_email=bob@example.com' -d 'f_pass=secret' -d 'f_doing_login=1'
+# as shipped, a redirect names no host: behind a proxy PHP does not know the one the browser uses
+tr -d '\r' < "$WORK/headers.txt" | grep -qiE '^Location: [a-z_]+\.php' \
+    || { echo "  MISSING: a relative redirect after login"; FAILED=$((FAILED + 1)); }
 for f in bootstrap/bootstrap.min.css bootstrap/bootstrap.bundle.min.js bootstrap/LICENSE \
     bootstrap-icons/bootstrap-icons.min.css bootstrap-icons/fonts/bootstrap-icons.woff2 \
     bootstrap-icons/fonts/bootstrap-icons.woff bootstrap-icons/LICENSE \
@@ -113,6 +116,7 @@ req read-plain-unread "readmsg.php?folder=inbox&uidl=$U1"
 reject 'sendReceipt'
 req body-plain "show_body.php?folder=inbox&ix=$IX1&uidl=$U1"
 expect 'Are you free for lunch on Friday?'
+expect 'target="_blank" rel="noopener noreferrer">http://example.org/menu</a>'
 req read-multipart "readmsg.php?folder=inbox&ix=$IX2&uidl=$U2"
 expect 'pixel.png'
 expect 'notes.txt'
@@ -1152,6 +1156,23 @@ expect_over_quota
 req over-quota-search search.php -d srcSubject=photo
 expect 'Résumé and photo'
 expect_found_over_quota
+/bin/cp "$WORK/configv2.quota" "$CONFIG"
+configure ''
+# where the sanitizer is off, the pages that show mail still get no policy of the other pages
+configure "\$config['sanitize_html'] = false; \$config['allow_scripts'] = true;"
+SANITIZED=0
+RAW=$(first_uidl)
+req raw-read "readmsg.php?folder=inbox&uidl=$RAW"
+req raw-body "show_body.php?folder=inbox&uidl=$RAW"
+req raw-body-images "show_body.php?folder=inbox&uidl=$RAW&images=1"
+req raw-print "printmsg.php?folder=inbox&uidl=$RAW"
+SANITIZED=1
+# a redirect by way of a page does without a script, which the policy would refuse
+configure "\$config['redirects_use_meta'] = true;"
+: > "$WORK/cookies.txt"
+req meta-redirect messages.php
+expect '<meta http-equiv="refresh" content="0;url=index.php?err=4">'
+reject_inline
 /bin/cp "$WORK/configv2.quota" "$CONFIG"
 configure ''
 # A refused login as someone else must not leave the earlier login in use

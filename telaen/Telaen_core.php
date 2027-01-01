@@ -675,6 +675,13 @@ class Telaen_core
         return mb_check_encoding(mb_strcut($head, 0, 65530, 'UTF-8'), 'UTF-8') ? 'utf-8' : 'windows-1252';
     }
 
+    /** The policy of Telaen's own pages. Those that show mail or files send their own instead. */
+    public static function pagePolicy(): void
+    {
+        header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+            ."frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'");
+    }
+
     /**
      * Have the browser load pictures from Telaen only: a remote one can tell
      * the sender that the mail was opened
@@ -683,6 +690,9 @@ class Telaen_core
     {
         header("Content-Security-Policy: img-src 'self' data:; media-src 'self'", false);
     }
+
+    // without these a link in a mail opens inside the message frame, or replaces the whole page
+    private const OUTSIDE_FRAME = ' target="_blank" rel="noopener noreferrer"';
 
     /**
      * htmLawed calls this for each tag that it lets through
@@ -696,9 +706,10 @@ class Telaen_core
             return "</$element>";
         }
         $out = "<$element";
+        $link = $element === 'a' || $element === 'area';
         foreach ($attributes as $name => $value) {
             // htmLawed allows any name that contains data-, such as @data-x, which an editor reads as data-x
-            if (!preg_match('/^[a-z][a-z:-]*\z/', $name)) {
+            if (!preg_match('/^[a-z][a-z:-]*\z/', $name) || ($link && ($name === 'target' || $name === 'rel'))) {
                 continue;
             }
             if (in_array($name, ['src', 'srcset', 'href', 'background', 'cite', 'longdesc', 'data', 'poster', 'ping',
@@ -707,6 +718,11 @@ class Telaen_core
                 continue;
             }
             $out .= " $name=\"$value\"";
+        }
+        // not for a name without an address, nor for a jump within the mail, which has to stay where it is
+        if ($link && isset($attributes['href'])
+            && !preg_match('/^[\x00-\x20]*#/', html_entity_decode($attributes['href'], ENT_QUOTES | ENT_HTML5, 'UTF-8'))) {
+            $out .= self::OUTSIDE_FRAME;
         }
         $empty = ['area', 'br', 'col', 'hr', 'img', 'source', 'track', 'wbr'];
         return $out.(in_array($element, $empty, true) ? ' />' : '>');
@@ -1182,13 +1198,14 @@ class Telaen_core
      */
     protected function _makeLinkClickable($str)
     {
-        $str = preg_replace("!(\s)((f|ht)tps?://[a-z0-9~#%@\&:=?+/\.,_-]+[a-z0-9~#%@\&=?+/_.;-]+)!i", "$1<a class=autolink href=\"$2\" target=\"_blank\">$2</a>", $str); //http
-        $str = preg_replace("|(\s)(www\.[a-z0-9~#%@\&:=?+/\.,_-]+[a-z0-9~#%@\&=?+/_.;-]+)|i", "$1<a class=autolink href=\"http://$2\" target=\"_blank\">$2</a>", $str); // www.
-        $str = preg_replace("|(\s)([_\.0-9a-z-]+@([0-9a-z][0-9a-z-]+\.)+[a-z]{2,3})|i", "$1<a class=autolink href=\"mailto:$2\">$2</a>", $str); // mail
+        $out = self::OUTSIDE_FRAME;
+        $str = preg_replace("!(\s)((f|ht)tps?://[a-z0-9~#%@\&:=?+/\.,_-]+[a-z0-9~#%@\&=?+/_.;-]+)!i", "$1<a class=autolink href=\"$2\"$out>$2</a>", $str); //http
+        $str = preg_replace("|(\s)(www\.[a-z0-9~#%@\&:=?+/\.,_-]+[a-z0-9~#%@\&=?+/_.;-]+)|i", "$1<a class=autolink href=\"http://$2\"$out>$2</a>", $str); // www.
+        $str = preg_replace("|(\s)([_\.0-9a-z-]+@([0-9a-z][0-9a-z-]+\.)+[a-z]{2,3})|i", "$1<a class=autolink href=\"mailto:$2\"$out>$2</a>", $str); // mail
 
-        $str = preg_replace("!^((f|ht)tp://[a-z0-9~#%@\&:=?+/\.,_-]+[a-z0-9~#%@\&=?+/_.;-]+)!i", "<a href=\"$1\" target=\"_blank\">$1</a>", $str); //http
-        $str = preg_replace("|^(www\.[a-z0-9~#%@\&:=?+/\.,_-]+[a-z0-9~#%@\&=?+/_.;-]+)|i", "<a class=autolink href=\"http://$1\" target=\"_blank\">$1</a>", $str); // www.
-        $str = preg_replace("|^([_\.0-9a-z-]+@([0-9a-z][0-9a-z-]+\.)+[a-z]{2,3})|i", "<a class=autolink href=\"mailto:$1\">$1</a>", $str); // mail
+        $str = preg_replace("!^((f|ht)tp://[a-z0-9~#%@\&:=?+/\.,_-]+[a-z0-9~#%@\&=?+/_.;-]+)!i", "<a href=\"$1\"$out>$1</a>", $str); //http
+        $str = preg_replace("|^(www\.[a-z0-9~#%@\&:=?+/\.,_-]+[a-z0-9~#%@\&=?+/_.;-]+)|i", "<a class=autolink href=\"http://$1\"$out>$1</a>", $str); // www.
+        $str = preg_replace("|^([_\.0-9a-z-]+@([0-9a-z][0-9a-z-]+\.)+[a-z]{2,3})|i", "<a class=autolink href=\"mailto:$1\"$out>$1</a>", $str); // mail
 
         return $str;
     }
@@ -1863,11 +1880,6 @@ class Telaen_core
     <html>
      <head>
       <meta http-equiv="refresh" content="0;url=$url">
-      <script language="JavaScript">
-       <!--
-        window.location = "$url"
-       -->
-      </script>
      </head>
      <body></body>
     </html>

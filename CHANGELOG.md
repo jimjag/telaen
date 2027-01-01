@@ -33,6 +33,7 @@ CHANGELOG:
  * Settings, languages, news and the PHP include files are in `include`, out of
    the web folder. In a development copy, move `configv2.php` to
    `include/config/`
+ * Redirects are relative by default; see `redirects_are_relative`
  * TLS 1.2 or later for IMAP, POP3 and SMTP
  * An SMTP password is sent only over TLS, unless `smtp_server` names only
    localhost, 127.0.0.1 or [::1]; see `smtp_require_tls`

@@ -119,6 +119,10 @@ module.exports = async (page, t) => {
         await edit(`${name} mail`);
 
         // without the sanitizer of the site before it
+        if (name === 'page') {
+            t.refuses('page policy base-uri refused');
+            t.refuses("base-uri 'none'");
+        }
         await page.eval(`tinymce.get('body').setContent(${JSON.stringify(`<p>straight</p>${body}`)})`);
         await page.eval('new Promise((done) => setTimeout(done, 100))');
         t.ok((await page.eval("tinymce.get('body').getBody().textContent")).includes('straight'), `${name}: the editor took it`);
@@ -128,8 +132,11 @@ module.exports = async (page, t) => {
     t.ok(page.dialogs().length === 0, `no dialog was opened: ${page.dialogs()}`);
     t.ok(page.foreign().length === 0, `nothing was asked of another host: ${page.foreign()}`);
 
-    // the checks above would notice
+    // the checks above would notice: the page policy stops a handler and reports it, which fails the walk
+    const stopped = t.refuses('page policy script-src-attr refused');
+    t.refuses("'script-src 'self''");
     await page.eval(`tinymce.get('body').getBody().innerHTML = '<img src="data:," onerror="XSS()">'`);
-    await page.wait('window.xssRan === true');
+    for (let i = 0; i < 100 && !stopped(); i++) await new Promise((resolve) => setTimeout(resolve, 50));
+    t.ok(stopped() > 0 && !(await page.eval('window.xssRan === true')), 'a handler in the editor is stopped and reported');
     t.ok((await dangers()).startsWith('shown img onerror'), 'a handler in the editor is noticed');
 };

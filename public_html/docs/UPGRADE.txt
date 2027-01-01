@@ -47,6 +47,11 @@ directly in public_html/inc. Telaen no longer reads them. If your configv2.php i
 ./inc/news/news.system.php, change that path to
 ../include/news/news.system.php.
 
+Redirects are now relative by default. If your configv2.php sets
+$config['redirects_are_relative'] to false, perhaps because you copied
+all of configv2-default.php, remove that line. Otherwise the login can
+fail behind a proxy that does TLS for Telaen.
+
 Themes made for 1.x no longer work, and 'default' is the only one
 that comes with Telaen. Take any other out of $config['themes'] and
 $config['default_theme'] in your settings.

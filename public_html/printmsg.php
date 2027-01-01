@@ -24,6 +24,7 @@ if (empty($msg) || $TLN->mailRetrMsg($msg, false) === false || !$TLN->parseBody(
 
 // The message is part of this page, not in a frame of its own: let only our script run.
 $nonce = base64_encode(random_bytes(16));
+header_remove('Content-Security-Policy');
 if ($TLN->sanitize) {
     header("Content-Security-Policy: script-src 'self' 'nonce-$nonce'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'");
 }

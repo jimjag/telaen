@@ -10,7 +10,14 @@ WORK=$1; BASE=${2:-http://127.0.0.1:${TLN_HTTP_PORT:-8143}}
 
 # local_images: whether the last page may only load pictures from Telaen itself
 local_images() {
-    grep -qi "^Content-Security-Policy:.*img-src 'self' data:" "$WORK/headers.txt"
+    tr -d '\r' < "$WORK/headers.txt" | grep -qixF "Content-Security-Policy: $OWN_PICTURES"
+}
+
+# links_leave: every link in the last message that leads elsewhere opens in a tab of its own
+links_leave() {
+    stay=$(LC_ALL=C grep -oiE '<(a|area)([ >][^>]*|$)' "$LAST" | grep -i ' href=' | grep -vi ' href="#' \
+        | grep -vF 'target="_blank" rel="noopener noreferrer"')
+    [ -z "$stay" ] || { echo "  UNEXPECTED in $(basename "$LAST"): a link that stays in the frame: $stay"; FAILED=$((FAILED + 1)); }
 }
 
 # the folder made below, in an address and as text
@@ -50,6 +57,7 @@ for u in $IDS; do
     grep -qi "^Content-Security-Policy:.*script-src 'none'" "$WORK/headers.txt" \
         || { echo "  MISSING: script-blocking policy on the body page"; FAILED=$((FAILED + 1)); }
     local_images || { echo "  MISSING: remote images are not blocked on the body page"; FAILED=$((FAILED + 1)); }
+    links_leave
     case $n in
         1) expect '<b>there</b>'; reject 'css-text'; reject 'Ttl' ;;
         2) expect '&lt;script&gt;XSSBODY' ;;

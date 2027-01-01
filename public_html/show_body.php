@@ -21,6 +21,8 @@ $msg = $TLN->tdb->getMessage($uidl, $folder);
 if (empty($msg)) {
     exit;
 }
+// only this page's own policy: the one of the app pages would refuse pictures that were asked for
+header_remove('Content-Security-Policy');
 // Second line of defence, should something get past the sanitizer
 if ($TLN->sanitize) {
     header("Content-Security-Policy: script-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'");

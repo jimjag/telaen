@@ -380,7 +380,7 @@ $config['default_preferences'] = [
 $config['server_timezone_offset'] = '-0000';
 
 /*
-# Control whether redirects will use META REFRESH and Javascript
+# Control whether redirects will use META REFRESH
 # to send the person to the required page ('true') or whether to
 # use the HTTP Location header and do a 'real' HTTP redirect. Some
 # browsers have issues setting Cookies during HTTP redirects, in
@@ -390,13 +390,13 @@ $config['server_timezone_offset'] = '-0000';
 $config['redirects_use_meta'] = false;
 
 /*
-# Control whether redirects refer to an absolute or relative URL.
-# HTTP redirects are required to be absolute, but in some environments
-# Telaen has a hard time determining what the absolute URL should be.
-# Setting the below to 'true' avoids this.
+# Control whether redirects refer to a relative or an absolute URL.
+# Leave this 'true' unless you must have absolute ones. Behind a proxy
+# that does TLS, Telaen builds those with 'http://', and the browser can
+# then refuse to follow one after a form, such as the login.
 */
 
-$config['redirects_are_relative'] = false;
+$config['redirects_are_relative'] = true;
 
 /*
 # Show debug infos on smtp communications
@@ -430,6 +430,7 @@ $config['allow_html'] = true;
 # FILTER javascript (and others scripts) from incoming messages
 ##  $config['allow_script'] is DEPRECIATED and exists for backward
 ##  compatibility only. Instead, use $config['sanitize_html']
+# With the filter off, links that would open inside a message are refused.
 */
 
 $config['allow_scripts'] = false;

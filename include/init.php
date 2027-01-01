@@ -34,6 +34,7 @@ $sid = session_id();
 /* We grab the actual session data below with the Session class */
 
 require_once '../include/preinit.php';
+Telaen::pagePolicy();
 
 /* @var $TLN Telaen */
 $TLN = new Telaen();
