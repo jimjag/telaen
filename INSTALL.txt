@@ -24,10 +24,10 @@ INSTALL
   need permission to write on this folder. It is best to make
   it owned by the webserver ID and mode 700.
 
-- The default configuration is stored in "inc/config/configv2.php.default".
+- The default configuration is stored in "inc/config/configv2-default.php".
   Any and all changes should be placed in the "inc/config/configv2.php"
   file; there is no need to copy over settings which don't have any
-  local changes, but if you prefer to just copy configv2.php.default
+  local changes, but if you prefer to just copy configv2-default.php
   to configv2.php and make your edits there, that is fine too.
   All instructions are commented on in this file; pay attention to
   the $config['temporary_directory'] variable!

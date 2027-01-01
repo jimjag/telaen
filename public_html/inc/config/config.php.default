@@ -10,12 +10,6 @@ Telaen is a GPL'ed software developed by
 defined('I_AM_TELAEN') or die('Direct access not permitted');
 
 ########################################################################
-# Load in the version information
-########################################################################
-
-require('./inc/version.php');
-
-########################################################################
 #Defaults:
 #1 - Yes/On/True
 #0 - No/Off/False

@@ -15,6 +15,8 @@ CHANGELOG:
 2.0.0-dev
 
  * A new theme, in place of the old one. Themes made for 1.x no longer work
+ * The new theme uses *Bootstrap* (5.3.9), *Bootstrap Icons* (1.13.2), *Source
+   Sans 3* and *TinyMCE* (8.12.0). *CKEditor* and *jQuery* are gone
  * Vcard support via https://github.com/jimjag/vCard-parser
  * Use better HTML sanitizer: *htmLawed*
  * Use better HTML->Txt converter: *Html2Text*

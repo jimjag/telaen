@@ -1,12 +1,7 @@
 Sources for vendor libs
 =======================
-Bundled here:
-
-* [jquery](https://jquery.com)
-* [CKEditor](http://ckeditor.com)
-* [TinyMCE](https://www.tiny.cloud) 4, in `editors/`, for the orig theme
-
-Fetched by tests/tools/fetch-vendor.sh, which checks the SHA-256 of each tarball:
+Bundled here, and fetched by tests/tools/fetch-vendor.sh, which checks the
+SHA-256 of each tarball:
 
 * [Bootstrap](https://getbootstrap.com) 5.3.9, MIT
   * https://registry.npmjs.org/bootstrap/-/bootstrap-5.3.9.tgz
@@ -22,14 +17,19 @@ Fetched by tests/tools/fetch-vendor.sh, which checks the SHA-256 of each tarball
   * https://registry.npmjs.org/tinymce/-/tinymce-8.12.0.tgz
   * SHA-256 ac98a07dfd82d9bfb2541ab7f69fa41170652d888c895d7d2a5d2b7d8da15b73
 
-Installed by Composer (see composer.json):
+Installed by Composer (see composer.json).
 
-* [PHPMailer](https://github.com/jimjag/PHPMailer)
-* [html2text](https://github.com/jimjag/html2text.git)
+From Packagist:
+
+* [PHPMailer](https://github.com/PHPMailer/PHPMailer)
+* [Smarty](https://github.com/smarty-php/smarty)
+
+From forks, each pinned to a commit in composer.json:
+
+* [html2text](https://github.com/jimjag/html2text)
 * [HTMLawed](https://github.com/jimjag/HTMLawed)
-* [smarty](https://github.com/jimjag/smarty)
 
-Now part of Telaen (src/VCard.php):
+Now part of Telaen (telaen/VCard.php):
 
 * [vCard](https://github.com/jimjag/vCard-parser)
 

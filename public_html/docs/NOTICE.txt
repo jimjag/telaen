@@ -71,23 +71,22 @@ S„o Paulo - Brasil
  * @author Ryo Chijiiwa <Ryo@IlohaMail.org>
  */
 
-/*  Prototype JavaScript framework, version 1.4.0_pre10_ajax
- *  (c) 2005 Sam Stephenson <sam@conio.net>
- *
- *  This is a downcut version for AJAX by Alexander Kirk http://alexander.kirk.at/
- *
- *  Prototype is freely distributable under the terms of an MIT-style license.
- *
- *  For details, see the Prototype web site: http://prototype.conio.net/
- *
- * Renamed to mini-Ajax.js
- *  * Updated w/ selected backports from Prototype 1.7.2
-/*--------------------------------------------------------------------------*/
+Bootstrap (inc/vendor/bootstrap), https://getbootstrap.com
+Copyright (c) 2011-2026 The Bootstrap Authors
+MIT License; see inc/vendor/bootstrap/LICENSE
 
-/*
-Copyright (c) 2003-2014, CKSource - Frederico Knabben. All rights reserved.
-For licensing, see LICENSE.md or http://ckeditor.com/license
-*/
+Bootstrap Icons (inc/vendor/bootstrap-icons), https://icons.getbootstrap.com
+Copyright (c) 2019-2024 The Bootstrap Authors
+MIT License; see inc/vendor/bootstrap-icons/LICENSE
+
+Source Sans 3 (inc/vendor/fonts), https://github.com/adobe-fonts/source-sans
+(c) 2023 Adobe, with Reserved Font Name 'Source'
+SIL Open Font License 1.1; see inc/vendor/fonts/OFL.txt
+
+TinyMCE (inc/vendor/tinymce), https://www.tiny.cloud
+Copyright (c) 2025 Ephox Corporation DBA Tiny Technologies, Inc.
+Used under the GNU General Public License version 2 or later; see
+inc/vendor/tinymce/license.md, and notices.txt there for the code it includes
 
  htmLawed is free and open-source software dual copyrighted by Santosh Patnaik, MD, PhD, and licensed under LGPL license version 3:- http://www.gnu.org/licenses/lgpl-3.0.txt, and GPL license version 2:- http://www.gnu.org/licenses/gpl-2.0.txt (or later).
 

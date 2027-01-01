@@ -240,7 +240,7 @@ body,td,th {
         <hr><hr><h2>Testing inc/config/configv2.php</h2>
         <span class="notice">(if the script stops here, there are parsing problems with your file; try getting a fresh copy and re-editing it)</span><br/>
 
-        <span class="Description">Telaen configuration is located in the </span><span class="codish">./inc/config folder</span><span class="Description"> in </span><span class="codish">configv2.php.default</span><span class="Description"> and
+        <span class="Description">Telaen configuration is located in the </span><span class="codish">./inc/config folder</span><span class="Description"> in </span><span class="codish">configv2-default.php</span><span class="Description"> and
         </span><span class="codish">configv2.php</span><span class="Description">. Checking now:</span><br/>
 
 <?php
@@ -283,7 +283,7 @@ if (count($config) == 0) {
             fwrite($fp, "@include('./inc/news/news.system.php');\n");
             fwrite($fp, "\$config['systemNews'] = \$systemNews;\n");
             fwrite($fp, "/*\n");
-            fwrite($fp, " * Local diffs from configv2.php.default\n");
+            fwrite($fp, " * Local diffs from configv2-default.php\n");
             fwrite($fp, " * Based on old Telaen 1.x config.* files\n");
             fwrite($fp, " */\n");
             foreach ($nconfig as $key => $value) {

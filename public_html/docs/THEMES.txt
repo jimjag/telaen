@@ -1,22 +1,93 @@
-Due to some extra functionality in Telaen compared to Uebimiau,
-even though old UM themes will still work under Telaen, we
-recommend that you update your themes to fold in the new
-capability.
+A theme is a folder of Smarty templates in public_html/inc/themes/. To offer
+yours to users, add it to your configv2.php, with the folder name as the key:
 
-For example, since Telaen is now SPAM aware, the 'messagelist.tpl'
-template now has access to a Smarty variable 'smHaveSpam'
-which prints out whether the user has SPAM (and it has
-been moved into their SPAM folder), using the 'have_spam'
-contant from the langs/ file selected. There are
-also new preferences which should be displayed in
-the 'preferences.tpl' template as well. Required
-changes will be noted in the CHANGELOG.txt file.
+    $config['themes']['mine'] = 'My theme';
 
-We encourage people to update and revise their old UM
-themes for Telaen. We would be happy to bundle them with
-the official Telaen releases, assuming compatible
+The easiest way to start is to copy the 'default' theme. Its templates include
+each other as "default/...", so change those paths in your copy.
+
+VARIABLES
+
+These are the templates and the variables that the default theme reads in them.
+
+All pages after login:
+    smThemeUrl smLabel webmailTitle smLanguage smToken smFolder smUserEmail
+    smPersonalFolders smCal smSystemNews
+    smFolders smQuota (only after {tl_rail})
+
+login.tpl
+    smThemeUrl smLabel webmailTitle smLanguage smErrorCode smServerType
+    smServerList smServerIndex smEmail smUser smAllowSelectLanguage
+    smLanguageList smAllowSelectTheme smThemeList smTheme
+
+messagelist.tpl
+    smBoxName smRows smNumMessages smNumUnread smHaveSpam smAvalFolders
+    smSortColumn smSortOrder smSorted smSortLinks smRefreshLink
+    smQuotaExceeded smPag smPages smPrevLink smNextLink smStartPos smEndPos
+    smTotalPages
+
+readmsg.tpl
+    smSubject smDate smFromList smTOList smHaveCC smCCList smHeaders
+    smBodyLink smRemoteImages smHaveAttachments smAttachList
+    smUidl smIx smPag smAvalFolders smCatchList smBlockList
+    smBackLink smPrintLink smDownloadLink
+    smHavePrevious smPreviousSubject smPreviousLink
+    smHaveNext smNextSubject smNextLink
+    smAskReceipt smReceiptQuestion smReceiptFailed
+
+print-message.tpl
+    smNonce smTitle smSubject smDate smFromList smTOList smHaveCC smCCList
+    smMessageBody smHaveAttachments smAttachList
+
+newmsg.tpl
+    smToValue smCcValue smBccValue smSubjectValue smBody smIsHtml smTextmode
+    smUidl smPriority requireReceipt smSignature smAddSignature
+    smHaveSignature smContacts smFiles smUploadLimit smUploadLimitText
+
+newmsg-result.tpl
+    smMailSent smErrorMessage
+
+search.tpl
+    smInputFrom smInputSubject smInputBody smDoSearch smRows smQuotaExceeded
+
+folders.tpl
+    smFolderList smTotalUsed
+
+preferences.tpl
+    smPrefsTab message realName replyTo timezone timezoneVals editorMode
+    msgPerPage msgPerPageVals refreshTime refreshTimeVals addSignature
+    signature saveTrash saveTrashOnlyRead emptyTrashOnExit unmarkReadOnExit
+    saveSent displayImages requireReceipt emptySpamOnExit spamLevel
+    spamLevelVals filterList
+
+address-list.tpl
+    smRows smNew smPag smPages smPrevLink smNextLink
+
+address-form.tpl
+    smOpt smAddrID smAddrName smAddrEmail smAddrStreet smAddrCity smAddrState
+    smAddrWork smAddrPhone smAddrCell smAddrNote smPag smGoBack
+
+address-display.tpl
+    smAddrName smAddrEmail smAddrStreet smAddrCity smAddrState smAddrWork
+    smAddrPhone smAddrCell smAddrNote smGoBack
+
+address-results.tpl
+    smOpt smGoBack
+
+event.tpl
+    smShowEventForm smEvent smEventDate hours dhours mins
+
+cal.tpl
+    smCal
+
+WHEN YOU WRITE A TEMPLATE
+
+- Smarty does not escape for you. Print values with |escape:"html".
+  smMessageBody, smHeaders and smSystemNews are already HTML.
+- logout.php, and links that delete or empty something, need token={$smToken}.
+- An inline script in print-message.tpl needs nonce="{$smNonce}".
+
+We would be happy to bundle new themes with Telaen, assuming compatible
 licensing of course.
-
-Thank you for using and supporting Telaen!!
 
 -- Team Telaen.
