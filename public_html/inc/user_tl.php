@@ -29,7 +29,7 @@ if ($TLN->config['allow_user_change_theme'] && isset($tem)) {
     }
 }
 // a session or a setting can still name a theme that has since gone
-if (!is_dir("./inc/themes/$themez")) {
+if (!is_file("./inc/themes/$themez/login.tpl")) {
     $themez = $tid = 'default';
 }
 if ($TLN->config['allow_user_change_language'] && isset($lng)) {

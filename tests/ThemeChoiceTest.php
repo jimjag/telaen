@@ -6,6 +6,31 @@ use PHPUnit\Framework\TestCase;
 
 class ThemeChoiceTest extends TestCase
 {
+    private string $site;
+    private string $cwd;
+
+    // "orig" is a folder an upgrade or the Finder left behind, with no template in it
+    protected function setUp(): void
+    {
+        $this->site = sys_get_temp_dir().'/telaen-theme-'.bin2hex(random_bytes(6));
+        mkdir("$this->site/inc/themes/default", 0700, true);
+        mkdir("$this->site/inc/themes/orig", 0700, true);
+        touch("$this->site/inc/themes/default/login.tpl");
+        touch("$this->site/inc/themes/orig/.DS_Store");
+        $this->cwd = getcwd();
+        chdir($this->site);
+    }
+
+    protected function tearDown(): void
+    {
+        chdir($this->cwd);
+        unlink("$this->site/inc/themes/default/login.tpl");
+        unlink("$this->site/inc/themes/orig/.DS_Store");
+        foreach (['inc/themes/default', 'inc/themes/orig', 'inc/themes', 'inc', ''] as $dir) {
+            rmdir("$this->site/$dir");
+        }
+    }
+
     public function testThemeOfASessionThatIsGoneFallsBack(): void
     {
         $auth = ['thm_lang_inited' => true, 'tid' => 'orig', 'lid' => 'en_US'];
