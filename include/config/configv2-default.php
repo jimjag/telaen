@@ -413,6 +413,7 @@ $config['smtp_debug'] = false;
 #      unless $config['log_fname'] is an absolute path
 */
 
+$config['display_all_errors'] = false; // show PHP errors in the pages, for development only
 $config['log_errors'] = true;
 $config['log_debug'] = false;
 $config['log_fname'] = 'telaen_error.log';

@@ -1200,4 +1200,159 @@ fi
 req takeover-own-login process.php -d 'f_email=bob@example.com' -d 'f_pass=secret' -d 'f_doing_login=1'
 req takeover-own-inbox 'messages.php?folder=inbox'
 reject 'name="f_pass"'
+
+# A site that is set up by half says only that it is not ready; the error log says why
+ROOT=$(cd "$HERE/../.." && pwd)
+/bin/cp "$CONFIG" "$WORK/configv2.ready"
+# redir.php and get_message_list.php read no settings
+PAGES=$(cd "$ROOT/public_html" && ls *.php | grep -vxE 'redir\.php|get_message_list\.php')
+[ "$(echo "$PAGES" | wc -l)" -ge 18 ] || { echo "  MISSING: pages to try"; FAILED=$((FAILED + 1)); }
+
+not_ready() {
+    req "$@" --max-redirs 0     # the page itself, not one it sends the browser on to
+    case $code in
+        '503 '*) ;;
+        *) echo "  UNEXPECTED: $2 is answered with $code, not 503"; FAILED=$((FAILED + 1)) ;;
+    esac
+    [ "$(cat "$LAST")" = 'Telaen is not ready. The PHP error log says why.' ] \
+        || { echo "  UNEXPECTED in $(basename "$LAST"): not the notice alone"; FAILED=$((FAILED + 1)); }
+}
+# with parameters, as a request must not be able to get past
+every_page() { for p in $PAGES; do not_ready "$1" "$p?lng=de_DE&tem=second"; done; }
+login() { "$1" "$2" process.php -d 'f_email=bob@example.com' -d 'f_pass=secret' -d 'f_doing_login=1' -d 'lng=de_DE'; }
+mark() { MARK=$(wc -l < "$WORK/php-error.log"); }
+# logged <text>: a reason given since the last mark has it
+logged() {
+    tail -n "+$((MARK + 1))" "$WORK/php-error.log" | grep -F 'Telaen cannot run: ' | grep -qF -- "$1" \
+        || { echo "  MISSING in the error log: $1"; FAILED=$((FAILED + 1)); }
+}
+unmade() { [ ! -e "$1" ] || { echo "  UNEXPECTED: $1 was made"; FAILED=$((FAILED + 1)); }; }
+data_folder() {
+    /bin/cp "$WORK/configv2.ready" "$CONFIG"
+    printf '%s\n' "\$config['temporary_directory'] = '$1';" >> "$CONFIG"
+}
+
+# no settings file, also for a user who is logged in
+: > "$WORK/cookies.txt"
+login req ready-login
+/bin/mv "$CONFIG" "$WORK/configv2.away"
+mark
+every_page no-settings
+grep -qi '^Content-Type: text/plain' "$WORK/headers.txt" && grep -qi '^Cache-Control: no-store' "$WORK/headers.txt" \
+    || { echo "  MISSING: a plain page that is not kept"; FAILED=$((FAILED + 1)); }
+logged '../include/config/configv2.php is missing'
+: > "$WORK/cookies.txt"
+login not_ready no-settings-login
+/bin/mv "$WORK/configv2.away" "$CONFIG"
+
+# a settings file that names no data folder: the shipped placeholder is not made
+echo '<?php' > "$CONFIG"
+mark
+every_page placeholder
+login not_ready placeholder-login
+logged 'set temporary_directory in'
+unmade "$WORK/site/ChangeMe!"
+unmade "$ROOT/public_html/ChangeMe!"
+
+# without its slash, user folders would be made beside the data folder
+data_folder "$WORK/data"
+mark
+not_ready no-slash index.php
+login not_ready no-slash-login
+logged "add a / to the end of temporary_directory $WORK/data, then move the user folders into it"
+for d in "$WORK"/data?*; do unmade "$d"; done
+
+data_folder "$WORK/nowhere/"
+mark
+not_ready no-folder index.php
+login not_ready no-folder-login
+logged "temporary_directory $WORK/nowhere/ does not exist"
+unmade "$WORK/nowhere"
+
+if [ "$(id -u)" != 0 ]; then
+    mkdir "$WORK/closed"; chmod 500 "$WORK/closed"
+    data_folder "$WORK/closed/"
+    mark
+    not_ready closed-folder index.php
+    login not_ready closed-folder-login
+    logged "PHP cannot write to temporary_directory $WORK/closed/"
+    chmod 700 "$WORK/closed"
+fi
+
+# a theme without templates gives way to 'default'; only without both is there no page
+/bin/cp "$WORK/configv2.ready" "$CONFIG"
+echo "\$config['default_theme'] = 'gone';" >> "$CONFIG"
+req theme-fallback index.php
+expect_field_named f_pass
+/bin/mv "$WORK/include/themes/default" "$WORK/theme.default"
+mark
+not_ready no-theme index.php
+login not_ready no-theme-login
+logged "no templates for default_theme 'gone' or for 'default'"
+echo "\$config['default_theme'] = 'second';" >> "$CONFIG"
+req chosen-theme index.php
+expect '<title>A second theme</title>'
+/bin/mv "$WORK/theme.default" "$WORK/include/themes/default"
+/bin/cp "$WORK/configv2.ready" "$CONFIG"
+
+# the settings a session keeps are checked too, and read again once they are put right
+mkdir "$WORK/moved"
+configure "\$config['temporary_directory'] = '$WORK/moved/';"
+/bin/mv "$WORK/moved" "$WORK/moved.away"
+/bin/cp "$WORK/configv2.ready" "$CONFIG"
+mark
+not_ready kept-settings 'messages.php?folder=inbox'
+logged "temporary_directory $WORK/moved/ does not exist"
+req put-right 'messages.php?folder=inbox'
+expect_shell
+
+# spare [php option]: a second server on the site. A new process has cached no path.
+SPARE=$((${TLN_HTTP_PORT:-8143} + 10000))
+KEPT=$BASE
+spare() {
+    "${PHP:-php}" "$@" -d display_errors=1 -d error_reporting=-1 -d output_buffering=4194304 \
+        -d log_errors=1 -d error_log="$WORK/php-error.log" -d session.save_path="$WORK/data" \
+        -S "127.0.0.1:$SPARE" -t "$WORK/site" >"$WORK/spare.log" 2>&1 &
+    echo $! > "$WORK/spare.pid"
+    BASE=http://127.0.0.1:$SPARE
+    i=0
+    until curl -s -o /dev/null "$BASE/inc/"; do
+        i=$((i + 1)); [ $i -gt 50 ] && break
+        sleep 0.1
+    done
+    kill -0 "$(cat "$WORK/spare.pid")" 2>/dev/null || { echo "  MISSING: a second web server"; FAILED=$((FAILED + 1)); }
+}
+spare_stop() {
+    kill "$(cat "$WORK/spare.pid")" 2>/dev/null
+    : > "$WORK/spare.pid"
+    BASE=$KEPT
+}
+
+# no vendor folder: preinit.php looks for it from its own place, so the site gets a copy of that file
+/bin/mv "$WORK/include/preinit.php" "$WORK/preinit.link"
+/bin/cp "$ROOT/include/preinit.php" "$WORK/include/preinit.php"
+ln -s "$ROOT/telaen" "$WORK/telaen"
+spare
+mark
+not_ready no-vendor index.php
+login not_ready no-vendor-login
+logged 'vendor/autoload.php is missing'
+spare_stop
+/bin/mv "$WORK/preinit.link" "$WORK/include/preinit.php"
+
+# -n reads no php.ini, and so loads none of the shared extensions
+if "${PHP:-php}" -n -r 'exit(extension_loaded("mbstring") ? 0 : 1);'; then
+    echo '--- mbstring is built into this PHP: a missing extension is not tried'
+else
+    spare -n
+    mark
+    not_ready no-extension 'index.php?lng=de_DE'      # reading lng takes mbstring
+    login not_ready no-extension-login
+    logged 'the PHP extension mbstring is not loaded'
+    spare_stop
+fi
+
+: > "$WORK/cookies.txt"
+req ready-again index.php
+expect_field_named f_pass
 report

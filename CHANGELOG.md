@@ -34,6 +34,9 @@ CHANGELOG:
    `include`, out of the web folder. In a development copy, move `configv2.php`
    to `include/config/`, and the templates of your own themes to
    `include/themes/`
+ * A site that is not set up answers 503, and the PHP error log says why.
+   `temporary_directory` must end in `/`. If yours does not, add it and move the
+   user folders, which are beside that folder, into it
  * Redirects are relative by default; see `redirects_are_relative`
  * TLS 1.2 or later for IMAP, POP3 and SMTP
  * An SMTP password is sent only over TLS, unless `smtp_server` names only

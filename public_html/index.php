@@ -11,12 +11,15 @@ define('I_AM_TELAEN', basename($_SERVER['SCRIPT_NAME']));
 
 require_once '../include/preinit.php';
 
+use Telaen\SetupCheck;
 use Telaen\Telaen;
 use Smarty\Smarty;
 
 Telaen::pagePolicy();
 $TLN = new Telaen();
 $TLN->loadConfig();
+// before errorhandler.php moves the error log into the data folder
+SetupCheck::refuse(SetupCheck::settings($TLN->config, '../include', '.'));
 require_once '../include/errorhandler.php';
 
 extract(Telaen::pullFromArray($_GET, ['f_email', 'f_user', 'lng', 'tem', 'six'], 's'));

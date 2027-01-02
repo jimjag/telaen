@@ -18,10 +18,16 @@ Telaen is a GPL'ed software developed by
 
 defined('I_AM_TELAEN') or die('Direct access not permitted');
 
-require_once __DIR__.'/../vendor/autoload.php';
+require_once __DIR__.'/../telaen/SetupCheck.php';
 
+use Telaen\SetupCheck;
 use Telaen\Telaen;
 use PHPMailer\PHPMailer\PHPMailer;
+
+// Before anything of the request is read: some of it needs an extension.
+SetupCheck::refuse(SetupCheck::installation('../include', __DIR__.'/../vendor'));
+
+require_once __DIR__.'/../vendor/autoload.php';
 
 if (version_compare(PHP_VERSION, '8.2.0', '<')) {
     die('PHP version 8.2 or greater is required');

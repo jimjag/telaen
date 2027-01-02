@@ -13,6 +13,7 @@ Telaen is a GPL'ed software developed by
  */
 defined('I_AM_TELAEN') or die('Direct access not permitted');
 
+use Telaen\SetupCheck;
 use Telaen\Telaen;
 use Telaen\Session;
 use Telaen\MyMonth;
@@ -47,6 +48,12 @@ if (!empty($auth['auth']) && isset($auth['config'])) {
 } else {
     $TLN->loadConfig();
     $auth['config'] = $TLN->config;
+}
+
+// before errorhandler.php moves the error log into the data folder
+if ($problems = SetupCheck::settings($TLN->config, '../include', '.')) {
+    unset($auth['config']);     // read the file again next time: it may have been put right
+    SetupCheck::refuse($problems);
 }
 
 if (!empty($TLN->config['appname'])) {
