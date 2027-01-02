@@ -1,0 +1,25 @@
+# Telaen on Caddy 2 with PHP-FPM.
+# Change the host name, the path and the socket.
+webmail.example.com {
+	root * /srv/telaen/public_html
+	request_body {
+		# the same as post_max_size
+		max_size 25MiB
+	}
+	@page path_regexp ^/([a-z_]+\.php)?$
+	handle @page {
+		php_fastcgi unix//run/php/telaen.sock {
+			# without this a missing page shows the login page
+			try_files {path} {path}/index.php =404
+		}
+	}
+	@asset path_regexp ^/inc/(themes|vendor)/.+\.(css|js|png|svg|gif|jpe?g|webp|ico|woff2)$
+	handle @asset {
+		header X-Content-Type-Options nosniff
+		file_server
+	}
+	# blocks everything else
+	handle {
+		respond 404
+	}
+}
