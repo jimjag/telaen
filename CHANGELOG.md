@@ -28,7 +28,7 @@ CHANGELOG:
  * 3rd party libraries are installed with Composer
  * The web folder `telaen` is now `public_html`, and the `src` folder is now
    `telaen`. Point your web server at `public_html`; see
-   public_html/docs/UPGRADE.txt. In a development copy, remove `src` or
+   docs/UPGRADE.txt. In a development copy, remove `src` or
    `classes` and run `composer install` again
  * Settings, languages, news, templates and the PHP include files are in
    `include`, out of the web folder. In a development copy, move `configv2.php`

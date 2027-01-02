@@ -38,6 +38,20 @@ until ADDRESS=$(sed -n 's/^DevTools listening on //p' "$WORK/chrome.log") && [ -
 done
 node "$HERE/browser.js" "$ADDRESS" "$WORK" "$BASE"
 STATUS=$?
+# Nothing is under inc/ unless a browser asks for it. The second walk opens too few pages to say.
+if [ -z "${TLN_BROWSER_WALK:-}" ]; then
+    sed -n 's|.*]: GET /\(inc/[^ ?]*\).*|\1|p' "$WORK/http.log" | LC_ALL=C sort -u >"$WORK/asked"
+    # other themes are a developer's own; a phone asks for the touch icon, and the test mail has no Greek
+    (cd "$HERE/../../public_html" && find inc -type f ! -name .DS_Store \( ! -path 'inc/themes/*' -o -path 'inc/themes/default/*' \)) |
+        grep -vxF -e inc/themes/default/images/touch-icon.png -e inc/vendor/fonts/source-sans-3-greek-wght-normal.woff2 |
+        LC_ALL=C sort >"$WORK/shipped"
+    UNASKED=$(LC_ALL=C comm -23 "$WORK/shipped" "$WORK/asked")
+    if [ ! -s "$WORK/shipped" ] || [ -n "$UNASKED" ]; then
+        echo "--- UNEXPECTED: FAIL, nothing asked for these files in public_html:"
+        echo "$UNASKED"
+        STATUS=1
+    fi
+fi
 if [ -s "$WORK/php-error.log" ]; then
     echo "--- UNEXPECTED: PHP logged errors, in $WORK/php-error.log"
     head -5 "$WORK/php-error.log"

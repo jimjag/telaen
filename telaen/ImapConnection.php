@@ -3,7 +3,7 @@
 /*
  * A fork made for Telaen, derived from and based on the Roundcube Webmail
  * IMAP client, which is based on the Iloha IMAP Library. Changed since
- * 2026-12: see public_html/docs/NOTICE.txt.
+ * 2026-12: see docs/NOTICE.txt.
  *
  * Copyright (C) The Roundcube Dev Team
  * Copyright (C) Kolab Systems AG

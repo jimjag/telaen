@@ -53,7 +53,7 @@ file, `telaen/ImapConnection.php`, is derived from Roundcube's IMAP client and i
 GPL version 3 or later, so the package as a whole is distributed under version
 3 or later. You can use or redistribute this software, but need to
 preserve the credits of author. Please read LICENSE.txt (version 2),
-LICENSE-GPL3.txt (version 3) and public_html/docs/NOTICE.txt for information on the
+LICENSE-GPL3.txt (version 3) and docs/NOTICE.txt for information on the
 software availability and distribution.
 
 All code written and committed by Jim Jagielski (`jimjag`), unless explicitly stated otherwise, is under the Apache License version 2 (`ALv2`).

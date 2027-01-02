@@ -150,6 +150,7 @@ for f in inc/js/common.js inc/js/newmsg_js.php inc/js/calendar.js inc/vendor/jqu
     inc/vendor/editors/tinymce/tinymce.gzip.js inc/themes/default/webmail.js inc/themes/default/webmail.css \
     inc/themes/default/header.tpl inc/themes/default/login.tpl inc/themes/default/shell-top.tpl inc/themes/old/senti/login.tpl \
     inc/themes/orig/webmail.js inc/themes/orig/login.tpl images/logo.gif \
+    redir.php get_message_list.php docs/NOTICE.txt docs/UPGRADE.txt \
     inc/vendor/VENDOR.md inc/vendor/bootstrap/LICENSE inc/vendor/bootstrap-icons/LICENSE inc/vendor/fonts/OFL.txt \
     inc/vendor/tinymce/license.md inc/vendor/tinymce/notices.txt \
     inc/vendor/bootstrap-icons/fonts/bootstrap-icons.woff inc/vendor/tinymce/skins/content/default/content.min.css; do
