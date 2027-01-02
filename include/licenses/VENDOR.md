@@ -1,7 +1,8 @@
 Sources for vendor libs
 =======================
-Bundled here, and fetched by tests/tools/fetch-vendor.sh, which checks the
-SHA-256 of each tarball:
+Bundled in public_html/inc/vendor/, with their licences in this folder, and
+fetched by tests/tools/fetch-vendor.sh, which checks the SHA-256 of each
+tarball:
 
 * [Bootstrap](https://getbootstrap.com) 5.3.9, MIT
   * https://registry.npmjs.org/bootstrap/-/bootstrap-5.3.9.tgz

@@ -63,14 +63,13 @@ req login process.php -d 'f_email=bob@example.com' -d 'f_pass=secret' -d 'f_doin
 # as shipped, a redirect names no host: behind a proxy PHP does not know the one the browser uses
 tr -d '\r' < "$WORK/headers.txt" | grep -qiE '^Location: [a-z_]+\.php' \
     || { echo "  MISSING: a relative redirect after login"; FAILED=$((FAILED + 1)); }
-for f in bootstrap/bootstrap.min.css bootstrap/bootstrap.bundle.min.js bootstrap/LICENSE \
+for f in bootstrap/bootstrap.min.css bootstrap/bootstrap.bundle.min.js \
     bootstrap-icons/bootstrap-icons.min.css bootstrap-icons/fonts/bootstrap-icons.woff2 \
-    bootstrap-icons/fonts/bootstrap-icons.woff bootstrap-icons/LICENSE \
     fonts/source-sans-3-latin-wght-normal.woff2 fonts/source-sans-3-latin-ext-wght-normal.woff2 \
-    fonts/source-sans-3-cyrillic-wght-normal.woff2 fonts/source-sans-3-greek-wght-normal.woff2 fonts/OFL.txt \
+    fonts/source-sans-3-cyrillic-wght-normal.woff2 fonts/source-sans-3-greek-wght-normal.woff2 \
     tinymce/tinymce.min.js tinymce/themes/silver/theme.min.js tinymce/models/dom/model.min.js tinymce/icons/default/icons.min.js \
     tinymce/plugins/lists/plugin.min.js tinymce/plugins/link/plugin.min.js tinymce/plugins/autolink/plugin.min.js \
-    tinymce/skins/ui/oxide/skin.min.css tinymce/skins/ui/oxide/content.min.css tinymce/license.md; do
+    tinymce/skins/ui/oxide/skin.min.css tinymce/skins/ui/oxide/content.min.css; do
     req vendor-file "inc/vendor/$f"
     case $code in '200 '*) served=yes ;; *) served=no ;; esac
     if [ $served = no ] || [ ! -s "$LAST" ] || ! cmp -s "$LAST" "$HERE/../../public_html/inc/vendor/$f"; then
@@ -150,7 +149,10 @@ gone gone-picker 'quick_address.php?where=to'
 for f in inc/js/common.js inc/js/newmsg_js.php inc/js/calendar.js inc/vendor/jquery-1.11.3.min.js inc/vendor/jquery.form.min.js \
     inc/vendor/editors/tinymce/tinymce.gzip.js inc/themes/default/webmail.js inc/themes/default/webmail.css \
     inc/themes/default/header.tpl inc/themes/default/login.tpl inc/themes/default/shell-top.tpl inc/themes/old/senti/login.tpl \
-    inc/themes/orig/webmail.js inc/themes/orig/login.tpl images/logo.gif; do
+    inc/themes/orig/webmail.js inc/themes/orig/login.tpl images/logo.gif \
+    inc/vendor/VENDOR.md inc/vendor/bootstrap/LICENSE inc/vendor/bootstrap-icons/LICENSE inc/vendor/fonts/OFL.txt \
+    inc/vendor/tinymce/license.md inc/vendor/tinymce/notices.txt \
+    inc/vendor/bootstrap-icons/fonts/bootstrap-icons.woff inc/vendor/tinymce/skins/content/default/content.min.css; do
     gone gone-file "$f"
 done
 for page in catch.php block_address.php; do

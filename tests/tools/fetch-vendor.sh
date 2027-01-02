@@ -1,10 +1,13 @@
 #!/bin/sh
-# Fetch the Bootstrap, icon, font and TinyMCE files kept in public_html/inc/vendor.
-#   fetch-vendor.sh [target-dir]
-# For a new version, change the version and the SHA-256 here and in VENDOR.md.
+# Fetch the Bootstrap, icon, font and TinyMCE files kept in public_html/inc/vendor,
+# and their licences, kept in include/licenses.
+#   fetch-vendor.sh [project-root]
+# For a new version, change the version and the SHA-256 here and in include/licenses/VENDOR.md.
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
-DEST=${1:-$HERE/../../public_html/inc/vendor}
+DEST=${1:-$HERE/../..}
+WEB=public_html/inc/vendor
+LIC=include/licenses
 REGISTRY=https://registry.npmjs.org
 TMP=$(mktemp -d "${TMPDIR:-/tmp}/telaen-vendor.XXXXXX")
 echo "downloads kept in $TMP"
@@ -21,7 +24,7 @@ fetch() {
     tar -xzf "$TMP/$1.tgz" -C "$TMP/$1"
 }
 
-# take <dir> <file in package> <file in vendor>
+# take <dir> <file in package> <file in the project>
 take() {
     mkdir -p "$(dirname "$DEST/$3")"
     /bin/cp -f "$TMP/$1/package/$2" "$DEST/$3"
@@ -37,20 +40,21 @@ fetch font @fontsource-variable/source-sans-3/-/source-sans-3-5.3.2.tgz \
 fetch tinymce tinymce/-/tinymce-8.12.0.tgz \
     ac98a07dfd82d9bfb2541ab7f69fa41170652d888c895d7d2a5d2b7d8da15b73
 
-take bootstrap dist/css/bootstrap.min.css bootstrap/bootstrap.min.css
-take bootstrap dist/js/bootstrap.bundle.min.js bootstrap/bootstrap.bundle.min.js
-take bootstrap LICENSE bootstrap/LICENSE
-take icons font/bootstrap-icons.min.css bootstrap-icons/bootstrap-icons.min.css
-take icons font/fonts/bootstrap-icons.woff2 bootstrap-icons/fonts/bootstrap-icons.woff2
-take icons font/fonts/bootstrap-icons.woff bootstrap-icons/fonts/bootstrap-icons.woff
-take icons LICENSE bootstrap-icons/LICENSE
+take bootstrap dist/css/bootstrap.min.css $WEB/bootstrap/bootstrap.min.css
+take bootstrap dist/js/bootstrap.bundle.min.js $WEB/bootstrap/bootstrap.bundle.min.js
+take bootstrap LICENSE $LIC/bootstrap/LICENSE
+take icons font/bootstrap-icons.min.css $WEB/bootstrap-icons/bootstrap-icons.min.css
+take icons font/fonts/bootstrap-icons.woff2 $WEB/bootstrap-icons/fonts/bootstrap-icons.woff2
+take icons LICENSE $LIC/bootstrap-icons/LICENSE
 for subset in latin latin-ext cyrillic greek; do
-    take font "files/source-sans-3-$subset-wght-normal.woff2" "fonts/source-sans-3-$subset-wght-normal.woff2"
+    take font "files/source-sans-3-$subset-wght-normal.woff2" "$WEB/fonts/source-sans-3-$subset-wght-normal.woff2"
 done
-take font LICENSE fonts/OFL.txt
+take font LICENSE $LIC/fonts/OFL.txt
 for file in tinymce.min.js themes/silver/theme.min.js models/dom/model.min.js icons/default/icons.min.js \
     plugins/lists/plugin.min.js plugins/link/plugin.min.js plugins/autolink/plugin.min.js \
-    skins/ui/oxide/skin.min.css skins/ui/oxide/content.min.css skins/content/default/content.min.css \
-    license.md notices.txt; do
-    take tinymce "$file" "tinymce/$file"
+    skins/ui/oxide/skin.min.css skins/ui/oxide/content.min.css; do
+    take tinymce "$file" "$WEB/tinymce/$file"
+done
+for file in license.md notices.txt; do
+    take tinymce "$file" "$LIC/tinymce/$file"
 done

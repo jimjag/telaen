@@ -71,22 +71,22 @@ S„o Paulo - Brasil
  * @author Ryo Chijiiwa <Ryo@IlohaMail.org>
  */
 
-Bootstrap (inc/vendor/bootstrap), https://getbootstrap.com
+Bootstrap (public_html/inc/vendor/bootstrap), https://getbootstrap.com
 Copyright (c) 2011-2026 The Bootstrap Authors
-MIT License; see inc/vendor/bootstrap/LICENSE
+MIT License; see include/licenses/bootstrap/LICENSE
 
-Bootstrap Icons (inc/vendor/bootstrap-icons), https://icons.getbootstrap.com
+Bootstrap Icons (public_html/inc/vendor/bootstrap-icons), https://icons.getbootstrap.com
 Copyright (c) 2019-2024 The Bootstrap Authors
-MIT License; see inc/vendor/bootstrap-icons/LICENSE
+MIT License; see include/licenses/bootstrap-icons/LICENSE
 
-Source Sans 3 (inc/vendor/fonts), https://github.com/adobe-fonts/source-sans
+Source Sans 3 (public_html/inc/vendor/fonts), https://github.com/adobe-fonts/source-sans
 (c) 2023 Adobe, with Reserved Font Name 'Source'
-SIL Open Font License 1.1; see inc/vendor/fonts/OFL.txt
+SIL Open Font License 1.1; see include/licenses/fonts/OFL.txt
 
-TinyMCE (inc/vendor/tinymce), https://www.tiny.cloud
+TinyMCE (public_html/inc/vendor/tinymce), https://www.tiny.cloud
 Copyright (c) 2025 Ephox Corporation DBA Tiny Technologies, Inc.
 Used under the GNU General Public License version 2 or later; see
-inc/vendor/tinymce/license.md, and notices.txt there for the code it includes
+include/licenses/tinymce/license.md, and notices.txt there for the code it includes
 
  htmLawed is free and open-source software dual copyrighted by Santosh Patnaik, MD, PhD, and licensed under LGPL license version 3:- http://www.gnu.org/licenses/lgpl-3.0.txt, and GPL license version 2:- http://www.gnu.org/licenses/gpl-2.0.txt (or later).
 

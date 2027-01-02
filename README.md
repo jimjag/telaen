@@ -101,7 +101,7 @@ Release tarballs ship with `vendor/` already filled in. From a git
 checkout, run `composer install --no-dev`.
 
 Bootstrap, Bootstrap Icons, the Source Sans 3 font and TinyMCE are bundled
-under `public_html/inc/vendor/`.
+under `public_html/inc/vendor/`. Their licences are in `include/licenses/`.
 The vCard parser (from https://github.com/jimjag/vCard-parser) is now
 part of Telaen itself. So is the IMAP code: `telaen/ImapConnection.php` is a fork
 of Roundcube's IMAP client that is not kept in step with it. Before each

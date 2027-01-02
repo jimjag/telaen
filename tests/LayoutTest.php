@@ -5,7 +5,7 @@ namespace Telaen\Tests;
 use PHPUnit\Framework\TestCase;
 use Telaen\Telaen;
 
-/** Settings, languages, news and the PHP includes stay out of the web root */
+/** Settings, languages, news, the PHP includes and the licences stay out of the web root */
 class LayoutTest extends TestCase
 {
     use TempDir;
@@ -22,6 +22,19 @@ class LayoutTest extends TestCase
         foreach ($moved as $file) {
             $this->assertFileExists("$root/include/$file");
             $this->assertFileDoesNotExist("$root/public_html/inc/$file");
+        }
+    }
+
+    public function testLicencesAreOutsideTheWebRoot(): void
+    {
+        $root = dirname(__DIR__);
+        $licences = [
+            'VENDOR.md', 'bootstrap/LICENSE', 'bootstrap-icons/LICENSE', 'fonts/OFL.txt',
+            'tinymce/license.md', 'tinymce/notices.txt',
+        ];
+        foreach ($licences as $file) {
+            $this->assertFileExists("$root/include/licenses/$file");
+            $this->assertFileDoesNotExist("$root/public_html/inc/vendor/$file");
         }
     }
 
