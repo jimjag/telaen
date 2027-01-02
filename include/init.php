@@ -60,7 +60,7 @@ $smarty = new Smarty();
 $smarty_compile_dir  = $TLN->config['temporary_directory'].'/smarty_ct/';
 $smarty->setCompileDir($smarty_compile_dir);
 $smarty->setConfigDir('../include/langs');
-$smarty->setTemplateDir('./inc/themes');
+$smarty->setTemplateDir('../include/themes');
 
 $smarty->setUseSubDirs(true);
 // Smarty 3 let templates read unassigned variables quietly; keep that.

@@ -28,8 +28,14 @@ for f in "$ROOT"/public_html/*; do
     ln -s "$f" "$WORK/site/"
 done
 for f in "$ROOT"/include/*; do
-    [ "$(basename "$f")" = config ] || ln -s "$f" "$WORK/include/"
+    case $(basename "$f") in config|themes) ;; *) ln -s "$f" "$WORK/include/" ;; esac
 done
+# a real folder, so that the walks have a second theme of their own
+mkdir -p "$WORK/include/themes/second"
+for f in "$ROOT"/include/themes/*; do
+    ln -s "$f" "$WORK/include/themes/"
+done
+echo '<title>A second theme</title>' > "$WORK/include/themes/second/login.tpl"
 ln -s "$ROOT/include/config/configv2-default.php" "$WORK/include/config/"
 cat > "$WORK/include/config/configv2.php" <<CONF
 <?php

@@ -34,7 +34,7 @@ cat >> "$CONFIG" <<'CONF'
 $config['mail_server_type'] = 'ONE-FOR-EACH';
 $config['mail_servers'] = [['domain' => 'one.example'], ['domain' => 'two.example']];
 $config['themes']['gone'] = 'No such directory';
-$config['themes']['old'] = 'A second one';
+$config['themes']['second'] = 'A second one';
 CONF
 req login-servers 'index.php?six=1&f_user=bob'
 expect_field_named f_user
@@ -42,8 +42,10 @@ reject_field_named f_email
 expect 'value="bob"'
 expect '<option value="1" selected="selected">@two.example</option>'
 expect 'name="tem"'
-expect 'value="old"'
+expect 'value="second"'
 reject_missing_theme gone
+req login-second-theme 'index.php?tem=second'
+expect '<title>A second theme</title>'
 cat >> "$CONFIG" <<'CONF'
 $config['mail_servers'] = [['domain' => 'one.example']];
 $config['themes'] = [$config['default_theme'] => 'The only one'];
@@ -147,7 +149,8 @@ gone gone-headers "headers.php?folder=inbox&uidl=$U1"
 gone gone-picker 'quick_address.php?where=to'
 for f in inc/js/common.js inc/js/newmsg_js.php inc/js/calendar.js inc/vendor/jquery-1.11.3.min.js inc/vendor/jquery.form.min.js \
     inc/vendor/editors/tinymce/tinymce.gzip.js inc/themes/default/webmail.js inc/themes/default/webmail.css \
-    inc/themes/default/header.tpl inc/themes/orig/webmail.js inc/themes/orig/login.tpl images/logo.gif; do
+    inc/themes/default/header.tpl inc/themes/default/login.tpl inc/themes/default/shell-top.tpl inc/themes/old/senti/login.tpl \
+    inc/themes/orig/webmail.js inc/themes/orig/login.tpl images/logo.gif; do
     gone gone-file "$f"
 done
 for page in catch.php block_address.php; do

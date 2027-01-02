@@ -24,12 +24,12 @@ if (isset($auth) && is_array($auth) && !empty($auth['thm_lang_inited'])) {
 }
 
 if ($TLN->config['allow_user_change_theme'] && isset($tem)) {
-    if (isset($TLN->config['themes'][$tem]) && is_dir("./inc/themes/$tem")) {
+    if (isset($TLN->config['themes'][$tem]) && is_dir("../include/themes/$tem")) {
         $themez = $tid = $tem;
     }
 }
 // a session or a setting can still name a theme that has since gone
-if (!is_file("./inc/themes/$themez/login.tpl")) {
+if (!is_file("../include/themes/$themez/login.tpl")) {
     $themez = $tid = 'default';
 }
 if ($TLN->config['allow_user_change_language'] && isset($lng)) {

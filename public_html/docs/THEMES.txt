@@ -1,10 +1,14 @@
-A theme is a folder of Smarty templates in public_html/inc/themes/. To offer
-yours to users, add it to your configv2.php, with the folder name as the key:
+A theme is two folders with the same name:
+
+    include/themes/NAME/           its Smarty templates
+    public_html/inc/themes/NAME/   its CSS, JavaScript and pictures
+
+To offer yours to users, add it to your configv2.php, with that name as the key:
 
     $config['themes']['mine'] = 'My theme';
 
-The easiest way to start is to copy the 'default' theme. Its templates include
-each other as "default/...", so change those paths in your copy.
+The easiest way to start is to copy both 'default' folders. The templates
+include each other as "default/...", so change those paths in your copy.
 
 VARIABLES
 

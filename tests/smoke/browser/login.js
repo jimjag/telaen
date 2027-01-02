@@ -63,7 +63,7 @@ module.exports = async (page, t) => {
 
     // with a second theme listed there is one to keep across a change of language
     const kept = fs.readFileSync(config);
-    fs.appendFileSync(config, "$config['themes']['old'] = 'A second one';\n");
+    fs.appendFileSync(config, "$config['themes']['second'] = 'A second one';\n");
     try {
         await inGerman();
         t.ok(await page.eval("document.querySelector('[name=tem]')?.value === 'default' && location.search.includes('tem=default')"),

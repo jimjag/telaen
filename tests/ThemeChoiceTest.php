@@ -6,29 +6,29 @@ use PHPUnit\Framework\TestCase;
 
 class ThemeChoiceTest extends TestCase
 {
+    use TempDir;
+
     private string $site;
     private string $cwd;
 
-    // "orig" is a folder an upgrade or the Finder left behind, with no template in it
+    // "orig" is a folder an upgrade or the Finder left behind, with no template in it.
+    // "halfway" has its template in the web folder, where it no longer counts.
     protected function setUp(): void
     {
-        $this->site = sys_get_temp_dir().'/telaen-theme-'.bin2hex(random_bytes(6));
-        mkdir("$this->site/inc/themes/default", 0700, true);
-        mkdir("$this->site/inc/themes/orig", 0700, true);
-        touch("$this->site/inc/themes/default/login.tpl");
-        touch("$this->site/inc/themes/orig/.DS_Store");
+        $this->site = self::makeTempDir('theme');
+        foreach (['include/themes/default/login.tpl', 'include/themes/second/login.tpl',
+            'include/themes/orig/.DS_Store', 'public_html/inc/themes/halfway/login.tpl'] as $file) {
+            mkdir(dirname("$this->site/$file"), 0700, true);
+            touch("$this->site/$file");
+        }
         $this->cwd = getcwd();
-        chdir($this->site);
+        chdir("$this->site/public_html");
     }
 
     protected function tearDown(): void
     {
         chdir($this->cwd);
-        unlink("$this->site/inc/themes/default/login.tpl");
-        unlink("$this->site/inc/themes/orig/.DS_Store");
-        foreach (['inc/themes/default', 'inc/themes/orig', 'inc/themes', 'inc', ''] as $dir) {
-            rmdir("$this->site/$dir");
-        }
+        self::removeTree($this->site);
     }
 
     public function testThemeOfASessionThatIsGoneFallsBack(): void
@@ -42,8 +42,28 @@ class ThemeChoiceTest extends TestCase
         $this->assertSame(['default', 'default'], $this->chosen('orig', []));
     }
 
+    public function testConfiguredThemeIsFoundByItsTemplates(): void
+    {
+        $this->assertSame(['second', 'second'], $this->chosen('second', []));
+    }
+
+    public function testTemplatesInTheWebFolderDoNotMakeATheme(): void
+    {
+        $this->assertSame(['default', 'default'], $this->chosen('halfway', []));
+    }
+
+    public function testUserCanPickAThemeThatHasTemplates(): void
+    {
+        $this->assertSame(['second', 'second'], $this->chosen('default', [], 'second'));
+    }
+
+    public function testUserCannotPickAThemeWithoutTemplates(): void
+    {
+        $this->assertSame(['second', 'second'], $this->chosen('second', [], 'halfway'));
+    }
+
     /** @return array{string, string} the theme shown and the one the session keeps */
-    private function chosen(string $configured, array $auth): array
+    private function chosen(string $configured, array $auth, ?string $tem = null): array
     {
         defined('I_AM_TELAEN') || define('I_AM_TELAEN', 'test');
         $TLN = new class {
@@ -51,6 +71,7 @@ class ThemeChoiceTest extends TestCase
                 'default_language' => 'en_US',
                 'allow_user_change_theme' => true,
                 'allow_user_change_language' => true,
+                'themes' => ['default' => 'Default', 'second' => 'Second', 'halfway' => 'Halfway'],
             ];
 
             public static function loadLang(string $dir, string $lang): array

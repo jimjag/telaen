@@ -47,6 +47,11 @@ directly in public_html/inc. Telaen no longer reads them. If your configv2.php i
 ./inc/news/news.system.php, change that path to
 ../include/news/news.system.php.
 
+Templates are now in include/themes/. A theme's CSS, JavaScript and
+pictures stay in public_html/inc/themes/. If a development copy has a
+theme of its own, move its .tpl files to include/themes/ under the same
+folder name. Telaen no longer finds them in public_html.
+
 Redirects are now relative by default. If your configv2.php sets
 $config['redirects_are_relative'] to false, perhaps because you copied
 all of configv2-default.php, remove that line. Otherwise the login can

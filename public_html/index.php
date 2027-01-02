@@ -28,7 +28,7 @@ $smarty = new Smarty();
 $smarty_compile_dir  = $TLN->config['temporary_directory'].'/smarty_ct/';
 $smarty->setCompileDir($smarty_compile_dir);
 $smarty->setConfigDir('../include/langs');
-$smarty->setTemplateDir('./inc/themes');
+$smarty->setTemplateDir('../include/themes');
 
 $smarty->setUseSubDirs(true);
 // Smarty 3 let templates read unassigned variables quietly; keep that.
@@ -107,7 +107,7 @@ $smarty->assign('smAllowSelectTheme', $TLN->config['allow_user_change_theme']);
 if ($TLN->config['allow_user_change_theme']) {
     $themes = [];
     foreach ($TLN->config['themes'] as $key => $val) {
-        if (is_dir("./inc/themes/$key")) {
+        if (is_dir("../include/themes/$key")) {
             $themes[$key] = $val;
         }
     }
