@@ -1,15 +1,17 @@
 #!/bin/sh
 # Install a copy of Telaen with scripts/install.php, then serve it with PHP-FPM
 # and Apache from the configurations that the installer prints, and log in.
+# --verify must pass Apache with those rules, and fail it without them and on
+# PHP's built-in server.
 #   install.sh
-# TLN_WEB_PORT (18543) and the two ports after it are used. HTTPD and PHP_FPM
+# TLN_WEB_PORT (18543) and the four ports after it are used. HTTPD and PHP_FPM
 # can name the programs. Exit status 77: only the installer was checked,
 # because a server is not there.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)
 PHP=${PHP:-php}
-PORT=${TLN_WEB_PORT:-18543}; POP3=$((PORT + 1)); SMTP=$((PORT + 2))
+PORT=${TLN_WEB_PORT:-18543}; POP3=$((PORT + 1)); SMTP=$((PORT + 2)); PLAIN=$((PORT + 3)); BARE=$((PORT + 4))
 HOST=webmail.example.com
 BASE=https://$HOST:$PORT
 CHECKS=0; FAILED=0; CODE=; WORK=
@@ -43,7 +45,7 @@ installer() {
 PARENT=${TMPDIR:-$HOME}
 case $PARENT in /tmp*|/private/tmp*|/var/tmp*) PARENT=$HOME ;; esac
 [ "$(id -u)" != 0 ] || die "run it as an ordinary user"
-for p in $PORT $POP3 $SMTP; do
+for p in $PORT $POP3 $SMTP $PLAIN $BARE; do
     ! nc -z 127.0.0.1 "$p" 2>/dev/null || die "port $p is in use"
 done
 WORK=$(cd "$(mktemp -d "$PARENT/telaen-install.XXXXXX")" && pwd -P) || exit 1
@@ -62,9 +64,13 @@ mkdir -p "$SITE" "$WORK/tls" "$WORK/spool"
 ln -s "$ROOT/vendor" "$SITE/vendor"
 
 # what an earlier copy or an editor may have left in the web root
-mkdir -p "$WEB/inc/config" "$WEB/inc/themes/mine"
-echo '<?php // TLN-PLANTED' > "$WEB/inc/config/configv2.php~"
-echo '<title>A theme in one piece</title>' > "$WEB/inc/themes/mine/login.tpl"
+plant() {
+    mkdir -p "$WEB/inc/config" "$WEB/inc/themes/mine"
+    echo '<?php // TLN-PLANTED' > "$WEB/inc/config/configv2.php~"
+    echo '<title>A theme in one piece</title>' > "$WEB/inc/themes/mine/login.tpl"
+}
+unplant() { /bin/mv "$WEB/inc/config/configv2.php~" "$WEB/inc/themes/mine/login.tpl" "$WORK/"; }
+plant
 
 "$PHP" "$HERE/mailsim.php" "$POP3" "$SMTP" "$ROOT/tests/fixtures/mail" "$WORK/spool" 2>"$WORK/mailsim.log" &
 echo $! > "$WORK/mailsim.pid"
@@ -120,6 +126,25 @@ check "a second run fails" status_is 0
 check "the settings were rewritten" cmp -s "$WORK/first.php" "$SITE/include/config/configv2.php"
 check "a second data folder was made" test ! -e "$WORK/other"
 
+echo "--- --verify on a server that blocks nothing"
+plant
+"$PHP" -S "127.0.0.1:$PLAIN" -t "$WEB" >"$WORK/open.log" 2>&1 &
+echo $! > "$WORK/open.pid"
+i=0
+until nc -z 127.0.0.1 "$PLAIN" 2>/dev/null; do
+    i=$((i + 1)); [ $i -gt 50 ] && die "the built-in server did not start"
+    sleep 0.1
+done
+installer --verify="http://127.0.0.1:$PLAIN/"
+check "--verify passes a server that blocks nothing" status_is 1
+check "the login page did not load" said 'files of the login page load'
+check "the settings backup is not caught" said '/inc/config/configv2.php~ answers 200'
+check "the template is not caught" said '/inc/themes/mine/login.tpl answers 200'
+unplant
+installer --verify="http://127.0.0.1:$PLAIN/"
+check "--verify passes it when nothing was left behind" status_is 1
+check "a page with a path after it is not caught" said '/index.php/x answers 200'
+
 finish() {
     echo "--- install: $CHECKS checks, $FAILED failed"
     [ "$FAILED" -eq 0 ] && [ "$CHECKS" -gt 0 ] || exit 1
@@ -138,7 +163,7 @@ PHP_FPM=${PHP_FPM:-$(command -v php-fpm82 || command -v php-fpm8.2 || command -v
 [ -x "$PHP_FPM" ] || skip "PHP-FPM is not installed"
 
 echo "--- the configurations that it prints"
-openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=$HOST" -addext "subjectAltName=DNS:$HOST" \
+openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=$HOST" -addext "subjectAltName=DNS:$HOST,DNS:localhost" \
     -keyout "$WORK/tls/privkey.pem" -out "$WORK/tls/fullchain.pem" 2>/dev/null || die "openssl failed"
 mkdir -m 700 "$WORK/sessions"
 "$PHP" "$SITE/scripts/install.php" --server=apache --host="$HOST" --socket="$WORK/fpm.sock" \
@@ -166,10 +191,12 @@ echo $! > "$WORK/fpm.pid"
     echo "ServerRoot \"$WORK\""
     echo "ServerName $HOST"
     echo "Listen 127.0.0.1:$PORT"
+    echo "Listen 127.0.0.1:$BARE"
     echo "PidFile \"$WORK/httpd.pid\""
     echo "ErrorLog \"$WORK/httpd-error.log\""
+    echo "CustomLog \"$WORK/access.log\" \"%r %>s\""
     echo "Mutex file:$WORK default"
-    for m in mpm_prefork unixd authz_core log_config mime dir alias headers socache_shmcb ssl proxy proxy_fcgi; do
+    for m in mpm_prefork unixd authz_core log_config mime dir alias headers rewrite socache_shmcb ssl proxy proxy_fcgi; do
         [ ! -f "$MODULES/mod_$m.so" ] || echo "LoadModule ${m}_module $MODULES/mod_$m.so"
     done
     for f in /etc/apache2/mime.types /etc/mime.types /opt/local/etc/apache2/mime.types; do
@@ -177,6 +204,18 @@ echo $! > "$WORK/fpm.pid"
     done
     printf '<Directory />\n    AllowOverride None\n    Require all denied\n</Directory>\n'
     echo "Include \"$WORK/vhost.conf\""
+    # the same folder with no rules, which only runs what ends in .php
+    cat <<CONF
+<VirtualHost 127.0.0.1:$BARE>
+    DocumentRoot "$WEB"
+    <Directory "$WEB">
+        Require all granted
+    </Directory>
+    RewriteEngine on
+    RewriteRule "^/\$" "/index.php" [PT]
+    ProxyPassMatch "^/(.*\.php)\$" "unix:$WORK/fpm.sock|fcgi://localhost$WEB/\$1"
+</VirtualHost>
+CONF
 } > "$WORK/httpd.conf"
 "$HTTPD" -f "$WORK/httpd.conf" -k start || die "httpd did not start"
 
@@ -207,5 +246,35 @@ check "the settings path is served" status_is 404
 
 installer --check --php-user="$(id -un)" --php-fpm="$PHP_FPM" --fpm-config="$WORK/fpm.conf"
 check "--check fails on the site in use" status_is 0
+
+echo "--- --verify on Apache with the printed rules"
+installer --verify="https://localhost:$PORT/"
+check "--verify takes a certificate that nobody signed" status_is 1
+check "the certificate is not named" said 'certificate'
+plant
+"$PHP" -d "openssl.cafile=$WORK/tls/fullchain.pem" "$SITE/scripts/install.php" \
+    --verify="https://localhost:$PORT/" >"$WORK/out" 2>&1
+CODE=$?
+check "--verify fails with the printed rules" status_is 0
+check "--verify did not finish" said 'No problems found.'
+check "--verify warns" not_said 'warning:'
+for f in inc/config/configv2.php~ inc/themes/mine/login.tpl; do
+    check "$f was not asked for and refused" grep -qF "GET /$f HTTP/1.1 404" "$WORK/access.log"
+done
+unplant
+
+echo "--- --verify on Apache without any rules"
+# asked from a copy that does not have the file that the server has
+mkdir "$WORK/local"
+/bin/cp -R "$SITE/scripts" "$SITE/telaen" "$WEB" "$WORK/local/"
+echo TLN-PLANTED > "$WEB/inc/config/configv2.php.old"
+"$PHP" "$WORK/local/scripts/install.php" --verify="http://127.0.0.1:$BARE/" >"$WORK/out" 2>&1
+CODE=$?
+check "--verify passes Apache without rules" status_is 1
+check "the login page did not load" said 'files of the login page load'
+check "a folder without its / is not caught" said '/inc/themes/default answers 301'
+check "the old settings are not caught" said '/inc/config/configv2.php.old answers 200'
+check "this server was to refuse index.php/x" not_said '/index.php/x answers'
+/bin/mv "$WEB/inc/config/configv2.php.old" "$WORK/"
 
 finish 0

@@ -22,8 +22,9 @@ problem.
 
 If you install the new version overtop the old one, you will also
 need to remove the class.*.php files that are left over from the
-older version and live in ./inc/ (eg: ./inc/lib.php). In
-both cases, the check_install.php script will warn you.
+older version and live in ./inc/ (eg: ./inc/lib.php).
+"php scripts/install.php --check" warns you of such files
+in public_html.
 
 Starting with Telaen 2.0, PHP 8.2 or later is required and the
 libraries are installed by Composer in ./vendor/. The web folder

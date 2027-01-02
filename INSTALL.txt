@@ -38,14 +38,10 @@ INSTALL
   for each entry in $config['mail_servers']) and set the port to match.
   Without it, passwords cross the network as they are.
 
-- Check your installation setup by performing the following
-  tasks:
-      o Create the folder public_html/extra and copy
-        scripts/check_install.php into it
-      o Access check_install.php via your browser, eg:
-             http://your.server/webmail/extra/check_install.php
-      o Make any required changes.
-      o Be SURE to REMOVE public_html/extra/check_install.php !!!
+- Check your installation setup. On the server, run
+        php scripts/install.php --check
+  and, once the site is up, test it from outside with
+        php scripts/install.php --verify=https://your.server/
 
 - Ensure that the ./inc/ directory cannot be accessed directly.
   There are many ways to do this, but the easiest is using

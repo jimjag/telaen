@@ -11,6 +11,7 @@ Telaen is a GPL'ed software developed by
 namespace Telaen;
 
 require_once __DIR__.'/SetupCheck.php';
+require_once __DIR__.'/SiteCheck.php';
 require_once __DIR__.'/ImapConnection.php';
 
 /**
@@ -26,7 +27,7 @@ final class Installer
         'printmsg.php', 'process.php', 'readmsg.php', 'search.php', 'show_body.php', 'upload.php'];
 
     /** What the server configurations serve besides pages */
-    private const ASSET = '~^inc/(themes|vendor)/.+\.(css|js|png|svg|gif|jpe?g|webp|ico|woff2)$~D';
+    public const ASSET = '~^inc/(themes|vendor)/.+\.(css|js|png|svg|gif|jpe?g|webp|ico|woff2)$~D';
 
     private const TEMPLATES = ['apache' => 'apache.conf', 'nginx' => 'nginx.conf', 'caddy' => 'Caddyfile',
         'fpm' => 'fpm-pool.conf'];
@@ -40,7 +41,7 @@ final class Installer
     private const OPTION_ANSWERS = ['php_user' => 'php-user', 'fpm_socket' => 'socket', 'host_name' => 'host',
         'server_user' => 'server-user', 'php_fpm' => 'php-fpm', 'fpm_config' => 'fpm-config'];
 
-    private const VALUE_OPTIONS = ['answers', 'server', 'php-user', 'php-fpm', 'fpm-config', 'socket', 'host',
+    private const VALUE_OPTIONS = ['answers', 'server', 'verify', 'php-user', 'php-fpm', 'fpm-config', 'socket', 'host',
         'cert', 'key', 'server-user'];
 
     // systemd's PrivateTmp deletes what a service keeps there
@@ -60,6 +61,8 @@ final class Installer
         php scripts/install.php --reconfigure    write configv2.php.new beside the settings
         php scripts/install.php --check          change nothing; exit 1 on a problem
         php scripts/install.php --server=apache|nginx|caddy|fpm   print that configuration
+        php scripts/install.php --verify=URL     ask a running site from outside; exit 1 on a problem
+                                                 (it asks for the names of files in public_html here)
 
         With --server:  --host=NAME --socket=PATH --cert=FILE --key=FILE
                         --php-user=USER --server-user=USER
@@ -107,6 +110,9 @@ final class Installer
                 fwrite($this->out, self::USAGE);
                 return 0;
             }
+            if (isset($this->options['verify'])) {
+                return $this->verify($this->options['verify']);
+            }
             if (PHP_OS_FAMILY === 'Windows') {
                 throw new \RuntimeException('on Windows, set Telaen up by hand');
             }
@@ -126,6 +132,14 @@ final class Installer
             $this->sayCommands();
             return 1;
         }
+    }
+
+    private function verify(string $url): int
+    {
+        (new SiteCheck($this->web, $this->problem(...), $this->warning(...), $this->say(...)))->run($url);
+        $this->say($this->problems ? "Problems found: $this->problems." : 'No problems found.');
+
+        return $this->problems ? 1 : 0;
     }
 
     private static function options(array $args): array

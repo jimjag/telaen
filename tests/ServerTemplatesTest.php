@@ -4,6 +4,7 @@ namespace Telaen\Tests;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Telaen\SiteCheck;
 
 /**
  * The templates in scripts/webserver/ serve pages and assets and nothing else.
@@ -132,6 +133,13 @@ class ServerTemplatesTest extends TestCase
     public function testPrivatePathIsRefused(string $path): void
     {
         self::assertAllAnswer('404', $path);
+    }
+
+    public function testWhatVerifyAsksForIsRefused(): void
+    {
+        foreach ([...SiteCheck::PRIVATE_PATHS, ...SiteCheck::ABOVE_WEB_ROOT] as $path) {
+            self::assertAllAnswer('404', "/$path");
+        }
     }
 
     public function testApacheAlsoDeniesIncByFile(): void
