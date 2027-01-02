@@ -17,9 +17,9 @@ $lang['default_char_set'] = 'UTF-8';
 
 $lang['inbox_extended'] = 'Входящие';
 $lang['sent_extended'] = 'Отправленные';
-$lang['trash_extended'] = 'папку Trash';
-$lang['spam_extended'] = 'Spam папку';
-$lang['drafts_extended'] = 'Проекты';
+$lang['trash_extended'] = 'Корзина';
+$lang['spam_extended'] = 'Спам';
+$lang['drafts_extended'] = 'Черновики';
 
 $lang['pages_text'] = 'Страницы';
 $lang['first_text'] = 'первый';
@@ -28,7 +28,7 @@ $lang['next_text'] = 'Next';
 $lang['last_text'] = 'Последнее';
 $lang['total_text'] = 'Всего';
 
-$lang['err_login_msg'] = 'Логин об ошибке';
+$lang['err_login_msg'] = 'Ошибка входа';
 $lang['err_system_msg'] = 'Системная ошибка';
 $lang['error_login'] = 'Пожалуйста, проверьте свои имя пользователя или пароль и повторите попытку';
 $lang['error_connect'] = 'Ошибка при подключении к серверу';
@@ -39,10 +39,10 @@ $lang['error_other'] = 'Системный сбой, обратитесь к а�
 $lang['error_invalid_name'] = 'Неверное имя папки - Используйте только следующие символы A-Z, a-z, 0-9, и - ';
 
 $lang['error_no_recipients'] = 'Ошибка: Вы должны иметь по крайней мере одного получателя ';
-$lang['error_compose_invalid_mail1_s'] = 'Ошибка: Этот адрес электронной почты, кажется, инвалид';
-$lang['error_compose_invalid_mail1_p'] = 'Ошибка: адреса электронной почты, кажется, инвалид';
-$lang['error_compose_invalid_mail2_s'] = 'Проверьте адрес электронной почты перед повторной эту электронную почту.';
-$lang['error_compose_invalid_mail2_p'] = 'Проверьте ваши адреса перед повторной эту электронную почту.';
+$lang['error_compose_invalid_mail1_s'] = 'Ошибка: Этот адрес электронной почты, кажется, недействителен';
+$lang['error_compose_invalid_mail1_p'] = 'Ошибка: адреса электронной почты, кажется, недействительны';
+$lang['error_compose_invalid_mail2_s'] = 'Проверьте адрес электронной почты перед повторной отправкой этого письма.';
+$lang['error_compose_invalid_mail2_p'] = 'Проверьте ваши адреса перед повторной отправкой этого письма.';
 
 $lang['confirm_delete'] = 'Вы действительно хотите удалить это сообщение (ы)';
 
@@ -82,15 +82,15 @@ $lang['value_hea'] = 'значение';
 $lang['fld_name_hea'] = 'Папка';
 $lang['fld_messages_hea'] = 'Сообщения';
 $lang['fld_size_hea'] = 'Размер';
-$lang['fld_empty_hea'] = 'пустой';
+$lang['fld_empty_hea'] = 'Очистить';
 $lang['fld_delete_hea'] = 'Удалить';
 $lang['fld_total'] = 'Общее:';
 $lang['fld_make_new'] = 'Создать новую папку';
 $lang['folders_to'] = 'папки для';
 
 // [MessageList]
-$lang['messages_to'] = 'Сообщения в';
-$lang['no_messages'] = 'Нет новых сообщений в почтовом';
+$lang['messages_to'] = 'Сообщения в ';
+$lang['no_messages'] = 'Нет новых сообщений в папке';
 $lang['delete_selected_mnu'] = 'Удалить';
 $lang['move_selected_mnu'] = 'Переместить в';
 $lang['mark_selected_mnu'] = 'Отметить как прочитанное ';
@@ -104,15 +104,15 @@ $lang['from_hea'] = 'От:';
 $lang['to_hea'] = 'To:';
 $lang['date_hea'] = 'Дата:';
 $lang['size_hea'] = 'Размер';
-$lang['have_spam'] = 'Вы должны спама (проверить папку Спам)';
+$lang['have_spam'] = 'У вас есть спам (проверьте папку Спам)';
 
-$lang['msg_you_have'] = 'Вы должны';
+$lang['msg_you_have'] = 'У вас';
 $lang['msg_message'] = 'сообщение';
 $lang['msg_messages'] = 'сообщения';
 
-$lang['msg_more_unread'] = 'прочитанные';
-$lang['msg_one_unread'] = 'прочитанные';
-$lang['msg_none_unread'] = 'никто не читать ';
+$lang['msg_more_unread'] = 'непрочитанных';
+$lang['msg_one_unread'] = 'непрочитанное';
+$lang['msg_none_unread'] = 'нет непрочитанных ';
 $lang['msg_in_the_folder'] = 'в папке';
 
 $lang['lgn_title'] = 'Логин';
@@ -131,7 +131,7 @@ $lang['newmsg_title'] = 'Написать письмо';
 
 $lang['to_hea'] = 'To:';
 $lang['cc_hea'] = 'Копия:';
-$lang['bcc_hea'] = 'Копия:';
+$lang['bcc_hea'] = 'Скрытая копия:';
 $lang['subject_hea'] = 'Тема:';
 $lang['address_tip'] = 'Из адресной книги ';
 
@@ -170,9 +170,9 @@ $lang['prf_time_zone'] = 'Часовой пояс';
 $lang['prf_trash_title'] = 'Trash';
 $lang['prf_save_to_trash'] = 'Когда вы <b>Удалить</b> сообщение, переместите его в';
 $lang['prf_save_only_read'] = 'После <b>прочитать </b> сообщение, переместите его в';
-$lang['prf_empty_on_exit'] = '<b> Пусто </b> папки Корзина, когда вы выйдите';
-$lang['prf_empty_spam_on_exit'] = '<b> Пусто </b> папку Спам когда вы выйдите';
-$lang['prf_unmark_read_on_exit'] = 'Сброс читать сообщения как непрочитанные, когда вы выйдите';
+$lang['prf_empty_on_exit'] = '<b> Очистить </b> папку Корзина, когда вы выйдите';
+$lang['prf_empty_spam_on_exit'] = '<b> Очистить </b> папку Спам когда вы выйдите';
+$lang['prf_unmark_read_on_exit'] = 'Отметить прочитанные сообщения как непрочитанные, когда вы выйдите';
 $lang['prf_sent_title'] = 'Отправленные';
 $lang['prf_save_sent'] = 'Сохранить <b> отправленных сообщений </b> в';
 $lang['prf_messages_title'] = 'Сообщения';
@@ -187,7 +187,7 @@ $lang['prf_default_editor_mode_text'] = 'Простой текст';
 $lang['prf_default_editor_mode_html'] = 'продвинутый редактор HTML';
 $lang['prf_time_to_refesh'] = 'Автоматически проверять наличие новой почты (в минутах)';
 $lang['prf_spam_level'] = 'чувствительность спам (0 = Отключен, 1 = Very High, 9 = очень низкий)';
-$lang['prf_auto_require_receipt'] = 'Требовать прочтении по умолчанию';
+$lang['prf_auto_require_receipt'] = 'Требовать уведомление о прочтении по умолчанию';
 $lang['prf_keep_on_server'] = 'Держать электронную почту на сервере - не локальные папки';
 
 $lang['prf_msg_saved'] = 'Настройки сохраняются';
@@ -218,12 +218,12 @@ $lang['filter_type'] = 'Действие';
 $lang['filter_folder'] = 'Папка назначения';
 
 $lang['filter_msg_nofilters'] = 'Нет доступных фильтров.';
-$lang['filter_msg_added'] = 'Фильтр добавил';
+$lang['filter_msg_added'] = 'Фильтр добавлен';
 $lang['filter_msg_deleted'] = 'Фильтр удалена';
 
 
 $lang['ctc_title'] = 'Добавить в адресную книгу ';
-$lang['ctc_information'] = 'Показывает только по электронной почте, которые не в адресной книге';
+$lang['ctc_information'] = 'Показывает только адреса электронной почты, которых нет в адресной книге';
 $lang['ctc_name'] = 'Имя';
 $lang['ctc_email'] = 'Электронная почта';
 $lang['ctc_no_address'] = 'Нет адреса доступны';
@@ -235,7 +235,7 @@ $lang['previous_mnu'] = 'Предыдущий';
 $lang['back_mnu'] = 'Back';
 $lang['reply_mnu'] = 'Ответить';
 $lang['reply_all_mnu'] = 'Ответить всем ';
-$lang['forward_mnu'] = 'Вперед';
+$lang['forward_mnu'] = 'Переслать';
 $lang['headers_mnu'] = 'Заголовок';
 $lang['move_mnu'] = 'Переместить в';
 $lang['move_to_trash_mnu'] = 'Переместить в Корзину';
@@ -255,10 +255,10 @@ $lang['attch_force_hea'] = 'Скачать';
 $lang['attch_type_hea'] = 'Type';
 $lang['attch_size_hea'] = 'Размер';
 $lang['catch_address'] = 'Добавить в адресную книгу ';
-$lang['block_address'] = 'Блок адрес';
+$lang['block_address'] = 'Блокировать адрес';
 
 $lang['sch_title'] = 'Поиск';
-$lang['sch_information_text'] = 'Написать фразу или слово, которое вы ищете.<br> только для чтения будет искать сообщения.';
+$lang['sch_information_text'] = 'Написать фразу или слово, которое вы ищете.<br> Поиск идёт только по прочитанным сообщениям.';
 $lang['sch_button_text'] = 'Поиск &gt;&gt;';
 $lang['sch_subject_hea'] = 'Тема';
 $lang['sch_from_hea'] = 'From';
@@ -271,7 +271,7 @@ $lang['qad_title'] = 'Адресная книга';
 $lang['qad_select_address'] = 'Выберите контакт ';
 $lang['qad_to'] = 'Для';
 $lang['qad_cc'] = 'CC';
-$lang['qad_bcc'] = 'Копия';
+$lang['qad_bcc'] = 'Скрытая копия';
 
 $lang['adr_title'] = 'Адресная книга';
 $lang['adr_name'] = 'Имя';
@@ -297,8 +297,8 @@ $lang['addr_saved'] = 'контакт был сохранен';
 $lang['addr_added'] = 'Контакт добавлен';
 $lang['addr_deleted'] = 'контакт был удален';
 
-$lang['blk_title'] = 'Блок отправителя';
-$lang['blk_information'] = 'Показывает только по электронной почте, которые не в фильтре, но';
+$lang['blk_title'] = 'Блокировать отправителя';
+$lang['blk_information'] = 'Показывает только адреса электронной почты, которых ещё нет в фильтре';
 $lang['blk_email'] = 'Электронная почта';
 $lang['blk_no_address'] = 'Нет адреса доступны';
 $lang['blk_close'] = 'Close';

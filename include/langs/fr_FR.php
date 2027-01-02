@@ -62,7 +62,7 @@ $lang['quota_exceeded'] = 'Espace insuffisant pour effectuer cette opération.\n
 $lang['quota_usage_info'] = 'Limite de quota';
 $lang['quota_usage_used'] = 'utilisé';
 $lang['quota_usage_of'] = 'de';
-$lang['quota_usage_avail'] = 'Total';
+$lang['quota_usage_avail'] = 'disponibles';
 
 // Menu
 $lang['messages_mnu'] = 'Messages';
@@ -105,7 +105,7 @@ $lang['fld_make_new'] = 'Créer un nouveau dossier';
 $lang['folders_to'] = 'Dossier de';
 
 // [MessageList]
-$lang['messages_to'] = 'Messages de ';
+$lang['messages_to'] = 'Messages pour ';
 $lang['no_messages'] = 'Aucun message dans le dossier ';
 $lang['delete_selected_mnu'] = 'Supprimer la sélection';
 $lang['move_selected_mnu'] = 'Déplacer la sélection dans';
@@ -174,7 +174,7 @@ $lang['nav_back'] = 'Retour';
 
 $lang['up_title'] = 'Ajouter une pièce jointe';
 $lang['up_information_text'] = 'Sélectionnez un fichier';
-$lang['up_button_text'] = 'Envoyer';
+$lang['up_button_text'] = 'Joindre';
 
 $lang['require_receipt'] = 'Retour réception';
 
@@ -280,7 +280,7 @@ $lang['attch_force_hea'] = 'Télécharger';
 $lang['attch_type_hea'] = 'Type';
 $lang['attch_size_hea'] = 'Taille';
 $lang['catch_address'] = 'Ajouter l\'adresse au carnet';
-$lang['block_address'] = 'adresse de bloc';
+$lang['block_address'] = 'Bloquer l\'adresse';
 
 // [Search]
 $lang['sch_title'] = 'Search';
@@ -312,7 +312,7 @@ $lang['adr_work'] = 'Travail';
 $lang['adr_back'] = 'Retour';
 $lang['adr_save'] = 'Enregistrer';
 $lang['adr_phone'] = 'Téléphone';
-$lang['adr_cell'] = 'Cellule';
+$lang['adr_cell'] = 'Portable';
 $lang['adr_note'] = 'Notes'; // FIXME: need translation
 
 // list

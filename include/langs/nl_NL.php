@@ -34,7 +34,7 @@ $lang['total_text'] = 'Totaal';
 $lang['err_login_msg'] = 'Login error'; // FIXME: need translation
 $lang['err_system_msg'] = 'Systeem error'; // FIXME: need translation
 $lang['error_login'] = 'Controleer gebruikersnaam en wachtwoord en probeer opnieuw';
-$lang['error_connect'] = 'De POP3 locatie is onjuist.';
+$lang['error_connect'] = 'Fout bij het verbinden met de server.';
 $lang['error_retrieving'] = 'De berichten konden niet opgehaald worden.';
 $lang['error_session_expired'] = 'Uw sessie is verlopen, log alsjeblieft opnieuw in.';
 $lang['error_other'] = 'Onbekende fout, neem contact op met de webmaster.';
@@ -46,8 +46,8 @@ $lang['error_invalid_name'] = 'Onjuiste mapnaam - gebruik alleen: A t/m Z, 0 t/m
 $lang['error_no_recipients'] = 'Typ een adres in het tekstvak Naar.';
 $lang['error_compose_invalid_mail1_s'] = 'Het opgegeven e-mailadres is onjuist.';
 $lang['error_compose_invalid_mail1_p'] = 'De opgegeven e-mailadressen zijn onjuist.';
-$lang['error_compose_invalid_mail2_s'] = 'Controleer het bericht voordat je het verstuurd.';
-$lang['error_compose_invalid_mail2_p'] = 'Controleer de berichten voordat je deze verstuurd.';
+$lang['error_compose_invalid_mail2_s'] = 'Controleer het adres voordat je het bericht opnieuw verstuurt.';
+$lang['error_compose_invalid_mail2_p'] = 'Controleer de adressen voordat je het bericht opnieuw verstuurt.';
 
 // Confirmation of delete
 $lang['confirm_delete'] = 'Weet je zeker dat je de selectie wilt verwijderen?';
@@ -105,7 +105,7 @@ $lang['fld_make_new'] = 'Nieuwe map aanmaken';
 $lang['folders_to'] = 'Mappen naar';
 
 // [MessageList]
-$lang['messages_to'] = 'Berichten ';
+$lang['messages_to'] = 'Berichten aan ';
 $lang['no_messages'] = 'Er zijn geen berichten in de map';
 $lang['delete_selected_mnu'] = 'Verwijder';
 $lang['move_selected_mnu'] = 'Verplaats naar';
@@ -247,7 +247,7 @@ $lang['filter_msg_deleted'] = 'Filter verwijderd';
 
 // [Catch]
 $lang['ctc_title'] = 'Voeg aan adresboek toe.';
-$lang['ctc_information'] = 'Alleen adressen in adresboek tonen.';
+$lang['ctc_information'] = 'Alleen adressen tonen die niet in het adresboek staan.';
 $lang['ctc_name'] = 'Naam';
 $lang['ctc_email'] = 'E-mail';
 $lang['ctc_no_address'] = 'Geen adres beschikbaar';
@@ -284,7 +284,7 @@ $lang['block_address'] = 'Block address';
 
 // [Search]
 $lang['sch_title'] = 'Zoeken';
-$lang['sch_information_text'] = 'Zoek naar een woord of zin in al uw berichten.';
+$lang['sch_information_text'] = 'Zoek naar een woord of zin.<br> Alleen gelezen berichten worden doorzocht.';
 $lang['sch_button_text'] = 'Zoek';
 $lang['sch_subject_hea'] = 'Onderwep';
 $lang['sch_from_hea'] = 'Afzender';
@@ -334,11 +334,11 @@ $lang['blk_information'] = 'Only shows e-mails that are not in the filter yet'; 
 $lang['blk_email'] = 'E-mail';
 $lang['blk_no_address'] = 'No address available'; // FIXME: need translation
 $lang['blk_close'] = 'Sluiten';
-$lang['blk_save'] = 'Concept opslaan';
+$lang['blk_save'] = 'Opslaan';
 
 // [Event]
 $lang['evt_title'] = 'Kalender Event';
 $lang['evt_save'] = 'Opslaan';
 $lang['evt_delete'] = 'Verwijder';
-$lang['evt_stop'] = 'Stop de tijd';
+$lang['evt_stop'] = 'Eindtijd';
 $lang['evt_start'] = 'Starttijd';

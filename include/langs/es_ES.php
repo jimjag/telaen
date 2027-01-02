@@ -174,7 +174,7 @@ $lang['nav_back'] = 'Volver';
 
 $lang['up_title'] = 'Adjuntar archivo';
 $lang['up_information_text'] = 'Seleccione el archivo deseado';
-$lang['up_button_text'] = 'Enviar';
+$lang['up_button_text'] = 'Adjuntar';
 
 $lang['require_receipt'] = 'Acuse de recibo';
 
@@ -247,7 +247,7 @@ $lang['filter_msg_deleted'] = 'Filtro eliminado';
 
 // [Catch]
 $lang['ctc_title'] = 'Añadir a la libreta de direcciones';
-$lang['ctc_information'] = 'Solamente serán mostrados los emails que se encuentren en la libreta de direcciones';
+$lang['ctc_information'] = 'Solamente serán mostrados los emails que no se encuentren en la libreta de direcciones';
 $lang['ctc_name'] = 'Nombre';
 $lang['ctc_email'] = 'Email';
 $lang['ctc_no_address'] = 'Ninguna dirección disponible';
@@ -284,7 +284,7 @@ $lang['block_address'] = 'Block address';
 
 // [Search]
 $lang['sch_title'] = 'Buscar';
-$lang['sch_information_text'] = 'Escriba la frase o palabra que desea buscar.<br> La búsqueda en el cuerpo del mensaje solamente se realizará en el caso de que el mensaje haya sido enviado ';
+$lang['sch_information_text'] = 'Escriba la frase o palabra que desea buscar.<br> Sólo se buscará en los mensajes leídos.';
 $lang['sch_button_text'] = 'Buscar &gt;&gt;';
 $lang['sch_subject_hea'] = 'Asunto';
 $lang['sch_from_hea'] = 'De';
@@ -330,7 +330,7 @@ $lang['addr_deleted'] = 'El contacto ha sido eliminado';
 
 // [BlockSender]
 $lang['blk_title'] = 'Block sender'; // FIXME: need translation
-$lang['blk_information'] = 'Sólo  Muestra mensajes de correo electrónico que no se encuentran en el filtro pero';
+$lang['blk_information'] = 'Sólo  Muestra mensajes de correo electrónico que no se encuentran en el filtro todavía';
 $lang['blk_email'] = 'E-mail';
 $lang['blk_no_address'] = 'No address available'; // FIXME: need translation
 $lang['blk_close'] = 'Cerrar';

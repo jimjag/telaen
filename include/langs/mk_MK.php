@@ -31,13 +31,13 @@ $lang['last_text'] = 'Последна';
 $lang['total_text'] = 'Вкупно';
 
 // Mail Server Errors
-$lang['err_login_msg'] = 'Влези грешка';
+$lang['err_login_msg'] = 'Грешка при пријавување';
 $lang['err_system_msg'] = 'Грешка во системот';
 $lang['error_login'] = 'Ве молиме проверете вашето корисничко име или лозинка и обидете се повторно';
 $lang['error_connect'] = 'Грешка при поврзување со серверот';
 $lang['error_retrieving'] = 'Грешка при добивање на вашите пораки, вашиот Inbox се смени';
 $lang['error_session_expired'] = 'Вашата сесија е истечен, Ве молиме пријавете се повторно';
-$lang['error_other'] = 'систем неуспех, ве молиме контактирајте со вашиот мрежен администратор =';
+$lang['error_other'] = 'систем неуспех, ве молиме контактирајте со вашиот мрежен администратор';
 
 // Invalid name of mailbox
 $lang['error_invalid_name'] = 'Невалиден име на папка - Користете само следниве знаци a-z, A-Z, 0-9, и -';
@@ -55,7 +55,7 @@ $lang['confirm_delete'] = 'Дали навистина сакате да ја и
 // If the message no have a subject or sender
 $lang['no_subject_text'] = '[Без предмет]';
 $lang['no_sender_text'] = '[Испраќач непозната]';
-$lang['no_recipient_text'] = '[примач]';
+$lang['no_recipient_text'] = '[Непознат примач]';
 
 // If the quota limit was exceeded
 $lang['quota_exceeded'] = 'Нема доволно простор во вашиот inbox да ја заврши оваа акција\nИзбришете некои пораки да продолжи';
@@ -72,14 +72,14 @@ $lang['refresh_mnu'] = 'Освежи';
 $lang['folders_mnu'] = 'Папки';
 $lang['search_mnu'] = 'Барај';
 $lang['address_mnu'] = 'Адресар';
-$lang['empty_trash_mnu'] = 'Празно ѓубре';
+$lang['empty_trash_mnu'] = 'Испразни го ѓубрето';
 $lang['prefs_mnu'] = 'Опции';
 $lang['logoff_mnu'] = 'Излез';
 
 // Reply
 $lang['reply_prefix'] = 'Одг:';
 $lang['forward_prefix'] = 'Препратена:';
-$lang['reply_delimiter'] = '--------- Авторски порака --------';
+$lang['reply_delimiter'] = '--------- Оригинална порака --------';
 $lang['reply_from_hea'] = 'Од:';
 $lang['reply_to_hea'] = 'За:';
 $lang['reply_cc_hea'] = 'Кк:';
@@ -98,14 +98,14 @@ $lang['value_hea'] = 'Вредност';
 $lang['fld_name_hea'] = 'Папка';
 $lang['fld_messages_hea'] = 'Пораки';
 $lang['fld_size_hea'] = 'Големина';
-$lang['fld_empty_hea'] = 'празен';
+$lang['fld_empty_hea'] = 'Испразни';
 $lang['fld_delete_hea'] = 'Избриши';
 $lang['fld_total'] = 'Вкупно:';
 $lang['fld_make_new'] = 'Креирај нова папка';
 $lang['folders_to'] = 'Папки на';
 
 // [MessageList]
-$lang['messages_to'] = 'пораки на';
+$lang['messages_to'] = 'пораки на ';
 $lang['no_messages'] = 'Нема нови пораки во вашата';
 $lang['delete_selected_mnu'] = 'Избриши';
 $lang['move_selected_mnu'] = 'Премести';
@@ -121,9 +121,9 @@ $lang['from_hea'] = 'Од:';
 $lang['to_hea'] = 'За:';
 $lang['date_hea'] = 'Датум:';
 $lang['size_hea'] = 'Големина';
-$lang['have_spam'] = 'Мора Спам (проверете Spam фолдерот)';
+$lang['have_spam'] = 'Имате Спам (проверете Spam фолдерот)';
 
-$lang['msg_you_have'] = 'Мора';
+$lang['msg_you_have'] = 'Имате';
 $lang['msg_message'] = 'порака';
 $lang['msg_messages'] = 'пораки';
 
@@ -176,7 +176,7 @@ $lang['up_title'] = 'Додај датотека';
 $lang['up_information_text'] = 'Изберете датотека';
 $lang['up_button_text'] = 'Прикачи датотека';
 
-$lang['require_receipt'] = 'Врати приемот';
+$lang['require_receipt'] = 'Потврда за прием';
 
 $lang['priority_text'] = 'Приоритет';
 $lang['priority_low'] = 'мали';
@@ -190,11 +190,11 @@ $lang['prf_name'] = 'Име';
 $lang['prf_reply_to'] = 'Одговори на';
 $lang['prf_time_zone'] = 'Временска зона';
 $lang['prf_trash_title'] = 'ѓубрето';
-$lang['prf_save_to_trash'] = 'Кога ќе <b> избришете </b> пораката, таа да се движат';
-$lang['prf_save_only_read'] = 'спаси само на <b> читаат пораки </b> во';
-$lang['prf_empty_on_exit'] = '<b> Празно </b> корпа кога ќе се одјавите';
-$lang['prf_empty_spam_on_exit'] = '<b> Празно </b> Spam фолдерот кога ќе се одјавите';
-$lang['prf_unmark_read_on_exit'] = 'Ресетирај ПРОЧИТАЈТЕ пораки како непрочитани кога ќе се одјавите';
+$lang['prf_save_to_trash'] = 'Кога ќе <b> избришете </b> пораката, преместете ја во';
+$lang['prf_save_only_read'] = 'Зачувај само <b> прочитани пораки </b> во';
+$lang['prf_empty_on_exit'] = '<b> Испразни </b> корпа кога ќе се одјавите';
+$lang['prf_empty_spam_on_exit'] = '<b> Испразни </b> Spam фолдерот кога ќе се одјавите';
+$lang['prf_unmark_read_on_exit'] = 'Ресетирај ПРОЧИТАНИТЕ пораки како непрочитани кога ќе се одјавите';
 $lang['prf_sent_title'] = 'Sent items';
 $lang['prf_save_sent'] = '<b> Save sent messages </b> во';
 $lang['prf_messages_title'] = 'Пораки';
@@ -203,16 +203,16 @@ $lang['prf_signature_title'] = 'потпис';
 $lang['prf_signature'] = 'Напиши потпис';
 $lang['prf_auto_add_sign'] = 'Додади вашиот потпис на сите појдовни пораки';
 $lang['prf_save_button'] = 'Зачувај Опции';
-$lang['prf_display_images'] = 'Прикажи спроведен слики';
+$lang['prf_display_images'] = 'Прикажи прикачени слики';
 $lang['prf_default_editor_mode'] = 'Стандарден режим на уредување';
 $lang['prf_default_editor_mode_text'] = '"обичен текст"';
 $lang['prf_default_editor_mode_html'] = '"Напредно уредник HTML"';
 $lang['prf_time_to_refesh'] = 'Автоматски проверува за нова пошта (минути)';
 $lang['prf_spam_level'] = 'СПАМ чувствителност (0 = Исклучено, 1 = многу висока, 9 = Многу ниско)';
-$lang['prf_auto_require_receipt'] = 'Потребен читаат приемот стандардно';
-$lang['prf_keep_on_server'] = 'Чувајте го внесувачот на серверот - локални папки';
+$lang['prf_auto_require_receipt'] = 'Стандардно барај потврда за читање';
+$lang['prf_keep_on_server'] = 'Чувајте ја е-поштата на серверот - без локални папки';
 
-$lang['prf_msg_saved'] = 'Параметри спасени';
+$lang['prf_msg_saved'] = 'Параметрите се зачувани';
 
 // filters
 $lang['filter_title'] = 'филтри';
@@ -222,7 +222,7 @@ $lang['filter_desc'] = 'Изберете критериум на пребару�
 $lang['filter_list'] = 'Тековни филтри';
 
 $lang['filter_field_from'] = 'Од';
-$lang['filter_field_to'] = 'Да';
+$lang['filter_field_to'] = 'За';
 $lang['filter_field_subject'] = 'Предмет';
 $lang['filter_field_header'] = 'заглавие';
 $lang['filter_field_body'] = 'тело';
@@ -235,18 +235,18 @@ $lang['filter_add'] = 'Додади филтер';
 $lang['filter_delete'] = 'Избриши';
 $lang['filter_delete_selected'] = 'Избриши ги избраните филтри';
 
-$lang['filter_field'] = 'Филтер на терен';
+$lang['filter_field'] = 'Филтер по поле';
 $lang['filter_match'] = 'пребарување за';
 $lang['filter_type'] = 'акција';
 $lang['filter_folder'] = 'дестинација папка';
 
 $lang['filter_msg_nofilters'] = 'Не филтри на располагање.';
-$lang['filter_msg_added'] = 'Филтер додаде';
+$lang['filter_msg_added'] = 'Филтерот е додаден';
 $lang['filter_msg_deleted'] = 'Филтер избришани';
 
 
 // [Catch]
-$lang['ctc_title'] = 'Додај адресар';
+$lang['ctc_title'] = 'Додај во адресар';
 $lang['ctc_information'] = 'само покажува e-mail кои не се во адресарот';
 $lang['ctc_name'] = 'Име';
 $lang['ctc_email'] = 'Е-пошта';
@@ -260,7 +260,7 @@ $lang['previous_mnu'] = 'Претходна';
 $lang['back_mnu'] = 'Назад';
 $lang['reply_mnu'] = 'Одговор';
 $lang['reply_all_mnu'] = 'Одговори на сите';
-$lang['forward_mnu'] = 'Напред';
+$lang['forward_mnu'] = 'Препрати';
 $lang['headers_mnu'] = 'заглавие';
 $lang['move_mnu'] = 'Премести';
 $lang['move_to_trash_mnu'] = 'Премести во ѓубрето';
@@ -279,24 +279,24 @@ $lang['attch_name_hea'] = 'Име';
 $lang['attch_force_hea'] = 'download';
 $lang['attch_type_hea'] = 'Вид';
 $lang['attch_size_hea'] = 'Големина';
-$lang['catch_address'] = 'Додај адресар';
+$lang['catch_address'] = 'Додај во адресар';
 $lang['block_address'] = 'Забрани адреса';
 
 // [Search]
 $lang['sch_title'] = 'Барај';
-$lang['sch_information_text'] = 'Напиши фраза или збор кој го барате.<br> Само прочитате пораки ќе се пребаруваат.';
+$lang['sch_information_text'] = 'Напиши фраза или збор кој го барате.<br> Ќе се пребаруваат само прочитаните пораки.';
 $lang['sch_button_text'] = 'Барај &gt;&gt;';
 $lang['sch_subject_hea'] = 'Предмет';
 $lang['sch_from_hea'] = 'Од';
 $lang['sch_date_hea'] = 'Датум';
-$lang['sch_body_hea'] = 'на пораката';
+$lang['sch_body_hea'] = 'Тело на пораката';
 $lang['sch_folder_hea'] = 'Папка';
-$lang['sch_no_results'] = 'Не пораки за појавување на вашиот критериум се пронајдени';
+$lang['sch_no_results'] = 'Не се пронајдени пораки што одговараат на вашиот критериум';
 
 // [QuickAddress]
 $lang['qad_title'] = 'Адресар';
 $lang['qad_select_address'] = 'Одберете контакт';
-$lang['qad_to'] = 'Да';
+$lang['qad_to'] = 'За';
 $lang['qad_cc'] = 'Кк';
 $lang['qad_bcc'] = 'Слепа копија';
 
@@ -323,7 +323,7 @@ $lang['adr_expo_hea'] = 'Извоз';
 $lang['adr_dele_hea'] = 'Избриши';
 $lang['adr_new_entry'] = 'Нов контакт';
 
-$lang['addr_saved'] = 'Контактот беше спасен';
+$lang['addr_saved'] = 'Контактот беше зачуван';
 $lang['addr_added'] = 'Контактот е додадена';
 $lang['addr_deleted'] = 'Контактот е избришан';
 
@@ -340,5 +340,5 @@ $lang['blk_save'] = 'Зачувај';
 $lang['evt_title'] = 'Календар на настани';
 $lang['evt_save'] = 'Зачувај';
 $lang['evt_delete'] = 'Избриши';
-$lang['evt_stop'] = 'Стоп време';
-$lang['evt_start'] = 'Започни време';
+$lang['evt_stop'] = 'Време на завршување';
+$lang['evt_start'] = 'Време на почеток';

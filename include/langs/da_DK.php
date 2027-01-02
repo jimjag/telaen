@@ -105,7 +105,7 @@ $lang['fld_make_new'] = 'Opret ny mappe';
 $lang['folders_to'] = 'mapper til';
 
 // [MessageList]
-$lang['messages_to'] = 'Meddelelser til';
+$lang['messages_to'] = 'Meddelelser til ';
 $lang['no_messages'] = 'Ingen nye beskeder i din';
 $lang['delete_selected_mnu'] = 'Slet';
 $lang['move_selected_mnu'] = 'Flyt til';
@@ -129,7 +129,7 @@ $lang['msg_messages'] = 'meddelelser';
 
 $lang['msg_more_unread'] = 'ulæste';
 $lang['msg_one_unread'] = 'ulæste';
-$lang['msg_none_unread'] = 'none at læse';
+$lang['msg_none_unread'] = 'ingen ulæste';
 $lang['msg_in_the_folder'] = 'i mappen';
 
 
@@ -187,14 +187,14 @@ $lang['priority_high'] = 'Høj';
 $lang['prf_title'] = 'Indstillinger';
 $lang['prf_general_title'] = 'Generelle oplysninger';
 $lang['prf_name'] = 'navn';
-$lang['prf_reply_to'] = 'Besvar';
+$lang['prf_reply_to'] = 'Svaradresse';
 $lang['prf_time_zone'] = 'Time zone';
 $lang['prf_trash_title'] = 'Trash';
 $lang['prf_save_to_trash'] = 'Når du <b> slette </b> en besked, skal du flytte den til';
 $lang['prf_save_only_read'] = 'Gem kun <b> læse beskeder </b> i';
 $lang['prf_empty_on_exit'] = '<b> Tøm </b> papirkurven mappe, når du logger af';
 $lang['prf_empty_spam_on_exit'] = '<b> Tøm </b> Spam-mappe, når du logger af';
-$lang['prf_unmark_read_on_exit'] = 'Nulstil læse meddelelser som ulæst når du logger';
+$lang['prf_unmark_read_on_exit'] = 'Nulstil læse meddelelser som ulæst når du logger af';
 $lang['prf_sent_title'] = 'Sendte beskeder';
 $lang['prf_save_sent'] = 'Gem <b> sendte beskeder </b> i';
 $lang['prf_messages_title'] = 'meddelelser';
@@ -224,17 +224,17 @@ $lang['filter_field_from'] = 'From';
 $lang['filter_field_to'] = 'Til';
 $lang['filter_field_subject'] = 'Emne';
 $lang['filter_field_header'] = 'Header';
-$lang['filter_field_body'] = 'Krop';
+$lang['filter_field_body'] = 'Brødtekst';
 
 $lang['filter_type_move'] = 'Move';
 $lang['filter_type_delete'] = 'Slet';
-$lang['filter_type_mark'] = 'Mark med';
+$lang['filter_type_mark'] = 'Marker som læst';
 
 $lang['filter_add'] = 'Tilføj filter';
 $lang['filter_delete'] = 'Slet';
 $lang['filter_delete_selected'] = 'Slet valgte filtre';
 
-$lang['filter_field'] = 'Filter på marken';
+$lang['filter_field'] = 'Filtrer på felt';
 $lang['filter_match'] = 'Søg efter';
 $lang['filter_type'] = 'handling';
 $lang['filter_folder'] = 'Destination folder';
@@ -288,7 +288,7 @@ $lang['sch_button_text'] = 'Søg &gt;&gt;';
 $lang['sch_subject_hea'] = 'Emne';
 $lang['sch_from_hea'] = 'From';
 $lang['sch_date_hea'] = 'Date';
-$lang['sch_body_hea'] = 'Message organ';
+$lang['sch_body_hea'] = 'Brødtekst';
 $lang['sch_folder_hea'] = 'Folder';
 $lang['sch_no_results'] = 'Ingen beskeder der matcher dine kriterier er blevet fundet';
 

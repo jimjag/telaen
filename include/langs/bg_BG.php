@@ -53,7 +53,7 @@ $lang['error_compose_invalid_mail2_p'] = 'Проверка на адресите
 $lang['confirm_delete'] = 'Наистина ли искате да изтриете това съобщение (ите)?';
 
 // If the message no have a subject or sender
-$lang['no_subject_text'] = '[No подлежи] ';
+$lang['no_subject_text'] = '[Без тема] ';
 $lang['no_sender_text'] = '[Sender неизвестен] ';
 $lang['no_recipient_text'] = '[Получател неизвестен] ';
 
@@ -62,7 +62,7 @@ $lang['quota_exceeded'] = 'Няма достатъчно място в поще�
 $lang['quota_usage_info'] = 'граница квота ';
 $lang['quota_usage_used'] = 'използван';
 $lang['quota_usage_of'] = 'на';
-$lang['quota_usage_avail'] = 'годна';
+$lang['quota_usage_avail'] = 'налични';
 
 // Menu
 $lang['messages_mnu'] = 'Inbox ';
@@ -106,28 +106,28 @@ $lang['folders_to'] = 'папки';
 $lang['messages_to'] = 'Съобщения до ';
 $lang['no_messages'] = 'Няма нови съобщения в ';
 $lang['delete_selected_mnu'] = 'Изтрий';
-$lang['move_selected_mnu'] = 'Move да ';
-$lang['mark_selected_mnu'] = 'Mark като прочетете ';
+$lang['move_selected_mnu'] = 'Премести в ';
+$lang['mark_selected_mnu'] = 'Маркирай като прочетено ';
 $lang['unmark_selected_mnu'] = 'Mark като непрочетено ';
-$lang['move_selected_to_trash_mnu'] = 'Move да Trash ';
+$lang['move_selected_to_trash_mnu'] = 'Премести в кошчето ';
 
 
 $lang['delete_mnu'] = 'Изтрий';
-$lang['move_mnu'] = 'Move да ';
+$lang['move_mnu'] = 'Премести в ';
 $lang['subject_hea'] = 'Тема: ';
 $lang['from_hea'] = 'От:';
 $lang['to_hea'] = 'To:';
 $lang['date_hea'] = 'Дата: ';
 $lang['size_hea'] = 'Size ';
-$lang['have_spam'] = 'Трябва Spam (проверява папката за спам) ';
+$lang['have_spam'] = 'Имате Spam (проверете папката за спам) ';
 
-$lang['msg_you_have'] = 'Трябва';
+$lang['msg_you_have'] = 'Имате';
 $lang['msg_message'] = 'съобщение ';
 $lang['msg_messages'] = 'съобщения ';
 
 $lang['msg_more_unread'] = 'непрочетено ';
 $lang['msg_one_unread'] = 'непрочетено ';
-$lang['msg_none_unread'] = 'кой да чете ';
+$lang['msg_none_unread'] = 'няма непрочетени ';
 $lang['msg_in_the_folder'] = 'в папката ';
 
 
@@ -174,7 +174,7 @@ $lang['up_title'] = 'Добавяне на файл ';
 $lang['up_information_text'] = 'Изберете файл ';
 $lang['up_button_text'] = 'Прикачете файл ';
 
-$lang['require_receipt'] = 'Return получаване ';
+$lang['require_receipt'] = 'Потвърждение за получаване ';
 
 $lang['priority_text'] = 'Priority ';
 $lang['priority_low'] = 'Low ';
@@ -192,7 +192,7 @@ $lang['prf_save_to_trash'] = 'Когато <b> изтриете </b> съобщ�
 $lang['prf_save_only_read'] = 'След като <b> Прочети </b> съобщение, да го премести към ';
 $lang['prf_empty_on_exit'] = '<b> Empty </b> боклук папка, когато вие излезете ';
 $lang['prf_empty_spam_on_exit'] = '<b> Empty </b> Spam папката, когато вие излезете ';
-$lang['prf_unmark_read_on_exit'] = 'Reset четете съобщения като непрочетени, когато вие излезете ';
+$lang['prf_unmark_read_on_exit'] = 'Reset прочетените съобщения като непрочетени, когато вие излезете ';
 $lang['prf_sent_title'] = 'Изпратени ';
 $lang['prf_save_sent'] = 'Save <b> изпратени съобщения </b> в ';
 $lang['prf_messages_title'] = 'Съобщения';
@@ -207,10 +207,10 @@ $lang['prf_default_editor_mode_text'] = '"Обикновен текст" ';
 $lang['prf_default_editor_mode_html'] = '"Advanced HTML редактор" ';
 $lang['prf_time_to_refesh'] = 'Автоматична проверка за нова поща (минути)';
 $lang['prf_spam_level'] = 'SPAM чувствителност (0 = Disabled, 1 = много висока, 9 = ниско) ';
-$lang['prf_auto_require_receipt'] = 'Изискване прочетете получаване по подразбиране ';
+$lang['prf_auto_require_receipt'] = 'Изискване на потвърждение за прочитане по подразбиране ';
 $lang['prf_keep_on_server'] = 'Дръжте имейл на сървъра - няма местни папки ';
 
-$lang['prf_msg_saved'] = 'спасени Preferences ';
+$lang['prf_msg_saved'] = 'запазени Preferences ';
 
 // filters
 $lang['filter_title'] = 'филтри';
@@ -220,14 +220,14 @@ $lang['filter_desc'] = 'Изберете критерии за търсене и
 $lang['filter_list'] = 'Текущи филтри';
 
 $lang['filter_field_from'] = 'От ';
-$lang['filter_field_to'] = 'Да';
+$lang['filter_field_to'] = 'До';
 $lang['filter_field_subject'] = 'Относно';
 $lang['filter_field_header'] = 'Header ';
 $lang['filter_field_body'] = 'Body ';
 
 $lang['filter_type_move'] = 'Move ';
 $lang['filter_type_delete'] = 'Изтриване';
-$lang['filter_type_mark'] = 'Mark чете ';
+$lang['filter_type_mark'] = 'Маркирай като прочетено ';
 
 $lang['filter_add'] = 'Добавяне на филтър ';
 $lang['filter_delete'] = 'Изтриване';
@@ -239,8 +239,8 @@ $lang['filter_type'] = 'действие ';
 $lang['filter_folder'] = 'Папката ';
 
 $lang['filter_msg_nofilters'] = 'Не са налични филтри. ';
-$lang['filter_msg_added'] = 'Filter добавя ';
-$lang['filter_msg_deleted'] = 'Filter заличава ';
+$lang['filter_msg_added'] = 'Филтърът е добавен ';
+$lang['filter_msg_deleted'] = 'Филтърът е изтрит ';
 
 
 // [Catch]
@@ -260,8 +260,8 @@ $lang['reply_mnu'] = 'отговор ';
 $lang['reply_all_mnu'] = 'Отговор до всички ';
 $lang['forward_mnu'] = 'Forward ';
 $lang['headers_mnu'] = 'Header ';
-$lang['move_mnu'] = 'Move да ';
-$lang['move_to_trash_mnu'] = 'Move да Trash ';
+$lang['move_mnu'] = 'Премести в ';
+$lang['move_to_trash_mnu'] = 'Премести в кошчето ';
 $lang['delete_mnu'] = 'Изтрий';
 $lang['print_mnu'] = 'Print';
 $lang['download_mnu'] = 'Download';
@@ -282,19 +282,19 @@ $lang['block_address'] = 'Block адрес ';
 
 // [Search]
 $lang['sch_title'] = 'Търсене';
-$lang['sch_information_text'] = 'Напиши фраза или дума, която търсите.<br> само за четене на съобщения ще бъдат търсени.';
+$lang['sch_information_text'] = 'Напиши фраза или дума, която търсите.<br> Търси се само в прочетените съобщения.';
 $lang['sch_button_text'] = 'Търсене &gt;&gt;';
 $lang['sch_subject_hea'] = 'Относно';
 $lang['sch_from_hea'] = 'От ';
 $lang['sch_date_hea'] = 'Дата';
 $lang['sch_body_hea'] = 'Message Body ';
 $lang['sch_folder_hea'] = 'Folder ';
-$lang['sch_no_results'] = 'Не съобщения, отговарящи на Вашите критерии са били открити ';
+$lang['sch_no_results'] = 'Не са открити съобщения, отговарящи на Вашите критерии ';
 
 // [QuickAddress]
 $lang['qad_title'] = 'Адрес книга ';
 $lang['qad_select_address'] = 'Изберете контакт ';
-$lang['qad_to'] = 'Да';
+$lang['qad_to'] = 'До';
 $lang['qad_cc'] = 'Cc ';
 $lang['qad_bcc'] = 'Ск ';
 
@@ -321,7 +321,7 @@ $lang['adr_expo_hea'] = 'износ';
 $lang['adr_dele_hea'] = 'Изтриване';
 $lang['adr_new_entry'] = 'Нов контакт ';
 
-$lang['addr_saved'] = 'Контактът бе спасен ';
+$lang['addr_saved'] = 'Контактът бе запазен ';
 $lang['addr_added'] = 'Контактът бе добавен ';
 $lang['addr_deleted'] = 'Контактът е изтрит ';
 
@@ -338,5 +338,5 @@ $lang['blk_save'] = 'Save';
 $lang['evt_title'] = 'Calendar Event ';
 $lang['evt_save'] = 'Save';
 $lang['evt_delete'] = 'Изтриване';
-$lang['evt_stop'] = 'Спри времето ';
+$lang['evt_stop'] = 'Краен час ';
 $lang['evt_start'] = 'Начален час ';

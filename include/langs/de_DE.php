@@ -25,8 +25,8 @@ $lang['drafts_extended'] = 'Entwürfe';
 // Navigation texts
 $lang['pages_text'] = 'Seiten';
 $lang['first_text'] = 'Erste';
-$lang['previous_text'] = 'Nächste Nachricht';
-$lang['next_text'] = 'Vorherige Nachricht';
+$lang['previous_text'] = 'Zurück';
+$lang['next_text'] = 'Weiter';
 $lang['last_text'] = 'Letzte';
 $lang['total_text'] = 'Total';
 
@@ -46,8 +46,8 @@ $lang['error_invalid_name'] = 'Ungültiger Ordnername. Gültige Zeichen sind: A-
 $lang['error_no_recipients'] = 'Bitte mindestens eine Empfängeradresse angeben';
 $lang['error_compose_invalid_mail1_s'] = 'Diese E-Mail scheint fehlerhaft zu sein';
 $lang['error_compose_invalid_mail1_p'] = 'Die folgenden E-Mails scheinen fehlerhaft zu sein';
-$lang['error_compose_invalid_mail2_s'] = 'FEHLER!';
-$lang['error_compose_invalid_mail2_p'] = 'FEHLER!';
+$lang['error_compose_invalid_mail2_s'] = 'Bitte prüfen Sie die Adresse, bevor Sie erneut senden.';
+$lang['error_compose_invalid_mail2_p'] = 'Bitte prüfen Sie die Adressen, bevor Sie erneut senden.';
 
 // Confirmation of delete
 $lang['confirm_delete'] = 'Möchten Sie diese Nachricht wirklich löschen?';
@@ -105,7 +105,7 @@ $lang['fld_make_new'] = 'Neuen Ordner erstellen';
 $lang['folders_to'] = 'Ordner von';
 
 // [MessageList]
-$lang['messages_to'] = 'Nachrichten von';
+$lang['messages_to'] = 'Nachrichten an ';
 $lang['no_messages'] = 'Es sind keine neuen Nachrichten in ihrem Ordner';
 $lang['delete_selected_mnu'] = 'Markierte löschen';
 $lang['move_selected_mnu'] = 'Markierte verschieben';
@@ -174,7 +174,7 @@ $lang['nav_back'] = 'Zurück';
 
 $lang['up_title'] = 'Datei hinzufügen';
 $lang['up_information_text'] = 'Datei auswählen';
-$lang['up_button_text'] = 'Senden';
+$lang['up_button_text'] = 'Anhängen';
 
 $lang['require_receipt'] = 'Empfangsbestätigung';
 
@@ -247,7 +247,7 @@ $lang['filter_msg_deleted'] = 'Filter gelöscht';
 
 // [Catch]
 $lang['ctc_title'] = 'Zum Adressbuch hinzufügen';
-$lang['ctc_information'] = 'Nur E-Mails anzeigen, die auch im Adressbuch angelegt sind';
+$lang['ctc_information'] = 'Nur E-Mails anzeigen, die nicht im Adressbuch angelegt sind';
 $lang['ctc_name'] = 'Name';
 $lang['ctc_email'] = 'E-Mail';
 $lang['ctc_no_address'] = 'Keine Adresse vorhanden';
@@ -284,7 +284,7 @@ $lang['block_address'] = 'Block address';
 
 // [Search]
 $lang['sch_title'] = 'Suchen';
-$lang['sch_information_text'] = 'Bitte Suchbegriff eingeben.<br>  ';
+$lang['sch_information_text'] = 'Bitte Suchbegriff eingeben.<br> Nur gelesene Nachrichten werden durchsucht.';
 $lang['sch_button_text'] = 'Suche &gt;&gt;';
 $lang['sch_subject_hea'] = 'Betreff';
 $lang['sch_from_hea'] = 'Absender';
@@ -308,7 +308,7 @@ $lang['adr_email'] = 'E-Mail:';
 $lang['adr_street'] = 'Straße:';
 $lang['adr_city'] = 'Stadt:';
 $lang['adr_state'] = 'Bundesland:';
-$lang['adr_work'] = 'Telefon:';
+$lang['adr_work'] = 'Arbeit:';
 $lang['adr_back'] = 'Zurück';
 $lang['adr_save'] = 'Speichern';
 $lang['adr_phone'] = 'Telefon';

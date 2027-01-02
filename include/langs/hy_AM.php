@@ -25,7 +25,7 @@ $lang['drafts_extended'] = 'նախագծերը';
 // Navigation texts
 $lang['pages_text'] = 'Էջեր';
 $lang['first_text'] = 'Առաջին';
-$lang['previous_text'] = 'Այս';
+$lang['previous_text'] = 'Նախորդ';
 $lang['next_text'] = 'Հաջորդը';
 $lang['last_text'] = 'Վերջին';
 $lang['total_text'] = 'Ընդհանուր';
@@ -47,7 +47,7 @@ $lang['error_no_recipients'] = 'Սխալ: Դուք պետք է ունենա առ
 $lang['error_compose_invalid_mail1_s'] = 'Սխալ: Այս e-mail հասցեն կարծես անվավեր';
 $lang['error_compose_invalid_mail1_p'] = 'Սխալ: Այս e-mail հասցեներ կարծես անվավեր';
 $lang['error_compose_invalid_mail2_s'] = 'Ստուգեք e-mail հասցեն, նախքան resending այս նամակը.';
-$lang['error_compose_invalid_mail2_p'] = 'Ընտրեք ձեր հասցեները առաջ resending այս նամակը.';
+$lang['error_compose_invalid_mail2_p'] = 'Ստուգեք ձեր հասցեները առաջ resending այս նամակը.';
 
 // Confirmation of delete
 $lang['confirm_delete'] = 'Դուք իսկապես ցանկանում եք ջնջել այս հաղորդագրությունը (եր).';
@@ -59,9 +59,9 @@ $lang['no_recipient_text'] = '[Ստացողի անհայտ]';
 
 // If the quota limit was exceeded
 $lang['quota_exceeded'] = 'Ոչ բավարար տարածք ձեր ներարկղ լրացնի այս գործողությունը\nջնջել որոշ հաղորդագրությունները շարունակելու';
-$lang['quota_usage_info'] = 'Սահմանը սահմանը';
-$lang['quota_usage_used'] = 'Նոր';
-$lang['quota_usage_of'] = 'եւ';
+$lang['quota_usage_info'] = 'Քվոտայի սահմանաչափ';
+$lang['quota_usage_used'] = 'Օգտագործված';
+$lang['quota_usage_of'] = '/';
 $lang['quota_usage_avail'] = 'մատչելի';
 
 // Menu
@@ -72,7 +72,7 @@ $lang['refresh_mnu'] = 'Թարմացնել';
 $lang['folders_mnu'] = 'Թղթապանակներ';
 $lang['search_mnu'] = 'Որոնել';
 $lang['address_mnu'] = 'Հասցեների գրքույկ';
-$lang['empty_trash_mnu'] = 'Դատարկ թափոն';
+$lang['empty_trash_mnu'] = 'Դատարկել թափոնը';
 $lang['prefs_mnu'] = 'Preferences';
 $lang['logoff_mnu'] = 'Ելք';
 
@@ -98,14 +98,14 @@ $lang['value_hea'] = 'Value';
 $lang['fld_name_hea'] = 'Folder';
 $lang['fld_messages_hea'] = 'Հաղորդագրություններ';
 $lang['fld_size_hea'] = 'Size';
-$lang['fld_empty_hea'] = 'Դատարկ';
+$lang['fld_empty_hea'] = 'Դատարկել';
 $lang['fld_delete_hea'] = 'Ջնջել';
 $lang['fld_total'] = 'Ընդհանուր';
 $lang['fld_make_new'] = 'Ստեղծել նոր թղթապանակ';
 $lang['folders_to'] = 'թղթապանակների';
 
 // [MessageList]
-$lang['messages_to'] = 'Հաղորդագրություններ';
+$lang['messages_to'] = 'Հաղորդագրություններ: ';
 $lang['no_messages'] = 'Ոչ մի նոր հաղորդագրությունները Ձեր';
 $lang['delete_selected_mnu'] = 'Ջնջել';
 $lang['move_selected_mnu'] = 'Տեղափոխել';
@@ -121,21 +121,21 @@ $lang['from_hea'] = 'From';
 $lang['to_hea'] = 'To:';
 $lang['date_hea'] = 'ամսաթիվը:';
 $lang['size_hea'] = 'Size';
-$lang['have_spam'] = 'Դուք պետք Spam (ստուգել սպամի թղթապանակ)';
+$lang['have_spam'] = 'Դուք ունեք Spam (ստուգեք սպամի թղթապանակը)';
 
-$lang['msg_you_have'] = 'Դուք պետք է';
+$lang['msg_you_have'] = 'Դուք ունեք';
 $lang['msg_message'] = 'հաղորդագրությունը';
 $lang['msg_messages'] = 'հաղորդագրությունները';
 
 $lang['msg_more_unread'] = 'չընթերցված';
 $lang['msg_one_unread'] = 'չընթերցված';
-$lang['msg_none_unread'] = 'ոչ կարդալ';
+$lang['msg_none_unread'] = 'չընթերցված չկան';
 $lang['msg_in_the_folder'] = 'թղթապանակում';
 
 
 // [Login]
 $lang['lgn_title'] = 'Մուտք';
-$lang['lgn_welcome_msg'] = 'Բարի, խնդրում ենք մուտք գործել Ձեր հաշիվը';
+$lang['lgn_welcome_msg'] = 'Բարի գալուստ, խնդրում ենք մուտք գործել Ձեր հաշիվը';
 $lang['lng_user_email'] = 'Էլ-փոստ';
 $lang['lng_user_name'] = 'Մականուն';
 $lang['lng_user_pwd'] = 'Գաղտնաբառ.';
@@ -148,7 +148,7 @@ $lang['lng_cookie_not_valid'] = 'Cookie Security ստուգել չհաջողվե
 
 // [Newmessage]
 
-$lang['newmsg_title'] = 'Խմբագրել փոստով';
+$lang['newmsg_title'] = 'Գրել նամակ';
 
 $lang['to_hea'] = 'To:';
 $lang['cc_hea'] = 'Cc:';
@@ -176,7 +176,7 @@ $lang['up_title'] = 'Ավելացնել ֆայլ';
 $lang['up_information_text'] = 'Ընտրեք ֆայլը';
 $lang['up_button_text'] = 'կցել ֆայլը';
 
-$lang['require_receipt'] = 'Վերադառնալ ստացում';
+$lang['require_receipt'] = 'Ընթերցման հաստատում';
 
 $lang['priority_text'] = 'Priority';
 $lang['priority_low'] = 'Ցածր';
@@ -187,15 +187,15 @@ $lang['priority_high'] = 'High';
 $lang['prf_title'] = 'Preferences';
 $lang['prf_general_title'] = 'Ընդհանուր տեղեկություններ';
 $lang['prf_name'] = 'անվանումը:';
-$lang['prf_reply_to'] = 'Պատասխանել';
+$lang['prf_reply_to'] = 'Պատասխանի հասցե';
 $lang['prf_time_zone'] = 'Ժամային գոտի.';
 $lang['prf_trash_title'] = 'Trash';
 $lang['prf_save_to_trash'] = 'Եթե դուք <b> ջնջել </b> հաղորդագրություն, տեղափոխել այն.';
-$lang['prf_save_only_read'] = 'Պահպանել միայն <b> կարդալ հաղորդագրությունները </b> է';
-$lang['prf_empty_on_exit'] = '<b> Դատարկ </b> թափոն թղթապանակը, երբ դուք դուրս գալ համակարգից';
-$lang['prf_empty_spam_on_exit'] = '<b> Դատարկ </b> սպամի թղթապանակ, երբ դուք դուրս գալ համակարգից';
-$lang['prf_unmark_read_on_exit'] = 'Դուք փնտրել էք կարդալ հաղորդագրությունները որպես չընթերցված, երբ դուք դուրս գալ համակարգից';
-$lang['prf_sent_title'] = 'հղել նյութեր';
+$lang['prf_save_only_read'] = 'Հաղորդագրությունը <b>կարդալուց</b> հետո տեղափոխել այն';
+$lang['prf_empty_on_exit'] = '<b>Դատարկել</b> թափոն թղթապանակը, երբ դուք դուրս գաք համակարգից';
+$lang['prf_empty_spam_on_exit'] = '<b>Դատարկել</b> սպամի թղթապանակը, երբ դուք դուրս գաք համակարգից';
+$lang['prf_unmark_read_on_exit'] = 'Ընթերցված հաղորդագրությունները նշել որպես չընթերցված, երբ դուք դուրս գաք համակարգից';
+$lang['prf_sent_title'] = 'Ուղարկված իրեր';
 $lang['prf_save_sent'] = 'Պահպանել <b> ուղարկված հաղորդագրությունները </b> է';
 $lang['prf_messages_title'] = 'Հաղորդագրություններ';
 $lang['prf_page_limit'] = 'Առավելագույն թվով Հաղորդագրությունների մեկ էջում';
@@ -208,8 +208,8 @@ $lang['prf_default_editor_mode'] = 'Կանխորոշված ​​խմբագրե�
 $lang['prf_default_editor_mode_text'] = '"Plain տեքստը"';
 $lang['prf_default_editor_mode_html'] = '"Advanced HTML խմբագրիչի"';
 $lang['prf_time_to_refesh'] = 'ավտոմատ ստուգել նոր փոստով (րոպե)';
-$lang['prf_spam_level'] = 'SPAM զգայունության (0 = Հաշմանդամների, 1 = շատ մեծ է, 9 = Very Low)';
-$lang['prf_auto_require_receipt'] = 'Անհրաժեշտ է կարդալ անդորրագիրը լռակյաց';
+$lang['prf_spam_level'] = 'SPAM զգայունության (0 = Անջատված, 1 = շատ մեծ է, 9 = Very Low)';
+$lang['prf_auto_require_receipt'] = 'Լռելյայն պահանջել ընթերցման հաստատում';
 $lang['prf_keep_on_server'] = 'Պահպանեք email սերվերի - ոչ տեղական թղթապանակների';
 
 $lang['prf_msg_saved'] = 'Preferences պահպանվել';
@@ -238,7 +238,7 @@ $lang['filter_delete_selected'] = 'Ջնջել ընտրված ֆիլտրերը';
 $lang['filter_field'] = 'Զտել դաշտ';
 $lang['filter_match'] = 'Որոնել';
 $lang['filter_type'] = 'Action';
-$lang['filter_folder'] = 'Այս թղթապանակը';
+$lang['filter_folder'] = 'Թղթապանակ';
 
 $lang['filter_msg_nofilters'] = 'Ոչ ֆիլտրեր մատչելի.';
 $lang['filter_msg_added'] = 'Filter ավելացրեց';
@@ -256,7 +256,7 @@ $lang['ctc_save'] = 'Պահպանել';
 
 // [Readmsg]
 $lang['next_mnu'] = 'Հաջորդը';
-$lang['previous_mnu'] = 'Այս';
+$lang['previous_mnu'] = 'Նախորդ';
 $lang['back_mnu'] = 'Վերադառնալ';
 $lang['reply_mnu'] = 'Պատասխանել';
 $lang['reply_all_mnu'] = 'Պատասխանել բոլորին';
@@ -284,7 +284,7 @@ $lang['block_address'] = 'Արգելափակել հասցե';
 
 // [Search]
 $lang['sch_title'] = 'Որոնել';
-$lang['sch_information_text'] = 'Գրեք մի արտահայտություն կամ բառը, որ դուք փնտրում:<br> Միայն կարդալ հաղորդագրությունները կլինի փնտրում.';
+$lang['sch_information_text'] = 'Գրեք մի արտահայտություն կամ բառը, որ դուք փնտրում:<br> Որոնվում են միայն ընթերցված հաղորդագրությունները.';
 $lang['sch_button_text'] = 'Որոնել &gt; &gt;';
 $lang['sch_subject_hea'] = 'Թեմա.';
 $lang['sch_from_hea'] = 'From';
@@ -298,7 +298,7 @@ $lang['qad_title'] = 'Հասցեների գրքույկ';
 $lang['qad_select_address'] = 'Ընտրեք կոնտակտ';
 $lang['qad_to'] = 'To';
 $lang['qad_cc'] = 'Cc:';
-$lang['qad_bcc'] = 'Նաեւ';
+$lang['qad_bcc'] = 'Bcc';
 
 // [AddressBook]
 // edit/display
@@ -307,7 +307,7 @@ $lang['adr_name'] = 'անվանումը:';
 $lang['adr_email'] = 'Էլ-փոստ';
 $lang['adr_street'] = 'Street';
 $lang['adr_city'] = 'City';
-$lang['adr_state'] = 'պետական';
+$lang['adr_state'] = 'Նահանգ';
 $lang['adr_work'] = 'աշխատանք';
 $lang['adr_back'] = 'Վերադառնալ';
 $lang['adr_save'] = 'Պահպանել';
@@ -321,7 +321,7 @@ $lang['adr_email_hea'] = 'Էլ-փոստ';
 $lang['adr_edit_hea'] = 'Խմբագրել';
 $lang['adr_expo_hea'] = 'Export';
 $lang['adr_dele_hea'] = 'Ջնջել';
-$lang['adr_new_entry'] = 'Նոր կոնտակտային';
+$lang['adr_new_entry'] = 'Նոր կոնտակտ';
 
 $lang['addr_saved'] = 'Կապը արդեն պահպանվել';
 $lang['addr_added'] = 'Կապը ավելացված';

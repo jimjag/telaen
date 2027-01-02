@@ -44,10 +44,10 @@ $lang['error_invalid_name'] = 'Ulovlig navn på katalog - Bruk kun tegnene A-Z, 
 
 // Validations when sending mails
 $lang['error_no_recipients'] = 'Det er nødvendig å spesifisere minimum en e-post adresse';
-$lang['error_compose_invalid_mail1_s'] = 'Denne e-posten ser ut for å være uleselig';
-$lang['error_compose_invalid_mail1_p'] = 'de følgende e-postene ser ut for å være uleselige';
-$lang['error_compose_invalid_mail2_s'] = 'Sjekk komposisjon før sending av meldingen';
-$lang['error_compose_invalid_mail2_p'] = 'Sjekk komposisjon før sending av meldingene';
+$lang['error_compose_invalid_mail1_s'] = 'Denne e-posten ser ut for å være ugyldig';
+$lang['error_compose_invalid_mail1_p'] = 'de følgende e-postene ser ut for å være ugyldige';
+$lang['error_compose_invalid_mail2_s'] = 'Sjekk adressen før sending av meldingen';
+$lang['error_compose_invalid_mail2_p'] = 'Sjekk adressene før sending av meldingen';
 
 // Confirmation of delete
 $lang['confirm_delete'] = 'Ønsker du virkelig å slette denne beskjeden?';
@@ -98,7 +98,7 @@ $lang['value_hea'] = 'Verdi';
 $lang['fld_name_hea'] = 'Mappe';
 $lang['fld_messages_hea'] = 'Beskjeder';
 $lang['fld_size_hea'] = 'Størrelse';
-$lang['fld_empty_hea'] = 'Tom';
+$lang['fld_empty_hea'] = 'Tøm';
 $lang['fld_delete_hea'] = 'Slett';
 $lang['fld_total'] = 'Totalt:';
 $lang['fld_make_new'] = 'Opprett ny mappe';
@@ -174,7 +174,7 @@ $lang['nav_back'] = 'Tilbake';
 
 $lang['up_title'] = 'Legg til fil';
 $lang['up_information_text'] = 'Velg fil';
-$lang['up_button_text'] = 'Send';
+$lang['up_button_text'] = 'Legg ved';
 
 $lang['require_receipt'] = 'Return receipt'; // FIXME: need translation
 
@@ -191,7 +191,7 @@ $lang['prf_reply_to'] = 'Svar til';
 $lang['prf_time_zone'] = 'Tidssone';
 $lang['prf_trash_title'] = 'Søppel';
 $lang['prf_save_to_trash'] = 'Når du <b>sletter</b> en beskjed skal den flyttes til ';
-$lang['prf_save_only_read'] = 'Lagre bra <b>leste meldinger</b> i ';
+$lang['prf_save_only_read'] = 'Lagre bare <b>leste meldinger</b> i ';
 $lang['prf_empty_on_exit'] = '<b>Slett</b> mappeinnholdet i slettede elementer når du logger ut';
 $lang['prf_empty_spam_on_exit'] = '<b>Empty</b> Spam folder when you logout'; // FIXME: need translation
 $lang['prf_unmark_read_on_exit'] = 'Reset READ messages as UNREAD when you logout'; // FIXME: need translation
@@ -229,7 +229,7 @@ $lang ['filter_field_body'] = 'Body';
 
 $lang ['filter_type_move'] = 'Move';
 $lang ['filter_type_delete'] = 'Slett';
-$lang ['filter_type_mark'] = 'Mark lese';
+$lang ['filter_type_mark'] = 'Marker som lest';
 
 $lang ['filter_add'] = 'Legg til filter';
 $lang ['filter_delete'] = 'Slett';
@@ -241,7 +241,7 @@ $lang ['filter_type'] = 'Handling';
 $lang ['filter_folder'] = 'Destination mappen';
 
 $lang ['filter_msg_nofilters'] = 'Ingen filtre tilgjengelig.';
-$lang ['filter_msg_added'] = 'Filter lagt';
+$lang ['filter_msg_added'] = 'Filter lagt til';
 $lang ['filter_msg_deleted'] = 'Filter slettet';
 
 // [Catch]

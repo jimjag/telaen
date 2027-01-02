@@ -44,10 +44,10 @@ $lang['error_invalid_name'] = 'Ólöglegt möppunafn - Notið aðeins stafi á b
 
 // Validations when sending mails
 $lang['error_no_recipients'] = 'Þú átt eftir að setja inn viðtakanda!';
-$lang['error_compose_invalid_mail1_s'] = 'Pósturinn inniheldur villur';
+$lang['error_compose_invalid_mail1_s'] = 'Netfangið er ólöglegt';
 $lang['error_compose_invalid_mail1_p'] = 'Þessi netföng eru ólögleg';
-$lang['error_compose_invalid_mail2_s'] = 'Hakaðu við "semja" áður en þú sendir';
-$lang['error_compose_invalid_mail2_p'] = 'Hakaðu við "semja" áður en þú sendir';
+$lang['error_compose_invalid_mail2_s'] = 'Athugaðu netfangið áður en þú sendir aftur';
+$lang['error_compose_invalid_mail2_p'] = 'Athugaðu netföngin áður en þú sendir aftur';
 
 // Confirmation of delete
 $lang['confirm_delete'] = 'Viltu örugglega eyða þessum pósti?';
@@ -105,7 +105,7 @@ $lang['fld_make_new'] = 'Búa til nýja möppu';
 $lang['folders_to'] = 'Möppur í';
 
 // [MessageList]
-$lang['messages_to'] = 'Skilaboð til';
+$lang['messages_to'] = 'Skilaboð til ';
 $lang['no_messages'] = 'Engin ný skilaboð í ';
 $lang['delete_selected_mnu'] = 'Eyða völdum skilaboðum';
 $lang['move_selected_mnu'] = 'Færa völd skilaboð í ';
@@ -129,7 +129,7 @@ $lang['msg_messages'] = 'skilaboð';
 
 $lang['msg_more_unread'] = 'ólesin';
 $lang['msg_one_unread'] = 'ólesið';
-$lang['msg_none_unread'] = 'engin lesin';
+$lang['msg_none_unread'] = 'ekkert ólesið';
 $lang['msg_in_the_folder'] = 'í möppunni';
 
 
@@ -174,7 +174,7 @@ $lang['nav_back'] = 'Til baka';
 
 $lang['up_title'] = 'Bæta við skrá';
 $lang['up_information_text'] = 'Velja skrá';
-$lang['up_button_text'] = 'Senda';
+$lang['up_button_text'] = 'Hengja við';
 
 $lang['require_receipt'] = 'Return receipt'; // FIXME: need translation
 
@@ -229,9 +229,9 @@ $lang['filter_field_body'] = 'Body';
 
 $lang['filter_type_move'] = 'Færa';
 $lang['filter_type_delete'] = 'Eyða';
-$lang['filter_type_mark'] = 'Mark lesa';
+$lang['filter_type_mark'] = 'Merkja sem lesið';
 
-$lang['filter_add'] = 'Bæta síu';
+$lang['filter_add'] = 'Bæta við síu';
 $lang['filter_delete'] = 'Eyða';
 $lang['filter_delete_selected'] = 'Eyða völdum síur';
 
@@ -240,13 +240,13 @@ $lang['filter_match'] = 'Leita';
 $lang['filter_type'] = 'Action';
 $lang['filter_folder'] = 'Destination mappa';
 
-$lang['filter_msg_nofilters'] = 'Engar síur boði.';
-$lang['filter_msg_added'] = 'Sía bætt';
+$lang['filter_msg_nofilters'] = 'Engar síur í boði.';
+$lang['filter_msg_added'] = 'Síu bætt við';
 $lang['filter_msg_deleted'] = 'Sía eytt';
 
 // [Catch]
 $lang['ctc_title'] = 'Bæta við í nafnabók';
-$lang['ctc_information'] = 'Sýnir aðeins netföng sem eru í nafnabók';
+$lang['ctc_information'] = 'Sýnir aðeins netföng sem eru ekki í nafnabók';
 $lang['ctc_name'] = 'Nafn';
 $lang['ctc_email'] = 'Netfang';
 $lang['ctc_no_address'] = 'Ekkert netfang til';
@@ -339,5 +339,5 @@ $lang['blk_save'] = 'Vista';
 $lang['evt_title'] = 'Dagatalsviðburður';
 $lang['evt_save'] = 'Vista';
 $lang['evt_delete'] = 'Eyða';
-$lang['evt_stop'] = 'Hættu tíma';
+$lang['evt_stop'] = 'Lokatími';
 $lang['evt_start'] = 'Upphafstími';

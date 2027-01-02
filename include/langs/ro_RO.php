@@ -27,7 +27,7 @@ $lang['pages_text'] = 'Pagini';
 $lang['first_text'] = 'Prima';
 $lang['previous_text'] = 'Precedentul';
 $lang['next_text'] = 'Urmatorul';
-$lang['last_text'] = 'Acum';
+$lang['last_text'] = 'Ultima';
 $lang['total_text'] = 'Total';
 
 // Mail Server Errors
@@ -44,10 +44,10 @@ $lang['error_invalid_name'] = 'Nume invalid, folositi litere, cifre si -.';
 
 // Validations when sending mails
 $lang['error_no_recipients'] = 'Este necesara cel putin o adresa e-mail.';
-$lang['error_compose_invalid_mail1_s'] = 'Acest mesaj pare invalid.';
-$lang['error_compose_invalid_mail1_p'] = 'Urmatoarele mesje par invalide';
-$lang['error_compose_invalid_mail2_s'] = 'Introduceti destinatarul inainte de a trimite';
-$lang['error_compose_invalid_mail2_p'] = 'Introduceti destinatarul inainte de a trimite';
+$lang['error_compose_invalid_mail1_s'] = 'Adresa pare invalidă.';
+$lang['error_compose_invalid_mail1_p'] = 'Urmatoarele adrese par invalide';
+$lang['error_compose_invalid_mail2_s'] = 'Verificati adresa inainte de a trimite din nou';
+$lang['error_compose_invalid_mail2_p'] = 'Verificati adresele inainte de a trimite din nou';
 
 // Confirmation of delete
 $lang['confirm_delete'] = 'Chiar vreti sa stergeti acest mesaj ?';
@@ -140,11 +140,11 @@ $lang['lng_user_email'] = 'E-mail';
 $lang['lng_user_name'] = 'Nume';
 $lang['lng_user_pwd'] = 'Parola';
 $lang['lng_server'] = 'Server';
-$lang['lng_theme'] = 'Limba';
-$lang['lng_language'] = 'Language';
+$lang['lng_theme'] = 'Temă';
+$lang['lng_language'] = 'Limba';
 $lang['lng_login_btn'] = 'Logare &gt;&gt;';
 $lang['lng_cookie_not_enabled'] = 'Cookie-urile trebuie să fie activate';
-$lang['lng_cookie_not_valid'] = 'Cookie Securitate Consultați eșuat';
+$lang['lng_cookie_not_valid'] = 'Verificarea de securitate a cookie-ului a eșuat';
 
 // [Newmessage]
 
@@ -174,7 +174,7 @@ $lang['nav_back'] = 'Inapoi';
 
 $lang['up_title'] = 'Adaugati fisier';
 $lang['up_information_text'] = 'Selectari fisier';
-$lang['up_button_text'] = 'Trimite';
+$lang['up_button_text'] = 'Atașează';
 
 $lang['require_receipt'] = 'Return receipt';
 
@@ -210,7 +210,7 @@ $lang['prf_default_editor_mode_html'] = '"HTML (Doar pentru Internet Explorer 5+
 $lang['prf_time_to_refesh'] = 'Interval pentru verificarea de mesaje noi (minute)';
 $lang['prf_spam_level'] = 'SPAM sensitivity (0 = Disabled, 1 = Very High, 9 = Very Low)'; // FIXME: need translation
 $lang['prf_auto_require_receipt'] = 'Require read receipt by default'; // FIXME: need translation
-$lang['prf_keep_on_server'] = 'Păstrați e-mail pe serverul - directoare locale';
+$lang['prf_keep_on_server'] = 'Păstrați e-mail pe server - fără directoare locale';
 
 $lang['prf_msg_saved'] = 'Preferences saved';
 
@@ -222,31 +222,31 @@ $lang['filter_desc'] = 'Alege criteriile de căutare și de acțiune pentru mesa
 $lang['filter_list'] = 'filtre curente';
 
 $lang['filter_field_from'] = 'Din';
-$lang['filter_field_to'] = 'În';
+$lang['filter_field_to'] = 'Către';
 $lang['filter_field_subject'] = 'Subiect';
 $lang['filter_field_header'] = 'Header';
 $lang['filter_field_body'] = 'body';
 
-$lang['filter_type_move'] = 'mișcare';
+$lang['filter_type_move'] = 'Mută';
 $lang['filter_type_delete'] = 'Șterge';
-$lang['filter_type_mark'] = 'Marcu citit';
+$lang['filter_type_mark'] = 'Marchează ca citit';
 
 $lang['filter_add'] = 'Adauga filtru';
 $lang['filter_delete'] = 'Șterge';
 $lang['filter_delete_selected'] = 'Sterge filtrele selectate';
 
-$lang['filter_field'] = 'Filtru pe teren';
+$lang['filter_field'] = 'Filtru pe câmp';
 $lang['filter_match'] = 'Cauta';
 $lang['filter_type'] = 'acțiune';
 $lang['filter_folder'] = 'dosar de destinație';
 
 $lang['filter_msg_nofilters'] = 'Nu filtre.';
 $lang['filter_msg_added'] = 'Filtru adăugată';
-$lang['filter_msg_deleted'] = 'Filtru elimină';
+$lang['filter_msg_deleted'] = 'Filtru șters';
 
 // [Catch]
 $lang['ctc_title'] = 'Adauga in agenda';
-$lang['ctc_information'] = 'Vor fi afisate doar adresele din agenda';
+$lang['ctc_information'] = 'Vor fi afisate doar adresele care nu sunt in agenda';
 $lang['ctc_name'] = 'Nume';
 $lang['ctc_email'] = 'E-mail';
 $lang['ctc_no_address'] = 'Adresa indisponibila';
@@ -339,5 +339,5 @@ $lang['blk_save'] = 'Salveaza';
 $lang['evt_title'] = 'Calendar evenimente';
 $lang['evt_save'] = 'Salveaza';
 $lang['evt_delete'] = 'Sterge';
-$lang['evt_stop'] = 'Nu mai timp';
-$lang['evt_start'] = 'Start timp';
+$lang['evt_stop'] = 'Ora de sfârșit';
+$lang['evt_start'] = 'Ora de început';

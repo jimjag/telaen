@@ -46,8 +46,8 @@ $lang['error_invalid_name'] = 'Nome non valido - Usare i caratteri  A-Z, 0-9, .-
 $lang['error_no_recipients'] = 'Devi impostare almeno un indirizzo e-mail';
 $lang['error_compose_invalid_mail1_s'] = 'Questa e-mail sembra non essere valida';
 $lang['error_compose_invalid_mail1_p'] = 'Queste e-mail sembrano non essere valide';
-$lang['error_compose_invalid_mail2_s'] = 'Scrivere un messaggio prima di inviare l\'email';
-$lang['error_compose_invalid_mail2_p'] = 'Scrivere dei messaggi prima di inviare l\'email';
+$lang['error_compose_invalid_mail2_s'] = 'Controlla l\'indirizzo prima di inviare di nuovo.';
+$lang['error_compose_invalid_mail2_p'] = 'Controlla gli indirizzi prima di inviare di nuovo.';
 
 // Confirmation of delete
 $lang['confirm_delete'] = 'Volete veramente cancellare questo messaggio?';
@@ -174,7 +174,7 @@ $lang['nav_back'] = 'Torna indietro';
 
 $lang['up_title'] = 'Aggiungi file';
 $lang['up_information_text'] = 'Seleziona file';
-$lang['up_button_text'] = 'Invia';
+$lang['up_button_text'] = 'Allega';
 
 $lang['require_receipt'] = 'Richiedi conferma di lettura';
 
@@ -204,13 +204,13 @@ $lang['prf_signature'] = 'Scrivi la firma';
 $lang['prf_auto_add_sign'] = 'Aggiungi firma a tutti i messaggi in uscita ';
 $lang['prf_save_button'] = 'Salva';
 $lang['prf_display_images'] = 'Mostra immagini allegate';
-$lang['prf_default_editor_mode'] = 'Editing semplificato';
+$lang['prf_default_editor_mode'] = 'Modalità di modifica predefinita';
 $lang['prf_default_editor_mode_text'] = '"Modo testuale"';
 $lang['prf_default_editor_mode_html'] = '"Modo avanzato (editor HTML)"';
 $lang['prf_time_to_refesh'] = 'Refresh dei messaggi (minuti)';
 $lang['prf_spam_level'] = 'Sensibilit&agrave; filtro SPAM (0 = Disattivo, 1 = Molto alta, 9 = Molto bassa)';
 $lang['prf_auto_require_receipt'] = 'Richiedi conferma di lettura nei messaggi in uscita';
-$lang['prf_keep_on_server'] = 'Mantenere e-mail sul server di - non cartelle locali';
+$lang['prf_keep_on_server'] = 'Mantenere e-mail sul server - nessuna cartella locale';
 
 $lang['prf_msg_saved'] = 'Preferenze salvate';
 

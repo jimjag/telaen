@@ -58,7 +58,7 @@ $lang['no_sender_text'] = '[Olu aimọ]';
 $lang['no_recipient_text'] = '[olugba aimọ]';
 
 // If the quota limit was exceeded
-$lang['quota_exceeded'] = 'Ko to aaye rẹ ninu apo-iwọle lati pari yi igbese \nPlease pa diẹ ninu awọn ifiranṣẹ lati tẹsiwaju';
+$lang['quota_exceeded'] = 'Ko to aaye rẹ ninu apo-iwọle lati pari yi igbese \nJọwọ pa diẹ ninu awọn ifiranṣẹ lati tẹsiwaju';
 $lang['quota_usage_info'] = 'meeli iye to';
 $lang['quota_usage_used'] = 'lo';
 $lang['quota_usage_of'] = 'ti';
@@ -81,7 +81,7 @@ $lang['reply_prefix'] = 'Tun:';
 $lang['forward_prefix'] = 'Fw:';
 $lang['reply_delimiter'] = '--------- Original ifiranṣẹ --------';
 $lang['reply_from_hea'] = 'Lati:';
-$lang['reply_to_hea'] = 'Lati:';
+$lang['reply_to_hea'] = 'Sí:';
 $lang['reply_cc_hea'] = 'Cc:';
 $lang['reply_date_hea'] = 'Ọjọ:';
 $lang['reply_subject_hea'] = 'Koko:';
@@ -105,7 +105,7 @@ $lang['fld_make_new'] = 'Ṣẹda titun folda';
 $lang['folders_to'] = 'awọn folda lati';
 
 // [MessageList]
-$lang['messages_to'] = 'Awọn ifiranṣẹ to';
+$lang['messages_to'] = 'Awọn ifiranṣẹ to ';
 $lang['no_messages'] = 'Ko si ifiranṣẹ titun ninu rẹ';
 $lang['delete_selected_mnu'] = 'Parẹ';
 $lang['move_selected_mnu'] = 'Gbe si';
@@ -118,7 +118,7 @@ $lang['delete_mnu'] = 'Parẹ';
 $lang['move_mnu'] = 'Gbe si';
 $lang['subject_hea'] = 'Koko:';
 $lang['from_hea'] = 'Lati:';
-$lang['to_hea'] = 'Lati:';
+$lang['to_hea'] = 'Sí:';
 $lang['date_hea'] = 'Ọjọ:';
 $lang['size_hea'] = 'Iwon';
 $lang['have_spam'] = 'O ni idoti (ṣayẹwo idoti folda)';
@@ -150,7 +150,7 @@ $lang['lng_cookie_not_valid'] = 'kukisi Aabo Ṣayẹwo kùnà';
 
 $lang['newmsg_title'] = 'ṣajọ mail';
 
-$lang['to_hea'] = 'Lati:';
+$lang['to_hea'] = 'Sí:';
 $lang['cc_hea'] = 'Cc:';
 $lang['bcc_hea'] = 'Bcc:';
 $lang['subject_hea'] = 'Koko:';
@@ -222,7 +222,7 @@ $lang['filter_desc'] = 'Yan awọn àwárí àwárí mu ati awọn iṣẹ fun a
 $lang['filter_list'] = 'ti isiyi Ajọ';
 
 $lang['filter_field_from'] = 'Lati';
-$lang['filter_field_to'] = 'Lati';
+$lang['filter_field_to'] = 'Sí';
 $lang['filter_field_subject'] = 'Koko';
 $lang['filter_field_header'] = 'akọsori';
 $lang['filter_field_body'] = 'Ara';
@@ -269,7 +269,7 @@ $lang['print_mnu'] = 'Print'; // FIXME: need translation
 $lang['download_mnu'] = 'Download'; // FIXME: need translation
 
 $lang['from_hea'] = 'Lati:';
-$lang['to_hea'] = 'Lati:';
+$lang['to_hea'] = 'Sí:';
 $lang['cc_hea'] = 'Cc:';
 $lang['date_hea'] = 'Ọjọ:';
 $lang['subject_hea'] = 'Koko:';
@@ -296,7 +296,7 @@ $lang['sch_no_results'] = 'Ko si awọn ifiranṣẹ tuntun rẹ àwárí mu ti 
 // [QuickAddress]
 $lang['qad_title'] = 'Adirẹsi iwe';
 $lang['qad_select_address'] = 'Yan olubasọrọ kan';
-$lang['qad_to'] = 'Lati';
+$lang['qad_to'] = 'Sí';
 $lang['qad_cc'] = 'Cc';
 $lang['qad_bcc'] = 'Bcc';
 

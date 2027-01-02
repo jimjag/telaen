@@ -35,7 +35,7 @@ $lang['err_login_msg'] = 'Pogreška prijave';
 $lang['err_system_msg'] = 'Pogreška sustava';
 $lang['error_login'] = 'Molimo provjerite svoje korisničko ime ili zaporku i pokušajte ponovno ';
 $lang['error_connect'] = 'Pogreška pri povezivanju na poslužitelj';
-$lang['error_retrieving'] = 'Pogreška sve vaše poruke, vaš Inbox promijenio';
+$lang['error_retrieving'] = 'Pogreška pri dohvaćanju vaših poruka, vaš Inbox se promijenio';
 $lang['error_session_expired'] = 'Vaša sesija je istekla, molimo prijavite se opet';
 $lang['error_other'] = 'kvara sustava, obratite se administratoru mreže';
 
@@ -44,8 +44,8 @@ $lang['error_invalid_name'] = 'Neispravan naziv mape - Koristite samo sljedeće 
 
 // Potvrđivanje prilikom slanja mailova
 $lang['error_no_recipients'] = 'Pogreška: Morate imati najmanje jednog primatelja';
-$lang['error_compose_invalid_mail1_s'] = 'Pogreška: Ova e-mail adresa čini se da je valjan';
-$lang['error_compose_invalid_mail1_p'] = 'Pogreška: Ova e-mail adrese čini se da valjan ';
+$lang['error_compose_invalid_mail1_s'] = 'Pogreška: Ova e-mail adresa čini se da nije valjana';
+$lang['error_compose_invalid_mail1_p'] = 'Pogreška: Ove e-mail adrese čini se da nisu valjane';
 $lang['error_compose_invalid_mail2_s'] = 'Provjerite e-mail adresu prije nego što ponovno poslati ovu poruku. ';
 $lang['error_compose_invalid_mail2_p'] = 'Provjerite svoje adrese prije ponovnog slanja ovog e-mail.';
 
@@ -53,12 +53,12 @@ $lang['error_compose_invalid_mail2_p'] = 'Provjerite svoje adrese prije ponovnog
 $lang['confirm_delete'] = 'Da li stvarno želite izbrisati ovu poruku (e)?';
 
 // Ako se poruka ne imati subjekt ili pošiljatelja
-$lang['no_subject_text'] = '[Ne podliježe]';
+$lang['no_subject_text'] = '[Bez naslova]';
 $lang['no_sender_text'] = '[Sender nepoznato]';
 $lang['no_recipient_text'] = '[primatelj nepoznat]';
 
 // Ako je prekoračena granica kvota
-$lang['quota_exceeded'] = 'Nije dovoljno prostora u vaš poštanski sandučić za dovršetak ovu akciju\nAko izbrisati neke poruke da i dalje';
+$lang['quota_exceeded'] = 'Nije dovoljno prostora u vaš poštanski sandučić za dovršetak ovu akciju\nIzbrišite neke poruke za nastavak';
 $lang['quota_usage_info'] = 'kvotu';
 $lang['quota_usage_used'] = 'Koristi';
 $lang['quota_usage_of'] = 'od';
@@ -81,7 +81,7 @@ $lang['reply_prefix'] = "Re:";
 $lang['forward_prefix'] = 'Fw:';
 $lang['reply_delimiter'] = '--------- Original Message --------';
 $lang['reply_from_hea'] = 'Od:';
-$lang['reply_to_hea'] = 'Da:';
+$lang['reply_to_hea'] = 'Za:';
 $lang['reply_cc_hea'] = 'Cc:';
 $lang['reply_date_hea'] = 'Datum:';
 $lang['reply_subject_hea'] = 'Subject:';
@@ -105,11 +105,11 @@ $lang['fld_make_new'] = 'Izradi novu mapu';
 $lang['folders_to'] = 'mape u';
 
 // [MessageList]
-$lang['messages_to'] = 'poruke na';
+$lang['messages_to'] = 'poruke na ';
 $lang['no_messages'] = 'Nema novih poruka u svojoj';
 $lang['delete_selected_mnu'] = 'Izbriši';
 $lang['move_selected_mnu'] = 'Move to';
-$lang['mark_selected_mnu'] = 'Mark što pročitate ';
+$lang['mark_selected_mnu'] = 'Označi kao pročitano ';
 $lang['unmark_selected_mnu'] = 'označi kao nepročitano ';
 $lang['move_selected_to_trash_mnu'] = 'Premjesti u smeće';
 
@@ -118,7 +118,7 @@ $lang['delete_mnu'] = 'Izbriši';
 $lang['move_mnu'] = 'Move to';
 $lang['subject_hea'] = 'Subject';
 $lang['from_hea'] = 'Od';
-$lang['to_hea'] = 'Da';
+$lang['to_hea'] = 'Za';
 $lang['date_hea'] = 'Datum';
 $lang['size_hea'] = 'Veličina';
 $lang['have_spam'] = 'Imate Spam (provjerite mapu neželjene pošte)';
@@ -129,7 +129,7 @@ $lang['msg_messages'] = 'poruke';
 
 $lang['msg_more_unread'] = 'nepročitana';
 $lang['msg_one_unread'] = 'nepročitana';
-$lang['msg_none_unread'] = 'nitko čitati';
+$lang['msg_none_unread'] = 'nema nepročitanih';
 $lang['msg_in_the_folder'] = 'u mapu';
 
 
@@ -150,7 +150,7 @@ $lang['lng_cookie_not_valid'] = 'Cookie Sigurnosna provjera nije uspjela ';
 
 $lang['newmsg_title'] = 'Nova poruka';
 
-$lang['to_hea'] = 'Da:';
+$lang['to_hea'] = 'Za:';
 $lang['cc_hea'] = 'Cc:';
 $lang['bcc_hea'] = 'Bcc:';
 $lang['subject_hea'] = 'Subject:';
@@ -191,10 +191,10 @@ $lang['prf_reply_to'] = 'Odgovori';
 $lang['prf_time_zone'] = 'Vremenska zona';
 $lang['prf_trash_title'] = 'smeće';
 $lang['prf_save_to_trash'] = 'Kad <b> izbrisati </b> poruku, premjestiti ga na';
-$lang['prf_save_only_read'] = 'Spremi samo <b> čitati poruke </b> u';
+$lang['prf_save_only_read'] = 'Spremi samo <b> pročitane poruke </b> u';
 $lang['prf_empty_on_exit'] = '<b> Empty </b> za smeće mapu kada logout ';
 $lang['prf_empty_spam_on_exit'] = '<b> Empty </b> Spam folder kad logout ';
-$lang['prf_unmark_read_on_exit'] = 'Reset čitati poruke kao nepročitane kada logout ';
+$lang['prf_unmark_read_on_exit'] = 'Reset pročitane poruke kao nepročitane kada logout ';
 $lang['prf_sent_title'] = 'poslane';
 $lang['prf_save_sent'] = 'Spremi <b> poslane poruke </b> u';
 $lang['prf_messages_title'] = 'Poruke';
@@ -209,10 +209,10 @@ $lang['prf_default_editor_mode_text'] = '"Običan tekst"';
 $lang['prf_default_editor_mode_html'] = '"Advanced HTML urednik"';
 $lang['prf_time_to_refesh'] = 'Automatski provjerava novu e-poštu (minuta)';
 $lang['prf_spam_level'] = 'osjetljivost SPAM (0 = onemogućeno, 1 = vrlo visoka, 9 = vrlo nizak)';
-$lang['prf_auto_require_receipt'] = 'Zahtijevati čitanje primitak po defaultu';
+$lang['prf_auto_require_receipt'] = 'Zahtijevati potvrdu o čitanju po defaultu';
 $lang['prf_keep_on_server'] = 'Držite e-mail na poslužitelju - ne lokalne mape';
 
-$lang['prf_msg_saved'] = 'Postavke spasio';
+$lang['prf_msg_saved'] = 'Postavke su spremljene';
 
 // filteri
 $lang['filter_title'] = 'Filteri';
@@ -222,7 +222,7 @@ $lang['filter_desc'] = 'Odaberite kriterijima i akcije za dolazne poruke';
 $lang['filter_list'] = 'Aktualni filtri';
 
 $lang['filter_field_from'] = 'Od';
-$lang['filter_field_to'] = 'Da';
+$lang['filter_field_to'] = 'Za';
 $lang['filter_field_subject'] = 'Subject';
 $lang['filter_field_header'] = 'zaglavlja';
 $lang['filter_field_body'] = 'tijelo';
@@ -235,13 +235,13 @@ $lang['filter_add'] = 'Dodaj filter ';
 $lang['filter_delete'] = 'Izbriši';
 $lang['filter_delete_selected'] = 'Izbriši odabrane filtre';
 
-$lang['filter_field'] = 'Filter na terenu ';
+$lang['filter_field'] = 'Filter po polju ';
 $lang['filter_match'] = 'Pretraži';
 $lang['filter_type'] = 'Akcija';
 $lang['filter_folder'] = 'Odredište mapa';
 
 $lang['filter_msg_nofilters'] = 'Nema dostupnih filtera.';
-$lang['filter_msg_added'] = 'Filter dodao';
+$lang['filter_msg_added'] = 'Filter je dodan';
 $lang['filter_msg_deleted'] = 'Filter izbrisan';
 
 
@@ -260,7 +260,7 @@ $lang['previous_mnu'] = 'Prethodna';
 $lang['back_mnu'] = 'Povratak';
 $lang['reply_mnu'] = 'Odgovori';
 $lang['reply_all_mnu'] = 'Odgovori svima ';
-$lang['forward_mnu'] = 'Naprijed';
+$lang['forward_mnu'] = 'Proslijedi';
 $lang['headers_mnu'] = 'zaglavlja';
 $lang['move_mnu'] = 'Move to';
 $lang['move_to_trash_mnu'] = 'Premjesti u smeće';
@@ -269,7 +269,7 @@ $lang['print_mnu'] = 'Print';
 $lang['download_mnu'] = 'Preuzimanje';
 
 $lang['from_hea'] = 'Od:';
-$lang['to_hea'] = 'Da:';
+$lang['to_hea'] = 'Za:';
 $lang['cc_hea'] = 'Cc:';
 $lang['date_hea'] = 'Datum:';
 $lang['subject_hea'] = 'Subject:';
@@ -284,19 +284,19 @@ $lang['block_address'] = 'Block adresu';
 
 // [Traži]
 $lang['sch_title'] = 'Pretraži';
-$lang['sch_information_text'] = 'Napišite izraz ili riječ koju tražite.<br> samo čitati poruke će se tražiti.';
+$lang['sch_information_text'] = 'Napišite izraz ili riječ koju tražite.<br> Pretražuju se samo pročitane poruke.';
 $lang['sch_button_text'] = 'Pretraži &gt;&gt;';
 $lang['sch_subject_hea'] = 'Subject';
 $lang['sch_from_hea'] = 'Od';
 $lang['sch_date_hea'] = 'Datum';
 $lang['sch_body_hea'] = 'Poruka tijelo';
 $lang['sch_folder_hea'] = 'mapa';
-$lang['sch_no_results'] = 'Nema poruka odgovaraju vašim kriterijima su otkrili';
+$lang['sch_no_results'] = 'Nema poruka koje odgovaraju vašim kriterijima';
 
 // [QuickAddress]
 $lang['qad_title'] = 'adresar';
 $lang['qad_select_address'] = 'Odaberite kontakt';
-$lang['qad_to'] = 'Da';
+$lang['qad_to'] = 'Za';
 $lang['qad_cc'] = 'Cc';
 $lang['qad_bcc'] = 'Bcc';
 
@@ -324,7 +324,7 @@ $lang['adr_dele_hea'] = 'Izbriši';
 $lang['adr_new_entry'] = 'Novi kontakt';
 
 $lang['addr_saved'] = 'kontakt spremljen';
-$lang['addr_added'] = 'Kontakt je dodao';
+$lang['addr_added'] = 'Kontakt je dodan';
 $lang['addr_deleted'] = 'Kontakt je izbrisan';
 
 
@@ -340,5 +340,5 @@ $lang['blk_save'] = 'Spremi';
 $lang['evt_title'] = 'Kalendar događaja';
 $lang['evt_save'] = 'Spremi';
 $lang['evt_delete'] = 'Izbriši';
-$lang['evt_stop'] = 'Zaustavite vrijeme';
+$lang['evt_stop'] = 'Vrijeme završetka';
 $lang['evt_start'] = 'Vrijeme početka';

@@ -43,7 +43,7 @@ $lang['error_other'] = 'Córas teip, téigh i dteagmháil le do riarthóir líon
 $lang['error_invalid_name'] = 'An t-ainm fillteán Neamhbhailí - Bain úsáid as ach na carachtair seo a leanas A-Z, a-z, 0-9, agus -';
 
 // Validations when sending mails
-$lang['error_no_recipients'] = 'Earráid:! Ní mór duit a bheith faighteoir amháin ar a laghad';
+$lang['error_no_recipients'] = 'Earráid: Ní mór faighteoir amháin ar a laghad a bheith ann!';
 $lang['error_compose_invalid_mail1_s'] = 'Earráid: Dealraíonn an seoladh r-phoist a bheith neamhbhailí';
 $lang['error_compose_invalid_mail1_p'] = 'Earráid: r-phost cosúil go seoltaí a bheith neamhbhailí';
 $lang['error_compose_invalid_mail2_s'] = 'Seiceáil an seoladh r-phoist roimh resending an ríomhphost seo.';
@@ -53,7 +53,7 @@ $lang['error_compose_invalid_mail2_p'] = 'Seiceáil do seoltaí roimh resending 
 $lang['confirm_delete'] = 'Ar mhaith leat teachtaireacht (í) seo a scriosadh?';
 
 // If the message no have a subject or sender
-$lang['no_subject_text'] = '[Uimh ábhar]';
+$lang['no_subject_text'] = '[Gan ábhar]';
 $lang['no_sender_text'] = '[anaithnid Sender]';
 $lang['no_recipient_text'] = '[Faighteoir anaithnid]';
 
@@ -72,7 +72,7 @@ $lang['refresh_mnu'] = 'Athnuaigh';
 $lang['folders_mnu'] = 'Fillteáin';
 $lang['search_mnu'] = 'Cuardaigh';
 $lang['address_mnu'] = 'leabhar Seoladh';
-$lang['empty_trash_mnu'] = 'bruscar Folamh';
+$lang['empty_trash_mnu'] = 'Folmhaigh an bruscar';
 $lang['prefs_mnu'] = 'Sainroghanna';
 $lang['logoff_mnu'] = 'Logáil amach';
 
@@ -98,38 +98,38 @@ $lang['value_hea'] = 'Luach';
 $lang['fld_name_hea'] = 'Fillteán';
 $lang['fld_messages_hea'] = 'Teachtaireachtaí';
 $lang['fld_size_hea'] = 'Méid';
-$lang['fld_empty_hea'] = 'Folamh';
+$lang['fld_empty_hea'] = 'Folmhaigh';
 $lang['fld_delete_hea'] = 'Scrios';
 $lang['fld_total'] = 'Iomlán:';
 $lang['fld_make_new'] = 'Cruthaigh fillteán nua';
 $lang['folders_to'] = 'Fillteáin a';
 
 // [MessageList]
-$lang['messages_to'] = 'Teachtaireachtaí a';
+$lang['messages_to'] = 'Teachtaireachtaí chuig ';
 $lang['no_messages'] = 'Níl teachtaireachtaí nua i do';
 $lang['delete_selected_mnu'] = 'Scrios';
-$lang['move_selected_mnu'] = 'Téigh go dtí';
-$lang['mark_selected_mnu'] = 'Marcáil mar a léamh';
+$lang['move_selected_mnu'] = 'Bog go dtí';
+$lang['mark_selected_mnu'] = 'Marcáil mar léite';
 $lang['unmark_selected_mnu'] = 'Marcáil mar neamhléite';
-$lang['move_selected_to_trash_mnu'] = 'Téigh go dtí an Bruscar';
+$lang['move_selected_to_trash_mnu'] = 'Bog go dtí an Bruscar';
 
 
 $lang['delete_mnu'] = 'Scrios';
-$lang['move_mnu'] = 'Téigh go dtí';
+$lang['move_mnu'] = 'Bog go dtí';
 $lang['subject_hea'] = 'Ábhar:';
 $lang['from_hea'] = 'From:';
 $lang['to_hea'] = 'Go:';
 $lang['date_hea'] = 'Dáta:';
 $lang['size_hea'] = 'Méid';
-$lang['have_spam'] = 'Tá tú Spam (seiceáil fillteán spam)';
+$lang['have_spam'] = 'Tá Spam agat (seiceáil fillteán spam)';
 
-$lang['msg_you_have'] = 'Tá tú';
-$lang['msg_message'] = 'teachtaireacht';
-$lang['msg_messages'] = 'teachtaireachtaí';
+$lang['msg_you_have'] = 'Tá';
+$lang['msg_message'] = 'teachtaireacht agat';
+$lang['msg_messages'] = 'teachtaireacht agat';
 
 $lang['msg_more_unread'] = 'gan léamh';
 $lang['msg_one_unread'] = 'gan léamh';
-$lang['msg_none_unread'] = 'none léamh';
+$lang['msg_none_unread'] = 'ceann ar bith gan léamh';
 $lang['msg_in_the_folder'] = 'san fhillteán';
 
 
@@ -168,7 +168,7 @@ $lang['add_signature'] = 'Cuir síniú';
 $lang['send_text'] = 'Seol';
 
 $lang['result_error'] = 'Ní raibh sé indéanta a sheoladh r-phost';
-$lang['result_success'] = 'Tá an r-phost curtha chuig';
+$lang['result_success'] = 'Tá an r-phost seolta';
 $lang['nav_continue'] = '&lt;&lt; Leanúint ar &gt;&gt; ';
 $lang['nav_back'] = 'Ar ais';
 
@@ -191,17 +191,17 @@ $lang['prf_reply_to'] = 'Freagra a';
 $lang['prf_time_zone'] = 'crios Time';
 $lang['prf_trash_title'] = 'Bhruscar';
 $lang['prf_save_to_trash'] = 'Nuair a bheidh tú <b> </b> teachtaireacht a scriosadh, a aistriú go dtí';
-$lang['prf_save_only_read'] = 'Sábháil amháin <b> teachtaireachtaí a léamh </b> sa';
-$lang['prf_empty_on_exit'] = '<b> Folamh </b> fillteán bruscar nuair logála tú';
-$lang['prf_empty_spam_on_exit'] = '<b> Folamh </b> fillteán spam nuair logála tú';
-$lang['prf_unmark_read_on_exit'] = 'Athshocraigh teachtaireachtaí mar Neamhléite LÉIGH nuair logála tú';
+$lang['prf_save_only_read'] = 'Sábháil amháin <b> teachtaireachtaí léite </b> sa';
+$lang['prf_empty_on_exit'] = '<b> Folmhaigh </b> fillteán bruscar nuair logála tú';
+$lang['prf_empty_spam_on_exit'] = '<b> Folmhaigh </b> fillteán spam nuair logála tú';
+$lang['prf_unmark_read_on_exit'] = 'Athshocraigh teachtaireachtaí LÉITE mar Neamhléite nuair logála tú';
 $lang['prf_sent_title'] = 'ítimí Seolta';
-$lang['prf_save_sent'] = 'Sábháil <b> teachtaireachtaí a sheoladh </b> sa';
+$lang['prf_save_sent'] = 'Sábháil <b> teachtaireachtaí seolta </b> sa';
 $lang['prf_messages_title'] = 'Teachtaireachtaí';
 $lang['prf_page_limit'] = 'Uasmhéid na teachtaireachtaí in aghaidh an leathanach';
 $lang['prf_signature_title'] = 'Síniú';
 $lang['prf_signature'] = 'Scríobh do shíniú';
-$lang['prf_auto_add_sign'] = 'Cuir do shíniú go léir na teachtaireachtaí ag dul as oifig';
+$lang['prf_auto_add_sign'] = 'Cuir do shíniú leis na teachtaireachtaí go léir atá ag dul amach';
 $lang['prf_save_button'] = 'Sábháil Sainroghanna';
 $lang['prf_display_images'] = 'Taispeáin ceangailte íomhánna';
 $lang['prf_default_editor_mode'] = 'Réamhshocrú eagar mód';
@@ -225,11 +225,11 @@ $lang['filter_field_from'] = 'From';
 $lang['filter_field_to'] = 'Le';
 $lang['filter_field_subject'] = 'Ábhar';
 $lang['filter_field_header'] = 'Ceanntásc';
-$lang['filter_field_body'] = 'Comhlacht';
+$lang['filter_field_body'] = 'Corp';
 
 $lang['filter_type_move'] = 'Move';
 $lang['filter_type_delete'] = 'Scrios';
-$lang['filter_type_mark'] = 'Marcáil léamh';
+$lang['filter_type_mark'] = 'Marcáil mar léite';
 
 $lang['filter_add'] = 'Cuir scagaire';
 $lang['filter_delete'] = 'Scrios';
@@ -241,12 +241,12 @@ $lang['filter_type'] = 'Action';
 $lang['filter_folder'] = 'fillteán Ceann Scríbe';
 
 $lang['filter_msg_nofilters'] = 'Níl scagairí atá ar fáil.';
-$lang['filter_msg_added'] = 'Scagaire breise';
+$lang['filter_msg_added'] = 'Cuireadh an scagaire leis';
 $lang['filter_msg_deleted'] = 'Scagaire scriostar';
 
 
 // [Catch]
-$lang['ctc_title'] = 'Cuir le aghaidh a thabhairt ar leabhar';
+$lang['ctc_title'] = 'Cuir le leabhar na seoltaí';
 $lang['ctc_information'] = 'Léiríonn amháin r-phoist nach bhfuil sa leabhar seoladh';
 $lang['ctc_name'] = 'Ainm';
 $lang['ctc_email'] = 'E-mail';
@@ -260,10 +260,10 @@ $lang['previous_mnu'] = 'Ar ais';
 $lang['back_mnu'] = 'Ar ais';
 $lang['reply_mnu'] = 'Freagra';
 $lang['reply_all_mnu'] = 'Freagra do gach';
-$lang['forward_mnu'] = 'Ar Aghaidh';
+$lang['forward_mnu'] = 'Seol ar aghaidh';
 $lang['headers_mnu'] = 'Ceanntásc';
-$lang['move_mnu'] = 'Téigh go dtí';
-$lang['move_to_trash_mnu'] = 'Téigh go dtí an Bruscar';
+$lang['move_mnu'] = 'Bog go dtí';
+$lang['move_to_trash_mnu'] = 'Bog go dtí an Bruscar';
 $lang['delete_mnu'] = 'Scrios';
 $lang['print_mnu'] = 'Print';
 $lang['download_mnu'] = 'Íoslódáil';
@@ -279,19 +279,19 @@ $lang['attch_name_hea'] = 'Ainm';
 $lang['attch_force_hea'] = 'Íoslódáil';
 $lang['attch_type_hea'] = 'Cineál';
 $lang['attch_size_hea'] = 'Méid';
-$lang['catch_address'] = 'Cuir le aghaidh a thabhairt ar leabhar';
-$lang['block_address'] = 'Bloc seoladh';
+$lang['catch_address'] = 'Cuir le leabhar na seoltaí';
+$lang['block_address'] = 'Blocáil seoladh';
 
 // [Search]
 $lang['sch_title'] = 'Cuardaigh';
-$lang['sch_information_text'] = 'Scríobh focal nó abairt a bhfuil tú ag lorg.<br> ach léamh a bheidh teachtaireachtaí a chuardach.';
+$lang['sch_information_text'] = 'Scríobh focal nó abairt a bhfuil tú ag lorg.<br> Ní chuardófar ach teachtaireachtaí léite.';
 $lang['sch_button_text'] = 'Cuardaigh &gt;&gt;';
 $lang['sch_subject_hea'] = 'Ábhar';
 $lang['sch_from_hea'] = 'From';
 $lang['sch_date_hea'] = 'Dáta';
-$lang['sch_body_hea'] = 'Teachtaireacht Comhlacht';
+$lang['sch_body_hea'] = 'Corp na teachtaireachta';
 $lang['sch_folder_hea'] = 'Fillteán';
-$lang['sch_no_results'] = 'Tá No teachtaireachtaí a thagann le do chritéir a shuífear';
+$lang['sch_no_results'] = 'Níor aimsíodh aon teachtaireacht a thagann le do chritéir';
 
 // [QuickAddress]
 $lang['qad_title'] = 'leabhar Seoladh';
@@ -329,7 +329,7 @@ $lang['addr_deleted'] = 'Tá an teagmháil Scriosadh';
 
 
 // [BlockSender]
-$lang['blk_title'] = 'Bloc seoltóir';
+$lang['blk_title'] = 'Blocáil seoltóir';
 $lang['blk_information'] = 'Léiríonn amháin r-phoist nach bhfuil i an scagaire go fóill';
 $lang['blk_email'] = 'E-mail';
 $lang['blk_no_address'] = 'Níl seoladh ar fáil';
@@ -340,5 +340,5 @@ $lang['blk_save'] = 'Sábháil';
 $lang['evt_title'] = 'Féilire Ócáid';
 $lang['evt_save'] = 'Sábháil';
 $lang['evt_delete'] = 'Scrios';
-$lang['evt_stop'] = 'Stop am';
-$lang['evt_start'] = 'Tosaigh am';
+$lang['evt_stop'] = 'Am críochnaithe';
+$lang['evt_start'] = 'Am tosaithe';

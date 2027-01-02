@@ -55,7 +55,7 @@ $lang['confirm_delete'] = 'Valóban törölni akarod ezt az üzenetet?';
 // If the message no have a subject or sender
 $lang['no_subject_text'] = '[nincs tárgy]';
 $lang['no_sender_text'] = '[ismeretlen]';
-$lang['no_recipient_text'] = '[nincs törzse]';
+$lang['no_recipient_text'] = '[ismeretlen címzett]';
 
 // If the quota limit was exceeded
 $lang['quota_exceeded'] = 'A tárhelyed betelt.\nTöröld a régi üzeneteid a beérkezett üzenetek mappából és próbáld újra!';
@@ -105,7 +105,7 @@ $lang['fld_make_new'] = 'Új mappa';
 $lang['folders_to'] = 'Mappák';
 
 // [MessageList]
-$lang['messages_to'] = 'Üzenetek';
+$lang['messages_to'] = 'Üzenetek: ';
 $lang['no_messages'] = 'Nincs üzenet a következő mappában:';
 $lang['delete_selected_mnu'] = 'Kijelölt üzenetek törlése';
 $lang['move_selected_mnu'] = 'Kijelölt üzenetek áthelyezése';
@@ -210,7 +210,7 @@ $lang['prf_default_editor_mode_html'] = '"HTML szerkesztő"';
 $lang['prf_time_to_refesh'] = 'Beérkezett üzenetek automatikus frissítése (perc)';
 $lang['prf_spam_level'] = 'SPAM érzékenység (0 = letiltva, 1 = nagyon magas, 9 = nagyon alacsony)';
 $lang['prf_auto_require_receipt'] = 'Require read receipt by default'; // FIXME: need translation
-$lang['prf_keep_on_server'] = 'Tartsa e-mail szerver - nincs helyi mappák';
+$lang['prf_keep_on_server'] = 'Tartsa az e-maileket a szerveren - nincs helyi mappák';
 
 $lang['prf_msg_saved'] = 'Beállítások mentve';
 
@@ -221,27 +221,27 @@ $lang['filter_new'] = 'Hozzon létre egy szűrőt ';
 $lang['filter_desc'] = 'Válassza ki a keresési feltételeket és az akció a bejövő üzenetek';
 $lang['filter_list'] = 'Aktuális szűrők';
 
-$lang['filter_field_from'] = 'A';
-$lang['filter_field_to'] = 'A';
+$lang['filter_field_from'] = 'Küldő';
+$lang['filter_field_to'] = 'Címzett';
 $lang['filter_field_subject'] = 'Tárgy';
 $lang['filter_field_header'] = 'Fejléc';
 $lang['filter_field_body'] = 'Body';
 
 $lang['filter_type_move'] = 'Move';
 $lang['filter_type_delete'] = 'Törlés';
-$lang['filter_type_mark'] = 'Mark olvasni';
+$lang['filter_type_mark'] = 'Megjelölés olvasottként';
 
 $lang['filter_add'] = 'Új szűrő';
 $lang['filter_delete'] = 'Törlés';
 $lang['filter_delete_selected'] = 'Törlés kiválasztott szűrő ';
 
-$lang['filter_field'] = 'Filter terepen ';
+$lang['filter_field'] = 'Szűrés mezőre ';
 $lang['filter_match'] = 'Keresés';
 $lang['filter_type'] = 'Action';
 $lang['filter_folder'] = 'Destination folder';
 
-$lang['filter_msg_nofilters'] = 'Nem szűrők állnak. ';
-$lang['filter_msg_added'] = 'Filter hozzá';
+$lang['filter_msg_nofilters'] = 'Nincsenek szűrők. ';
+$lang['filter_msg_added'] = 'Szűrő hozzáadva';
 $lang['filter_msg_deleted'] = 'Filter törölve';
 
 // [Catch]
@@ -283,7 +283,7 @@ $lang['block_address'] = 'Cím blokkolása';
 
 // [Search]
 $lang['sch_title'] = 'Search';
-$lang['sch_information_text'] = 'Keresendő szó, vagy kifejezés megadása a...';
+$lang['sch_information_text'] = 'Írd be a keresett szót vagy kifejezést.<br> Csak az olvasott üzenetekben keres.';
 $lang['sch_button_text'] = 'Keres &gt;&gt;';
 $lang['sch_subject_hea'] = 'Levél tárgyában';
 $lang['sch_from_hea'] = 'Küldő címében';
@@ -338,5 +338,5 @@ $lang['blk_save'] = 'Ment';
 // [Event]
 $lang['evt_title'] = 'Esemény';
 $lang['evt_delete'] = 'Törlés';
-$lang['evt_stop'] = 'Állj ideje';
+$lang['evt_stop'] = 'Befejezés';
 $lang['evt_start'] = 'Start time'; // FIXME: need translation

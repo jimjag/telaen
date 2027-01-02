@@ -19,7 +19,7 @@ $lang['inbox_extended'] = 'Inbox';
 $lang['sent_extended'] = 'oġġetti Mibgħuta';
 $lang['trash_extended'] = 'folder Trash';
 $lang['spam_extended'] = 'folder Spam';
-$lang['drafts_extended'] = 'Rapporteur';
+$lang['drafts_extended'] = 'Abbozzi';
 
 // Navigation texts
 $lang['pages_text'] = 'Pages';
@@ -57,7 +57,7 @@ $lang['no_sender_text'] = '[mhux magħruf Sender]';
 $lang['no_recipient_text'] = '[Riċevitur mhux magħruf]';
 
 // If the quota limit was exceeded
-$lang['quota_exceeded'] = 'Mhux biżżejjed spazju fil inbox tiegħek biex jitlesta din l-azzjoni\nPlease ħassar xi messaġġi li tkompli';
+$lang['quota_exceeded'] = 'Mhux biżżejjed spazju fil inbox tiegħek biex jitlesta din l-azzjoni\nJekk jogħġbok ħassar xi messaġġi biex tkompli';
 $lang['quota_usage_info'] = 'limitu tal-kwota';
 $lang['quota_usage_used'] = 'Użati';
 $lang['quota_usage_of'] = 'tal-';
@@ -104,11 +104,11 @@ $lang['fld_make_new'] = 'Oħloq folder ġdid';
 $lang['folders_to'] = 'folders għal';
 
 // [MessageList]
-$lang['messages_to'] = 'Messaġġi għal';
+$lang['messages_to'] = 'Messaġġi għal ';
 $lang['no_messages'] = 'Ebda messaġġi ġodda fil tiegħek';
 $lang['delete_selected_mnu'] = 'Ħassar';
 $lang['move_selected_mnu'] = 'Move għal';
-$lang['mark_selected_mnu'] = 'Mark kif jinqara';
+$lang['mark_selected_mnu'] = 'Immarka bħala moqri';
 $lang['unmark_selected_mnu'] = 'Mark bħala unread';
 $lang['move_selected_to_trash_mnu'] = 'Move li Trash';
 
@@ -207,7 +207,7 @@ $lang['prf_default_editor_mode'] = 'Default modalità editja';
 $lang['prf_default_editor_mode_text'] = '" test Plain "';
 $lang['prf_default_editor_mode_html'] = '" editur Advanced HTML "';
 $lang['prf_time_to_refesh'] = 'Awtomatikament jikkontrolla għal posta ġdida (minuti)';
-$lang['prf_spam_level'] = 'sensittività SPAM (0 =-Persuni Diżabbiltà, 1 = Għolja Ħafna, 9 = Baxxa ħafna)';
+$lang['prf_spam_level'] = 'sensittività SPAM (0 = Diżattivat, 1 = Għolja Ħafna, 9 = Baxxa ħafna)';
 $lang['prf_auto_require_receipt'] = 'Jeħtieġu irċevuta tinqara mill default';
 $lang['prf_keep_on_server'] = 'Żomm email fuq server - l-ebda folders lokali';
 
@@ -221,14 +221,14 @@ $lang['filter_desc'] = 'Agħżel il-kriterji ta tiftix u l-azzjoni għall-messa�
 $lang['filter_list'] = 'filtri kurrenti';
 
 $lang['filter_field_from'] = 'Minn';
-$lang['filter_field_to'] = 'Biex';
+$lang['filter_field_to'] = 'Lil';
 $lang['filter_field_subject'] = 'Suġġett';
 $lang['filter_field_header'] = 'Header';
 $lang['filter_field_body'] = 'korp';
 
 $lang['filter_type_move'] = 'Move';
 $lang['filter_type_delete'] = 'Ħassar';
-$lang['filter_type_mark'] = 'Mark jinqara';
+$lang['filter_type_mark'] = 'Immarka bħala moqri';
 
 $lang['filter_add'] = 'Żid filtru';
 $lang['filter_delete'] = 'Ħassar';
@@ -245,11 +245,11 @@ $lang['filter_msg_deleted'] = 'Filtru mħassra';
 
 
 // [Catch]
-$lang['ctc_title'] = 'Żid biex jindirizzaw ktieb';
+$lang['ctc_title'] = 'Żid mal-ktieb tal-indirizzi';
 $lang['ctc_information'] = 'turi biss e-mails li mhumiex fil-ktieb l-indirizz';
 $lang['ctc_name'] = 'Isem';
 $lang['ctc_email'] = 'E-mail';
-$lang['ctc_no_address'] = 'Le indirizz disponibbli';
+$lang['ctc_no_address'] = 'L-ebda indirizz disponibbli';
 $lang['ctc_close'] = 'Agħlaq';
 $lang['ctc_save'] = 'Save';
 
@@ -278,7 +278,7 @@ $lang['attch_name_hea'] = 'Isem';
 $lang['attch_force_hea'] = 'Download';
 $lang['attch_type_hea'] = 'Tip';
 $lang['attch_size_hea'] = 'Daqs';
-$lang['catch_address'] = 'Żid biex jindirizzaw ktieb';
+$lang['catch_address'] = 'Żid mal-ktieb tal-indirizzi';
 $lang['block_address'] = 'Blokk indirizz';
 
 // [Search]
@@ -295,7 +295,7 @@ $lang['sch_no_results'] = 'Ebda messaġġi li jaqblu mal-kriterji tiegħek jkunu
 // [QuickAddress]
 $lang['qad_title'] = 'ktieb Indirizz';
 $lang['qad_select_address'] = 'Agħżel kuntatt';
-$lang['qad_to'] = 'Biex';
+$lang['qad_to'] = 'Lil';
 $lang['qad_cc'] = 'Cc';
 $lang['qad_bcc'] = 'Bcc';
 
@@ -331,7 +331,7 @@ $lang['addr_deleted'] = 'Il-kuntatt ġiet imħassra';
 $lang['blk_title'] = 'Blokk mittent';
 $lang['blk_information'] = 'turi biss e-mails li mhumiex fil-filtru għadhom';
 $lang['blk_email'] = 'E-mail';
-$lang['blk_no_address'] = 'Le indirizz disponibbli';
+$lang['blk_no_address'] = 'L-ebda indirizz disponibbli';
 $lang['blk_close'] = 'Agħlaq';
 $lang['blk_save'] = 'Save';
 

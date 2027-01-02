@@ -17,7 +17,7 @@ $lang['default_char_set'] = 'UTF-8';
 
 // Užívateľsky prívetivé mena do systémových priečinkov
 $lang['inbox_extended'] = 'Inbox';
-$lang['sent_extended'] = 'Vylúčený položky';
+$lang['sent_extended'] = 'Odoslané položky';
 $lang['trash_extended'] = 'priečinku Kôš';
 $lang['spam_extended'] = 'priečinku Spam';
 $lang['drafts_extended'] = "Koncepty";
@@ -47,7 +47,7 @@ $lang['error_no_recipients'] = 'Chyba: Musíte mať aspoň jedného príjemcu';
 $lang['error_compose_invalid_mail1_s'] = 'Chyba: Táto e-mailová adresa sa zdá byť neplatná';
 $lang['error_compose_invalid_mail1_p'] = 'Chyba: Táto e-mailovej adresy sa zdá byť neplatná';
 $lang['error_compose_invalid_mail2_s'] = 'Pred preposielanie tohto e-mailu skontrolujte e-mailovú adresu.';
-$lang['error_compose_invalid_mail2_p'] = 'Pred preposielanie tento e-mail Skontrolujte, či vaše adresy.';
+$lang['error_compose_invalid_mail2_p'] = 'Pred odoslaním tohto e-mailu skontrolujte svoje adresy.';
 
 // Potvrdenie delete
 $lang['confirm_delete'] = 'Naozaj chcete zmazať túto správu (y)?';
@@ -58,7 +58,7 @@ $lang['no_sender_text'] = '[Sender neznámy]';
 $lang['no_recipient_text'] = '[príjemcu neznáme]';
 
 // Ak bol prekročený limit kvóty
-$lang['quota_exceeded'] = 'nie je dostatok miesta vo vašej e-mailovej schránky na dokončenie tejto akcie\nProsím odstrániť niektoré správy, aby aj naďalej';
+$lang['quota_exceeded'] = 'nie je dostatok miesta vo vašej e-mailovej schránky na dokončenie tejto akcie\nProsím odstrániť niektoré správy, aby ste mohli pokračovať';
 $lang['quota_usage_info'] = 'limit kvóty';
 $lang['quota_usage_used'] = 'použité';
 $lang['quota_usage_of'] = 'z';
@@ -105,7 +105,7 @@ $lang['fld_make_new'] = 'Vytvoriť novú zložku';
 $lang['folders_to'] = 'zložky, ktoré sa';
 
 // [MessageList]
-$lang['messages_to'] = 'správ, ktoré majú';
+$lang['messages_to'] = 'Správy pre ';
 $lang['no_messages'] = 'Žiadne nové správy v';
 $lang['delete_selected_mnu'] = 'Delete';
 $lang['move_selected_mnu'] = 'Presunúť do';
@@ -123,13 +123,13 @@ $lang['date_hea'] = 'Date';
 $lang['size_hea'] = 'Size';
 $lang['have_spam'] = 'Máte Spam (skontrolujte zložku so spamom)';
 
-$lang['msg_you_have'] = 'Musíte';
+$lang['msg_you_have'] = 'Máte';
 $lang['msg_message'] = 'správa';
 $lang['msg_messages'] = 'Správy';
 
 $lang['msg_more_unread'] = 'neprečítané';
 $lang['msg_one_unread'] = 'neprečítané';
-$lang['msg_none_unread'] = 'none čítať';
+$lang['msg_none_unread'] = 'žiadne neprečítané';
 $lang['msg_in_the_folder'] = 'v priečinku';
 
 
@@ -143,7 +143,7 @@ $lang['lng_server'] = 'serveru';
 $lang['lng_theme'] = 'Theme';
 $lang['lng_language'] = 'Language';
 $lang['lng_login_btn'] = 'Prihlásenie &gt;&gt;';
-$lang['lng_cookie_not_enabled'] = 'Cookies';
+$lang['lng_cookie_not_enabled'] = 'Musíte povoliť cookies';
 $lang['lng_cookie_not_valid'] = 'Cookie Security Check zlyhalo';
 
 // [NewMessage]
@@ -191,10 +191,10 @@ $lang['prf_reply_to'] = 'Odpovedať';
 $lang['prf_time_zone'] = 'Časové pásmo';
 $lang['prf_trash_title'] = 'Trash';
 $lang['prf_save_to_trash'] = 'Keď <b> zmazať </b> správy presunúť ju do';
-$lang['prf_save_only_read'] = 'Save iba <b> čítať správy </b> na';
+$lang['prf_save_only_read'] = 'Save iba <b> prečítané správy </b> na';
 $lang['prf_empty_on_exit'] = '<b> Empty </b> na odpadky zložky pri odhlásení';
 $lang['prf_empty_spam_on_exit'] = '<b> Empty </b> zložky nevyžiadanej pošty, keď sa odhlási';
-$lang['prf_unmark_read_on_exit'] = 'Obnoviť čítať správy ako neprečítané, keď sa odhlási';
+$lang['prf_unmark_read_on_exit'] = 'Obnoviť prečítané správy ako neprečítané, keď sa odhlási';
 $lang['prf_sent_title'] = 'Odoslané položky';
 $lang['prf_save_sent'] = 'Save <b> odoslané správy </b> na';
 $lang['prf_messages_title'] = 'Správy';
@@ -242,7 +242,7 @@ $lang['filter_folder'] = 'Cieľový priečinok';
 
 $lang['filter_msg_nofilters'] = 'Žiadne filtre nie sú k dispozícii.';
 $lang['filter_msg_added'] = 'Filter pridaný';
-$lang['filter_msg_deleted'] = 'Filter vypúšťajú';
+$lang['filter_msg_deleted'] = 'Filter zmazaný';
 
 
 // [Catch]
@@ -260,7 +260,7 @@ $lang['previous_mnu'] = 'Predchádzajúci';
 $lang['back_mnu'] = 'Back';
 $lang['reply_mnu'] = 'Odpovedať';
 $lang['reply_all_mnu'] = 'Odpovedať všetkým';
-$lang['forward_mnu'] = 'vpred';
+$lang['forward_mnu'] = 'Preposlať';
 $lang['headers_mnu'] = 'Header';
 $lang['move_mnu'] = 'Presunúť do';
 $lang['move_to_trash_mnu'] = 'Presunúť do koša';
@@ -284,14 +284,14 @@ $lang['block_address'] = 'Blokovať adresa';
 
 // [Search]
 $lang['sch_title'] = 'Hľadať';
-$lang['sch_information_text'] = 'Napíšte frázu alebo slovo, ktoré hľadáte.<br> čítať iba správy budú prehľadávané.';
+$lang['sch_information_text'] = 'Napíšte frázu alebo slovo, ktoré hľadáte.<br> Prehľadávané budú iba prečítané správy.';
 $lang['sch_button_text'] = 'Search &gt;&gt;';
 $lang['sch_subject_hea'] = 'Predmet';
 $lang['sch_from_hea'] = 'Z';
 $lang['sch_date_hea'] = 'Date';
 $lang['sch_body_hea'] = 'text správy';
 $lang['sch_folder_hea'] = 'Folder';
-$lang['sch_no_results'] = 'Žiadne správy, ktoré zodpovedajú kritériám boli nájdené';
+$lang['sch_no_results'] = 'Nenašli sa žiadne správy, ktoré zodpovedajú kritériám';
 
 // [QuickAddress]
 $lang['qad_title'] = 'Adresár';
@@ -330,9 +330,9 @@ $lang['addr_deleted'] = 'kontakt bol zmazaný';
 
 // [BlockSender]
 $lang['blk_title'] = 'Blokovať odosielateľa';
-$lang['blk_information'] = 'Len ukazuje, e-maily, ktoré nie sú vo filtri, ale';
+$lang['blk_information'] = 'Len ukazuje, e-maily, ktoré ešte nie sú vo filtri';
 $lang['blk_email'] = 'E-mail';
-$lang['blk_no_address'] = 'No adresa k dispozícii';
+$lang['blk_no_address'] = 'Žiadna adresa k dispozícii';
 $lang['blk_close'] = 'Close';
 $lang['blk_save'] = 'Save';
 

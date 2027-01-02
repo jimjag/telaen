@@ -35,7 +35,7 @@ $lang['err_login_msg'] = 'Login error';
 $lang['err_system_msg'] = 'System error';
 $lang['error_login'] = 'Please check your username or password and try again';
 $lang['error_connect'] = 'Sunucuya bağlanamadı.';
-$lang['error_retrieving'] = 'Mesajlarınızı alırken bir hata oluştu. Gelen Kutusunun yeri değişmiş.';
+$lang['error_retrieving'] = 'Mesajlarınızı alırken bir hata oluştu. Gelen Kutusunun içeriği değişmiş.';
 $lang['error_session_expired'] = 'Your session is expired, please login again';
 $lang['error_other'] = 'Sistem hatası! Sistem yöneticisiyle irtibata geçin.';
 
@@ -46,8 +46,8 @@ $lang['error_invalid_name'] = 'Geçersiz klasör adı - Lütfen sadece A-Z, 0-9,
 $lang['error_no_recipients'] = 'Lütfen geçerli bir e-posta adresleri girin';
 $lang['error_compose_invalid_mail1_s'] = 'E-posta adresi geçersiz gözüküyor';
 $lang['error_compose_invalid_mail1_p'] = 'Belirtilen e-posta adresleri geçersiz gözüküyor';
-$lang['error_compose_invalid_mail2_s'] = 'Gönderilmeden önce kontrol edilecek';
-$lang['error_compose_invalid_mail2_p'] = 'Gönderilmeden önce kontrol edilecekler';
+$lang['error_compose_invalid_mail2_s'] = 'Göndermeden önce adresi kontrol edin';
+$lang['error_compose_invalid_mail2_p'] = 'Göndermeden önce adresleri kontrol edin';
 
 // Confirmation of delete
 $lang['confirm_delete'] = 'Bu mesajı silmek istediğinize emin misiniz?';
@@ -58,7 +58,7 @@ $lang['no_sender_text'] = '[gönderen bilinmiyor]';
 $lang['no_recipient_text'] = '[alıcı bilinmiyor]';
 
 // If the quota limit was exceeded
-$lang['quota_exceeded'] = 'Bu işlemi tamamlayabilmeniz için gerekli yer mevcut değil\nLütfen bazı devam etmek için bazı mesajlarınızı silin';
+$lang['quota_exceeded'] = 'Bu işlemi tamamlayabilmeniz için gerekli yer mevcut değil\nLütfen devam etmek için bazı mesajlarınızı silin';
 $lang['quota_usage_info'] = 'Limit';
 $lang['quota_usage_used'] = '';
 $lang['quota_usage_of'] = '/';
@@ -174,11 +174,11 @@ $lang['nav_back'] = 'Geri';
 
 $lang['up_title'] = 'Dosya ekle';
 $lang['up_information_text'] = 'Dosya seç';
-$lang['up_button_text'] = 'Gönder';
+$lang['up_button_text'] = 'Dosya ekle';
 
 $lang['require_receipt'] = 'Return receipt'; // FIXME: need translation
 
-$lang['priority_text'] = 'Periyot';
+$lang['priority_text'] = 'Öncelik';
 $lang['priority_low'] = 'Düşük';
 $lang['priority_normal'] = 'Normal';
 $lang['priority_high'] = 'Yüksek';
@@ -210,7 +210,7 @@ $lang['prf_default_editor_mode_html'] = '"Gelişmiş HTML editörü"';
 $lang['prf_time_to_refesh'] = 'Mesajların yenilenme zamanı (dakika)';
 $lang['prf_spam_level'] = 'SPAM sensitivity (0 = Disabled, 1 = Very High, 9 = Very Low)'; // FIXME: need translation
 $lang['prf_auto_require_receipt'] = 'Require read receipt by default'; // FIXME: need translation
-$lang['prf_keep_on_server'] = 'Sunucusu e-posta tutun - hiçbir yerel klasörler';
+$lang['prf_keep_on_server'] = 'E-postayı sunucuda tutun - yerel klasör yok';
 
 $lang['prf_msg_saved'] = 'Preferences saved'; // FIXME: need translation
 
@@ -250,7 +250,7 @@ $lang['ctc_title'] = 'Adresleri yakala';
 $lang['ctc_information'] = 'Sadece adres defterinizde kayıtlı olmayan adresler yakalanacak.';
 $lang['ctc_name'] = 'Ad Soyad';
 $lang['ctc_email'] = 'E-posta';
-$lang['ctc_no_address'] = 'Hiçbir adres geçerli değil';
+$lang['ctc_no_address'] = 'Adres yok';
 $lang['ctc_close'] = 'Kapat';
 $lang['ctc_save'] = 'Kaydet';
 

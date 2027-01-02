@@ -19,7 +19,7 @@ $lang['inbox_extended'] = 'Otrzymane';
 $lang['sent_extended'] = 'Wysłane';
 $lang['trash_extended'] = 'Kosz';
 $lang['spam_extended'] = 'Folderu ze spamem';
-$lang['drafts_extended'] = 'Projekty';
+$lang['drafts_extended'] = 'Szkice';
 
 // Navigation texts
 $lang['pages_text'] = 'Pages';
@@ -205,7 +205,7 @@ $lang['prf_save_button'] = 'Zapisz';
 $lang['prf_display_images'] = 'Pokazuj załączone obrazki';
 $lang['prf_default_editor_mode'] = 'Domyślny tryb edycji';
 $lang['prf_default_editor_mode_text'] = '"Tryb tekstowy"';
-$lang['prf_default_editor_mode_html'] = '"Edytor HTML (Tylko dla przeglądarek IE5 lub nowszych)"';
+$lang['prf_default_editor_mode_html'] = '"Edytor HTML"';
 $lang['prf_time_to_refesh'] = 'Częstotliwość odświerzania wiadomości (w minutach)';
 $lang['prf_spam_level'] = 'SPAM sensitivity (0 = Disabled, 1 = Very High, 9 = Very Low)'; // FIXME: need translation
 $lang['prf_auto_require_receipt'] = 'Require read receipt by default'; // FIXME: need translation
@@ -220,15 +220,15 @@ $lang['filter_new'] = 'Utwórz filtr';
 $lang['filter_desc'] = 'Wybierz kryteria wyszukiwania i działania dla przychodzących wiadomości';
 $lang['filter_list'] = 'Aktualne filtry';
 
-$lang['filter_field_from'] = 'Z';
-$lang['filter_field_to'] = 'W';
+$lang['filter_field_from'] = 'Od';
+$lang['filter_field_to'] = 'Do';
 $lang['filter_field_subject'] = 'Temat';
 $lang['filter_field_header'] = 'Nagłówek';
-$lang['filter_field_body'] = 'ciała';
+$lang['filter_field_body'] = 'Treść';
 
-$lang['filter_type_move'] = 'Ruch';
+$lang['filter_type_move'] = 'Przenieś';
 $lang['filter_type_delete'] = 'Usuń';
-$lang['filter_type_mark'] = 'Mark przeczytać';
+$lang['filter_type_mark'] = 'Oznacz jako przeczytane';
 
 $lang['filter_add'] = 'Dodaj filtr';
 $lang['filter_delete'] = 'Usuń';
@@ -245,10 +245,10 @@ $lang['filter_msg_deleted'] = 'Filtr usunięte';
 
 // [Catch]
 $lang['ctc_title'] = 'Dodaj adres';
-$lang['ctc_information'] = 'Wyświetlane są wyłącznie kontakty, które znajdują się w kiążce adresowej';
+$lang['ctc_information'] = 'Wyświetlane są wyłącznie kontakty, które nie znajdują się w książce adresowej';
 $lang['ctc_name'] = 'Nazwa';
 $lang['ctc_email'] = 'E-mail';
-$lang['ctc_no_address'] = 'Brak kontaktów w książce adresowej';
+$lang['ctc_no_address'] = 'Brak dostępnych adresów';
 $lang['ctc_close'] = 'Zamknij';
 $lang['ctc_save'] = 'Zapisz';
 

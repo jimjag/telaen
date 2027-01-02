@@ -70,7 +70,7 @@ $lang['messages_mnu'] = 'Ibhokisi lokunge';
 $lang['read_menu'] = 'Funda E-Mail (s)';
 $lang['compose_mnu'] = 'Loba E-Mail';
 $lang['refresh_mnu'] = 'Vuselela';
-$lang['folders_mnu'] = 'yewebhu';
+$lang['folders_mnu'] = 'Amafolda';
 $lang['search_mnu'] = 'Funa';
 $lang['address_mnu'] = 'Incwadi Ikheli';
 $lang['empty_trash_mnu'] = 'kadoti Empty';
@@ -106,11 +106,11 @@ $lang['fld_make_new'] = 'Yakha ifolda entsha';
 $lang['folders_to'] = 'Amafolda ukuba';
 
 // [MessageList]
-$lang['messages_to'] = 'Imibiko ukuba';
+$lang['messages_to'] = 'Imiyalezo eya ku-';
 $lang['no_messages'] = 'Ayikho imilayezo emisha yakho';
 $lang['delete_selected_mnu'] = 'Susa';
 $lang['move_selected_mnu'] = 'Move ukuba';
-$lang['mark_selected_mnu'] = 'uMarku njengoba ufunda';
+$lang['mark_selected_mnu'] = 'Maka njengokufundiwe';
 $lang['unmark_selected_mnu'] = 'Mark njengezingafundiwe';
 $lang['move_selected_to_trash_mnu'] = 'Move to Trash'; // FIXME: need translation
 
@@ -122,9 +122,9 @@ $lang['from_hea'] = 'From:'; // FIXME: need translation
 $lang['to_hea'] = 'To:'; // FIXME: need translation
 $lang['date_hea'] = 'Usuku:';
 $lang['size_hea'] = 'Size'; // FIXME: need translation
-$lang['have_spam'] = 'You ube Ogaxekile (hlola ifolda Spam)';
+$lang['have_spam'] = 'Unogaxekile (hlola ifolda Spam)';
 
-$lang['msg_you_have'] = 'Wena babe';
+$lang['msg_you_have'] = 'Une';
 $lang['msg_message'] = 'umyalezo';
 $lang['msg_messages'] = 'imiyalezo';
 
@@ -188,7 +188,7 @@ $lang['priority_high'] = 'High'; // FIXME: need translation
 $lang['prf_title'] = 'Izintandokazi';
 $lang['prf_general_title'] = 'imininingwane General';
 $lang['prf_name'] = 'Igama';
-$lang['prf_reply_to'] = 'Phendula ukuba';
+$lang['prf_reply_to'] = 'Ikheli lokuphendula';
 $lang['prf_time_zone'] = 'zone Isikhathi';
 $lang['prf_trash_title'] = 'Trash'; // FIXME: need translation
 $lang['prf_save_to_trash'] = 'Uma you <b> susa </b> umyalezo, ukuhambisa yona';
@@ -209,7 +209,7 @@ $lang['prf_default_editor_mode'] = 'Okuzenzakalelayo edit mode';
 $lang['prf_default_editor_mode_text'] = '"text Plain"';
 $lang['prf_default_editor_mode_html'] = '"Umhleli Advanced HTML"';
 $lang['prf_time_to_refesh'] = 'hlola ngokuzenzakalela for imeyili entsha (imizuzu)';
-$lang['prf_spam_level'] = 'Opheland sensitivity (0 = Abakhubazekile, 1 = High Very, 9 = Phansi kakhulu)';
+$lang['prf_spam_level'] = 'SPAM sensitivity (0 = Kuvaliwe, 1 = High Very, 9 = Phansi kakhulu)';
 $lang['prf_auto_require_receipt'] = 'Dinga irisidi ukufunda ngokuzenzakalela';
 $lang['prf_keep_on_server'] = 'Gcina imeyili on server - akukho amafolda zendawo';
 
@@ -218,21 +218,21 @@ $lang['prf_msg_saved'] = 'Izintandokazi wasindisa';
 // filters
 $lang['filter_title'] = 'Okuhlungayo';
 
-$lang['filter_new'] = 'Yakhani lemifanekiso';
+$lang['filter_new'] = 'Yakha isihlungi';
 $lang['filter_desc'] = 'Khetha criteria search kanye action for the imiyalezo engenayo';
 $lang['filter_list'] = 'izihlungi Current';
 
 $lang['filter_field_from'] = 'Kusuka';
 $lang['filter_field_to'] = 'To';
-$lang['filter_field_subject'] = 'Kuncike';
+$lang['filter_field_subject'] = 'Isihloko';
 $lang['filter_field_header'] = 'Header'; // FIXME: need translation
 $lang['filter_field_body'] = 'Body'; // FIXME: need translation
 
 $lang['filter_type_move'] = 'Move'; // FIXME: need translation
 $lang['filter_type_delete'] = 'Susa';
-$lang['filter_type_mark'] = 'UMarku wafunda';
+$lang['filter_type_mark'] = 'Maka njengokufundiwe';
 
-$lang['filter_add'] = 'Faka lemifanekiso';
+$lang['filter_add'] = 'Faka isihlungi';
 $lang['filter_delete'] = 'Susa';
 $lang['filter_delete_selected'] = 'Susa ukuhlunga abakhethiwe';
 
@@ -247,8 +247,8 @@ $lang['filter_msg_deleted'] = 'Ihluzo kusulwe';
 
 
 // [Catch]
-$lang['ctc_title'] = 'Faka ibhuku';
-$lang['ctc_information'] = 'lubonisa kuphela e-mail ezingekho encwadini inkulumo';
+$lang['ctc_title'] = 'Faka encwadini yamakheli';
+$lang['ctc_information'] = 'lubonisa kuphela e-mail ezingekho encwadini yamakheli';
 $lang['ctc_name'] = 'Igama';
 $lang['ctc_email'] = 'E-mail';
 $lang['ctc_no_address'] = 'Akukho kheli ezikhona';
@@ -261,7 +261,7 @@ $lang['previous_mnu'] = 'Previous'; // FIXME: need translation
 $lang['back_mnu'] = 'Back'; // FIXME: need translation
 $lang['reply_mnu'] = 'Phendula';
 $lang['reply_all_mnu'] = 'Phendula konke';
-$lang['forward_mnu'] = 'Phambili';
+$lang['forward_mnu'] = 'Dlulisela';
 $lang['headers_mnu'] = 'Isihloko';
 $lang['move_mnu'] = 'Move ukuba';
 $lang['move_to_trash_mnu'] = 'Move to Trash'; // FIXME: need translation
@@ -280,17 +280,17 @@ $lang['attch_name_hea'] = 'Igama';
 $lang['attch_force_hea'] = 'Thwebula';
 $lang['attch_type_hea'] = 'Type';
 $lang['attch_size_hea'] = 'Size';
-$lang['catch_address'] = 'Faka ibhuku';
-$lang['block_address'] = 'Block inkulumo';
+$lang['catch_address'] = 'Faka encwadini yamakheli';
+$lang['block_address'] = 'Vimba ikheli';
 
 // [Search]
 $lang['sch_title'] = 'Funa';
 $lang['sch_information_text'] = 'Bhala umusho noma igama ufuna.<br> khulula ukufunda imiyalezo siyofunwa kuphela.';
 $lang['sch_button_text'] = 'Funa &gt;&gt;';
-$lang['sch_subject_hea'] = 'Kuncike';
+$lang['sch_subject_hea'] = 'Isihloko';
 $lang['sch_from_hea'] = 'Kusuka';
 $lang['sch_date_hea'] = 'Usuku';
-$lang['sch_body_hea'] = 'Boodskapinhoud';
+$lang['sch_body_hea'] = 'Umyalezo';
 $lang['sch_folder_hea'] = 'Ifolda';
 $lang['sch_no_results'] = 'Ayikho imiyalezo criteria zakho zindlela ziye zatholakala';
 
@@ -312,17 +312,17 @@ $lang['adr_state'] = 'State'; // FIXME: need translation
 $lang['adr_work'] = 'Umsebenzi';
 $lang['adr_back'] = 'Back'; // FIXME: need translation
 $lang['adr_save'] = 'Londoloza';
-$lang['adr_phone'] = 'Eliphezulu';
+$lang['adr_phone'] = 'Ucingo';
 $lang['adr_cell'] = 'Cell'; // FIXME: need translation
 $lang['adr_note'] = 'Notes'; // FIXME: need translation
 
 // list
 $lang['adr_name_hea'] = 'Igama';
 $lang['adr_email_hea'] = 'E-mail';
-$lang['adr_edit_hea'] = 'Verander';
+$lang['adr_edit_hea'] = 'Hlela';
 $lang['adr_expo_hea'] = 'Export'; // FIXME: need translation
 $lang['adr_dele_hea'] = 'Susa';
-$lang['adr_new_entry'] = 'Voeg nuwe kontakpersoon by';
+$lang['adr_new_entry'] = 'Oxhumana naye omusha';
 
 $lang['addr_saved'] = 'Le contact igciniwe';
 $lang['addr_added'] = 'Oxhumana naye wanezela';
@@ -331,15 +331,15 @@ $lang['addr_deleted'] = 'Le contact isusiwe';
 
 // [BlockSender]
 $lang['blk_title'] = 'Block kumthumeli';
-$lang['blk_information'] = 'lubonisa kuphela e-mail ezingekho kule lemifanekiso okwamanje';
+$lang['blk_information'] = 'lubonisa kuphela e-mail ezingekho kusihlungi okwamanje';
 $lang['blk_email'] = 'E-mail';
 $lang['blk_no_address'] = 'Akukho kheli ezikhona';
 $lang['blk_close'] = 'Close'; // FIXME: need translation
 $lang['blk_save'] = 'Londoloza';
 
 // [Event]
-$lang['evt_title'] = 'Ikhalenda Indawo';
+$lang['evt_title'] = 'Umcimbi wekhalenda';
 $lang['evt_save'] = 'Londoloza';
 $lang['evt_delete'] = 'Susa';
-$lang['evt_stop'] = 'Yekani nesikhathi';
-$lang['evt_start'] = 'Qala isikhathi';
+$lang['evt_stop'] = 'Isikhathi sokuphela';
+$lang['evt_start'] = 'Isikhathi sokuqala';
