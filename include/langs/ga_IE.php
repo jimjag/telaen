@@ -40,7 +40,7 @@ $lang['error_session_expired'] = 'Tá do seisiún in éag, le do thoil logáil i
 $lang['error_other'] = 'Córas teip, téigh i dteagmháil le do riarthóir líonra';
 
 // Invalid name of mailbox
-$lang['error_invalid_name'] = 'An t-ainm fillteán Neamhbhailí - Bain úsáid as ach na carachtair seo a leanas AZ, az, 0-9, agus -';
+$lang['error_invalid_name'] = 'An t-ainm fillteán Neamhbhailí - Bain úsáid as ach na carachtair seo a leanas A-Z, a-z, 0-9, agus -';
 
 // Validations when sending mails
 $lang['error_no_recipients'] = 'Earráid:! Ní mór duit a bheith faighteoir amháin ar a laghad';
@@ -50,7 +50,7 @@ $lang['error_compose_invalid_mail2_s'] = 'Seiceáil an seoladh r-phoist roimh re
 $lang['error_compose_invalid_mail2_p'] = 'Seiceáil do seoltaí roimh resending an ríomhphost seo.';
 
 // Confirmation of delete
-$lang['confirm_delete'] = '? Ar mhaith leat teachtaireacht (í) seo a scriosadh';
+$lang['confirm_delete'] = 'Ar mhaith leat teachtaireacht (í) seo a scriosadh?';
 
 // If the message no have a subject or sender
 $lang['no_subject_text'] = '[Uimh ábhar]';
@@ -58,7 +58,7 @@ $lang['no_sender_text'] = '[anaithnid Sender]';
 $lang['no_recipient_text'] = '[Faighteoir anaithnid]';
 
 // If the quota limit was exceeded
-$lang['quota_exceeded'] = 'Níl go leor spáis i do bhosca chun an gníomh seo a chur i gcrích \ nPlease scriosadh roinnt teachtaireachtaí chun leanúint ar aghaidh';
+$lang['quota_exceeded'] = 'Níl go leor spáis i do bhosca chun an gníomh seo a chur i gcrích\nPlease scriosadh roinnt teachtaireachtaí chun leanúint ar aghaidh';
 $lang['quota_usage_info'] = 'teorainn Cuóta';
 $lang['quota_usage_used'] = 'Úsáidte';
 $lang['quota_usage_of'] = 'de';
@@ -190,13 +190,13 @@ $lang['prf_name'] = 'Ainm';
 $lang['prf_reply_to'] = 'Freagra a';
 $lang['prf_time_zone'] = 'crios Time';
 $lang['prf_trash_title'] = 'Bhruscar';
-$lang['prf_save_to_trash'] = 'Nuair a bheidh tú <b> </ b> teachtaireacht a scriosadh, a aistriú go dtí';
-$lang['prf_save_only_read'] = 'Sábháil amháin <b> teachtaireachtaí a léamh </ b> sa';
-$lang['prf_empty_on_exit'] = '<b> Folamh </ b> fillteán bruscar nuair logála tú';
-$lang['prf_empty_spam_on_exit'] = '<b> Folamh </ b> fillteán spam nuair logála tú';
+$lang['prf_save_to_trash'] = 'Nuair a bheidh tú <b> </b> teachtaireacht a scriosadh, a aistriú go dtí';
+$lang['prf_save_only_read'] = 'Sábháil amháin <b> teachtaireachtaí a léamh </b> sa';
+$lang['prf_empty_on_exit'] = '<b> Folamh </b> fillteán bruscar nuair logála tú';
+$lang['prf_empty_spam_on_exit'] = '<b> Folamh </b> fillteán spam nuair logála tú';
 $lang['prf_unmark_read_on_exit'] = 'Athshocraigh teachtaireachtaí mar Neamhléite LÉIGH nuair logála tú';
 $lang['prf_sent_title'] = 'ítimí Seolta';
-$lang['prf_save_sent'] = 'Sábháil <b> teachtaireachtaí a sheoladh </ b> sa';
+$lang['prf_save_sent'] = 'Sábháil <b> teachtaireachtaí a sheoladh </b> sa';
 $lang['prf_messages_title'] = 'Teachtaireachtaí';
 $lang['prf_page_limit'] = 'Uasmhéid na teachtaireachtaí in aghaidh an leathanach';
 $lang['prf_signature_title'] = 'Síniú';
@@ -284,7 +284,7 @@ $lang['block_address'] = 'Bloc seoladh';
 
 // [Search]
 $lang['sch_title'] = 'Cuardaigh';
-$lang['sch_information_text'] = '.. Scríobh focal nó abairt a bhfuil tú ag lorg <br> ach léamh a bheidh teachtaireachtaí a chuardach';
+$lang['sch_information_text'] = 'Scríobh focal nó abairt a bhfuil tú ag lorg.<br> ach léamh a bheidh teachtaireachtaí a chuardach.';
 $lang['sch_button_text'] = 'Cuardaigh &gt;&gt;';
 $lang['sch_subject_hea'] = 'Ábhar';
 $lang['sch_from_hea'] = 'From';

@@ -40,7 +40,7 @@ $lang['error_session_expired'] = 'Via seanco estas eksvalidiĝis, bonvolu ensalu
 $lang['error_other'] = 'Sistemo fiasko, bonvolu kontakti vian reto administranto';
 
 // Invalid name of mailbox
-$lang['error_invalid_name'] = 'Malvalida dosierujo nomon - Uzi nur la jenajn signojn AZ, az, 0-9, kaj -';
+$lang['error_invalid_name'] = 'Malvalida dosierujo nomon - Uzi nur la jenajn signojn A-Z, a-z, 0-9, kaj -';
 
 // Validations when sending mails
 $lang['error_no_recipients'] = 'Eraro: vi devas havi almenaŭ unu adresaton!';
@@ -58,7 +58,7 @@ $lang['no_sender_text'] = '[Sender nekonata]';
 $lang['no_recipient_text'] = '[Ricevanto nekonata]';
 
 // If the quota limit was exceeded
-$lang['quota_exceeded'] = 'Ne sufiĉe spaco en via enirkesto kompletigi tiun agon \ nBonvolu forviŝi kelkajn mesaĝojn daŭrigi';
+$lang['quota_exceeded'] = 'Ne sufiĉe spaco en via enirkesto kompletigi tiun agon\nBonvolu forviŝi kelkajn mesaĝojn daŭrigi';
 $lang['quota_usage_info'] = 'Kotizo limon';
 $lang['quota_usage_used'] = 'Used';
 $lang['quota_usage_of'] = 'de';
@@ -142,7 +142,7 @@ $lang['lng_user_pwd'] = 'pasvorto';
 $lang['lng_server'] = 'Servilo';
 $lang['lng_theme'] = 'Temo';
 $lang['lng_language'] = 'Lingvo';
-$lang['lng_login_btn'] = 'Salutnomo & gt; & gt;';
+$lang['lng_login_btn'] = 'Salutnomo &gt;&gt;';
 $lang['lng_cookie_not_enabled'] = 'Kuketoj devas esti ebligita';
 $lang['lng_cookie_not_valid'] = 'Kuketo Sekureca kontrolo malsukcesis';
 
@@ -169,7 +169,7 @@ $lang['send_text'] = 'Sendi';
 
 $lang['result_error'] = 'Ne eblis sendi ĉi retmesaĝo';
 $lang['result_success'] = 'Tiu ĉi retpoŝtadreso estas sendita';
-$lang['nav_continue'] = '& lt; & lt; Daŭri & gt; & gt; ';
+$lang['nav_continue'] = '&lt;&lt; Daŭri &gt;&gt;';
 $lang['nav_back'] = 'Back';
 
 $lang['up_title'] = 'Aldoni dosieron';
@@ -190,13 +190,13 @@ $lang['prf_name'] = 'Nomo';
 $lang['prf_reply_to'] = 'Respondu al';
 $lang['prf_time_zone'] = 'Tempo zono';
 $lang['prf_trash_title'] = 'Rubujen';
-$lang['prf_save_to_trash'] = 'Kiam vi <b> forviŝi </ b> mesaĝon, movu ĝin al';
-$lang['prf_save_only_read'] = 'Konservi nur <b> legi mesaĝojn </ b> en la';
-$lang['prf_empty_on_exit'] = '<b> Malplena </ b> rubo dosierujo kiam adiaŭi';
-$lang['prf_empty_spam_on_exit'] = '<b> Malplena </ b> spamo dosierujo kiam adiaŭi';
+$lang['prf_save_to_trash'] = 'Kiam vi <b> forviŝi </b> mesaĝon, movu ĝin al';
+$lang['prf_save_only_read'] = 'Konservi nur <b> legi mesaĝojn </b> en la';
+$lang['prf_empty_on_exit'] = '<b> Malplena </b> rubo dosierujo kiam adiaŭi';
+$lang['prf_empty_spam_on_exit'] = '<b> Malplena </b> spamo dosierujo kiam adiaŭi';
 $lang['prf_unmark_read_on_exit'] = 'Restarigi LEGU mesaĝojn kiel legitaj kiam adiaŭi';
 $lang['prf_sent_title'] = 'Sent erojn';
-$lang['prf_save_sent'] = 'Konservi <b> senditaj mesaĝojn </ b> en la';
+$lang['prf_save_sent'] = 'Konservi <b> senditaj mesaĝojn </b> en la';
 $lang['prf_messages_title'] = 'Mesaĝoj';
 $lang['prf_page_limit'] = 'Maksimuma nombro da mesaĝoj por paĝo';
 $lang['prf_signature_title'] = 'Subskribo';
@@ -285,7 +285,7 @@ $lang['block_address'] = 'Bloki adreso';
 // [Search]
 $lang['sch_title'] = 'Serĉi';
 $lang['sch_information_text'] = 'Skribu frazon aŭ vorton kiun vi serĉas. <br> Nur legi mesaĝojn estos traserĉata.';
-$lang['sch_button_text'] = 'Serĉi & gt; & gt;';
+$lang['sch_button_text'] = 'Serĉi &gt;&gt;';
 $lang['sch_subject_hea'] = 'Subjekto';
 $lang['sch_from_hea'] = 'El';
 $lang['sch_date_hea'] = 'Dato';

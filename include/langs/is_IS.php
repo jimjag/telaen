@@ -16,8 +16,8 @@ $lang['date_format'] = '%d/%m/%y %H:%M';
 $lang['default_char_set'] = 'UTF-8';
 
 // User-friendly names to system folders
-$lang['inbox_extended'] = 'InnhÛlf';
-$lang['sent_extended'] = '⁄thÛlf';
+$lang['inbox_extended'] = 'Innhólf';
+$lang['sent_extended'] = 'Úthólf';
 $lang['trash_extended'] = 'Rusl';
 $lang['spam_extended'] = 'Ruslpóstur';
 $lang['drafts_extended'] = 'Drög';
@@ -26,7 +26,7 @@ $lang['drafts_extended'] = 'Drög';
 $lang['pages_text'] = 'Síður';
 $lang['first_text'] = 'First';
 $lang['previous_text'] = 'Fyrri';
-$lang['next_text'] = 'NÊsti';
+$lang['next_text'] = 'Næsti';
 $lang['last_text'] = 'Last';
 $lang['total_text'] = 'Total';
 
@@ -34,53 +34,53 @@ $lang['total_text'] = 'Total';
 $lang['err_login_msg'] = 'Login villa';
 $lang['err_system_msg'] = 'System villa';
 $lang['error_login'] = 'Vinsamlegast athugaðu notendanafni eða lykilorði og reyndu aftur';
-$lang['error_connect'] = 'Tenging vi pÛst˛jÛn mistÛkst';
-$lang['error_retrieving'] = 'Villa vi a n· Ì pÛst, innhÛlf hefur breyst';
+$lang['error_connect'] = 'Tenging við póstþjón mistókst';
+$lang['error_retrieving'] = 'Villa við að ná í póst, innhólf hefur breyst';
 $lang['error_session_expired'] = 'lotan er útrunnið, vinsamlegast skráðu þig inn aftur';
-$lang['error_other'] = 'Kerfisvilla, vinsamlegast hafi samband vi kerfisstjÛra';
+$lang['error_other'] = 'Kerfisvilla, vinsamlegast hafið samband við kerfisstjóra';
 
 // Invalid name of mailbox
-$lang['error_invalid_name'] = '”lˆglegt mˆppunafn - Noti aeins stafi · bilunum  A-Z, 0-9, .- og bil';
+$lang['error_invalid_name'] = 'Ólöglegt möppunafn - Notið aðeins stafi á bilunum  A-Z, 0-9, .- og bil';
 
 // Validations when sending mails
-$lang['error_no_recipients'] = 'ﬁ˙ ·tt eftir a setja inn vitakanda!';
-$lang['error_compose_invalid_mail1_s'] = 'PÛsturinn inniheldur villur';
-$lang['error_compose_invalid_mail1_p'] = 'ﬁessi netfˆng eru Ûlˆgleg';
-$lang['error_compose_invalid_mail2_s'] = 'Hakau vi "semja" ·ur en ˛˙ sendir';
-$lang['error_compose_invalid_mail2_p'] = 'Hakau vi "semja" ·ur en ˛˙ sendir';
+$lang['error_no_recipients'] = 'Þú átt eftir að setja inn viðtakanda!';
+$lang['error_compose_invalid_mail1_s'] = 'Pósturinn inniheldur villur';
+$lang['error_compose_invalid_mail1_p'] = 'Þessi netföng eru ólögleg';
+$lang['error_compose_invalid_mail2_s'] = 'Hakaðu við "semja" áður en þú sendir';
+$lang['error_compose_invalid_mail2_p'] = 'Hakaðu við "semja" áður en þú sendir';
 
 // Confirmation of delete
-$lang['confirm_delete'] = 'Viltu ˆrugglega eya ˛essum pÛsti?';
+$lang['confirm_delete'] = 'Viltu örugglega eyða þessum pósti?';
 
 // If the message no have a subject or sender
-$lang['no_subject_text'] = '[¡n titils]';
-$lang['no_sender_text'] = '[Sendandi Û˛ekktur]';
-$lang['no_recipient_text'] = '[Vitakandi Û˛ekktur]';
+$lang['no_subject_text'] = '[Án titils]';
+$lang['no_sender_text'] = '[Sendandi óþekktur]';
+$lang['no_recipient_text'] = '[Viðtakandi óþekktur]';
 
 // If the quota limit was exceeded
-$lang['quota_exceeded'] = 'Ekki nÛg pl·ss!\Vinsamlegast eyi ˙t gˆmlum pÛstum';
-$lang['quota_usage_info'] = 'StÊrartakmˆrk';
-$lang['quota_usage_used'] = 'Notu';
+$lang['quota_exceeded'] = 'Ekki nóg pláss!\nVinsamlegast eyðið út gömlum póstum';
+$lang['quota_usage_info'] = 'Stærðartakmörk';
+$lang['quota_usage_used'] = 'Notuð';
 $lang['quota_usage_of'] = 'af';
 $lang['quota_usage_avail'] = 'laus';
 
 // Menu
-$lang['messages_mnu'] = 'Skilabo';
+$lang['messages_mnu'] = 'Skilaboð';
 $lang['read_menu'] = 'Read E-Mail(s)';
 $lang['compose_mnu'] = 'Skrifa';
-$lang['refresh_mnu'] = 'Endurhlaa';
-$lang['folders_mnu'] = 'Mˆppur';
+$lang['refresh_mnu'] = 'Endurhlaða';
+$lang['folders_mnu'] = 'Möppur';
 $lang['search_mnu'] = 'Leita';
-$lang['address_mnu'] = 'NafnabÛk';
-$lang['empty_trash_mnu'] = 'TÊma rusl';
+$lang['address_mnu'] = 'Nafnabók';
+$lang['empty_trash_mnu'] = 'Tæma rusl';
 $lang['prefs_mnu'] = 'Stillingar';
-$lang['logoff_mnu'] = '⁄tskr·ning';
+$lang['logoff_mnu'] = 'Útskráning';
 
 // Reply
 $lang['reply_prefix'] = 'Svar:';
-$lang['forward_prefix'] = '¡framsent:';
-$lang['reply_delimiter'] = '--------- ﬁ˙ skrifair --------';
-$lang['reply_from_hea'] = 'Fr·:';
+$lang['forward_prefix'] = 'Áframsent:';
+$lang['reply_delimiter'] = '--------- Þú skrifaðir --------';
+$lang['reply_from_hea'] = 'Frá:';
 $lang['reply_to_hea'] = 'Til:';
 $lang['reply_cc_hea'] = 'Afrit:';
 $lang['reply_date_hea'] = 'Dags:';
@@ -96,53 +96,53 @@ $lang['value_hea'] = 'Gildi';
 
 // [Folders]
 $lang['fld_name_hea'] = 'Mappa';
-$lang['fld_messages_hea'] = 'Skilabo';
-$lang['fld_size_hea'] = 'StÊr';
-$lang['fld_empty_hea'] = 'TÊma';
-$lang['fld_delete_hea'] = 'Eya';
+$lang['fld_messages_hea'] = 'Skilaboð';
+$lang['fld_size_hea'] = 'Stærð';
+$lang['fld_empty_hea'] = 'Tæma';
+$lang['fld_delete_hea'] = 'Eyða';
 $lang['fld_total'] = 'Samtals:';
-$lang['fld_make_new'] = 'B˙a til n˝ja mˆppu';
-$lang['folders_to'] = 'Mˆppur Ì';
+$lang['fld_make_new'] = 'Búa til nýja möppu';
+$lang['folders_to'] = 'Möppur í';
 
 // [MessageList]
-$lang['messages_to'] = 'Skilabo til';
-$lang['no_messages'] = 'Engin n˝ skilabo Ì ';
-$lang['delete_selected_mnu'] = 'Eya vˆldum skilaboum';
-$lang['move_selected_mnu'] = 'FÊra vˆld skilabo Ì ';
+$lang['messages_to'] = 'Skilaboð til';
+$lang['no_messages'] = 'Engin ný skilaboð í ';
+$lang['delete_selected_mnu'] = 'Eyða völdum skilaboðum';
+$lang['move_selected_mnu'] = 'Færa völd skilaboð í ';
 $lang['mark_selected_mnu'] = 'Mark as read'; // FIXME: need translation
 $lang['unmark_selected_mnu'] = 'Mark as unread'; // FIXME: need translation
 $lang['move_selected_to_trash_mnu'] = 'Move to Trash'; // FIXME: need translation
 
 
-$lang['delete_mnu'] = 'Eya';
-$lang['move_mnu'] = 'FÊra Ì';
+$lang['delete_mnu'] = 'Eyða';
+$lang['move_mnu'] = 'Færa í';
 $lang['subject_hea'] = 'Efni:';
-$lang['from_hea'] = 'Fr·:';
+$lang['from_hea'] = 'Frá:';
 $lang['to_hea'] = 'Til:';
 $lang['date_hea'] = 'Dags:';
-$lang['size_hea'] = 'StÊr';
+$lang['size_hea'] = 'Stærð';
 $lang['have_spam'] = 'You have Spam (check Spam folder)'; // FIXME: need translation
 
-$lang['msg_you_have'] = 'ﬁ˙ ·tt';
-$lang['msg_message'] = 'skilabo';
-$lang['msg_messages'] = 'skilabo';
+$lang['msg_you_have'] = 'Þú átt';
+$lang['msg_message'] = 'skilaboð';
+$lang['msg_messages'] = 'skilaboð';
 
-$lang['msg_more_unread'] = 'Ûlesin';
-$lang['msg_one_unread'] = 'Ûlesi';
+$lang['msg_more_unread'] = 'ólesin';
+$lang['msg_one_unread'] = 'ólesið';
 $lang['msg_none_unread'] = 'engin lesin';
-$lang['msg_in_the_folder'] = 'Ì mˆppunni';
+$lang['msg_in_the_folder'] = 'í möppunni';
 
 
 // [Login]
-$lang['lgn_title'] = 'Innskr·ning';
-$lang['lgn_welcome_msg'] = 'Velkomin, skr·u ˛ig inn';
+$lang['lgn_title'] = 'Innskráning';
+$lang['lgn_welcome_msg'] = 'Velkomin, skráðu þig inn';
 $lang['lng_user_email'] = 'Netfang';
 $lang['lng_user_name'] = 'Notandanafn';
-$lang['lng_user_pwd'] = 'Lykilor';
+$lang['lng_user_pwd'] = 'Lykilorð';
 $lang['lng_server'] = 'Server';
-$lang['lng_theme'] = '⁄tlit';
-$lang['lng_language'] = 'Tungum·l';
-$lang['lng_login_btn'] = 'Innskr·ning &gt;&gt;';
+$lang['lng_theme'] = 'Útlit';
+$lang['lng_language'] = 'Tungumál';
+$lang['lng_login_btn'] = 'Innskráning &gt;&gt;';
 $lang['lng_cookie_not_enabled'] = 'Cookies must be enabled'; // FIXME: need translation
 $lang['lng_cookie_not_valid'] = 'Cookie Security Check Failed'; // FIXME: need translation
 
@@ -154,60 +154,60 @@ $lang['to_hea'] = 'Til:';
 $lang['cc_hea'] = 'Afrit:';
 $lang['bcc_hea'] = 'Blint afrit:';
 $lang['subject_hea'] = 'Efni:';
-$lang['address_tip'] = '⁄r nafnabÛk';
+$lang['address_tip'] = 'Úr nafnabók';
 
-$lang['attach_hea'] = 'Vihengi:';
-$lang['attch_add_new'] = 'BÊta vi n˝rri skr·';
+$lang['attach_hea'] = 'Viðhengi:';
+$lang['attch_add_new'] = 'Bæta við nýrri skrá';
 $lang['attch_name_hea'] = 'Nafn';
-$lang['attch_size'] = 'StÊr';
+$lang['attch_size'] = 'Stærð';
 $lang['attch_type_hea'] = 'Tegund';
-$lang['attch_dele_hea'] = 'Eya';
-$lang['attch_no_hea'] = 'Engin vihengi';
+$lang['attch_dele_hea'] = 'Eyða';
+$lang['attch_no_hea'] = 'Engin viðhengi';
 
-$lang['add_signature'] = 'BÊta vi undirskrift';
+$lang['add_signature'] = 'Bæta við undirskrift';
 $lang['send_text'] = 'Senda';
 
-$lang['result_error'] = 'Ekki tÛkst a senda!';
-$lang['result_success'] = 'Skilabo send!';
-$lang['nav_continue'] = 'Halda ·fram';
+$lang['result_error'] = 'Ekki tókst að senda!';
+$lang['result_success'] = 'Skilaboð send!';
+$lang['nav_continue'] = 'Halda áfram';
 $lang['nav_back'] = 'Til baka';
 
-$lang['up_title'] = 'BÊta vi skr·';
-$lang['up_information_text'] = 'Velja skr·';
+$lang['up_title'] = 'Bæta við skrá';
+$lang['up_information_text'] = 'Velja skrá';
 $lang['up_button_text'] = 'Senda';
 
 $lang['require_receipt'] = 'Return receipt'; // FIXME: need translation
 
 $lang['priority_text'] = 'Forgangur';
-$lang['priority_low'] = 'LÌtill';
+$lang['priority_low'] = 'Lítill';
 $lang['priority_normal'] = 'Venjulegur';
 $lang['priority_high'] = 'Mikill';
 
 // [Preferences]
 $lang['prf_title'] = 'Stillingar';
-$lang['prf_general_title'] = 'Almennar uppl˝singar';
+$lang['prf_general_title'] = 'Almennar upplýsingar';
 $lang['prf_name'] = 'Nafn';
 $lang['prf_reply_to'] = 'Svar til netfangs';
-$lang['prf_time_zone'] = 'TÌmasvÊi';
+$lang['prf_time_zone'] = 'Tímasvæði';
 $lang['prf_trash_title'] = 'Rusl';
-$lang['prf_save_to_trash'] = 'ﬁegar skilaboum er <b>eytt</b>, fÊra Ì ';
-$lang['prf_save_only_read'] = 'Vista aeins <b>lesin skilabo</b> Ì ';
-$lang['prf_empty_on_exit'] = '<b>TÊma</b> rusl vi ˙tskr·ningu';
+$lang['prf_save_to_trash'] = 'Þegar skilaboðum er <b>eytt</b>, færa í ';
+$lang['prf_save_only_read'] = 'Vista aðeins <b>lesin skilaboð</b> í ';
+$lang['prf_empty_on_exit'] = '<b>Tæma</b> rusl við útskráningu';
 $lang['prf_empty_spam_on_exit'] = '<b>Empty</b> Spam folder when you logout'; // FIXME: need translation
 $lang['prf_unmark_read_on_exit'] = 'Reset READ messages as UNREAD when you logout'; // FIXME: need translation
-$lang['prf_sent_title'] = '⁄thÛlf';
-$lang['prf_save_sent'] = 'Vista <b>send skilabo</b> Ì ';
-$lang['prf_messages_title'] = 'Skilabo';
-$lang['prf_page_limit'] = 'Mesti fjˆldi skilaboa · sÌu';
+$lang['prf_sent_title'] = 'Úthólf';
+$lang['prf_save_sent'] = 'Vista <b>send skilaboð</b> í ';
+$lang['prf_messages_title'] = 'Skilaboð';
+$lang['prf_page_limit'] = 'Mesti fjöldi skilaboða á síðu';
 $lang['prf_signature_title'] = 'Undirskrift';
-$lang['prf_signature'] = 'B˙u til undirskrift ˛Ìna';
-$lang['prf_auto_add_sign'] = 'BÊta undirskrift vi ˆll skilabo sem eru send';
+$lang['prf_signature'] = 'Búðu til undirskrift þína';
+$lang['prf_auto_add_sign'] = 'Bæta undirskrift við öll skilaboð sem eru send';
 $lang['prf_save_button'] = 'Vista';
-$lang['prf_display_images'] = 'S˝na myndir sem fylgja me skilaboum';
+$lang['prf_display_images'] = 'Sýna myndir sem fylgja með skilaboðum';
 $lang['prf_default_editor_mode'] = 'Venjulegur ritill';
 $lang['prf_default_editor_mode_text'] = '"Venjulegur texti"';
-$lang['prf_default_editor_mode_html'] = '"HTML texti (Fyrir IE5 ea n˝rri)"';
-$lang['prf_time_to_refesh'] = 'Athuga n˝ skilabo hverjar (mÌn˙tur)';
+$lang['prf_default_editor_mode_html'] = '"HTML texti (Fyrir IE5 eða nýrri)"';
+$lang['prf_time_to_refesh'] = 'Athuga ný skilaboð hverjar (mínútur)';
 $lang['prf_spam_level'] = 'SPAM sensitivity (0 = Disabled, 1 = Very High, 9 = Very Low)'; // FIXME: need translation
 $lang['prf_auto_require_receipt'] = 'Require read receipt by default'; // FIXME: need translation
 $lang['prf_keep_on_server'] = 'Halda tölvupóst á miðlara - engin staðbundin möppur';
@@ -245,8 +245,8 @@ $lang['filter_msg_added'] = 'Sía bætt';
 $lang['filter_msg_deleted'] = 'Sía eytt';
 
 // [Catch]
-$lang['ctc_title'] = 'BÊta vi Ì nafnabÛk';
-$lang['ctc_information'] = 'S˝nir aeins netfˆng sem eru Ì nafnabÛk';
+$lang['ctc_title'] = 'Bæta við í nafnabók';
+$lang['ctc_information'] = 'Sýnir aðeins netföng sem eru í nafnabók';
 $lang['ctc_name'] = 'Nafn';
 $lang['ctc_email'] = 'Netfang';
 $lang['ctc_no_address'] = 'Ekkert netfang til';
@@ -254,54 +254,54 @@ $lang['ctc_close'] = 'Loka';
 $lang['ctc_save'] = 'Vista';
 
 // [Readmsg]
-$lang['next_mnu'] = 'NÊsti';
+$lang['next_mnu'] = 'Næsti';
 $lang['previous_mnu'] = 'Fyrri';
 $lang['back_mnu'] = 'Til baka';
 $lang['reply_mnu'] = 'Svara';
-$lang['reply_all_mnu'] = 'Svara ˆllum';
-$lang['forward_mnu'] = '¡framsenda';
+$lang['reply_all_mnu'] = 'Svara öllum';
+$lang['forward_mnu'] = 'Áframsenda';
 $lang['headers_mnu'] = 'Haus';
-$lang['move_mnu'] = 'FÊra Ì';
+$lang['move_mnu'] = 'Færa í';
 $lang['move_to_trash_mnu'] = 'Henda í ruslið';
-$lang['delete_mnu'] = 'Eya';
+$lang['delete_mnu'] = 'Eyða';
 $lang['print_mnu'] = 'Prenta';
 $lang['download_mnu'] = 'Download'; // FIXME: need translation
 
-$lang['from_hea'] = 'Fr·:';
+$lang['from_hea'] = 'Frá:';
 $lang['to_hea'] = 'Til:';
 $lang['cc_hea'] = 'Afrit:';
 $lang['date_hea'] = 'Dags:';
 $lang['subject_hea'] = 'Efni:';
-$lang['attach_hea'] = 'Vihengi:';
+$lang['attach_hea'] = 'Viðhengi:';
 
 $lang['attch_name_hea'] = 'Nafn';
-$lang['attch_force_hea'] = 'Vista · tˆlvu';
+$lang['attch_force_hea'] = 'Vista á tölvu';
 $lang['attch_type_hea'] = 'Tegund';
-$lang['attch_size_hea'] = 'StÊr';
-$lang['catch_address'] = 'BÊta vi Ì nafnabÛk';
+$lang['attch_size_hea'] = 'Stærð';
+$lang['catch_address'] = 'Bæta við í nafnabók';
 $lang['block_address'] = 'Block address';
 
 // [Search]
 $lang['sch_title'] = 'Search';
-$lang['sch_information_text'] = 'Settu inn or ea orasamband sem ˛˙ vilt leita eftir<br>Leita verur Ì lesnum skilaboum';
+$lang['sch_information_text'] = 'Settu inn orð eða orðasamband sem þú vilt leita eftir<br>Leitað verður í lesnum skilaboðum';
 $lang['sch_button_text'] = 'Leit &gt;&gt;';
 $lang['sch_subject_hea'] = 'Efni';
-$lang['sch_from_hea'] = 'Fr·';
+$lang['sch_from_hea'] = 'Frá';
 $lang['sch_date_hea'] = 'Dags';
-$lang['sch_body_hea'] = 'Skilabo';
+$lang['sch_body_hea'] = 'Skilaboð';
 $lang['sch_folder_hea'] = 'Mappa';
-$lang['sch_no_results'] = 'Engin skilabo fundust';
+$lang['sch_no_results'] = 'Engin skilaboð fundust';
 
 // [QuickAddress]
-$lang['qad_title'] = 'NafnabÛk';
-$lang['qad_select_address'] = 'Veldu tengili';
+$lang['qad_title'] = 'Nafnabók';
+$lang['qad_select_address'] = 'Veldu tengilið';
 $lang['qad_to'] = 'Til';
 $lang['qad_cc'] = 'Afrit';
 $lang['qad_bcc'] = 'Blint afrit';
 
 // [AddressBook]
 // edit/display
-$lang['adr_title'] = 'NafnabÛk';
+$lang['adr_title'] = 'Nafnabók';
 $lang['adr_name'] = 'Nafn';
 $lang['adr_email'] = 'Netfang';
 $lang['adr_street'] = 'Heimilisfang';
@@ -318,13 +318,13 @@ $lang['adr_note'] = 'Notes';
 $lang['adr_name_hea'] = 'Nafn';
 $lang['adr_email_hea'] = 'Netfang';
 $lang['adr_edit_hea'] = 'Breyta';
-$lang['adr_expo_hea'] = 'Flytja ˙t';
-$lang['adr_dele_hea'] = 'Eya';
-$lang['adr_new_entry'] = 'N˝r tengiliur';
+$lang['adr_expo_hea'] = 'Flytja út';
+$lang['adr_dele_hea'] = 'Eyða';
+$lang['adr_new_entry'] = 'Nýr tengiliður';
 
-$lang['addr_saved'] = 'Tengiliur hefur veri vistaur';
-$lang['addr_added'] = 'Tengili hefur veri bÊtt vi';
-$lang['addr_deleted'] = 'Tengili hefur vei eytt';
+$lang['addr_saved'] = 'Tengiliður hefur verið vistaður';
+$lang['addr_added'] = 'Tengilið hefur verið bætt við';
+$lang['addr_deleted'] = 'Tengilið hefur veið eytt';
 
 
 // [BlockSender]
@@ -338,6 +338,6 @@ $lang['blk_save'] = 'Vista';
 // [Event]
 $lang['evt_title'] = 'Dagatalsviðburður';
 $lang['evt_save'] = 'Vista';
-$lang['evt_delete'] = 'Eya';
+$lang['evt_delete'] = 'Eyða';
 $lang['evt_stop'] = 'Hættu tíma';
 $lang['evt_start'] = 'Upphafstími';

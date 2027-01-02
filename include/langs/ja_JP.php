@@ -58,7 +58,7 @@ $lang['no_sender_text'] = '[送信者不明]';
 $lang['no_recipient_text'] = '[不明な受信者]';
 
 // If the quota limit was exceeded
-$lang['quota_exceeded'] = 'このアクションを完了するために、あなたの受信箱にはない十分なスペースが\しり続行するには、いくつかのメッセージを削除';
+$lang['quota_exceeded'] = 'このアクションを完了するために、あなたの受信箱にはない十分なスペースが\n続行するには、いくつかのメッセージを削除';
 $lang['quota_usage_info'] = 'クォータ制限';
 $lang['quota_usage_used'] = 'を使用';
 $lang['quota_usage_of'] = 'の';
@@ -142,7 +142,7 @@ $lang['lng_user_pwd'] = 'パスワード';
 $lang['lng_server'] = 'サーバ';
 $lang['lng_theme'] = 'テーマ';
 $lang['lng_language'] = '言語';
-$lang['lng_login_btn'] = 'ログイン＆gt;＆gt; 8ここで';
+$lang['lng_login_btn'] = 'ログイン &gt;&gt;';
 $lang['lng_cookie_not_enabled'] = 'クッキーを有効にする必要があります';
 $lang['lng_cookie_not_valid'] = 'クッキーセキュリティチェックに失敗しました';
 
@@ -169,7 +169,7 @@ $lang['send_text'] = '送信';
 
 $lang['result_error'] = 'これは、この電子メールを送信することができませんでした';
 $lang['result_success'] = 'このメールが送られてきた';
-$lang['nav_continue'] = '＆LT;＆LT;続行＆gt;＆gt; 8ここで';
+$lang['nav_continue'] = '&lt;&lt; 続行 &gt;&gt;';
 $lang['nav_back'] = '戻る';
 
 $lang['up_title'] = 'ファイルを追加します。';
@@ -190,10 +190,10 @@ $lang['prf_name'] = '名前';
 $lang['prf_reply_to'] = 'Reply to'; // FIXME: need translation
 $lang['prf_time_zone'] = 'タイムゾーン';
 $lang['prf_trash_title'] = 'ゴミ箱';
-$lang['prf_save_to_trash'] = 'あなたは<b> </ b>のメッセージを削除すると、それへの移動';
-$lang['prf_save_only_read'] = '保存のみ<B> </ B>内のメッセージをお読み';
-$lang['prf_empty_on_exit'] = '<B>空の</ b>のごみ箱フォルダをあなたはログアウト時';
-$lang['prf_empty_spam_on_exit'] = '<B>空の</ b>のスパムフォルダをあなたはログアウト時';
+$lang['prf_save_to_trash'] = 'あなたは<b> </b>のメッセージを削除すると、それへの移動';
+$lang['prf_save_only_read'] = '保存のみ<B> </b>内のメッセージをお読み';
+$lang['prf_empty_on_exit'] = '<B>空の</b>のごみ箱フォルダをあなたはログアウト時';
+$lang['prf_empty_spam_on_exit'] = '<B>空の</b>のスパムフォルダをあなたはログアウト時';
 $lang['prf_unmark_read_on_exit'] = 'あなたは、ログアウト時に未読メッセージを読むのリセット';
 $lang['prf_sent_title'] = '送信済みアイテム';
 $lang['prf_save_sent'] = 'Save <b>sent messages</b> in the '; // FIXME: need translation
@@ -202,7 +202,7 @@ $lang['prf_page_limit'] = 'ページあたりのメッセージの最大数';
 $lang['prf_signature_title'] = '署名';
 $lang['prf_signature'] = 'あなたの署名を書く';
 $lang['prf_auto_add_sign'] = 'すべての送信メッセージに署名を追加します';
-$lang['prf_save_button'] = '保存]';
+$lang['prf_save_button'] = '保存';
 $lang['prf_display_images'] = 'Show attached images'; // FIXME: need translation
 $lang['prf_default_editor_mode'] = 'デフォルト編集モード';
 $lang['prf_default_editor_mode_text'] = '"プレーンテキスト"';
@@ -283,8 +283,8 @@ $lang['block_address'] = 'ブロックアドレス';
 
 // [Search]
 $lang['sch_title'] = '検索';
-$lang['sch_information_text'] = '。。フレーズやあなたが探している単語を書くメッセージのみが検索されます読み<BR>';
-$lang['sch_button_text'] = '検索＆gt;＆gt; 8ここで';
+$lang['sch_information_text'] = 'フレーズやあなたが探している単語を書く。<br>メッセージのみが検索されます読み。';
+$lang['sch_button_text'] = '検索 &gt;&gt;';
 $lang['sch_subject_hea'] = '件名';
 $lang['sch_from_hea'] = 'から';
 $lang['sch_date_hea'] = '日付';

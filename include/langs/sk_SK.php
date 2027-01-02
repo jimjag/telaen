@@ -50,7 +50,7 @@ $lang['error_compose_invalid_mail2_s'] = 'Pred preposielanie tohto e-mailu skont
 $lang['error_compose_invalid_mail2_p'] = 'Pred preposielanie tento e-mail Skontrolujte, či vaše adresy.';
 
 // Potvrdenie delete
-$lang['confirm_delete'] = '? Naozaj chcete zmazať túto správu (y)';
+$lang['confirm_delete'] = 'Naozaj chcete zmazať túto správu (y)?';
 
 // Ak správa nie je nejaký predmet alebo odosielateľa
 $lang['no_subject_text'] = '[bez názvu]';
@@ -58,7 +58,7 @@ $lang['no_sender_text'] = '[Sender neznámy]';
 $lang['no_recipient_text'] = '[príjemcu neznáme]';
 
 // Ak bol prekročený limit kvóty
-$lang['quota_exceeded'] = 'nie je dostatok miesta vo vašej e-mailovej schránky na dokončenie tejto akcie \ nProsím odstrániť niektoré správy, aby aj naďalej';
+$lang['quota_exceeded'] = 'nie je dostatok miesta vo vašej e-mailovej schránky na dokončenie tejto akcie\nProsím odstrániť niektoré správy, aby aj naďalej';
 $lang['quota_usage_info'] = 'limit kvóty';
 $lang['quota_usage_used'] = 'použité';
 $lang['quota_usage_of'] = 'z';
@@ -142,7 +142,7 @@ $lang['lng_user_pwd'] = 'Heslo';
 $lang['lng_server'] = 'serveru';
 $lang['lng_theme'] = 'Theme';
 $lang['lng_language'] = 'Language';
-$lang['lng_login_btn'] = 'Prihlásenie &gt;&gt';
+$lang['lng_login_btn'] = 'Prihlásenie &gt;&gt;';
 $lang['lng_cookie_not_enabled'] = 'Cookies';
 $lang['lng_cookie_not_valid'] = 'Cookie Security Check zlyhalo';
 
@@ -190,13 +190,13 @@ $lang['prf_name'] = 'Name';
 $lang['prf_reply_to'] = 'Odpovedať';
 $lang['prf_time_zone'] = 'Časové pásmo';
 $lang['prf_trash_title'] = 'Trash';
-$lang['prf_save_to_trash'] = 'Keď <b> zmazať </ b> správy presunúť ju do';
-$lang['prf_save_only_read'] = 'Save iba <b> čítať správy </ b> na';
-$lang['prf_empty_on_exit'] = '<b> Empty </ b> na odpadky zložky pri odhlásení';
-$lang['prf_empty_spam_on_exit'] = '<b> Empty </ b> zložky nevyžiadanej pošty, keď sa odhlási';
+$lang['prf_save_to_trash'] = 'Keď <b> zmazať </b> správy presunúť ju do';
+$lang['prf_save_only_read'] = 'Save iba <b> čítať správy </b> na';
+$lang['prf_empty_on_exit'] = '<b> Empty </b> na odpadky zložky pri odhlásení';
+$lang['prf_empty_spam_on_exit'] = '<b> Empty </b> zložky nevyžiadanej pošty, keď sa odhlási';
 $lang['prf_unmark_read_on_exit'] = 'Obnoviť čítať správy ako neprečítané, keď sa odhlási';
 $lang['prf_sent_title'] = 'Odoslané položky';
-$lang['prf_save_sent'] = 'Save <b> odoslané správy </ b> na';
+$lang['prf_save_sent'] = 'Save <b> odoslané správy </b> na';
 $lang['prf_messages_title'] = 'Správy';
 $lang['prf_page_limit'] = 'Maximálny počet správ na stránku';
 $lang['prf_signature_title'] = 'Signature';
@@ -284,7 +284,7 @@ $lang['block_address'] = 'Blokovať adresa';
 
 // [Search]
 $lang['sch_title'] = 'Hľadať';
-$lang['sch_information_text'] = '.. Napíšte frázu alebo slovo, ktoré hľadáte <br> čítať iba správy budú prehľadávané';
+$lang['sch_information_text'] = 'Napíšte frázu alebo slovo, ktoré hľadáte.<br> čítať iba správy budú prehľadávané.';
 $lang['sch_button_text'] = 'Search &gt;&gt;';
 $lang['sch_subject_hea'] = 'Predmet';
 $lang['sch_from_hea'] = 'Z';

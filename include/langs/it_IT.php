@@ -167,7 +167,7 @@ $lang['attch_no_hea'] = 'Nessun allegato';
 $lang['add_signature'] = 'Aggiungi firma';
 $lang['send_text'] = 'Invia';
 
-$lang['result_error'] = 'Non Ë stato possibile inviare l\'e-mail';
+$lang['result_error'] = 'Non √® stato possibile inviare l\'e-mail';
 $lang['result_success'] = 'E-mail inviata correttamente';
 $lang['nav_continue'] = 'Continua';
 $lang['nav_back'] = 'Torna indietro';
@@ -178,7 +178,7 @@ $lang['up_button_text'] = 'Invia';
 
 $lang['require_receipt'] = 'Richiedi conferma di lettura';
 
-$lang['priority_text'] = 'Priorit‡';
+$lang['priority_text'] = 'Priorit√†';
 $lang['priority_low'] = 'Bassa';
 $lang['priority_normal'] = 'Normale';
 $lang['priority_high'] = 'Alta';
@@ -306,7 +306,7 @@ $lang['adr_title'] = 'Rubrica';
 $lang['adr_name'] = 'Nome';
 $lang['adr_email'] = 'E-mail';
 $lang['adr_street'] = 'Via';
-$lang['adr_city'] = 'Citt‡';
+$lang['adr_city'] = 'Citt√†';
 $lang['adr_state'] = 'Stato';
 $lang['adr_work'] = 'Impiego';
 $lang['adr_back'] = 'Indietro';
@@ -323,9 +323,9 @@ $lang['adr_expo_hea'] = 'Esporta';
 $lang['adr_dele_hea'] = 'Cancella';
 $lang['adr_new_entry'] = 'Nuovo Contatto';
 
-$lang['addr_saved'] = 'Il contatto Ë stato salvato';
-$lang['addr_added'] = 'Il contatto Ë stato aggiunto';
-$lang['addr_deleted'] = 'Il contatto Ë stato eliminato';
+$lang['addr_saved'] = 'Il contatto √® stato salvato';
+$lang['addr_added'] = 'Il contatto √® stato aggiunto';
+$lang['addr_deleted'] = 'Il contatto √® stato eliminato';
 
 
 // [BlockSender]

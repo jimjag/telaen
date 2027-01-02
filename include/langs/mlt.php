@@ -1,4 +1,3 @@
-
 <?php
 /*
  * Maltese (canonical list and phrasing)
@@ -40,7 +39,7 @@ $lang['error_session_expired'] = 'sessjoni tiegħek huwa skada, jekk jogħġbok 
 $lang['error_other'] = 'falliment tas-Sistema, jekk jogħġbok ikkuntattja amministratur tan-netwerk tiegħek';
 
 // Invalid name of mailbox
-$lang['error_invalid_name'] = 'isem folder Invalid - Uża biss il-karattri li ġejjin AZ, az, 0-9, u -';
+$lang['error_invalid_name'] = 'isem folder Invalid - Uża biss il-karattri li ġejjin A-Z, a-z, 0-9, u -';
 
 // Validations when sending mails
 $lang['error_no_recipients'] = 'Error:! Irid ikollok reċipjent inqas wieħed';
@@ -50,7 +49,7 @@ $lang['error_compose_invalid_mail2_s'] = 'Iċċekkja l-indirizz e-mail qabel jig
 $lang['error_compose_invalid_mail2_p'] = 'Iċċekkja l-indirizzi tiegħek qabel jigi msewwi din l-email.';
 
 // Confirmation of delete
-$lang['confirm_delete'] = '? Do you verament tixtieq li tħassar dan il-messaġġ (i)';
+$lang['confirm_delete'] = 'Do you verament tixtieq li tħassar dan il-messaġġ (i)?';
 
 // If the message no have a subject or sender
 $lang['no_subject_text'] = '[Ebda suġġett]';
@@ -58,7 +57,7 @@ $lang['no_sender_text'] = '[mhux magħruf Sender]';
 $lang['no_recipient_text'] = '[Riċevitur mhux magħruf]';
 
 // If the quota limit was exceeded
-$lang['quota_exceeded'] = 'Mhux biżżejjed spazju fil inbox tiegħek biex jitlesta din l-azzjoni \ nPlease ħassar xi messaġġi li tkompli';
+$lang['quota_exceeded'] = 'Mhux biżżejjed spazju fil inbox tiegħek biex jitlesta din l-azzjoni\nPlease ħassar xi messaġġi li tkompli';
 $lang['quota_usage_info'] = 'limitu tal-kwota';
 $lang['quota_usage_used'] = 'Użati';
 $lang['quota_usage_of'] = 'tal-';
@@ -190,13 +189,13 @@ $lang['prf_name'] = 'Isem';
 $lang['prf_reply_to'] = 'Reply to';
 $lang['prf_time_zone'] = 'żona Time';
 $lang['prf_trash_title'] = 'Trash';
-$lang['prf_save_to_trash'] = 'Meta inti <b> ħassar </ b> messaġġ, jmexxuha għal';
-$lang['prf_save_only_read'] = 'Save biss <b> taqra messaġġi </ b> fil-';
-$lang['prf_empty_on_exit'] = '<b> Empty </ b> folder Trash meta inti logout';
-$lang['prf_empty_spam_on_exit'] = '<b> Empty </ b> folder Spam meta inti logout';
+$lang['prf_save_to_trash'] = 'Meta inti <b> ħassar </b> messaġġ, jmexxuha għal';
+$lang['prf_save_only_read'] = 'Save biss <b> taqra messaġġi </b> fil-';
+$lang['prf_empty_on_exit'] = '<b> Empty </b> folder Trash meta inti logout';
+$lang['prf_empty_spam_on_exit'] = '<b> Empty </b> folder Spam meta inti logout';
 $lang['prf_unmark_read_on_exit'] = 'Irrisettja AQRA messaġġi kif unread meta inti logout';
 $lang['prf_sent_title'] = 'oġġetti Sent';
-$lang['prf_save_sent'] = 'Save <b> mibgħuta messaġġi </ b> fil-';
+$lang['prf_save_sent'] = 'Save <b> mibgħuta messaġġi </b> fil-';
 $lang['prf_messages_title'] = 'Messaġġi';
 $lang['prf_page_limit'] = 'Numru massimu ta messaġġi għal kull paġna';
 $lang['prf_signature_title'] = 'firma';
@@ -284,7 +283,7 @@ $lang['block_address'] = 'Blokk indirizz';
 
 // [Search]
 $lang['sch_title'] = 'Fittex';
-$lang['sch_information_text'] = '.. Ikteb frażi jew kelma li inti qed tfittex <br> Biss taqra messaġġi se jiġu mfittxija';
+$lang['sch_information_text'] = 'Ikteb frażi jew kelma li inti qed tfittex.<br> Biss taqra messaġġi se jiġu mfittxija.';
 $lang['sch_button_text'] = 'Search &gt;&gt;';
 $lang['sch_subject_hea'] = 'Suġġett';
 $lang['sch_from_hea'] = 'Minn';

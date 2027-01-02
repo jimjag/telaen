@@ -40,7 +40,7 @@ $lang['error_session_expired'] = 'Вашата сесија е истечен, �
 $lang['error_other'] = 'систем неуспех, ве молиме контактирајте со вашиот мрежен администратор =';
 
 // Invalid name of mailbox
-$lang['error_invalid_name'] = 'Невалиден име на папка - Користете само следниве знаци az, AZ, 0-9, и -';
+$lang['error_invalid_name'] = 'Невалиден име на папка - Користете само следниве знаци a-z, A-Z, 0-9, и -';
 
 // Validations when sending mails
 $lang['error_no_recipients'] = 'Грешка: Мора да имате барем еден примач';
@@ -50,7 +50,7 @@ $lang['error_compose_invalid_mail2_s'] = 'проверете си ја е-маи
 $lang['error_compose_invalid_mail2_p'] = 'Проверете ги вашите адреси пред resending овој е-мејл.';
 
 // Confirmation of delete
-$lang['confirm_delete'] = '? Дали навистина сакате да ја избришете оваа порака (а)';
+$lang['confirm_delete'] = 'Дали навистина сакате да ја избришете оваа порака (а)?';
 
 // If the message no have a subject or sender
 $lang['no_subject_text'] = '[Без предмет]';
@@ -58,7 +58,7 @@ $lang['no_sender_text'] = '[Испраќач непозната]';
 $lang['no_recipient_text'] = '[примач]';
 
 // If the quota limit was exceeded
-$lang['quota_exceeded'] = 'Нема доволно простор во вашиот inbox да ја заврши оваа акција \ Променете избришете некои пораки да продолжи';
+$lang['quota_exceeded'] = 'Нема доволно простор во вашиот inbox да ја заврши оваа акција\nИзбришете некои пораки да продолжи';
 $lang['quota_usage_info'] = 'квотата граница';
 $lang['quota_usage_used'] = 'користи';
 $lang['quota_usage_of'] = 'на';
@@ -190,13 +190,13 @@ $lang['prf_name'] = 'Име';
 $lang['prf_reply_to'] = 'Одговори на';
 $lang['prf_time_zone'] = 'Временска зона';
 $lang['prf_trash_title'] = 'ѓубрето';
-$lang['prf_save_to_trash'] = 'Кога ќе <b> избришете </ b> пораката, таа да се движат';
-$lang['prf_save_only_read'] = 'спаси само на <b> читаат пораки </ b> во';
-$lang['prf_empty_on_exit'] = '<b> Празно </ b> корпа кога ќе се одјавите';
-$lang['prf_empty_spam_on_exit'] = '<b> Празно </ b> Spam фолдерот кога ќе се одјавите';
+$lang['prf_save_to_trash'] = 'Кога ќе <b> избришете </b> пораката, таа да се движат';
+$lang['prf_save_only_read'] = 'спаси само на <b> читаат пораки </b> во';
+$lang['prf_empty_on_exit'] = '<b> Празно </b> корпа кога ќе се одјавите';
+$lang['prf_empty_spam_on_exit'] = '<b> Празно </b> Spam фолдерот кога ќе се одјавите';
 $lang['prf_unmark_read_on_exit'] = 'Ресетирај ПРОЧИТАЈТЕ пораки како непрочитани кога ќе се одјавите';
 $lang['prf_sent_title'] = 'Sent items';
-$lang['prf_save_sent'] = '<b> Save sent messages </ b> во';
+$lang['prf_save_sent'] = '<b> Save sent messages </b> во';
 $lang['prf_messages_title'] = 'Пораки';
 $lang['prf_page_limit'] = 'Максимален број на пораки на страница';
 $lang['prf_signature_title'] = 'потпис';
@@ -205,8 +205,8 @@ $lang['prf_auto_add_sign'] = 'Додади вашиот потпис на сит
 $lang['prf_save_button'] = 'Зачувај Опции';
 $lang['prf_display_images'] = 'Прикажи спроведен слики';
 $lang['prf_default_editor_mode'] = 'Стандарден режим на уредување';
-$lang['prf_default_editor_mode_text'] = '"обичен текст';
-$lang['prf_default_editor_mode_html'] = '"Напредно уредник HTML';
+$lang['prf_default_editor_mode_text'] = '"обичен текст"';
+$lang['prf_default_editor_mode_html'] = '"Напредно уредник HTML"';
 $lang['prf_time_to_refesh'] = 'Автоматски проверува за нова пошта (минути)';
 $lang['prf_spam_level'] = 'СПАМ чувствителност (0 = Исклучено, 1 = многу висока, 9 = Многу ниско)';
 $lang['prf_auto_require_receipt'] = 'Потребен читаат приемот стандардно';
@@ -284,7 +284,7 @@ $lang['block_address'] = 'Забрани адреса';
 
 // [Search]
 $lang['sch_title'] = 'Барај';
-$lang['sch_information_text'] = '.. Напиши фраза или збор кој го барате <br> Само прочитате пораки ќе се пребаруваат';
+$lang['sch_information_text'] = 'Напиши фраза или збор кој го барате.<br> Само прочитате пораки ќе се пребаруваат.';
 $lang['sch_button_text'] = 'Барај &gt;&gt;';
 $lang['sch_subject_hea'] = 'Предмет';
 $lang['sch_from_hea'] = 'Од';

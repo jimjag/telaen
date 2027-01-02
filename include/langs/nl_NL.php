@@ -58,7 +58,7 @@ $lang['no_sender_text'] = '(onbekend)';
 $lang['no_recipient_text'] = '(onbekend)';
 
 // If the quota limit was exceeded
-$lang['quota_exceeded'] = 'Je hebt geen opslagruimte meer. Maak ruimte vrij door berichten te verwijderen.';
+$lang['quota_exceeded'] = 'Je hebt geen opslagruimte meer.\nMaak ruimte vrij door berichten te verwijderen.';
 $lang['quota_usage_info'] = 'In gebruik';
 $lang['quota_usage_used'] = 'Gebruikt';
 $lang['quota_usage_of'] = 'van';

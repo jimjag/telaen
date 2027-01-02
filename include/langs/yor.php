@@ -40,7 +40,7 @@ $lang['error_session_expired'] = 'rẹ igba ti wa ni pari, jọwọ buwolu lẹ�
 $lang['error_other'] = 'System ikuna, jọwọ kan si nẹtiwọki rẹ administrator';
 
 // Invalid name of mailbox
-$lang['error_invalid_name'] = 'Apejẹ folda orukọ - Lo nikan awọn wọnyi ohun kikọ AZ, AZ, 0-9, ati ki o -';
+$lang['error_invalid_name'] = 'Apejẹ folda orukọ - Lo nikan awọn wọnyi ohun kikọ A-Z, a-z, 0-9, ati ki o -';
 
 // Validations when sending mails
 $lang['error_no_recipients'] = 'aṣiṣe: O gbọdọ ni ni o kere kan olugba!';
@@ -192,11 +192,11 @@ $lang['prf_time_zone'] = 'Time ibi kan';
 $lang['prf_trash_title'] = 'Ile ile';
 $lang['prf_save_to_trash'] = 'Nigbati o <b> pa </b> ifiranṣẹ kan, o si gbe';
 $lang['prf_save_only_read'] = 'Fi nikan <b> ka awọn ifiranṣẹ </b> ni';
-$lang['prf_empty_on_exit'] = '<b> sofo </ b> idọti folda nigba ti o logout';
-$lang['prf_empty_spam_on_exit'] = '<b> sofo </ b> idoti folda nigba ti o logout';
+$lang['prf_empty_on_exit'] = '<b> sofo </b> idọti folda nigba ti o logout';
+$lang['prf_empty_spam_on_exit'] = '<b> sofo </b> idoti folda nigba ti o logout';
 $lang['prf_unmark_read_on_exit'] = 'Tun ka awọn ifiranṣẹ bi aika nigbati o logout';
 $lang['prf_sent_title'] = 'firanšẹ awọn ohun kan';
-$lang['prf_save_sent'] = 'Fi <b> rán awọn ifiranṣẹ </ b> ni';
+$lang['prf_save_sent'] = 'Fi <b> rán awọn ifiranṣẹ </b> ni';
 $lang['prf_messages_title'] = 'ifiranṣẹ';
 $lang['prf_page_limit'] = 'Iwọn nọmba ti awọn ifiranṣẹ fun iwe';
 $lang['prf_signature_title'] = 'Ibuwọlu';

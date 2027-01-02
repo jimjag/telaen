@@ -58,7 +58,7 @@ $lang['no_sender_text'] = '[Sender neznámý]';
 $lang['no_recipient_text'] = '[příjemce neznámý]';
 
 // If the quota limit was exceeded
-$lang['quota_exceeded'] = 'Není dostatek místa ve vaší e-mailové schránky k dokončení této akce \ nProsím odstranit některé zprávy, aby i nadále';
+$lang['quota_exceeded'] = 'Není dostatek místa ve vaší e-mailové schránky k dokončení této akce\nProsím odstranit některé zprávy, aby i nadále';
 $lang['quota_usage_info'] = 'Limit Kvóta';
 $lang['quota_usage_used'] = 'Používá';
 $lang['quota_usage_of'] = 'z';
@@ -169,7 +169,7 @@ $lang['send_text'] = 'Odeslat';
 
 $lang['result_error'] = 'Nebylo možné odeslat e-mail';
 $lang['result_success'] = 'Tento e-mail byl odeslán';
-$lang['nav_continue'] = '& lt; & lt; Pokračovat &gt;&gt;';
+$lang['nav_continue'] = '&lt;&lt; Pokračovat &gt;&gt;';
 $lang['nav_back'] = 'Zpět';
 
 $lang['up_title'] = 'Přidat soubor';
@@ -190,13 +190,13 @@ $lang['prf_name'] = 'Název';
 $lang['prf_reply_to'] = 'Odpovědět';
 $lang['prf_time_zone'] = 'Časové pásmo';
 $lang['prf_trash_title'] = 'Trash';
-$lang['prf_save_to_trash'] = 'Když se <b> Odstranit </ b> zprávu, přesuňte jej na';
-$lang['prf_save_only_read'] = 'Save pouze <b> číst zprávy </ b> v';
-$lang['prf_empty_on_exit'] = '<b> Empty </ b> trash složky při odhlášení';
-$lang['prf_empty_spam_on_exit'] = '<b> Empty </ b> složku Spam, když jste odhlášení';
+$lang['prf_save_to_trash'] = 'Když se <b> Odstranit </b> zprávu, přesuňte jej na';
+$lang['prf_save_only_read'] = 'Save pouze <b> číst zprávy </b> v';
+$lang['prf_empty_on_exit'] = '<b> Empty </b> trash složky při odhlášení';
+$lang['prf_empty_spam_on_exit'] = '<b> Empty </b> složku Spam, když jste odhlášení';
 $lang['prf_unmark_read_on_exit'] = 'Obnovit číst zprávy jako nepřečtené, když se odhlásit';
 $lang['prf_sent_title'] = 'Odeslané';
-$lang['prf_save_sent'] = 'Uložit <b> odeslaných zpráv </ b> v';
+$lang['prf_save_sent'] = 'Uložit <b> odeslaných zpráv </b> v';
 $lang['prf_messages_title'] = 'Zprávy';
 $lang['prf_page_limit'] = 'Maximální počet zpráv na stránku';
 $lang['prf_signature_title'] = 'Podpis';
@@ -284,7 +284,7 @@ $lang['block_address'] = 'Blokovat adresu';
 
 // [Search]
 $lang['sch_title'] = 'Vyhledávání';
-$lang['sch_information_text'] = '.. Napište frázi nebo slovo, které hledáte <br> číst pouze zprávy budou prohledávány';
+$lang['sch_information_text'] = 'Napište frázi nebo slovo, které hledáte.<br> číst pouze zprávy budou prohledávány.';
 $lang['sch_button_text'] = 'Search &gt;&gt;';
 $lang['sch_subject_hea'] = 'Předmět';
 $lang['sch_from_hea'] = 'Z';

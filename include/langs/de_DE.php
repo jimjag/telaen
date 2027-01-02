@@ -18,14 +18,14 @@ $lang['default_char_set'] = 'UTF-8';
 // User-friendly names to system folders
 $lang['inbox_extended'] = 'Posteingang';
 $lang['sent_extended'] = 'Gesendete Objekte';
-$lang['trash_extended'] = 'Gelöschte Objekte';
+$lang['trash_extended'] = 'GelÃ¶schte Objekte';
 $lang['spam_extended'] = 'Spam E-Mail';
-$lang['drafts_extended'] = 'Entwürfe';
+$lang['drafts_extended'] = 'EntwÃ¼rfe';
 
 // Navigation texts
 $lang['pages_text'] = 'Seiten';
 $lang['first_text'] = 'Erste';
-$lang['previous_text'] = 'Nächste Nachricht';
+$lang['previous_text'] = 'NÃ¤chste Nachricht';
 $lang['next_text'] = 'Vorherige Nachricht';
 $lang['last_text'] = 'Letzte';
 $lang['total_text'] = 'Total';
@@ -33,36 +33,36 @@ $lang['total_text'] = 'Total';
 // Mail Server Errors
 $lang['err_login_msg'] = 'Anmeldungsfehler';
 $lang['err_system_msg'] = 'Systemfehler';
-$lang['error_login'] = 'Bitte prüfen Sie ihren Benutzernamen und das Kennwort und versuchen Sie es erneut';
+$lang['error_login'] = 'Bitte prÃ¼fen Sie ihren Benutzernamen und das Kennwort und versuchen Sie es erneut';
 $lang['error_connect'] = 'Error connecting to the server';
 $lang['error_retrieving'] = 'Konnte Ihre Nachrichten nicht abrufen!';
 $lang['error_session_expired'] = 'Ihre Sitzung ist abgelaufen, bitte melden Sie sich erneut an';
 $lang['error_other'] = 'Bitte kontaktieren Sie den Administrator';
 
 // Invalid name of mailbox
-$lang['error_invalid_name'] = 'Ungültiger Ordnername. Gültige Zeichen sind: A-Z, 0-9, .- und oder Leerzeichen';
+$lang['error_invalid_name'] = 'UngÃ¼ltiger Ordnername. GÃ¼ltige Zeichen sind: A-Z, 0-9, .- und oder Leerzeichen';
 
 // Validations when sending mails
-$lang['error_no_recipients'] = 'Bitte mindestens eine Empfängeradresse angeben';
+$lang['error_no_recipients'] = 'Bitte mindestens eine EmpfÃ¤ngeradresse angeben';
 $lang['error_compose_invalid_mail1_s'] = 'Diese E-Mail scheint fehlerhaft zu sein';
 $lang['error_compose_invalid_mail1_p'] = 'Die folgenden E-Mails scheinen fehlerhaft zu sein';
 $lang['error_compose_invalid_mail2_s'] = 'FEHLER!';
 $lang['error_compose_invalid_mail2_p'] = 'FEHLER!';
 
 // Confirmation of delete
-$lang['confirm_delete'] = 'Möchten Sie diese Nachricht wirklich löschen?';
+$lang['confirm_delete'] = 'MÃ¶chten Sie diese Nachricht wirklich lÃ¶schen?';
 
 // If the message no have a subject or sender
 $lang['no_subject_text'] = '[Kein Betreff]';
 $lang['no_sender_text'] = '[Absender unbekannt]';
-$lang['no_recipient_text'] = '[Empfänger unbekannt]';
+$lang['no_recipient_text'] = '[EmpfÃ¤nger unbekannt]';
 
 // If the quota limit was exceeded
-$lang['quota_exceeded'] = 'Leider ist Ihr Speicherplatz erschöpft. Bitte löschen Sie nicht benötigte E-Mails, bevor Sie fortfahren.';
+$lang['quota_exceeded'] = 'Leider ist Ihr Speicherplatz erschÃ¶pft.\nBitte lÃ¶schen Sie nicht benÃ¶tigte E-Mails, bevor Sie fortfahren.';
 $lang['quota_usage_info'] = 'Speicherlimit';
 $lang['quota_usage_used'] = 'verwendet';
 $lang['quota_usage_of'] = 'von';
-$lang['quota_usage_avail'] = 'verfügbar';
+$lang['quota_usage_avail'] = 'verfÃ¼gbar';
 
 // Menu
 $lang['messages_mnu'] = 'Posteingang';
@@ -72,7 +72,7 @@ $lang['refresh_mnu'] = 'Aktualisieren';
 $lang['folders_mnu'] = 'Ordner';
 $lang['search_mnu'] = 'Suchen';
 $lang['address_mnu'] = 'Kontakte';
-$lang['empty_trash_mnu'] = 'Gelöschte Objekte leeren';
+$lang['empty_trash_mnu'] = 'GelÃ¶schte Objekte leeren';
 $lang['prefs_mnu'] = 'Einstellungen';
 $lang['logoff_mnu'] = 'Abmelden';
 
@@ -91,15 +91,15 @@ $lang['reply_subject_hea'] = 'Betreff:';
 // page-specific vars
 
 // [Headers]
-$lang['key_hea'] = 'Schlüssel';
+$lang['key_hea'] = 'SchlÃ¼ssel';
 $lang['value_hea'] = 'Wert';
 
 // [Folders]
 $lang['fld_name_hea'] = 'Ordner';
 $lang['fld_messages_hea'] = 'Nachrichten';
-$lang['fld_size_hea'] = 'Größe';
+$lang['fld_size_hea'] = 'GrÃ¶ÃŸe';
 $lang['fld_empty_hea'] = 'Leeren';
-$lang['fld_delete_hea'] = 'Löschen';
+$lang['fld_delete_hea'] = 'LÃ¶schen';
 $lang['fld_total'] = 'Gesamt:';
 $lang['fld_make_new'] = 'Neuen Ordner erstellen';
 $lang['folders_to'] = 'Ordner von';
@@ -107,7 +107,7 @@ $lang['folders_to'] = 'Ordner von';
 // [MessageList]
 $lang['messages_to'] = 'Nachrichten von';
 $lang['no_messages'] = 'Es sind keine neuen Nachrichten in ihrem Ordner';
-$lang['delete_selected_mnu'] = 'Markierte löschen';
+$lang['delete_selected_mnu'] = 'Markierte lÃ¶schen';
 $lang['move_selected_mnu'] = 'Markierte verschieben';
 $lang['mark_selected_mnu'] = 'Markiere als gelesen';
 $lang['unmark_selected_mnu'] = 'Markiere als ungelesen';
@@ -120,7 +120,7 @@ $lang['subject_hea'] = 'Betreff:';
 $lang['from_hea'] = 'Von:';
 $lang['to_hea'] = 'An:';
 $lang['date_hea'] = 'Datum:';
-$lang['size_hea'] = 'Größe';
+$lang['size_hea'] = 'GrÃ¶ÃŸe';
 $lang['have_spam'] = 'Sie haben Spam E-Mails (Bitte den Spam E-Mail Ordner kontrollieren)';
 
 $lang['msg_you_have'] = 'Sie haben';
@@ -143,8 +143,8 @@ $lang['lng_server'] = 'Server';
 $lang['lng_theme'] = 'Thema';
 $lang['lng_language'] = 'Sprache';
 $lang['lng_login_btn'] = 'Anmelden &gt;&gt;';
-$lang['lng_cookie_not_enabled'] = 'Cookies müssen aktiviert sein';
-$lang['lng_cookie_not_valid'] = 'Cookie Sicherheitsprüfung fehlgeschlagen';
+$lang['lng_cookie_not_enabled'] = 'Cookies mÃ¼ssen aktiviert sein';
+$lang['lng_cookie_not_valid'] = 'Cookie SicherheitsprÃ¼fung fehlgeschlagen';
 
 // [Newmessage]
 
@@ -157,26 +157,26 @@ $lang['subject_hea'] = 'Betreff:';
 $lang['address_tip'] = 'Vom Adressbuch';
 
 $lang['attach_hea'] = 'Dateianhang:';
-$lang['attch_add_new'] = 'Datei auswählen';
+$lang['attch_add_new'] = 'Datei auswÃ¤hlen';
 $lang['attch_name_hea'] = 'Name';
-$lang['attch_size'] = 'Größe';
+$lang['attch_size'] = 'GrÃ¶ÃŸe';
 $lang['attch_type_hea'] = 'Typ';
 $lang['attch_dele_hea'] = 'Entfernen';
 $lang['attch_no_hea'] = 'Kein Dateianhang';
 
-$lang['add_signature'] = 'Signatur hinzufügen';
+$lang['add_signature'] = 'Signatur hinzufÃ¼gen';
 $lang['send_text'] = 'Senden';
 
 $lang['result_error'] = 'FEHLER: Diese E-Mail konnte nicht versandt werden.';
 $lang['result_success'] = 'Ihre Nachricht wurde erfolgreich verschickt.';
 $lang['nav_continue'] = 'HIER KLICKEN!';
-$lang['nav_back'] = 'Zurück';
+$lang['nav_back'] = 'ZurÃ¼ck';
 
-$lang['up_title'] = 'Datei hinzufügen';
-$lang['up_information_text'] = 'Datei auswählen';
+$lang['up_title'] = 'Datei hinzufÃ¼gen';
+$lang['up_information_text'] = 'Datei auswÃ¤hlen';
 $lang['up_button_text'] = 'Senden';
 
-$lang['require_receipt'] = 'Empfangsbestätigung';
+$lang['require_receipt'] = 'EmpfangsbestÃ¤tigung';
 
 $lang['priority_text'] = 'Dringlichkeit';
 $lang['priority_low'] = 'Niedrig';
@@ -189,10 +189,10 @@ $lang['prf_general_title'] = 'Allgemeine Einstellungen';
 $lang['prf_name'] = 'Name:';
 $lang['prf_reply_to'] = 'Antwortadresse:';
 $lang['prf_time_zone'] = 'Zeitzone:';
-$lang['prf_trash_title'] = 'Gelöschte Objekte';
-$lang['prf_save_to_trash'] = 'Wenn Sie eine Nachricht löschen, dann <b>verschiebe</b> diese Nachricht in den Ordner ';
+$lang['prf_trash_title'] = 'GelÃ¶schte Objekte';
+$lang['prf_save_to_trash'] = 'Wenn Sie eine Nachricht lÃ¶schen, dann <b>verschiebe</b> diese Nachricht in den Ordner ';
 $lang['prf_save_only_read'] = 'Nur <b>gelesene Nachrichten</b> verschieben nach Ordner';
-$lang['prf_empty_on_exit'] = 'Ordner <b>Gelöschte Objekte</b>, nach dem Abmelden leeren.';
+$lang['prf_empty_on_exit'] = 'Ordner <b>GelÃ¶schte Objekte</b>, nach dem Abmelden leeren.';
 $lang['prf_empty_spam_on_exit'] = '<b>Spam E-Mail Ordner</b> nach dem Abmelden leeren.';
 $lang['prf_unmark_read_on_exit'] = '<b>Gelesene Nachrichten</b> nach dem Abmelden wieder als ungelesen markieren';
 $lang['prf_sent_title'] = 'Gesendete Objekte';
@@ -201,15 +201,15 @@ $lang['prf_messages_title'] = 'Nachrichten';
 $lang['prf_page_limit'] = '<b>Maximal</b> angezeigte Nachrichten pro Seite';
 $lang['prf_signature_title'] = 'Signatur';
 $lang['prf_signature'] = 'Erstellen Sie ihren <b>Signaturtext</b>';
-$lang['prf_auto_add_sign'] = 'Signatur allen ausgehenden Nachrichten einfügen';
+$lang['prf_auto_add_sign'] = 'Signatur allen ausgehenden Nachrichten einfÃ¼gen';
 $lang['prf_save_button'] = 'Speichern';
-$lang['prf_display_images'] = 'Angehängte <b>Bilder</b> in der E-Mail anzeigen';
-$lang['prf_default_editor_mode'] = 'Editiermodus für neue E-Mails:';
+$lang['prf_display_images'] = 'AngehÃ¤ngte <b>Bilder</b> in der E-Mail anzeigen';
+$lang['prf_default_editor_mode'] = 'Editiermodus fÃ¼r neue E-Mails:';
 $lang['prf_default_editor_mode_text'] = '"Reiner Textmodus"';
 $lang['prf_default_editor_mode_html'] = '"Erweiterter HTML Editor"';
 $lang['prf_time_to_refesh'] = '<b>Posteingang</b> alle x Minuten aktualisieren';
 $lang['prf_spam_level'] = '<b>Spam Schwellenwert</b> (0 = Deaktiviert, 1 = sehr hoch, 9 = sehr niedrig)';
-$lang['prf_auto_require_receipt'] = '<b>Empfangsbestätigung</b> anfordern, standardmäßig aktiviert';
+$lang['prf_auto_require_receipt'] = '<b>EmpfangsbestÃ¤tigung</b> anfordern, standardmÃ¤ÃŸig aktiviert';
 $lang['prf_keep_on_server'] = 'Halten Sie E-Mail auf dem Server - keine lokale Ordner';
 
 $lang['prf_msg_saved'] = 'Einstellungen gespeichert';
@@ -218,7 +218,7 @@ $lang['prf_msg_saved'] = 'Einstellungen gespeichert';
 $lang['filter_title'] = 'Nachrichtenfilter';
 
 $lang['filter_new'] = 'Neuen Nachrichtenfilter erstellen';
-$lang['filter_desc'] = 'Suchkriterien und Aktion für Eingehende Nachrichten wählen';
+$lang['filter_desc'] = 'Suchkriterien und Aktion fÃ¼r Eingehende Nachrichten wÃ¤hlen';
 $lang['filter_list'] = 'Angelegte Nachrichtenfilter';
 
 $lang['filter_field_from'] = 'Von';
@@ -228,12 +228,12 @@ $lang['filter_field_header'] = 'Header';
 $lang['filter_field_body'] = 'Body';
 
 $lang['filter_type_move'] = 'Verschieben';
-$lang['filter_type_delete'] = 'Löschen';
+$lang['filter_type_delete'] = 'LÃ¶schen';
 $lang['filter_type_mark'] = 'als gelesen markieren';
 
-$lang['filter_add'] = 'Filter hinzufügen';
-$lang['filter_delete'] = 'Löschen';
-$lang['filter_delete_selected'] = 'Markierte Filter löschen';
+$lang['filter_add'] = 'Filter hinzufÃ¼gen';
+$lang['filter_delete'] = 'LÃ¶schen';
+$lang['filter_delete_selected'] = 'Markierte Filter lÃ¶schen';
 
 $lang['filter_field'] = 'Filter anwenden auf Feld';
 $lang['filter_match'] = 'Suchen nach';
@@ -241,23 +241,23 @@ $lang['filter_type'] = 'Aktion';
 $lang['filter_folder'] = 'Zielordner';
 
 $lang['filter_msg_nofilters'] = 'keine Filter vorhanden.';
-$lang['filter_msg_added'] = 'Filter hinzugefügt';
-$lang['filter_msg_deleted'] = 'Filter gelöscht';
+$lang['filter_msg_added'] = 'Filter hinzugefÃ¼gt';
+$lang['filter_msg_deleted'] = 'Filter gelÃ¶scht';
 
 
 // [Catch]
-$lang['ctc_title'] = 'Zum Adressbuch hinzufügen';
+$lang['ctc_title'] = 'Zum Adressbuch hinzufÃ¼gen';
 $lang['ctc_information'] = 'Nur E-Mails anzeigen, die auch im Adressbuch angelegt sind';
 $lang['ctc_name'] = 'Name';
 $lang['ctc_email'] = 'E-Mail';
 $lang['ctc_no_address'] = 'Keine Adresse vorhanden';
-$lang['ctc_close'] = 'Schließen';
+$lang['ctc_close'] = 'SchlieÃŸen';
 $lang['ctc_save'] = 'Speichern';
 
 // [Readmsg]
-$lang['next_mnu'] = 'Nächste';
+$lang['next_mnu'] = 'NÃ¤chste';
 $lang['previous_mnu'] = 'Vorherige';
-$lang['back_mnu'] = 'Zurück';
+$lang['back_mnu'] = 'ZurÃ¼ck';
 $lang['reply_mnu'] = 'Antworten';
 $lang['reply_all_mnu'] = 'Allen antworten';
 $lang['forward_mnu'] = 'Weiterleiten';
@@ -279,7 +279,7 @@ $lang['attch_name_hea'] = 'Name';
 $lang['attch_force_hea'] = 'Herunterladen';
 $lang['attch_type_hea'] = 'Typ';
 $lang['attch_size_hea'] = 'Gr.';
-$lang['catch_address'] = 'Zum Adressbuch hinzufügen';
+$lang['catch_address'] = 'Zum Adressbuch hinzufÃ¼gen';
 $lang['block_address'] = 'Block address';
 
 // [Search]
@@ -295,7 +295,7 @@ $lang['sch_no_results'] = 'Es wurden keine Nachrichten gefunden, die den Suchkri
 
 // [QuickAddress]
 $lang['qad_title'] = 'Addressbuch';
-$lang['qad_select_address'] = 'Kontakt wählen';
+$lang['qad_select_address'] = 'Kontakt wÃ¤hlen';
 $lang['qad_to'] = 'An';
 $lang['qad_cc'] = 'Cc';
 $lang['qad_bcc'] = 'Bcc';
@@ -305,11 +305,11 @@ $lang['qad_bcc'] = 'Bcc';
 $lang['adr_title'] = 'Addressbuch';
 $lang['adr_name'] = 'Name:';
 $lang['adr_email'] = 'E-Mail:';
-$lang['adr_street'] = 'Straße:';
+$lang['adr_street'] = 'StraÃŸe:';
 $lang['adr_city'] = 'Stadt:';
 $lang['adr_state'] = 'Bundesland:';
 $lang['adr_work'] = 'Telefon:';
-$lang['adr_back'] = 'Zurück';
+$lang['adr_back'] = 'ZurÃ¼ck';
 $lang['adr_save'] = 'Speichern';
 $lang['adr_phone'] = 'Telefon';
 $lang['adr_cell'] = 'Cell'; // FIXME: need translation
@@ -324,7 +324,7 @@ $lang['adr_dele_hea'] = 'Entfernen';
 $lang['adr_new_entry'] = 'Neuer Kontakt';
 
 $lang['addr_saved'] = 'Der Kontakt wurde gespeichert.';
-$lang['addr_added'] = 'Der Kontakt wurde hinzugefügt.';
+$lang['addr_added'] = 'Der Kontakt wurde hinzugefÃ¼gt.';
 $lang['addr_deleted'] = 'Der Kontakt wurde entfernt.';
 
 
@@ -332,8 +332,8 @@ $lang['addr_deleted'] = 'Der Kontakt wurde entfernt.';
 $lang['blk_title'] = 'Absender blockieren';
 $lang['blk_information'] = 'Nur E-Mails anzeigen die bisher nicht gefiltert werden';
 $lang['blk_email'] = 'E-Mail';
-$lang['blk_no_address'] = 'Keine Adresse verfügbar';
-$lang['blk_close'] = 'Schließen';
+$lang['blk_no_address'] = 'Keine Adresse verfÃ¼gbar';
+$lang['blk_close'] = 'SchlieÃŸen';
 $lang['blk_save'] = 'Speichern';
 
 // [Event]

@@ -13,7 +13,7 @@ $lang = [];
 $lang['date_format'] = '%d/%m/%y %H:%M';
 
 // CharSet
-$lang['default_char_set'] = 'tis-620';
+$lang['default_char_set'] = 'UTF-8';
 
 $lang['inbox_extended'] = 'กล่องขาเข้า';
 $lang['sent_extended'] = 'รายการที่ส่ง';
@@ -36,7 +36,7 @@ $lang['error_retrieving'] = 'ข้อผิดพลาดได้รับข
 $lang['error_session_expired'] = 'เซสชั่นของคุณจะหมดอายุแล้วกรุณาเข้าสู่ระบบอีกครั้ง';
 $lang['error_other'] = 'ความล้มเหลวของระบบกรุณาติดต่อผู้ดูแลระบบเครือข่ายของคุณ';
 
-$lang['error_invalid_name'] = 'ชื่อโฟลเดอร์ไม่ถูกต้อง - ใช้เฉพาะอักขระต่อไปนี้ az, AZ, 0-9, และ -';
+$lang['error_invalid_name'] = 'ชื่อโฟลเดอร์ไม่ถูกต้อง - ใช้เฉพาะอักขระต่อไปนี้ a-z, A-Z, 0-9, และ -';
 
 $lang['error_no_recipients'] = 'ข้อผิดพลาด: คุณต้องมีอย่างน้อยหนึ่งผู้รับ';
 $lang['error_compose_invalid_mail1_s'] = 'ข้อผิดพลาด: e-mail address นี้ดูเหมือนว่าจะไม่ถูกต้อง';
@@ -50,7 +50,7 @@ $lang['no_subject_text'] = '[ไม่มีหัวเรื่อง]';
 $lang['no_sender_text'] = '[ไม่รู้จักผู้ส่ง]';
 $lang['no_recipient_text'] = '[ผู้รับที่ไม่รู้จัก]';
 
-$lang['quota_exceeded'] = 'พื้นที่ไม่เพียงพอในกล่องจดหมายของคุณเพื่อดำเนินการนี้ \ n กรุณาลบข้อความบางอย่างที่จะดำเนินการต่อไป';
+$lang['quota_exceeded'] = 'พื้นที่ไม่เพียงพอในกล่องจดหมายของคุณเพื่อดำเนินการนี้\nกรุณาลบข้อความบางอย่างที่จะดำเนินการต่อไป';
 $lang['quota_usage_info'] = 'ขีด จำกัด โควต้า';
 $lang['quota_usage_used'] = 'ใช้';
 $lang['quota_usage_of'] = 'ของ';
@@ -123,7 +123,7 @@ $lang['lng_user_pwd'] = 'รหัสผ่าน';
 $lang['lng_server'] = 'เซิร์ฟเวอร์';
 $lang['lng_theme'] = 'ธีม';
 $lang['lng_language'] = 'ภาษา';
-$lang['lng_login_btn'] = 'เข้าสู่ระบบ & gt; & gt;';
+$lang['lng_login_btn'] = 'เข้าสู่ระบบ &gt;&gt;';
 $lang['lng_cookie_not_enabled'] = 'คุกกี้จะต้องเปิดการใช้งาน';
 $lang['lng_cookie_not_valid'] = 'Cookie รักษาความปลอดภัยตรวจสอบล้มเหลว';
 
@@ -148,7 +148,7 @@ $lang['send_text'] = 'ส่ง';
 
 $lang['result_error'] = 'มันไม่ได้เป็นไปได้ที่จะส่ง e-mail นี้';
 $lang['result_success'] = 'อีเมลนี้ได้ถูกส่ง';
-$lang['nav_continue'] = '& lt; & lt; ดำเนินการต่อ & gt; & gt; ';
+$lang['nav_continue'] = '&lt;&lt; ดำเนินการต่อ &gt;&gt;';
 $lang['nav_back'] = 'กลับ';
 
 $lang['up_title'] = 'เพิ่มไฟล์';
@@ -168,13 +168,13 @@ $lang['prf_name'] = 'ชื่อ';
 $lang['prf_reply_to'] = 'ตอบ';
 $lang['prf_time_zone'] = 'โซนเวลา';
 $lang['prf_trash_title'] = 'ขยะ';
-$lang['prf_save_to_trash'] = 'เมื่อคุณ <b> ลบ </ b> ข้อความย้ายไปยัง';
-$lang['prf_save_only_read'] = 'หลังจากที่คุณ <b> อ่าน </ b> ข้อความย้ายไปยัง';
-$lang['prf_empty_on_exit'] = '<b> เปล่า </ b> โฟลเดอร์ถังขยะเมื่อคุณออกจากระบบ';
-$lang['prf_empty_spam_on_exit'] = '<b> เปล่า </ b> โฟลเดอร์สแปมเมื่อคุณออกจากระบบ';
+$lang['prf_save_to_trash'] = 'เมื่อคุณ <b> ลบ </b> ข้อความย้ายไปยัง';
+$lang['prf_save_only_read'] = 'หลังจากที่คุณ <b> อ่าน </b> ข้อความย้ายไปยัง';
+$lang['prf_empty_on_exit'] = '<b> เปล่า </b> โฟลเดอร์ถังขยะเมื่อคุณออกจากระบบ';
+$lang['prf_empty_spam_on_exit'] = '<b> เปล่า </b> โฟลเดอร์สแปมเมื่อคุณออกจากระบบ';
 $lang['prf_unmark_read_on_exit'] = 'รีเซ็ตอ่านข้อความที่ยังไม่ได้อ่านเมื่อคุณออกจากระบบ';
 $lang['prf_sent_title'] = 'รายการที่ส่ง';
-$lang['prf_save_sent'] = 'บันทึก <b> ส่งข้อความ </ b>';
+$lang['prf_save_sent'] = 'บันทึก <b> ส่งข้อความ </b>';
 $lang['prf_messages_title'] = 'ข้อความ';
 $lang['prf_page_limit'] = 'จำนวนสูงสุดของข้อความต่อหน้า';
 $lang['prf_signature_title'] = 'ลายเซ็น';
@@ -258,8 +258,8 @@ $lang['catch_address'] = 'เพิ่มสมุด';
 $lang['block_address'] = 'ที่อยู่บล็อก';
 
 $lang['sch_title'] = 'ค้นหา';
-$lang['sch_information_text'] = '.. เขียนวลีหรือคำที่คุณกำลังมองหาเพียงดาวน์โหลดอ่านข้อความที่จะค้นหา';
-$lang['sch_button_text'] = 'Search & gt; & gt;';
+$lang['sch_information_text'] = 'เขียนวลีหรือคำที่คุณกำลังมองหา<br>เพียงดาวน์โหลดอ่านข้อความที่จะค้นหา';
+$lang['sch_button_text'] = 'Search &gt;&gt;';
 $lang['sch_subject_hea'] = 'เรื่อง';
 $lang['sch_from_hea'] = 'จาก';
 $lang['sch_date_hea'] = 'วัน';

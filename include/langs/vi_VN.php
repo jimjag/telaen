@@ -40,7 +40,7 @@ $lang['error_session_expired'] = 'Phiên của bạn đã hết hạn, xin vui l
 $lang['error_other'] = 'hệ thống thất bại, xin vui lòng liên hệ với quản trị mạng của bạn';
 
 // Invalid name of mailbox
-$lang['error_invalid_name'] = 'tên thư mục không hợp lệ - Chỉ sử dụng các ký tự sau AZ, az, 0-9, và -';
+$lang['error_invalid_name'] = 'tên thư mục không hợp lệ - Chỉ sử dụng các ký tự sau A-Z, a-z, 0-9, và -';
 
 // Validations when sending mails
 $lang['error_no_recipients'] = 'Lỗi: Bạn phải có ít nhất một người nhận';
@@ -50,7 +50,7 @@ $lang['error_compose_invalid_mail2_s'] = 'Kiểm tra địa chỉ e-mail trướ
 $lang['error_compose_invalid_mail2_p'] = 'Kiểm tra địa chỉ của bạn trước khi gửi lại email này.';
 
 // Confirmation of delete
-$lang['confirm_delete'] = '? Bạn có thực sự muốn xóa tin nhắn này (s)';
+$lang['confirm_delete'] = 'Bạn có thực sự muốn xóa tin nhắn này (s)?';
 
 // If the message no have a subject or sender
 $lang['no_subject_text'] = '[Không có chủ đề]';
@@ -58,8 +58,8 @@ $lang['no_sender_text'] = '[Tên người gửi không rõ]';
 $lang['no_recipient_text'] = '[nhận biết]';
 
 // If the quota limit was exceeded
-$lang['quota_exceeded'] = 'Không đủ không gian trong hộp thư của bạn để hoàn tất hành động này \ nHãy xóa một số tin nhắn để tiếp tục';
-$lang['quota_usage_info'] = 'hạn ngạch giới hạn"';
+$lang['quota_exceeded'] = 'Không đủ không gian trong hộp thư của bạn để hoàn tất hành động này\nHãy xóa một số tin nhắn để tiếp tục';
+$lang['quota_usage_info'] = 'hạn ngạch giới hạn';
 $lang['quota_usage_used'] = 'sử dụng';
 $lang['quota_usage_of'] = 'của';
 $lang['quota_usage_avail'] = 'có sẵn';
@@ -157,7 +157,7 @@ $lang['subject_hea'] = 'Chủ đề:';
 $lang['address_tip'] = 'Từ sổ địa chỉ';
 
 $lang['attach_hea'] = 'File đính kèm:';
-$lang['attch_add_new'] = 'Đính kèm tập tin mới"';
+$lang['attch_add_new'] = 'Đính kèm tập tin mới';
 $lang['attch_name_hea'] = 'Tên';
 $lang['attch_size'] = 'Size'; // FIXME: need translation
 $lang['attch_type_hea'] = 'Type'; // FIXME: need translation
@@ -191,12 +191,12 @@ $lang['prf_reply_to'] = 'Trả lời';
 $lang['prf_time_zone'] = 'Múi giờ';
 $lang['prf_trash_title'] = 'rác';
 $lang['prf_save_to_trash'] = 'Khi bạn <b> xóa </b> một tin nhắn, di chuyển nó đến';
-$lang['prf_save_only_read'] = 'Lưu chỉ <b> đọc tin nhắn </ b> trong';
-$lang['prf_empty_on_exit'] = '<b> Không </ b> thư mục thùng rác khi bạn đăng xuất';
+$lang['prf_save_only_read'] = 'Lưu chỉ <b> đọc tin nhắn </b> trong';
+$lang['prf_empty_on_exit'] = '<b> Không </b> thư mục thùng rác khi bạn đăng xuất';
 $lang['prf_empty_spam_on_exit'] = '<b> Không </b> thư mục Spam khi bạn đăng xuất';
 $lang['prf_unmark_read_on_exit'] = 'Reset ĐỌC tin nhắn như chưa đọc khi bạn đăng xuất';
 $lang['prf_sent_title'] = 'Các tin đã gửi';
-$lang['prf_save_sent'] = 'Lưu <b> gửi tin nhắn </ b> trong';
+$lang['prf_save_sent'] = 'Lưu <b> gửi tin nhắn </b> trong';
 $lang['prf_messages_title'] = 'Tin nhắn';
 $lang['prf_page_limit'] = 'Số lượng tối đa của tin nhắn mỗi trang';
 $lang['prf_signature_title'] = 'chữ ký';
@@ -259,7 +259,7 @@ $lang['next_mnu'] = 'Next';
 $lang['previous_mnu'] = 'trước';
 $lang['back_mnu'] = 'Quay lại';
 $lang['reply_mnu'] = 'Trả lời';
-$lang['reply_all_mnu'] = 'Trả lời tất cả"';
+$lang['reply_all_mnu'] = 'Trả lời tất cả';
 $lang['forward_mnu'] = 'Chuyển tiếp';
 $lang['headers_mnu'] = 'header';
 $lang['move_mnu'] = 'Move to';
@@ -284,7 +284,7 @@ $lang['block_address'] = 'Chặn địa chỉ';
 
 // [Search]
 $lang['sch_title'] = 'Tìm kiếm';
-$lang['sch_information_text'] = '.. Viết một cụm từ hoặc một từ mà bạn đang tìm kiếm <br> Chỉ đọc các tin nhắn sẽ được tìm kiếm';
+$lang['sch_information_text'] = 'Viết một cụm từ hoặc một từ mà bạn đang tìm kiếm.<br> Chỉ đọc các tin nhắn sẽ được tìm kiếm.';
 $lang['sch_button_text'] = 'Tìm kiếm &gt;&gt;';
 $lang['sch_subject_hea'] = 'Chủ đề';
 $lang['sch_from_hea'] = 'Từ';
@@ -295,7 +295,7 @@ $lang['sch_no_results'] = 'Không có thông điệp phù hợp với tiêu chí
 
 // [QuickAddress]
 $lang['qad_title'] = 'Địa chỉ cuốn sách';
-$lang['qad_select_address'] = 'Chọn một số liên lạc"';
+$lang['qad_select_address'] = 'Chọn một số liên lạc';
 $lang['qad_to'] = 'Để';
 $lang['qad_cc'] = 'Cc';
 $lang['qad_bcc'] = 'Bcc';
@@ -340,5 +340,5 @@ $lang['blk_save'] = 'Lưu';
 $lang['evt_title'] = 'Lịch sự kiện';
 $lang['evt_save'] = 'Lưu';
 $lang['evt_delete'] = 'Xóa';
-$lang['evt_stop'] = 'Dừng lại thời gian"';
+$lang['evt_stop'] = 'Dừng lại thời gian';
 $lang['evt_start'] = 'thời gian bắt đầu';

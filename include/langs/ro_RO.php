@@ -13,7 +13,7 @@ $lang = [];
 $lang['date_format'] = '%d/%m/%y %H:%M';
 
 // CharSet
-$lang['default_char_set'] = 'iso-8859-2';
+$lang['default_char_set'] = 'UTF-8';
 
 // User-friendly names to system folders
 $lang['inbox_extended'] = 'Inbox';

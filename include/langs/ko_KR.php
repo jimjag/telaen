@@ -7,7 +7,7 @@
 $lang['date_format'] = '%Y-%m-%d %H:%M';
 
 // CharSet
-$lang['default_char_set'] = 'euc-kr';
+$lang['default_char_set'] = 'UTF-8';
 
 $lang['inbox_extended'] = '받은 편지함';
 $lang['sent_extended'] = '보낸 편지함';
@@ -38,13 +38,13 @@ $lang['error_compose_invalid_mail1_p'] = '오류 :이 전자 메일 주소가 �
 $lang['error_compose_invalid_mail2_s'] = '이 이메일을 재전송하기 전에 전자 메일 주소를 확인하십시오.';
 $lang['error_compose_invalid_mail2_p'] = '이 이메일을 재전송하기 전에 당신의 주소를 확인하십시오.';
 
-$lang['confirm_delete'] = '? 당신은 정말이 메시지 (들)을 삭제 하시겠습니까';
+$lang['confirm_delete'] = '당신은 정말이 메시지 (들)을 삭제 하시겠습니까?';
 
 $lang['no_subject_text'] = '[제목 없음]';
 $lang['no_sender_text'] = '[보낸 사람의 알 수없는]';
 $lang['no_recipient_text'] = '[알 수없는받는 사람]';
 
-$lang['quota_exceeded'] = '이 작업을 완료하려면받은 편지함에 공간이 부족 \ 해 주십 지오는 계속 어떤 메시지를 삭제';
+$lang['quota_exceeded'] = '이 작업을 완료하려면받은 편지함에 공간이 부족\n해 주십 지오는 계속 어떤 메시지를 삭제';
 $lang['quota_usage_info'] = '할당량 제한';
 $lang['quota_usage_used'] = '사용';
 $lang['quota_usage_of'] = '의';
@@ -59,7 +59,7 @@ $lang['search_mnu'] = '검색';
 $lang['address_mnu'] = '주소록';
 $lang['empty_trash_mnu'] = '휴지통 비우기';
 $lang['prefs_mnu'] = '환경 설정';
-$lang['logoff_mnu는'] = '로그 아웃';
+$lang['logoff_mnu'] = '로그 아웃';
 
 $lang['reply_prefix'] = '재 :';
 $lang['forward_prefix'] = '의 Fw :';
@@ -116,7 +116,7 @@ $lang['lng_user_pwd'] = '비밀번호';
 $lang['lng_server'] = '서버';
 $lang['lng_theme'] = '테마';
 $lang['lng_language'] = '언어';
-$lang['lng_login_btn'] = '로그인있다한다';
+$lang['lng_login_btn'] = '로그인 &gt;&gt;';
 $lang['lng_cookie_not_enabled'] = '쿠키를 사용하도록 설정해야합니다';
 $lang['lng_cookie_not_valid'] = '쿠키 보안 검사 실패';
 
@@ -141,7 +141,7 @@ $lang['send_text'] = '보내기';
 
 $lang['result_error'] = '그것은이 전자 메일을 보낼 수 없었습니다';
 $lang['result_success'] = '이 이메일이 전송되었습니다';
-$lang['nav_continue'] = '& LT; & LT; 계속된다된다 ';
+$lang['nav_continue'] = '&lt;&lt; 계속 &gt;&gt;';
 $lang['nav_back'] = '뒤로';
 
 $lang['up_title'] = '파일 추가';
@@ -158,23 +158,23 @@ $lang['priority_high'] = '높은';
 $lang['prf_title'] = '환경 설정';
 $lang['prf_general_title'] = '일반 정보';
 $lang['prf_name'] = '이름';
-$lang['prf_reply_to는'] = '답글 달기';
+$lang['prf_reply_to'] = '회신 주소';
 $lang['prf_time_zone'] = '시간대';
 $lang['prf_trash_title'] = '휴지통';
-$lang['prf_save_to_trash'] = '당신이 <b> </ b>에 메시지를 삭제하면, 그것을 이동';
-$lang['prf_save_only_read'] = '당신이 <b> </ b>에 메시지를 읽은 후, 그것을 이동';
-$lang['prf_empty_on_exit'] = '<B> 빈 </ b>을 휴지통 폴더를 사용자가 로그 아웃 할 때';
-$lang['prf_empty_spam_on_exit'] = '<B> 빈 </ b>를 스팸 폴더를 사용자가 로그 아웃 할 때';
+$lang['prf_save_to_trash'] = '당신이 <b> </b>에 메시지를 삭제하면, 그것을 이동';
+$lang['prf_save_only_read'] = '당신이 <b> </b>에 메시지를 읽은 후, 그것을 이동';
+$lang['prf_empty_on_exit'] = '<B> 빈 </b>을 휴지통 폴더를 사용자가 로그 아웃 할 때';
+$lang['prf_empty_spam_on_exit'] = '<B> 빈 </b>를 스팸 폴더를 사용자가 로그 아웃 할 때';
 $lang['prf_unmark_read_on_exit'] = '사용자가 로그 아웃 할 때 읽지 않은 메시지를 읽을 재설정';
 $lang['prf_sent_title'] = '보낸 편지함';
-$lang['prf_save_sent는'] = '다른 이름으로 저장 <B>는 </ B>의 메시지를 보내';
+$lang['prf_save_sent'] = '<b>보낸 메시지</b>를 저장할 위치 ';
 $lang['prf_messages_title'] = '메시지';
 $lang['prf_page_limit'] = '페이지 당 최대 메시지 수';
 $lang['prf_signature_title'] = '서명';
 $lang['prf_signature'] = '당신의 서명 쓰기';
 $lang['prf_auto_add_sign'] = '모든 보내는 메시지에 서명 추가';
 $lang['prf_save_button'] = '환경 설정 저장';
-$lang['prf_display_images는'] = '쇼 첨부 된 이미지';
+$lang['prf_display_images'] = '첨부 이미지 표시';
 $lang['prf_default_editor_mode'] = '기본 편집 모드';
 $lang['prf_default_editor_mode_text'] = ' "일반 텍스트"';
 $lang['prf_default_editor_mode_html'] = ' "고급 HTML 편집기"';
@@ -189,7 +189,7 @@ $lang['filter_title'] = '필터';
 
 $lang['filter_new'] = '필터 만들기';
 $lang['filter_desc'] = '수신 메시지에 대한 검색 기준과 작업을 선택';
-$lang['필터 목록'] = '현재 필터';
+$lang['filter_list'] = '현재 필터';
 
 $lang['filter_field_from'] = '에서';
 $lang['filter_field_to'] = '사람';
@@ -199,7 +199,7 @@ $lang['filter_field_body'] = '몸';
 
 $lang['filter_type_move'] = '이동';
 $lang['filter_type_delete'] = '삭제';
-$lang['filter_type_mark는'] = '읽음';
+$lang['filter_type_mark'] = '읽음';
 
 $lang['filter_add'] = '필터 추가';
 $lang['filter_delete'] = '삭제';
@@ -207,7 +207,7 @@ $lang['filter_delete_selected'] = '선택된 필터를 삭제';
 
 $lang['filter_field'] = '필드에 필터';
 $lang['filter_match'] = '검색';
-$lang['FILTER_TYPE'] = '액션';
+$lang['filter_type'] = '액션';
 $lang['filter_folder'] = '대상 폴더';
 
 $lang['filter_msg_nofilters'] = '사용할 수 없음 필터.';
@@ -216,7 +216,7 @@ $lang['filter_msg_deleted'] = '필터 삭제';
 
 
 $lang['ctc_title'] = '주소록에 추가';
-$lang['ctc_information는'] = '만 주소록에없는 전자 메일을 보여줍니다';
+$lang['ctc_information'] = '주소록에 없는 전자 메일만 표시합니다';
 $lang['ctc_name'] = '이름';
 $lang['ctc_email'] = '전자 메일';
 $lang['ctc_no_address'] = '가 제공되지 않음 주소';
@@ -251,8 +251,8 @@ $lang['catch_address'] = '주소록에 추가';
 $lang['block_address'] = '블록 주소';
 
 $lang['sch_title'] = '검색';
-$lang['sch_information_text'] = '.. 구 또는 당신이 찾고있는 단어를 쓰기 만 메시지가 검색됩니다 읽을 <BR>';
-$lang['sch_button_text'] = '검색한다한다';
+$lang['sch_information_text'] = '구 또는 당신이 찾고있는 단어를 쓰기.<br> 만 메시지가 검색됩니다 읽을.';
+$lang['sch_button_text'] = '검색 &gt;&gt;';
 $lang['sch_subject_hea'] = '주제';
 $lang['sch_from_hea'] = '에서';
 $lang['sch_date_hea'] = '날짜';
@@ -291,7 +291,7 @@ $lang['addr_added'] = '접촉이 추가되었습니다';
 $lang['addr_deleted'] = '연락처가 삭제되었습니다';
 
 $lang['blk_title'] = '블록 보낸 사람';
-$lang['blk_information는'] = '만 아직 필터에없는 전자 메일을 보여줍니다';
+$lang['blk_information'] = '아직 필터에 없는 전자 메일만 표시합니다';
 $lang['blk_email'] = '전자 메일';
 $lang['blk_no_address'] = '아니오 주소를 사용할 수 있습니다';
 $lang['blk_close'] = '닫기';

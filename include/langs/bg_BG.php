@@ -12,14 +12,14 @@ $lang = [];
 //
 $lang['date_format'] = '%d/%m/%y %H:%M';
 // CharSet
-$lang['default_char_set'] = 'Windows-1251';
+$lang['default_char_set'] = 'UTF-8';
 
 // Удобни имена в системните папки
 $lang['inbox_extended'] = 'Inbox ';
 $lang['sent_extended'] = 'Изпратени ';
 $lang['trash_extended'] = 'Trash папка ';
 $lang['spam_extended'] = 'Spam папката ';
-$lang['drafts_extened'] = 'Чернови ';
+$lang['drafts_extended'] = 'Чернови ';
 $lang['drafts_extended'] = 'Чернови';
 
 // Navigation texts
@@ -32,7 +32,7 @@ $lang['total_text'] = 'Общо';
 
 // Mail Server Errors
 $lang['err_login_msg'] = 'Login грешка ';
-$lang['err_system_msg '] = 'Системна повреда';
+$lang['err_system_msg'] = 'Системна повреда';
 $lang['error_login'] = 'Моля, проверете потребителското име или паролата и опитайте отново ';
 $lang['error_connect'] = 'Грешка при свързването със сървъра ';
 $lang['error_retrieving'] = 'Грешка при получаване на съобщенията ви, вашата Inbox е променило ';
@@ -40,7 +40,7 @@ $lang['error_session_expired'] = 'Сесията ви е изтекла, мол�
 $lang['error_other'] = 'System недостатъчност, моля обърнете се към вашия мрежов администратор ';
 
 // Invalid name of mailbox
-$lang['error_invalid_name'] = 'Невалидно име на папка - Използвайте само следните знаци от А до Я, AZ, 0-9, и - ';
+$lang['error_invalid_name'] = 'Невалидно име на папка - Използвайте само следните знаци от А до Я, A-Z, 0-9, и - ';
 
 // Validations when sending mails
 $lang['error_no_recipients'] = 'Грешка: Трябва да имате поне един получател ';
@@ -50,7 +50,7 @@ $lang['error_compose_invalid_mail2_s'] = 'Проверка на адреса н�
 $lang['error_compose_invalid_mail2_p'] = 'Проверка на адресите си преди да изпратите този имейл. ';
 
 // Confirmation of delete
-$lang['confirm_delete'] = '? Наистина ли искате да изтриете това съобщение (ите) ';
+$lang['confirm_delete'] = 'Наистина ли искате да изтриете това съобщение (ите)?';
 
 // If the message no have a subject or sender
 $lang['no_subject_text'] = '[No подлежи] ';
@@ -58,7 +58,7 @@ $lang['no_sender_text'] = '[Sender неизвестен] ';
 $lang['no_recipient_text'] = '[Получател неизвестен] ';
 
 // If the quota limit was exceeded
-$lang['quota_exceeded'] = 'Няма достатъчно място в пощенската си кутия, за да завършите това действие \ nМоля изтриете някои съобщения, за да продължи ';
+$lang['quota_exceeded'] = 'Няма достатъчно място в пощенската си кутия, за да завършите това действие\nМоля изтриете някои съобщения, за да продължи ';
 $lang['quota_usage_info'] = 'граница квота ';
 $lang['quota_usage_used'] = 'използван';
 $lang['quota_usage_of'] = 'на';
@@ -140,7 +140,7 @@ $lang['lng_user_pwd'] = 'Password ';
 $lang['lng_server'] = 'сървър ';
 $lang['lng_theme'] = 'Тема ';
 $lang['lng_language'] = 'език';
-$lang['lng_login_btn'] = 'Login & GT; & GT; ';
+$lang['lng_login_btn'] = 'Login &gt;&gt;';
 $lang['lng_cookie_not_enabled'] = 'трябва да приема бисквитки ';
 $lang['lng_cookie_not_valid'] = 'Cookie сигурност проверка не успя ';
 
@@ -167,7 +167,7 @@ $lang['send_text'] = 'Изпрати';
 
 $lang['result_error'] = 'Не е възможно да се изпрати електронна поща';
 $lang['result_success'] = 'Този е-мейл е изпратен ';
-$lang['nav_continue'] = '& LT; & LT; Продължи & GT; & GT; ';
+$lang['nav_continue'] = '&lt;&lt; Продължи &gt;&gt;';
 $lang['nav_back'] = 'Back';
 
 $lang['up_title'] = 'Добавяне на файл ';
@@ -188,13 +188,13 @@ $lang['prf_name'] = 'Име';
 $lang['prf_reply_to'] = 'Отговор до ';
 $lang['prf_time_zone'] = 'Часова зона ';
 $lang['prf_trash_title'] = 'Trash ';
-$lang['prf_save_to_trash'] = 'Когато <б> изтриете </ B> съобщение, да го премести към ';
-$lang['prf_save_only_read'] = 'След като <б> Прочети </ B> съобщение, да го премести към ';
-$lang['prf_empty_on_exit'] = '<б> Empty </ B> боклук папка, когато вие излезете ';
-$lang['prf_empty_spam_on_exit'] = '<б> Empty </ B> Spam папката, когато вие излезете ';
+$lang['prf_save_to_trash'] = 'Когато <b> изтриете </b> съобщение, да го премести към ';
+$lang['prf_save_only_read'] = 'След като <b> Прочети </b> съобщение, да го премести към ';
+$lang['prf_empty_on_exit'] = '<b> Empty </b> боклук папка, когато вие излезете ';
+$lang['prf_empty_spam_on_exit'] = '<b> Empty </b> Spam папката, когато вие излезете ';
 $lang['prf_unmark_read_on_exit'] = 'Reset четете съобщения като непрочетени, когато вие излезете ';
 $lang['prf_sent_title'] = 'Изпратени ';
-$lang['prf_save_sent'] = 'Save <б> изпратени съобщения </ б> в ';
+$lang['prf_save_sent'] = 'Save <b> изпратени съобщения </b> в ';
 $lang['prf_messages_title'] = 'Съобщения';
 $lang['prf_page_limit'] = 'Максимален брой съобщения на страница ';
 $lang['prf_signature_title'] = 'подпис';
@@ -282,8 +282,8 @@ $lang['block_address'] = 'Block адрес ';
 
 // [Search]
 $lang['sch_title'] = 'Търсене';
-$lang['sch_information_text'] = '.. Напиши фраза или дума, която търсите КЪЩА само за четене на съобщения ще бъдат търсени ';
-$lang['sch_button_text'] = 'Търсене & GT; & GT; ';
+$lang['sch_information_text'] = 'Напиши фраза или дума, която търсите.<br> само за четене на съобщения ще бъдат търсени.';
+$lang['sch_button_text'] = 'Търсене &gt;&gt;';
 $lang['sch_subject_hea'] = 'Относно';
 $lang['sch_from_hea'] = 'От ';
 $lang['sch_date_hea'] = 'Дата';

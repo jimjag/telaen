@@ -41,7 +41,7 @@ $lang['error_session_expired'] = 'session yakho iphelelwe yisikhathi, sicela ung
 $lang['error_other'] = 'ukwehluleka System, sicela uxhumane wenethiwekhi yakho nomqondisi';
 
 // Invalid name of mailbox
-$lang['error_invalid_name'] = 'Igama lesikhwama elingalungile - Sebenzisa kuphela abalingiswa ezilandelayo AZ, az, 0-9, futhi -';
+$lang['error_invalid_name'] = 'Igama lesikhwama elingalungile - Sebenzisa kuphela abalingiswa ezilandelayo A-Z, a-z, 0-9, futhi -';
 
 // Validations when sending mails
 $lang['error_no_recipients'] = 'Iphutha: Kufanele ube okungenani umamukeli oyedwa';
@@ -51,7 +51,7 @@ $lang['error_compose_invalid_mail2_s'] = 'Hlola ikheli le-imeyili ngaphambi uthu
 $lang['error_compose_invalid_mail2_p'] = 'Hlola amakheli zakho ngaphambi uthumele le-imeyili.';
 
 // Confirmation of delete
-$lang['confirm_delete'] = '? Ingabe ngempela ufuna ukususa lomyalezo (s)';
+$lang['confirm_delete'] = 'Ingabe ngempela ufuna ukususa lomyalezo (s)?';
 
 // If the message no have a subject or sender
 $lang['no_subject_text'] = '[No isihloko]';
@@ -59,7 +59,7 @@ $lang['no_sender_text'] = '[Umthumeli ongaziwa]';
 $lang['no_recipient_text'] = '[Umamukeli ongaziwa]';
 
 // If the quota limit was exceeded
-$lang['quota_exceeded'] = 'Hhayi isikhala esanele ebhokisini lakho lokungenayo ukuqedela lesi senzo \ nSicela ususe ezinye imiyalezo ukuqhubeka';
+$lang['quota_exceeded'] = 'Hhayi isikhala esanele ebhokisini lakho lokungenayo ukuqedela lesi senzo\nSicela ususe ezinye imiyalezo ukuqhubeka';
 $lang['quota_usage_info'] = 'Isabelo Umkhawulo';
 $lang['quota_usage_used'] = 'Used'; // FIXME: need translation
 $lang['quota_usage_of'] = 'of'; // FIXME: need translation
@@ -191,13 +191,13 @@ $lang['prf_name'] = 'Igama';
 $lang['prf_reply_to'] = 'Phendula ukuba';
 $lang['prf_time_zone'] = 'zone Isikhathi';
 $lang['prf_trash_title'] = 'Trash'; // FIXME: need translation
-$lang['prf_save_to_trash'] = 'Uma you <b> susa </ b> umyalezo, ukuhambisa yona';
-$lang['prf_save_only_read'] = 'Gcina nje <b> ukufunda imilayezo </ b> in the';
-$lang['prf_empty_on_exit'] = '<b> Empty </ b> kadoti ifolda uma wena uphume';
-$lang['prf_empty_spam_on_exit'] = '<b> Empty </ b> Spam ifolda uma wena uphume';
+$lang['prf_save_to_trash'] = 'Uma you <b> susa </b> umyalezo, ukuhambisa yona';
+$lang['prf_save_only_read'] = 'Gcina nje <b> ukufunda imilayezo </b> in the';
+$lang['prf_empty_on_exit'] = '<b> Empty </b> kadoti ifolda uma wena uphume';
+$lang['prf_empty_spam_on_exit'] = '<b> Empty </b> Spam ifolda uma wena uphume';
 $lang['prf_unmark_read_on_exit'] = 'Setha kabusha FUNDA imiyalezo njengoba engafundiwe uma wena uphume';
 $lang['prf_sent_title'] = 'izinto Sent';
-$lang['prf_save_sent'] = 'Londoloza <b> wathumela izigijimi </ b> in the';
+$lang['prf_save_sent'] = 'Londoloza <b> wathumela izigijimi </b> in the';
 $lang['prf_messages_title'] = 'Imilayezo';
 $lang['prf_page_limit'] = 'isibalo esiphezulu of imiyalezo ngekhasi ngalinye';
 $lang['prf_signature_title'] = 'Signature';
@@ -285,7 +285,7 @@ $lang['block_address'] = 'Block inkulumo';
 
 // [Search]
 $lang['sch_title'] = 'Funa';
-$lang['sch_information_text'] = '.. Bhala umusho noma igama ufuna khulula ukufunda imiyalezo siyofunwa kuphela';
+$lang['sch_information_text'] = 'Bhala umusho noma igama ufuna.<br> khulula ukufunda imiyalezo siyofunwa kuphela.';
 $lang['sch_button_text'] = 'Funa &gt;&gt;';
 $lang['sch_subject_hea'] = 'Kuncike';
 $lang['sch_from_hea'] = 'Kusuka';

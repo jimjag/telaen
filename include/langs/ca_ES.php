@@ -31,26 +31,26 @@ $lang['last_text'] = 'Darrer';
 $lang['total_text'] = 'total';
 
 // Els errors del servidor de correu
-$lang['err_login_msg'] = 'Error d\'ccés';
+$lang['err_login_msg'] = 'Error d\'accés';
 $lang['err_system_msg'] = 'Error de sistema';
-$lang['error_login'] = 'Si us plau, marqui el seu nom d\'suari o contrasenya, i torneu a provar ';
+$lang['error_login'] = 'Si us plau, marqui el seu nom d\'usuari o contrasenya, i torneu a provar ';
 $lang['error_connect'] = 'Ha fallat la connexió amb el servidor';
-$lang['error_retrieving'] = 'Error en obtenir els seus missatges, la safata d\'ntrada ha canviat ';
+$lang['error_retrieving'] = 'Error en obtenir els seus missatges, la safata d\'entrada ha canviat ';
 $lang['error_session_expired'] = 'La vostra sessió ha caducat, si us plau entra de nou ';
-$lang['error_other'] = 'Sistema de fracàs, si us plau poseu-vos en contacte amb l\'dministrador de xarxa';
+$lang['error_other'] = 'Sistema de fracàs, si us plau poseu-vos en contacte amb l\'administrador de xarxa';
 
 // Nom no vàlid de bústia
-$lang['ERROR_INVALID_NAME'] = 'nom de la carpeta no vàlida - Utilitzeu només els següents caràcters A-Z, a=z, 0-9, i -';
+$lang['error_invalid_name'] = 'Nom de la carpeta no vàlid - Utilitzeu només els següents caràcters A-Z, a-z, 0-9, i -';
 
 // Validacions en enviar mails
 $lang['error_no_recipients'] = 'Error: Vostè ha de tenir almenys un destinatari';
 $lang['error_compose_invalid_mail1_s'] = 'Error: Aquesta adreça de correu electrònic sembla no vàlid';
 $lang['error_compose_invalid_mail1_p'] = 'Error: Aquesta adreça de correu electrònic sembla ser invàlid';
-$lang['error_compose_invalid_mail2_s'] = 'Comproveu l\'dreça de correu electrònic abans de tornar a enviar aquest correu electrònic.';
+$lang['error_compose_invalid_mail2_s'] = 'Comproveu l\'adreça de correu electrònic abans de tornar a enviar aquest correu electrònic.';
 $lang['error_compose_invalid_mail2_p'] = 'Comprova les adreces abans de tornar a enviar aquest correu electrònic.';
 
 // La confirmació d'eliminació
-$lang['confirm_delete'] = '? Realment vols eliminar aquest missatge (s)';
+$lang['confirm_delete'] = 'Realment vols eliminar aquest missatge (s)?';
 
 // Si el missatge no té un tema o remitent
 $lang['no_subject_text'] = '[sense assumpte]';
@@ -58,20 +58,20 @@ $lang['no_sender_text'] = '[desconegut remitent]';
 $lang['no_recipient_text'] = '[Destinatari desconegut]';
 
 // Si s'ha superat el límit de quota
-$lang['quota_exceeded'] = 'No hi ha prou espai a la safata d\'ntrada per completar aquesta acció \ nSi us plau, elimineu alguns missatges per continuar ';
+$lang['quota_exceeded'] = 'No hi ha prou espai a la safata d\'entrada per completar aquesta acció\nSi us plau, elimineu alguns missatges per continuar ';
 $lang['quota_usage_info'] = 'Límit de quota';
 $lang['quota_usage_used'] = 'utilitza';
 $lang['quota_usage_of'] = 'de';
 $lang['quota_usage_avail'] = 'disponible';
 
 // Menu
-$lang['messages_mnu'] = 'Safata d\'ntrada';
+$lang['messages_mnu'] = 'Safata d\'entrada';
 $lang['read_menu'] = 'Llegir E-Mail (s)';
 $lang['compose_mnu'] = 'Escriure un correu electrònic';
 $lang['refresh_mnu'] = 'Actualitzar';
 $lang['folders_mnu'] = 'Carpetes';
 $lang['search_mnu'] = 'Cerca';
-$lang['address_mnu'] = 'Llibreta d\'dreces';
+$lang['address_mnu'] = 'Llibreta d\'adreces';
 $lang['empty_trash_mnu'] = 'Buidar paperera ';
 $lang['prefs_mnu'] = 'Preferències';
 $lang['logoff_mnu'] = 'Sortir';
@@ -137,13 +137,13 @@ $lang['msg_in_the_folder'] = 'a la carpeta';
 $lang['lgn_title'] = 'Entrar';
 $lang['lgn_welcome_msg'] = 'Benvingut, si us plau entra al teu compte ';
 $lang['lng_user_email'] = 'Correu electrònic';
-$lang['lng_user_name'] = 'nom d\'suari';
+$lang['lng_user_name'] = 'nom d\'usuari';
 $lang['lng_user_pwd'] = 'contrasenya';
 $lang['lng_server'] = 'servidor';
 $lang['lng_theme'] = 'Tema';
 $lang['lng_language'] = 'Idioma';
-$lang['lng_login_btn'] = 'Entra & gt; & gt;';
-$lang['lng_cookie_not_enabled'] = 'galetes han d\'star habilitades';
+$lang['lng_login_btn'] = 'Entra &gt;&gt;';
+$lang['lng_cookie_not_enabled'] = 'galetes han d\'estar habilitades';
 $lang['lng_cookie_not_valid'] = 'galetes Security Check Failed ';
 
 // [NewMessage]
@@ -154,7 +154,7 @@ $lang['to_hea'] = 'Per:';
 $lang['cc_hea'] = 'Cc:';
 $lang['bcc_hea'] = 'CCO:';
 $lang['subject_hea'] = 'Assumpte:';
-$lang['address_tip'] = 'Des de la llibreta d\'dreces ';
+$lang['address_tip'] = 'Des de la llibreta d\'adreces ';
 
 $lang['attach_hea'] = 'Annex: ';
 $lang['attch_add_new'] = 'Adjuntar nou arxiu';
@@ -169,7 +169,7 @@ $lang['send_text'] = 'Enviar';
 
 $lang['result_error'] = 'No es pot enviar aquest e-mail';
 $lang['result_success'] = 'Aquest missatge ha estat enviat';
-$lang['nav_continue'] = '& lt; & lt; Continuar & gt; & gt; ';
+$lang['nav_continue'] = '&lt;&lt; Continuar &gt;&gt;';
 $lang['nav_back'] = 'Volver';
 
 $lang['up_title'] = 'Afegir arxiu';
@@ -190,13 +190,13 @@ $lang['prf_name'] = 'Nom';
 $lang['prf_reply_to'] = 'Respondre';
 $lang['prf_time_zone'] = 'zona horària';
 $lang['prf_trash_title'] = 'Trash';
-$lang['prf_save_to_trash'] = 'Quan <b> Eliminar </ b> un missatge, moure a';
-$lang['prf_save_only_read'] = 'Desa només <b> llegir missatges </ b> al';
-$lang['prf_empty_on_exit'] = '<b> buit <b /> Carpeta d\'scombraries quan tancar la sessió ';
-$lang['prf_empty_spam_on_exit'] = '<b> buit <b /> carpeta Spam quan tancar la sessió ';
+$lang['prf_save_to_trash'] = 'Quan <b> Eliminar </b> un missatge, moure a';
+$lang['prf_save_only_read'] = 'Desa només <b> llegir missatges </b> al';
+$lang['prf_empty_on_exit'] = '<b> buit </b> Carpeta d\'escombraries quan tancar la sessió ';
+$lang['prf_empty_spam_on_exit'] = '<b> buit </b> carpeta Spam quan tancar la sessió ';
 $lang['prf_unmark_read_on_exit'] = 'Reset llegir missatges com a no llegits quan es tanca la sessió ';
 $lang['prf_sent_title'] = 'Elements enviats';
-$lang['prf_save_sent'] = 'Desa <b> enviar missatges </ b> al';
+$lang['prf_save_sent'] = 'Desa <b> enviar missatges </b> al';
 $lang['prf_messages_title'] = 'Missatges';
 $lang['prf_page_limit'] = 'El nombre màxim de missatges per pàgina';
 $lang['prf_signature_title'] = 'Signatura';
@@ -204,7 +204,7 @@ $lang['prf_signature'] = 'Introduïu el firma ';
 $lang['prf_auto_add_sign'] = 'Afegir seva signatura a tots els missatges sortints ';
 $lang['prf_save_button'] = 'Desa les preferències';
 $lang['prf_display_images'] = 'Mostra adjunta imatges';
-$lang['prf_default_editor_mode'] = 'Per defecte el mode d\'dició';
+$lang['prf_default_editor_mode'] = 'Per defecte el mode d\'edició';
 $lang['prf_default_editor_mode_text'] = '"Text sense format"';
 $lang['prf_default_editor_mode_html'] = '"editor HTML avançat"';
 $lang['prf_time_to_refesh'] = 'Comprova automàticament si hi ha correu nou (minuts)';
@@ -218,7 +218,7 @@ $lang['prf_msg_saved'] = 'Preferències salvar';
 $lang['filter_title'] = 'Restriccions';
 
 $lang['filter_new'] = 'Crea un filtre ';
-$lang['filter_desc'] = 'Seleccioneu els criteris de cerca i l\'cció per als missatges entrants';
+$lang['filter_desc'] = 'Seleccioneu els criteris de cerca i l\'acció per als missatges entrants';
 $lang['filter_list'] = 'Restriccions actuals';
 
 $lang['filter_field_from'] = 'Des de';
@@ -246,8 +246,8 @@ $lang['filter_msg_deleted'] = 'Filter elimina';
 
 
 // [Captura]
-$lang['ctc_title'] = 'Afegir a Llibreta d\'dreces ';
-$lang['ctc_information'] = 'Només mostra els correus electrònics que no són a la llibreta d\'dreces ';
+$lang['ctc_title'] = 'Afegir a Llibreta d\'adreces ';
+$lang['ctc_information'] = 'Només mostra els correus electrònics que no són a la llibreta d\'adreces ';
 $lang['ctc_name'] = 'Nom';
 $lang['ctc_email'] = 'Correu electrònic';
 $lang['ctc_no_address'] = 'No hi ha cap adreça disponible ';
@@ -279,13 +279,13 @@ $lang['attch_name_hea'] = 'Nom';
 $lang['attch_force_hea'] = 'Descarregar';
 $lang['attch_type_hea'] = 'Tipus';
 $lang['attch_size_hea'] = 'Tamany';
-$lang['catch_address'] = 'Afegir a Llibreta d\'dreces ';
+$lang['catch_address'] = 'Afegir a Llibreta d\'adreces ';
 $lang['block_address'] = 'Bloca direcció';
 
 // [Cerca]
 $lang['sch_title'] = 'Cerca';
-$lang['sch_information_text'] = '.. Escriure una frase o una paraula que vostè està buscant <br> només lectura es buscaran els missatges';
-$lang['sch_button_text'] = 'Search & gt; & gt;';
+$lang['sch_information_text'] = 'Escriure una frase o una paraula que vostè està buscant.<br> només lectura es buscaran els missatges.';
+$lang['sch_button_text'] = 'Search &gt;&gt;';
 $lang['sch_subject_hea'] = 'Assumpte';
 $lang['sch_from_hea'] = 'Des de';
 $lang['sch_date_hea'] = 'Data';
@@ -294,7 +294,7 @@ $lang['sch_folder_hea'] = 'Carpeta';
 $lang['sch_no_results'] = 'No hi ha missatges que coincideixin amb els seus criteris s\'han trobat';
 
 // [QuickAddress]
-$lang['qad_title'] = 'Llibreta d\'dreces';
+$lang['qad_title'] = 'Llibreta d\'adreces';
 $lang['qad_select_address'] = 'Seleccioneu un contacte';
 $lang['qad_to'] = 'Per';
 $lang['qad_cc'] = 'Cc';
@@ -302,7 +302,7 @@ $lang['qad_bcc'] = 'CCO';
 
 // [Llibreta d'adreces]
 // Edita / pantalla
-$lang['adr_title'] = 'Llibreta d\'dreces';
+$lang['adr_title'] = 'Llibreta d\'adreces';
 $lang['adr_name'] = 'Nom';
 $lang['adr_email'] = 'Correu electrònic';
 $lang['adr_street'] = 'Street';
@@ -337,8 +337,8 @@ $lang['blk_close'] = 'Tancar';
 $lang['blk_save'] = 'Desa';
 
 // [Esdeveniment]
-$lang['evt_title'] = 'Calendari d\'sdeveniments';
+$lang['evt_title'] = 'Calendari d\'esdeveniments';
 $lang['evt_save'] = 'Desa';
 $lang['evt_delete'] = 'Eliminar';
 $lang['evt_stop'] = 'Atura el temps ';
-$lang['evt_start'] = 'Hora d\'nici ';
+$lang['evt_start'] = 'Hora d\'inici ';

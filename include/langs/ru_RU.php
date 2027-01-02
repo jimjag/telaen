@@ -13,7 +13,7 @@ $lang = [];
 $lang['date_format'] = '%d/%m/%y %H:%M';
 
 // CharSet
-$lang['default_char_set'] = 'windows-1251';
+$lang['default_char_set'] = 'UTF-8';
 
 $lang['inbox_extended'] = 'Входящие';
 $lang['sent_extended'] = 'Отправленные';
@@ -36,11 +36,11 @@ $lang['error_retrieving'] = 'Ошибка при получении сообще
 $lang['error_session_expired'] = 'Ваша сессия истек, пожалуйста, войдите снова';
 $lang['error_other'] = 'Системный сбой, обратитесь к администратору сети';
 
-$lang['error_invalid_name'] = 'Неверное имя папки - Используйте только следующие символы AZ, AZ, 0-9, и - ';
+$lang['error_invalid_name'] = 'Неверное имя папки - Используйте только следующие символы A-Z, a-z, 0-9, и - ';
 
 $lang['error_no_recipients'] = 'Ошибка: Вы должны иметь по крайней мере одного получателя ';
-$lang['error_compose_invalid_mail1_s'] = 'Ошибка: Этот адрес электронной почты, кажется, инвалид »';
-$lang['error_compose_invalid_mail1_p'] = 'Ошибка: адреса электронной почты, кажется, инвалид »';
+$lang['error_compose_invalid_mail1_s'] = 'Ошибка: Этот адрес электронной почты, кажется, инвалид';
+$lang['error_compose_invalid_mail1_p'] = 'Ошибка: адреса электронной почты, кажется, инвалид';
 $lang['error_compose_invalid_mail2_s'] = 'Проверьте адрес электронной почты перед повторной эту электронную почту.';
 $lang['error_compose_invalid_mail2_p'] = 'Проверьте ваши адреса перед повторной эту электронную почту.';
 
@@ -50,7 +50,7 @@ $lang['no_subject_text'] = '[без темы]';
 $lang['no_sender_text'] = '[Отправитель неизвестен]';
 $lang['no_recipient_text'] = '[Получатель неизвестен]';
 
-$lang['quota_exceeded'] = 'Не хватает места в вашем почтовом ящике для выполнения этого действия \ nПожалуйста удалите некоторые сообщения, чтобы продолжить ';
+$lang['quota_exceeded'] = 'Не хватает места в вашем почтовом ящике для выполнения этого действия\nПожалуйста удалите некоторые сообщения, чтобы продолжить ';
 $lang['quota_usage_info'] = 'квоту';
 $lang['quota_usage_used'] = 'Используется';
 $lang['quota_usage_of'] = 'из';
@@ -123,11 +123,11 @@ $lang['lng_user_pwd'] = 'Пароль';
 $lang['lng_server'] = 'Сервер';
 $lang['lng_theme'] = 'Тема';
 $lang['lng_language'] = 'Язык';
-$lang['lng_login_btn'] = 'Логин и GT; & GT;';
+$lang['lng_login_btn'] = 'Логин &gt;&gt;';
 $lang['lng_cookie_not_enabled'] = 'Cookies должны быть разрешены';
 $lang['lng_cookie_not_valid'] = 'Cookie Проверка безопасности Failed';
 
-$lang['newmsg_title'] = 'Написать письмо »';
+$lang['newmsg_title'] = 'Написать письмо';
 
 $lang['to_hea'] = 'To:';
 $lang['cc_hea'] = 'Копия:';
@@ -148,7 +148,7 @@ $lang['send_text'] = 'Отправить';
 
 $lang['result_error'] = 'Не удалось отправить это письмо';
 $lang['result_success'] = 'Это электронная почта была отправлена';
-$lang['nav_continue'] = '& Lt; & Lt; Продолжить & GT; & GT; ';
+$lang['nav_continue'] = '&lt;&lt; Продолжить &gt;&gt;';
 $lang['nav_back'] = 'Back';
 
 $lang['up_title'] = 'Добавить файл ';
@@ -258,8 +258,8 @@ $lang['catch_address'] = 'Добавить в адресную книгу ';
 $lang['block_address'] = 'Блок адрес';
 
 $lang['sch_title'] = 'Поиск';
-$lang['sch_information_text'] = '.. Написать фразу или слово, которое вы ищете <br> только для чтения будет искать сообщения';
-$lang['sch_button_text'] = 'Поиск и GT; & GT; ';
+$lang['sch_information_text'] = 'Написать фразу или слово, которое вы ищете.<br> только для чтения будет искать сообщения.';
+$lang['sch_button_text'] = 'Поиск &gt;&gt;';
 $lang['sch_subject_hea'] = 'Тема';
 $lang['sch_from_hea'] = 'From';
 $lang['sch_date_hea'] = 'Дата';

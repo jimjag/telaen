@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Turkish (Türkçe) (canonical list and phrasing)
+ * Turkish (TÃ¼rkÃ§e) (canonical list and phrasing)
  */
 
 $lang = [];
@@ -13,19 +13,19 @@ $lang = [];
 $lang['date_format'] = '%d-%m-%y %H:%M';
 
 // CharSet
-$lang['default_char_set'] = 'iso-8859-9';
+$lang['default_char_set'] = 'UTF-8';
 
 // User-friendly names to system folders
 $lang['inbox_extended'] = 'Gelen Kutusu';
-$lang['sent_extended'] = 'Gönderilmiş Öğeler';
-$lang['trash_extended'] = 'Çöp Kutusu';
+$lang['sent_extended'] = 'GÃ¶nderilmiÅŸ Ã–ÄŸeler';
+$lang['trash_extended'] = 'Ã‡Ã¶p Kutusu';
 $lang['spam_extended'] = 'Spam folder';
 $lang['drafts_extended'] = 'Taslaklar';
 
 // Navigation texts
 $lang['pages_text'] = 'Pages';
 $lang['first_text'] = 'First';
-$lang['previous_text'] = 'Önceki';
+$lang['previous_text'] = 'Ã–nceki';
 $lang['next_text'] = 'Sonraki';
 $lang['last_text'] = 'Last';
 $lang['total_text'] = 'Total';
@@ -34,47 +34,47 @@ $lang['total_text'] = 'Total';
 $lang['err_login_msg'] = 'Login error';
 $lang['err_system_msg'] = 'System error';
 $lang['error_login'] = 'Please check your username or password and try again';
-$lang['error_connect'] = 'Sunucuya bağlanamadı.';
-$lang['error_retrieving'] = 'Mesajlarınızı alırken bir hata oluştu. Gelen Kutusunun yeri değişmiş.';
+$lang['error_connect'] = 'Sunucuya baÄŸlanamadÄ±.';
+$lang['error_retrieving'] = 'MesajlarÄ±nÄ±zÄ± alÄ±rken bir hata oluÅŸtu. Gelen Kutusunun yeri deÄŸiÅŸmiÅŸ.';
 $lang['error_session_expired'] = 'Your session is expired, please login again';
-$lang['error_other'] = 'Sistem hatası! Sistem yöneticisiyle irtibata geçin.';
+$lang['error_other'] = 'Sistem hatasÄ±! Sistem yÃ¶neticisiyle irtibata geÃ§in.';
 
 // Invalid name of mailbox
-$lang['error_invalid_name'] = 'Geçersiz klasör adı - Lütfen sadece A-Z, 0-9, .- ve boşluk karakterini kullanın.';
+$lang['error_invalid_name'] = 'GeÃ§ersiz klasÃ¶r adÄ± - LÃ¼tfen sadece A-Z, 0-9, .- ve boÅŸluk karakterini kullanÄ±n.';
 
 // Validations when sending mails
-$lang['error_no_recipients'] = 'Lütfen geçerli bir e-posta adresleri girin';
-$lang['error_compose_invalid_mail1_s'] = 'E-posta adresi geçersiz gözüküyor';
-$lang['error_compose_invalid_mail1_p'] = 'Belirtilen e-posta adresleri geçersiz gözüküyor';
-$lang['error_compose_invalid_mail2_s'] = 'Gönderilmeden önce kontrol edilecek';
-$lang['error_compose_invalid_mail2_p'] = 'Gönderilmeden önce kontrol edilecekler';
+$lang['error_no_recipients'] = 'LÃ¼tfen geÃ§erli bir e-posta adresleri girin';
+$lang['error_compose_invalid_mail1_s'] = 'E-posta adresi geÃ§ersiz gÃ¶zÃ¼kÃ¼yor';
+$lang['error_compose_invalid_mail1_p'] = 'Belirtilen e-posta adresleri geÃ§ersiz gÃ¶zÃ¼kÃ¼yor';
+$lang['error_compose_invalid_mail2_s'] = 'GÃ¶nderilmeden Ã¶nce kontrol edilecek';
+$lang['error_compose_invalid_mail2_p'] = 'GÃ¶nderilmeden Ã¶nce kontrol edilecekler';
 
 // Confirmation of delete
-$lang['confirm_delete'] = 'Bu mesajı silmek istediğinize emin misiniz?';
+$lang['confirm_delete'] = 'Bu mesajÄ± silmek istediÄŸinize emin misiniz?';
 
 // If the message no have a subject or sender
 $lang['no_subject_text'] = '[konusuz]';
-$lang['no_sender_text'] = '[gönderen bilinmiyor]';
-$lang['no_recipient_text'] = '[alıcı bilinmiyor]';
+$lang['no_sender_text'] = '[gÃ¶nderen bilinmiyor]';
+$lang['no_recipient_text'] = '[alÄ±cÄ± bilinmiyor]';
 
 // If the quota limit was exceeded
-$lang['quota_exceeded'] = 'Bu işlemi tamamlayabilmeniz için gerekli yer mevcut değil\Lütfen bazı devam etmek için bazı mesajlarınızı silin';
+$lang['quota_exceeded'] = 'Bu iÅŸlemi tamamlayabilmeniz iÃ§in gerekli yer mevcut deÄŸil\nLÃ¼tfen bazÄ± devam etmek iÃ§in bazÄ± mesajlarÄ±nÄ±zÄ± silin';
 $lang['quota_usage_info'] = 'Limit';
-$lang['quota_usage_used'] = 'quota_usage_of					= /';
-$lang['quota_usage_of'] = 'of';
-$lang['quota_usage_avail'] = 'kullanımda.';
+$lang['quota_usage_used'] = '';
+$lang['quota_usage_of'] = '/';
+$lang['quota_usage_avail'] = 'kullanÄ±mda.';
 
 // Menu
 $lang['messages_mnu'] = 'Gelen Kutusu';
 $lang['read_menu'] = 'Read E-Mail(s)';
 $lang['compose_mnu'] = 'Yaz';
 $lang['refresh_mnu'] = 'Yenile';
-$lang['folders_mnu'] = 'Klasörler';
+$lang['folders_mnu'] = 'KlasÃ¶rler';
 $lang['search_mnu'] = 'Arama';
 $lang['address_mnu'] = 'Adres defteri';
-$lang['empty_trash_mnu'] = 'Çöpü boşalt';
+$lang['empty_trash_mnu'] = 'Ã‡Ã¶pÃ¼ boÅŸalt';
 $lang['prefs_mnu'] = 'Ayarlar';
-$lang['logoff_mnu'] = 'Çıkış';
+$lang['logoff_mnu'] = 'Ã‡Ä±kÄ±ÅŸ';
 
 // Reply
 $lang['reply_prefix'] = 'Rv:';
@@ -92,30 +92,30 @@ $lang['reply_subject_hea'] = 'Konu:';
 
 // [Headers]
 $lang['key_hea'] = 'Anahtar';
-$lang['value_hea'] = 'Değer';
+$lang['value_hea'] = 'DeÄŸer';
 
 // [Folders]
-$lang['fld_name_hea'] = 'Klasörler';
+$lang['fld_name_hea'] = 'KlasÃ¶rler';
 $lang['fld_messages_hea'] = 'Mesajlar';
 $lang['fld_size_hea'] = 'Boyut';
-$lang['fld_empty_hea'] = 'Boşalt';
+$lang['fld_empty_hea'] = 'BoÅŸalt';
 $lang['fld_delete_hea'] = 'Sil';
 $lang['fld_total'] = 'Toplam:';
-$lang['fld_make_new'] = 'Yeni klasör';
-$lang['folders_to'] = 'Klasörler:';
+$lang['fld_make_new'] = 'Yeni klasÃ¶r';
+$lang['folders_to'] = 'KlasÃ¶rler:';
 
 // [MessageList]
-$lang['messages_to'] = 'no_messages				= Yeni mesajınız yok. Klasör:  ';
-$lang['no_messages'] = 'No new messages in your '; // FIXME: need translation
-$lang['delete_selected_mnu'] = 'İşaretlileri sil';
-$lang['move_selected_mnu'] = 'İşaretlileri taşı: ';
+$lang['messages_to'] = 'Mesajlar: ';
+$lang['no_messages'] = 'Yeni mesajÄ±nÄ±z yok. KlasÃ¶r: ';
+$lang['delete_selected_mnu'] = 'Ä°ÅŸaretlileri sil';
+$lang['move_selected_mnu'] = 'Ä°ÅŸaretlileri taÅŸÄ±: ';
 $lang['mark_selected_mnu'] = 'Mark as read'; // FIXME: need translation
 $lang['unmark_selected_mnu'] = 'Mark as unread'; // FIXME: need translation
 $lang['move_selected_to_trash_mnu'] = 'Move selected to Trash'; // FIXME: need translation
 
 
 $lang['delete_mnu'] = 'Sil';
-$lang['move_mnu'] = 'Taşı:';
+$lang['move_mnu'] = 'TaÅŸÄ±:';
 $lang['subject_hea'] = 'Konu:';
 $lang['from_hea'] = 'Kimden:';
 $lang['to_hea'] = 'Kime:';
@@ -123,26 +123,26 @@ $lang['date_hea'] = 'Tarih:';
 $lang['size_hea'] = 'Boyut';
 $lang['have_spam'] = 'You have Spam (check Spam folder)';
 
-$lang['msg_you_have'] = 'msg_message					= mesajınız var';
-$lang['msg_message'] = 'message';
-$lang['msg_messages'] = 'mesajınız var';
+$lang['msg_you_have'] = '';
+$lang['msg_message'] = 'mesajÄ±nÄ±z var';
+$lang['msg_messages'] = 'mesajÄ±nÄ±z var';
 
-$lang['msg_more_unread'] = 'tanesi okunmamış.';
-$lang['msg_one_unread'] = 'tanesi okunmamış.';
-$lang['msg_none_unread'] = 'Hepsi okunmuş.';
-$lang['msg_in_the_folder'] = 'Klasör: ';
+$lang['msg_more_unread'] = 'tanesi okunmamÄ±ÅŸ.';
+$lang['msg_one_unread'] = 'tanesi okunmamÄ±ÅŸ.';
+$lang['msg_none_unread'] = 'Hepsi okunmuÅŸ.';
+$lang['msg_in_the_folder'] = 'KlasÃ¶r: ';
 
 
 // [Login]
-$lang['lgn_title'] = 'Giriş';
-$lang['lgn_welcome_msg'] = 'Hoş geldiniz, lütfen hesabınıza giriş yapın';
+$lang['lgn_title'] = 'GiriÅŸ';
+$lang['lgn_welcome_msg'] = 'HoÅŸ geldiniz, lÃ¼tfen hesabÄ±nÄ±za giriÅŸ yapÄ±n';
 $lang['lng_user_email'] = 'E-posta';
-$lang['lng_user_name'] = 'Kullanıcı adı';
-$lang['lng_user_pwd'] = 'Şifre';
+$lang['lng_user_name'] = 'KullanÄ±cÄ± adÄ±';
+$lang['lng_user_pwd'] = 'Åifre';
 $lang['lng_server'] = 'Server';
 $lang['lng_theme'] = 'Tema';
 $lang['lng_language'] = 'Language';
-$lang['lng_login_btn'] = 'Giriş &gt;&gt;';
+$lang['lng_login_btn'] = 'GiriÅŸ &gt;&gt;';
 $lang['lng_cookie_not_enabled'] = 'Cookies must be enabled'; // FIXME: need translation
 $lang['lng_cookie_not_valid'] = 'Cookie Security Check Failed';
 
@@ -160,57 +160,57 @@ $lang['attach_hea'] = 'Ekler:';
 $lang['attch_add_new'] = 'Dosya ekle';
 $lang['attch_name_hea'] = 'Ad';
 $lang['attch_size'] = 'Boyut';
-$lang['attch_type_hea'] = 'Tür';
+$lang['attch_type_hea'] = 'TÃ¼r';
 $lang['attch_dele_hea'] = 'Sil';
-$lang['attch_no_hea'] = 'Hiç dosya eklenmemiş!';
+$lang['attch_no_hea'] = 'HiÃ§ dosya eklenmemiÅŸ!';
 
-$lang['add_signature'] = 'İmza ekle';
-$lang['send_text'] = 'Gönder';
+$lang['add_signature'] = 'Ä°mza ekle';
+$lang['send_text'] = 'GÃ¶nder';
 
-$lang['result_error'] = 'Hata, e-postanız gönderilemedi';
-$lang['result_success'] = 'E-posta başarıyla gönderildi';
+$lang['result_error'] = 'Hata, e-postanÄ±z gÃ¶nderilemedi';
+$lang['result_success'] = 'E-posta baÅŸarÄ±yla gÃ¶nderildi';
 $lang['nav_continue'] = 'Devam';
 $lang['nav_back'] = 'Geri';
 
 $lang['up_title'] = 'Dosya ekle';
-$lang['up_information_text'] = 'Dosya seç';
-$lang['up_button_text'] = 'Gönder';
+$lang['up_information_text'] = 'Dosya seÃ§';
+$lang['up_button_text'] = 'GÃ¶nder';
 
 $lang['require_receipt'] = 'Return receipt'; // FIXME: need translation
 
 $lang['priority_text'] = 'Periyot';
-$lang['priority_low'] = 'Düşük';
+$lang['priority_low'] = 'DÃ¼ÅŸÃ¼k';
 $lang['priority_normal'] = 'Normal';
-$lang['priority_high'] = 'Yüksek';
+$lang['priority_high'] = 'YÃ¼ksek';
 
 // [Preferences]
 $lang['prf_title'] = 'Ayarlar';
 $lang['prf_general_title'] = 'Genel bilgiler';
 $lang['prf_name'] = 'Ad Soyad';
 $lang['prf_reply_to'] = 'Cevapla adresi';
-$lang['prf_time_zone'] = 'Zaman kuşağı';
-$lang['prf_trash_title'] = 'Çöp';
-$lang['prf_save_to_trash'] = 'Bir mesaj <b>silince</b> taşınacağı klasör:';
-$lang['prf_save_only_read'] = 'Sadece <b>okunmuş mesajların</b> kayıt edileceği klasör:';
-$lang['prf_empty_on_exit'] = 'Çıkış yaptığım zaman çöp kutusunuz <b>temizle</b>';
+$lang['prf_time_zone'] = 'Zaman kuÅŸaÄŸÄ±';
+$lang['prf_trash_title'] = 'Ã‡Ã¶p';
+$lang['prf_save_to_trash'] = 'Bir mesaj <b>silince</b> taÅŸÄ±nacaÄŸÄ± klasÃ¶r:';
+$lang['prf_save_only_read'] = 'Sadece <b>okunmuÅŸ mesajlarÄ±n</b> kayÄ±t edileceÄŸi klasÃ¶r:';
+$lang['prf_empty_on_exit'] = 'Ã‡Ä±kÄ±ÅŸ yaptÄ±ÄŸÄ±m zaman Ã§Ã¶p kutusunuz <b>temizle</b>';
 $lang['prf_empty_spam_on_exit'] = '<b>Empty</b> Spam folder when you logout';
 $lang['prf_unmark_read_on_exit'] = 'Reset READ messages as UNREAD when you logout';
-$lang['prf_sent_title'] = 'Gönderilmiş öğeler';
-$lang['prf_save_sent'] = '<b>Gönderilmiş mesajların</b> kayıt edileceği klasör: ';
+$lang['prf_sent_title'] = 'GÃ¶nderilmiÅŸ Ã¶ÄŸeler';
+$lang['prf_save_sent'] = '<b>GÃ¶nderilmiÅŸ mesajlarÄ±n</b> kayÄ±t edileceÄŸi klasÃ¶r: ';
 $lang['prf_messages_title'] = 'Mesajlar';
-$lang['prf_page_limit'] = 'Bir sayfada gösterilcek mesaj sayısı';
-$lang['prf_signature_title'] = 'İmza';
-$lang['prf_signature'] = 'İmzanız';
-$lang['prf_auto_add_sign'] = 'Tüm giden mesajlara imzamı ekle';
+$lang['prf_page_limit'] = 'Bir sayfada gÃ¶sterilcek mesaj sayÄ±sÄ±';
+$lang['prf_signature_title'] = 'Ä°mza';
+$lang['prf_signature'] = 'Ä°mzanÄ±z';
+$lang['prf_auto_add_sign'] = 'TÃ¼m giden mesajlara imzamÄ± ekle';
 $lang['prf_save_button'] = 'Kaydet';
-$lang['prf_display_images'] = 'Ekli resimleri göster';
+$lang['prf_display_images'] = 'Ekli resimleri gÃ¶ster';
 $lang['prf_default_editor_mode'] = 'Normal edition mode'; // FIXME: need translation
-$lang['prf_default_editor_mode_text'] = '"Düz Metin"';
-$lang['prf_default_editor_mode_html'] = '"Gelişmiş HTML editörü"';
-$lang['prf_time_to_refesh'] = 'Mesajların yenilenme zamanı (dakika)';
+$lang['prf_default_editor_mode_text'] = '"DÃ¼z Metin"';
+$lang['prf_default_editor_mode_html'] = '"GeliÅŸmiÅŸ HTML editÃ¶rÃ¼"';
+$lang['prf_time_to_refesh'] = 'MesajlarÄ±n yenilenme zamanÄ± (dakika)';
 $lang['prf_spam_level'] = 'SPAM sensitivity (0 = Disabled, 1 = Very High, 9 = Very Low)'; // FIXME: need translation
 $lang['prf_auto_require_receipt'] = 'Require read receipt by default'; // FIXME: need translation
-$lang['prf_keep_on_server'] = 'Sunucusu e-posta tutun - hibir yerel klasšrler';
+$lang['prf_keep_on_server'] = 'Sunucusu e-posta tutun - hiÃ§bir yerel klasÃ¶rler';
 
 $lang['prf_msg_saved'] = 'Preferences saved'; // FIXME: need translation
 
@@ -247,25 +247,25 @@ $lang['filter_msg_deleted'] = 'Filter deleted'; // FIXME: need translation
 
 // [Catch]
 $lang['ctc_title'] = 'Adresleri yakala';
-$lang['ctc_information'] = 'Sadece adres defterinizde kayıtlı olmayan adresler yakalanacak.';
+$lang['ctc_information'] = 'Sadece adres defterinizde kayÄ±tlÄ± olmayan adresler yakalanacak.';
 $lang['ctc_name'] = 'Ad Soyad';
 $lang['ctc_email'] = 'E-posta';
-$lang['ctc_no_address'] = 'Hiçbir adres geçerli değil';
+$lang['ctc_no_address'] = 'HiÃ§bir adres geÃ§erli deÄŸil';
 $lang['ctc_close'] = 'Kapat';
 $lang['ctc_save'] = 'Kaydet';
 
 // [Readmsg]
 $lang['next_mnu'] = 'Sonraki';
-$lang['previous_mnu'] = 'Önceki';
+$lang['previous_mnu'] = 'Ã–nceki';
 $lang['back_mnu'] = 'Geri';
 $lang['reply_mnu'] = 'Cevapla';
 $lang['reply_all_mnu'] = 'Hepsini cevapla';
-$lang['forward_mnu'] = 'Yönlendir';
-$lang['headers_mnu'] = 'Başlıklar';
-$lang['move_mnu'] = 'Taşı:';
+$lang['forward_mnu'] = 'YÃ¶nlendir';
+$lang['headers_mnu'] = 'BaÅŸlÄ±klar';
+$lang['move_mnu'] = 'TaÅŸÄ±:';
 $lang['move_to_trash_mnu'] = 'Move to Trash'; // FIXME: need translation
 $lang['delete_mnu'] = 'Sil';
-$lang['print_mnu'] = 'Yazdır';
+$lang['print_mnu'] = 'YazdÄ±r';
 $lang['download_mnu'] = 'Download';
 
 $lang['from_hea'] = 'Kimden:';
@@ -276,26 +276,26 @@ $lang['subject_hea'] = 'Konu:';
 $lang['attach_hea'] = 'Ekler:';
 
 $lang['attch_name_hea'] = 'Ad';
-$lang['attch_force_hea'] = 'İndir';
-$lang['attch_type_hea'] = 'Tür';
+$lang['attch_force_hea'] = 'Ä°ndir';
+$lang['attch_type_hea'] = 'TÃ¼r';
 $lang['attch_size_hea'] = 'Boyut';
 $lang['catch_address'] = 'Adres defterine ekle';
 $lang['block_address'] = 'Block address'; // FIXME: need translation
 
 // [Search]
 $lang['sch_title'] = 'Search';
-$lang['sch_information_text'] = 'Lütfen bir sözcük veya sözcük grubu girin! <br> Sadece lokal klasörlerdeki mesajlar ve okunmuş mesajlar taranacak.';
+$lang['sch_information_text'] = 'LÃ¼tfen bir sÃ¶zcÃ¼k veya sÃ¶zcÃ¼k grubu girin! <br> Sadece lokal klasÃ¶rlerdeki mesajlar ve okunmuÅŸ mesajlar taranacak.';
 $lang['sch_button_text'] = 'Ara &gt;&gt;';
 $lang['sch_subject_hea'] = 'Konu';
 $lang['sch_from_hea'] = 'Kimden';
 $lang['sch_date_hea'] = 'Tarih';
 $lang['sch_body_hea'] = 'Mesaj';
-$lang['sch_folder_hea'] = 'Klasör';
-$lang['sch_no_results'] = 'Hiçbir şey bulunamadı';
+$lang['sch_folder_hea'] = 'KlasÃ¶r';
+$lang['sch_no_results'] = 'HiÃ§bir ÅŸey bulunamadÄ±';
 
 // [QuickAddress]
 $lang['qad_title'] = 'Adres defteri';
-$lang['qad_select_address'] = 'Bağlantı seçin';
+$lang['qad_select_address'] = 'BaÄŸlantÄ± seÃ§in';
 $lang['qad_to'] = 'Kime';
 $lang['qad_cc'] = 'Cc';
 $lang['qad_bcc'] = 'Bcc';
@@ -306,9 +306,9 @@ $lang['adr_title'] = 'Adres defteri';
 $lang['adr_name'] = 'Ad Soyad';
 $lang['adr_email'] = 'E-posta';
 $lang['adr_street'] = 'Sokak';
-$lang['adr_city'] = 'Şehir';
+$lang['adr_city'] = 'Åehir';
 $lang['adr_state'] = 'Eyalet';
-$lang['adr_work'] = 'İş';
+$lang['adr_work'] = 'Ä°ÅŸ';
 $lang['adr_back'] = 'Geri';
 $lang['adr_save'] = 'Kaydet';
 $lang['adr_phone'] = 'Phone'; // FIXME: need translation
@@ -318,14 +318,14 @@ $lang['adr_note'] = 'Notes'; // FIXME: need translation
 // list
 $lang['adr_name_hea'] = 'Ad Soyad';
 $lang['adr_email_hea'] = 'E-posta';
-$lang['adr_edit_hea'] = 'Düzenle';
+$lang['adr_edit_hea'] = 'DÃ¼zenle';
 $lang['adr_expo_hea'] = 'Export'; // FIXME: need translation
 $lang['adr_dele_hea'] = 'Sil';
-$lang['adr_new_entry'] = 'Yeni Giriş';
+$lang['adr_new_entry'] = 'Yeni GiriÅŸ';
 
-$lang['addr_saved'] = 'Bağlantı kayıt edildi';
-$lang['addr_added'] = 'Bağlantı eklendi';
-$lang['addr_deleted'] = 'Bu bağlantı ortadan kaldırıldı';
+$lang['addr_saved'] = 'BaÄŸlantÄ± kayÄ±t edildi';
+$lang['addr_added'] = 'BaÄŸlantÄ± eklendi';
+$lang['addr_deleted'] = 'Bu baÄŸlantÄ± ortadan kaldÄ±rÄ±ldÄ±';
 
 
 // [BlockSender]

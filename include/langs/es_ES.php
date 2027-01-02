@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Spanish (EspaÒol) (canonical list and phrasing)
+ * Spanish (Espa√±ol) (canonical list and phrasing)
  */
 
 $lang = [];
@@ -23,34 +23,34 @@ $lang['spam_extended'] = 'Correo Basura';
 $lang ['drafts_extended'] = 'Borradores';
 
 // Navigation texts
-$lang['pages_text'] = 'P·ginas';
+$lang['pages_text'] = 'P√°ginas';
 $lang['first_text'] = 'Primero';
 $lang['previous_text'] = 'Anterior';
 $lang['next_text'] = 'Siguiente';
-$lang['last_text'] = '⁄ltimo';
+$lang['last_text'] = '√öltimo';
 $lang['total_text'] = 'Total';
 
 // Mail Server Errors
 $lang['err_login_msg'] = 'Error de entrada';
 $lang['err_system_msg'] = 'Error del sistema';
-$lang['error_login'] = 'Compruebe su usuario y contraseÒa e intente nuevamente';
-$lang['error_connect'] = 'No fue posible la conexiÛn con el servidor';
+$lang['error_login'] = 'Compruebe su usuario y contrase√±a e intente nuevamente';
+$lang['error_connect'] = 'No fue posible la conexi√≥n con el servidor';
 $lang['error_retrieving'] = 'No fue posible obtener sus mensajes, hubo modificaciones en su bandeja';
 $lang['error_session_expired'] = 'Your session is expired, please login again';
 $lang['error_other'] = 'Hubo problemas con el sistema, por favor contacte con el administrador';
 
 // Invalid name of mailbox
-$lang['error_invalid_name'] = 'Nombre de directorio no v·lido - Utilice solamente los caracteres  A-Z, 0-9, .- y o espacio';
+$lang['error_invalid_name'] = 'Nombre de directorio no v√°lido - Utilice solamente los caracteres  A-Z, 0-9, .- y o espacio';
 
 // Validations when sending mails
 $lang['error_no_recipients'] = 'Es necesario especificar al menos un destinatario';
-$lang['error_compose_invalid_mail1_s'] = 'El siguiente email aparentemente no es v·lido';
-$lang['error_compose_invalid_mail1_p'] = 'Los siguientes emails aparentemente no son v·lidos';
+$lang['error_compose_invalid_mail1_s'] = 'El siguiente email aparentemente no es v√°lido';
+$lang['error_compose_invalid_mail1_p'] = 'Los siguientes emails aparentemente no son v√°lidos';
 $lang['error_compose_invalid_mail2_s'] = 'Verifique antes de enviar el mensaje';
 $lang['error_compose_invalid_mail2_p'] = 'Verifique antes de enviar los mensajes';
 
 // Confirmation of delete
-$lang['confirm_delete'] = 'øRealmente desea borrar este mensaje?';
+$lang['confirm_delete'] = '¬øRealmente desea borrar este mensaje?';
 
 // If the message no have a subject or sender
 $lang['no_subject_text'] = '[Sin asunto]';
@@ -58,8 +58,8 @@ $lang['no_sender_text'] = '[Desconocido]';
 $lang['no_recipient_text'] = '[Desconocido]';
 
 // If the quota limit was exceeded
-$lang['quota_exceeded'] = 'No hay espacio suficiente en su bandeja de entrada para completar la operaciÛn\Es necesario borrar algunos mensajes para continuar';
-$lang['quota_usage_info'] = 'LÌmite de espacio';
+$lang['quota_exceeded'] = 'No hay espacio suficiente en su bandeja de entrada para completar la operaci√≥n\nEs necesario borrar algunos mensajes para continuar';
+$lang['quota_usage_info'] = 'L√≠mite de espacio';
 $lang['quota_usage_used'] = 'usados';
 $lang['quota_usage_of'] = 'de';
 $lang['quota_usage_avail'] = 'disponibles';
@@ -97,7 +97,7 @@ $lang['value_hea'] = 'Valor';
 // [Folders]
 $lang['fld_name_hea'] = 'Carpeta';
 $lang['fld_messages_hea'] = 'Mensajes';
-$lang['fld_size_hea'] = 'TamaÒo';
+$lang['fld_size_hea'] = 'Tama√±o';
 $lang['fld_empty_hea'] = 'Vaciar';
 $lang['fld_delete_hea'] = 'Borrar';
 $lang['fld_total'] = 'Total:';
@@ -109,8 +109,8 @@ $lang['messages_to'] = 'Mensajes para ';
 $lang['no_messages'] = 'No hay nuevos mensajes en su ';
 $lang['delete_selected_mnu'] = 'Borrar seleccionados';
 $lang['move_selected_mnu'] = 'Mover seleccionados a';
-$lang['mark_selected_mnu'] = 'Marcar como leÌdo';
-$lang['unmark_selected_mnu'] = 'Marcar como no leÌdo';
+$lang['mark_selected_mnu'] = 'Marcar como le√≠do';
+$lang['unmark_selected_mnu'] = 'Marcar como no le√≠do';
 $lang['move_selected_to_trash_mnu'] = 'Move to Trash';
 
 
@@ -120,25 +120,25 @@ $lang['subject_hea'] = 'Asunto:';
 $lang['from_hea'] = 'De:';
 $lang['to_hea'] = 'Para:';
 $lang['date_hea'] = 'Fecha:';
-$lang['size_hea'] = 'TamaÒo';
+$lang['size_hea'] = 'Tama√±o';
 $lang['have_spam'] = 'Tiene spam en la carpeta de Correo Basura';
 
 $lang['msg_you_have'] = 'Usted tiene';
 $lang['msg_message'] = 'mensaje';
 $lang['msg_messages'] = 'mensajes';
 
-$lang['msg_more_unread'] = 'no leÌdos';
-$lang['msg_one_unread'] = 'no leÌdo';
-$lang['msg_none_unread'] = 'ninguno no leÌdo';
+$lang['msg_more_unread'] = 'no le√≠dos';
+$lang['msg_one_unread'] = 'no le√≠do';
+$lang['msg_none_unread'] = 'ninguno no le√≠do';
 $lang['msg_in_the_folder'] = 'en la carpeta';
 
 
 // [Login]
 $lang['lgn_title'] = 'Login';
 $lang['lgn_welcome_msg'] = 'Bienvenido, por favor introduzca sus datos';
-$lang['lng_user_email'] = 'DirecciÛn de correo';
+$lang['lng_user_email'] = 'Direcci√≥n de correo';
 $lang['lng_user_name'] = 'Nombre de usuario';
-$lang['lng_user_pwd'] = 'ContraseÒa';
+$lang['lng_user_pwd'] = 'Contrase√±a';
 $lang['lng_server'] = 'Server';
 $lang['lng_theme'] = 'Tema';
 $lang['lng_language'] = 'Idioma';
@@ -159,7 +159,7 @@ $lang['address_tip'] = 'Desde libreta';
 $lang['attach_hea'] = 'Archivos adjuntos:';
 $lang['attch_add_new'] = 'Adjuntar nuevo archivo';
 $lang['attch_name_hea'] = 'Nombre';
-$lang['attch_size'] = 'TamaÒo';
+$lang['attch_size'] = 'Tama√±o';
 $lang['attch_type_hea'] = 'Tipo';
 $lang['attch_dele_hea'] = 'Borrar';
 $lang['attch_no_hea'] = 'Sin archivos adjuntos';
@@ -191,26 +191,26 @@ $lang['prf_reply_to'] = 'Responder a';
 $lang['prf_time_zone'] = 'Huso horario';
 $lang['prf_trash_title'] = 'Papelera';
 $lang['prf_save_to_trash'] = 'Cuando <b>borre</b> un mensaje, moverlo a la';
-$lang['prf_save_only_read'] = 'Guardar sÛlo <b>mensajes leidos</b> en la';
+$lang['prf_save_only_read'] = 'Guardar s√≥lo <b>mensajes leidos</b> en la';
 $lang['prf_empty_on_exit'] = '<b>Vaciar</b> la Papelera al salir';
-$lang['prf_empty_spam_on_exit'] = '<b>Borrar</b> correo basura cuando cierre sesiÛn';
-$lang['prf_unmark_read_on_exit'] = 'Marcar mensajes LEÕDOS como NO LEÕDOS cuando cierre sesiÛn';
+$lang['prf_empty_spam_on_exit'] = '<b>Borrar</b> correo basura cuando cierre sesi√≥n';
+$lang['prf_unmark_read_on_exit'] = 'Marcar mensajes LE√çDOS como NO LE√çDOS cuando cierre sesi√≥n';
 $lang['prf_sent_title'] = 'Elementos Enviados';
 $lang['prf_save_sent'] = 'Guardar mensajes <b>enviados</b> en la carpeta';
 $lang['prf_messages_title'] = 'Mensajes';
-$lang['prf_page_limit'] = 'LÌmite de mensajes por p·gina';
+$lang['prf_page_limit'] = 'L√≠mite de mensajes por p√°gina';
 $lang['prf_signature_title'] = 'Firma';
 $lang['prf_signature'] = 'Introduzca su firma';
-$lang['prf_auto_add_sign'] = 'Adjuntar la firma autom·ticamente a todos sus mensajes salientes ';
+$lang['prf_auto_add_sign'] = 'Adjuntar la firma autom√°ticamente a todos sus mensajes salientes ';
 $lang['prf_save_button'] = 'Guardar';
-$lang['prf_display_images'] = 'Mostrar im·genes adjuntas autom·ticamente';
-$lang['prf_default_editor_mode'] = 'Modo de ediciÛn normal';
+$lang['prf_display_images'] = 'Mostrar im√°genes adjuntas autom√°ticamente';
+$lang['prf_default_editor_mode'] = 'Modo de edici√≥n normal';
 $lang['prf_default_editor_mode_text'] = '"Texto puro"';
 $lang['prf_default_editor_mode_html'] = '"Editor HTML Avanzado"';
-$lang['prf_time_to_refesh'] = 'Tiempo de atualizaciÛn de mensajes (minutos)';
+$lang['prf_time_to_refesh'] = 'Tiempo de atualizaci√≥n de mensajes (minutos)';
 $lang['prf_spam_level'] = 'Sensibilidad para SPAM (0=Desactivada, 1=Muy alta, 9=Muy baja)';
 $lang['prf_auto_require_receipt'] = 'Require read receipt by default';
-$lang['prf_keep_on_server'] = 'Mantenga correo electrónico en el servidor - no hay carpetas locales';
+$lang['prf_keep_on_server'] = 'Mantenga correo electr√≥nico en el servidor - no hay carpetas locales';
 
 $lang['prf_msg_saved'] = 'Se han guardado sus preferencias';
 
@@ -218,7 +218,7 @@ $lang['prf_msg_saved'] = 'Se han guardado sus preferencias';
 $lang['filter_title'] = 'Filtros';
 
 $lang['filter_new'] = 'Crear filtro';
-$lang['filter_desc'] = 'Escoja el criterio de b˙squeda y la acciÛn a tomar para el mensaje entrante';
+$lang['filter_desc'] = 'Escoja el criterio de b√∫squeda y la acci√≥n a tomar para el mensaje entrante';
 $lang['filter_list'] = 'Filtros actuales';
 
 $lang['filter_field_from'] = 'De';
@@ -229,7 +229,7 @@ $lang['filter_field_body'] = 'Body';
 
 $lang['filter_type_move'] = 'Mover';
 $lang['filter_type_delete'] = 'Eliminar';
-$lang['filter_type_mark'] = 'Marcar como leÌdo';
+$lang['filter_type_mark'] = 'Marcar como le√≠do';
 
 $lang['filter_add'] = 'Agregar filtro';
 $lang['filter_delete'] = 'Eliminar';
@@ -237,7 +237,7 @@ $lang['filter_delete_selected'] = 'Eliminar filtros seleccionados';
 
 $lang['filter_field'] = 'Filtrar por campo';
 $lang['filter_match'] = 'Texto a buscar';
-$lang['filter_type'] = 'AcciÛn';
+$lang['filter_type'] = 'Acci√≥n';
 $lang['filter_folder'] = 'Carpeta de destino';
 
 $lang['filter_msg_nofilters'] = 'No hay filtros disponibles';
@@ -246,11 +246,11 @@ $lang['filter_msg_deleted'] = 'Filtro eliminado';
 
 
 // [Catch]
-$lang['ctc_title'] = 'AÒadir a la libreta de direcciones';
-$lang['ctc_information'] = 'Solamente ser·n mostrados los emails que se encuentren en la libreta de direcciones';
+$lang['ctc_title'] = 'A√±adir a la libreta de direcciones';
+$lang['ctc_information'] = 'Solamente ser√°n mostrados los emails que se encuentren en la libreta de direcciones';
 $lang['ctc_name'] = 'Nombre';
 $lang['ctc_email'] = 'Email';
-$lang['ctc_no_address'] = 'Ninguna direcciÛn disponible';
+$lang['ctc_no_address'] = 'Ninguna direcci√≥n disponible';
 $lang['ctc_close'] = 'Cerrar';
 $lang['ctc_save'] = 'Guardar';
 
@@ -278,20 +278,20 @@ $lang['attach_hea'] = 'Archivos adjuntos:';
 $lang['attch_name_hea'] = 'Nombre';
 $lang['attch_force_hea'] = 'Descargar';
 $lang['attch_type_hea'] = 'Tipo';
-$lang['attch_size_hea'] = 'TamaÒo';
-$lang['catch_address'] = 'AÒadir a la libreta de direcciones';
+$lang['attch_size_hea'] = 'Tama√±o';
+$lang['catch_address'] = 'A√±adir a la libreta de direcciones';
 $lang['block_address'] = 'Block address';
 
 // [Search]
 $lang['sch_title'] = 'Buscar';
-$lang['sch_information_text'] = 'Escriba la frase o palabra que desea buscar.<br> La b˙squeda en el cuerpo del mensaje solamente se realizar· en el caso de que el mensaje haya sido enviado ';
+$lang['sch_information_text'] = 'Escriba la frase o palabra que desea buscar.<br> La b√∫squeda en el cuerpo del mensaje solamente se realizar√° en el caso de que el mensaje haya sido enviado ';
 $lang['sch_button_text'] = 'Buscar &gt;&gt;';
 $lang['sch_subject_hea'] = 'Asunto';
 $lang['sch_from_hea'] = 'De';
 $lang['sch_date_hea'] = 'Fecha';
 $lang['sch_body_hea'] = 'Mensaje';
 $lang['sch_folder_hea'] = 'Carpeta';
-$lang['sch_no_results'] = 'No se ha encontrado ning˙n mensaje';
+$lang['sch_no_results'] = 'No se ha encontrado ning√∫n mensaje';
 
 // [QuickAddress]
 $lang['qad_title'] = 'Libreta de direcciones';
@@ -307,11 +307,11 @@ $lang['adr_name'] = 'Nombre';
 $lang['adr_email'] = 'Email';
 $lang['adr_street'] = 'Calle';
 $lang['adr_city'] = 'Ciudad';
-$lang['adr_state'] = 'RegiÛn/Provincia';
-$lang['adr_work'] = 'ProfesiÛn';
+$lang['adr_state'] = 'Regi√≥n/Provincia';
+$lang['adr_work'] = 'Profesi√≥n';
 $lang['adr_back'] = 'Volver';
 $lang['adr_save'] = 'Guardar';
-$lang['adr_phone'] = 'Teléfono';
+$lang['adr_phone'] = 'Tel√©fono';
 $lang['adr_cell'] = 'Cell';
 $lang['adr_note'] = 'Notas';
 
@@ -324,13 +324,13 @@ $lang['adr_dele_hea'] = 'Borrar';
 $lang['adr_new_entry'] = 'Nuevo contacto';
 
 $lang['addr_saved'] = 'El contacto ha sido guardado';
-$lang['addr_added'] = 'El contacto ha sido aÒadido';
+$lang['addr_added'] = 'El contacto ha sido a√±adido';
 $lang['addr_deleted'] = 'El contacto ha sido eliminado';
 
 
 // [BlockSender]
 $lang['blk_title'] = 'Block sender'; // FIXME: need translation
-$lang['blk_information'] = 'SÛlo  Muestra mensajes de correo electrÛnico que no se encuentran en el filtro pero';
+$lang['blk_information'] = 'S√≥lo  Muestra mensajes de correo electr√≥nico que no se encuentran en el filtro pero';
 $lang['blk_email'] = 'E-mail';
 $lang['blk_no_address'] = 'No address available'; // FIXME: need translation
 $lang['blk_close'] = 'Cerrar';

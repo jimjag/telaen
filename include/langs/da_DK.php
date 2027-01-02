@@ -40,7 +40,7 @@ $lang['error_session_expired'] = 'Din session er udløbet, skal du logge ind ige
 $lang['error_other'] = 'System fejl, skal du kontakte din netværksadministrator';
 
 // Invalid name of mailbox
-$lang['error_invalid_name'] = 'Ugyldig mappe Name - Brug kun følgende tegn AZ, az, 0-9, og -';
+$lang['error_invalid_name'] = 'Ugyldig mappe Name - Brug kun følgende tegn A-Z, a-z, 0-9, og -';
 
 // Validations when sending mails
 $lang['error_no_recipients'] = 'Fejl: Du skal have mindst én modtager';
@@ -50,7 +50,7 @@ $lang['error_compose_invalid_mail2_s'] = 'Kontroller e-mail-adresse, før gensen
 $lang['error_compose_invalid_mail2_p'] = 'Tjek dine adresser før gensende denne e-mail.';
 
 // Confirmation of delete
-$lang['confirm_delete'] = '? Vil du virkelig slette denne besked (s)';
+$lang['confirm_delete'] = 'Vil du virkelig slette denne besked (s)?';
 
 // If the message no have a subject or sender
 $lang['no_subject_text'] = '[Intet emne]';
@@ -58,7 +58,7 @@ $lang['no_sender_text'] = '[Afsender ukendt]';
 $lang['no_recipient_text'] = '[Modtager ukendt]';
 
 // If the quota limit was exceeded
-$lang['quota_exceeded'] = 'Ikke nok plads i din indbakke for at fuldføre denne handling \ nVenligst slette nogle beskeder for at fortsætte';
+$lang['quota_exceeded'] = 'Ikke nok plads i din indbakke for at fuldføre denne handling\nVenligst slette nogle beskeder for at fortsætte';
 $lang['quota_usage_info'] = 'kvote';
 $lang['quota_usage_used'] = 'brugt';
 $lang['quota_usage_of'] = 'af';
@@ -190,13 +190,13 @@ $lang['prf_name'] = 'navn';
 $lang['prf_reply_to'] = 'Besvar';
 $lang['prf_time_zone'] = 'Time zone';
 $lang['prf_trash_title'] = 'Trash';
-$lang['prf_save_to_trash'] = 'Når du <b> slette </ b> en besked, skal du flytte den til';
-$lang['prf_save_only_read'] = 'Gem kun <b> læse beskeder </ b> i';
-$lang['prf_empty_on_exit'] = '<b> Tøm </ b> papirkurven mappe, når du logger af';
-$lang['prf_empty_spam_on_exit'] = '<b> Tøm </ b> Spam-mappe, når du logger af';
+$lang['prf_save_to_trash'] = 'Når du <b> slette </b> en besked, skal du flytte den til';
+$lang['prf_save_only_read'] = 'Gem kun <b> læse beskeder </b> i';
+$lang['prf_empty_on_exit'] = '<b> Tøm </b> papirkurven mappe, når du logger af';
+$lang['prf_empty_spam_on_exit'] = '<b> Tøm </b> Spam-mappe, når du logger af';
 $lang['prf_unmark_read_on_exit'] = 'Nulstil læse meddelelser som ulæst når du logger';
 $lang['prf_sent_title'] = 'Sendte beskeder';
-$lang['prf_save_sent'] = 'Gem <b> sendte beskeder </ b> i';
+$lang['prf_save_sent'] = 'Gem <b> sendte beskeder </b> i';
 $lang['prf_messages_title'] = 'meddelelser';
 $lang['prf_page_limit'] = 'Maksimalt antal beskeder per side';
 $lang['prf_signature_title'] = 'signatur';
@@ -283,7 +283,7 @@ $lang['block_address'] = 'Bloker adresse';
 
 // [Search]
 $lang['sch_title'] = 'Søg';
-$lang['sch_information_text'] = '.. Skriv en sætning eller et ord, du er på udkig efter <br> kun læse beskeder vil blive søgt';
+$lang['sch_information_text'] = 'Skriv en sætning eller et ord, du er på udkig efter.<br> kun læse beskeder vil blive søgt.';
 $lang['sch_button_text'] = 'Søg &gt;&gt;';
 $lang['sch_subject_hea'] = 'Emne';
 $lang['sch_from_hea'] = 'From';

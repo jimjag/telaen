@@ -40,7 +40,7 @@ $lang['error_session_expired'] = 'Jou sessie verstryk het, meld asseblief weer';
 $lang['error_other'] = 'System mislukking, kontak asseblief u netwerk administrateur';
 
 // Invalid name of mailbox
-$lang['error_invalid_name'] = 'Ongeldige naam gids - Gebruik slegs die volgende karakters AZ, az, 0-9, en -';
+$lang['error_invalid_name'] = 'Ongeldige naam gids - Gebruik slegs die volgende karakters A-Z, a-z, 0-9, en -';
 
 // Validations when sending mails
 $lang['error_no_recipients'] = 'Fout: Jy moet ten minste een ontvanger';
@@ -50,7 +50,7 @@ $lang['error_compose_invalid_mail2_s'] = 'Gaan die e-posadres voordat weer in hi
 $lang['error_compose_invalid_mail2_p'] = 'Gaan jou adresse voordat weer in hierdie e-pos.';
 
 // Confirmation of delete
-$lang['confirm_delete'] = '? Wil jy regtig hierdie boodskap (s) te verwyder';
+$lang['confirm_delete'] = 'Wil jy regtig hierdie boodskap (s) te verwyder?';
 
 // If the message no have a subject or sender
 $lang['no_subject_text'] = '[Geen onderwerp]';
@@ -190,13 +190,13 @@ $lang['prf_name'] = 'Naam';
 $lang['prf_reply_to'] = 'Antwoord';
 $lang['prf_time_zone'] = 'Tydsone';
 $lang['prf_trash_title'] = 'asblik';
-$lang['prf_save_to_trash'] = 'As jy <b> </ b> \'n boodskap verwyder, skuif dit na';
-$lang['prf_save_only_read'] = 'Stoor net <b> lees boodskappe </ b> in die';
-$lang['prf_empty_on_exit'] = '<b> Leë </ b> asblik wanneer jy afteken';
-$lang['prf_empty_spam_on_exit'] = '<b> Leë </ b> Spam gids wanneer jy afteken';
+$lang['prf_save_to_trash'] = 'As jy <b> </b> \'n boodskap verwyder, skuif dit na';
+$lang['prf_save_only_read'] = 'Stoor net <b> lees boodskappe </b> in die';
+$lang['prf_empty_on_exit'] = '<b> Leë </b> asblik wanneer jy afteken';
+$lang['prf_empty_spam_on_exit'] = '<b> Leë </b> Spam gids wanneer jy afteken';
 $lang['prf_unmark_read_on_exit'] = 'Herstel lees die boodskappe as ongelees wanneer jy afteken';
 $lang['prf_sent_title'] = 'Stuur vir items';
-$lang['prf_save_sent'] = 'Stoor <b> gestuur boodskappe </ b> in die';
+$lang['prf_save_sent'] = 'Stoor <b> gestuur boodskappe </b> in die';
 $lang['prf_messages_title'] = 'boodskappe';
 $lang['prf_page_limit'] = 'Maksimum aantal boodskappe per bladsy';
 $lang['prf_signature_title'] = 'Handtekening';
@@ -284,7 +284,7 @@ $lang['block_address'] = 'Blok adres';
 
 // [Search]
 $lang['sch_title'] = 'Soek';
-$lang['sch_information_text'] = 'Skryf \'n frase of \'n woord wat jy op soek is vir Firefox gelees Net boodskappe sal gesoek word';
+$lang['sch_information_text'] = 'Skryf \'n frase of \'n woord wat jy op soek is.<br> gelees Net boodskappe sal gesoek word';
 $lang['sch_button_text'] = 'Soek &gt;&gt;';
 $lang['sch_subject_hea'] = 'onderwerp';
 $lang['sch_from_hea'] = 'Van';

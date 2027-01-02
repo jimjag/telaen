@@ -58,7 +58,7 @@ $lang['no_sender_text'] = '[Ուղարկողի անհայտ]';
 $lang['no_recipient_text'] = '[Ստացողի անհայտ]';
 
 // If the quota limit was exceeded
-$lang['quota_exceeded'] = 'Ոչ բավարար տարածք ձեր ներարկղ լրացնի այս գործողությունը \ n ջնջել որոշ հաղորդագրությունները շարունակելու';
+$lang['quota_exceeded'] = 'Ոչ բավարար տարածք ձեր ներարկղ լրացնի այս գործողությունը\nջնջել որոշ հաղորդագրությունները շարունակելու';
 $lang['quota_usage_info'] = 'Սահմանը սահմանը';
 $lang['quota_usage_used'] = 'Նոր';
 $lang['quota_usage_of'] = 'եւ';
@@ -190,13 +190,13 @@ $lang['prf_name'] = 'անվանումը:';
 $lang['prf_reply_to'] = 'Պատասխանել';
 $lang['prf_time_zone'] = 'Ժամային գոտի.';
 $lang['prf_trash_title'] = 'Trash';
-$lang['prf_save_to_trash'] = 'Եթե դուք <b> ջնջել </ b> հաղորդագրություն, տեղափոխել այն.';
-$lang['prf_save_only_read'] = 'Պահպանել միայն <b> կարդալ հաղորդագրությունները </ b> է';
-$lang['prf_empty_on_exit'] = '<b> Դատարկ </ b> թափոն թղթապանակը, երբ դուք դուրս գալ համակարգից';
-$lang['prf_empty_spam_on_exit'] = '<b> Դատարկ </ b> սպամի թղթապանակ, երբ դուք դուրս գալ համակարգից';
+$lang['prf_save_to_trash'] = 'Եթե դուք <b> ջնջել </b> հաղորդագրություն, տեղափոխել այն.';
+$lang['prf_save_only_read'] = 'Պահպանել միայն <b> կարդալ հաղորդագրությունները </b> է';
+$lang['prf_empty_on_exit'] = '<b> Դատարկ </b> թափոն թղթապանակը, երբ դուք դուրս գալ համակարգից';
+$lang['prf_empty_spam_on_exit'] = '<b> Դատարկ </b> սպամի թղթապանակ, երբ դուք դուրս գալ համակարգից';
 $lang['prf_unmark_read_on_exit'] = 'Դուք փնտրել էք կարդալ հաղորդագրությունները որպես չընթերցված, երբ դուք դուրս գալ համակարգից';
 $lang['prf_sent_title'] = 'հղել նյութեր';
-$lang['prf_save_sent'] = 'Պահպանել <b> ուղարկված հաղորդագրությունները </ b> է';
+$lang['prf_save_sent'] = 'Պահպանել <b> ուղարկված հաղորդագրությունները </b> է';
 $lang['prf_messages_title'] = 'Հաղորդագրություններ';
 $lang['prf_page_limit'] = 'Առավելագույն թվով Հաղորդագրությունների մեկ էջում';
 $lang['prf_signature_title'] = 'Ստորագրություն';
@@ -205,7 +205,7 @@ $lang['prf_auto_add_sign'] = 'Ավելացնել ձեր ստորագրությո
 $lang['prf_save_button'] = 'Պահպանել Preferences';
 $lang['prf_display_images'] = 'Ցուցադրել կցված պատկերներ';
 $lang['prf_default_editor_mode'] = 'Կանխորոշված ​​խմբագրել ռեժիմում';
-$lang['prf_default_editor_mode_text'] = '«Plain տեքստը"';
+$lang['prf_default_editor_mode_text'] = '"Plain տեքստը"';
 $lang['prf_default_editor_mode_html'] = '"Advanced HTML խմբագրիչի"';
 $lang['prf_time_to_refesh'] = 'ավտոմատ ստուգել նոր փոստով (րոպե)';
 $lang['prf_spam_level'] = 'SPAM զգայունության (0 = Հաշմանդամների, 1 = շատ մեծ է, 9 = Very Low)';
@@ -284,7 +284,7 @@ $lang['block_address'] = 'Արգելափակել հասցե';
 
 // [Search]
 $lang['sch_title'] = 'Որոնել';
-$lang['sch_information_text'] = 'Գրեք մի արտահայտություն կամ բառը, որ դուք փնտրում: Բաժին Միայն կարդալ հաղորդագրությունները կլինի փնտրում.';
+$lang['sch_information_text'] = 'Գրեք մի արտահայտություն կամ բառը, որ դուք փնտրում:<br> Միայն կարդալ հաղորդագրությունները կլինի փնտրում.';
 $lang['sch_button_text'] = 'Որոնել &gt; &gt;';
 $lang['sch_subject_hea'] = 'Թեմա.';
 $lang['sch_from_hea'] = 'From';

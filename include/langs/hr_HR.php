@@ -43,14 +43,14 @@ $lang['error_other'] = 'kvara sustava, obratite se administratoru mreže';
 $lang['error_invalid_name'] = 'Neispravan naziv mape - Koristite samo sljedeće znakove a-z, A-Z, 0-9, i -';
 
 // Potvrđivanje prilikom slanja mailova
-$Lang['error_no_recipients'] = 'Pogreška: Morate imati najmanje jednog primatelja';
+$lang['error_no_recipients'] = 'Pogreška: Morate imati najmanje jednog primatelja';
 $lang['error_compose_invalid_mail1_s'] = 'Pogreška: Ova e-mail adresa čini se da je valjan';
 $lang['error_compose_invalid_mail1_p'] = 'Pogreška: Ova e-mail adrese čini se da valjan ';
 $lang['error_compose_invalid_mail2_s'] = 'Provjerite e-mail adresu prije nego što ponovno poslati ovu poruku. ';
 $lang['error_compose_invalid_mail2_p'] = 'Provjerite svoje adrese prije ponovnog slanja ovog e-mail.';
 
 // Potvrda brisanja
-$lang['confirm_delete'] = '? Da li stvarno želite izbrisati ovu poruku (e)';
+$lang['confirm_delete'] = 'Da li stvarno želite izbrisati ovu poruku (e)?';
 
 // Ako se poruka ne imati subjekt ili pošiljatelja
 $lang['no_subject_text'] = '[Ne podliježe]';
@@ -58,7 +58,7 @@ $lang['no_sender_text'] = '[Sender nepoznato]';
 $lang['no_recipient_text'] = '[primatelj nepoznat]';
 
 // Ako je prekoračena granica kvota
-$lang['quota_exceeded'] = 'Nije dovoljno prostora u vaš poštanski sandučić za dovršetak ovu akciju \ nAko izbrisati neke poruke da i dalje';
+$lang['quota_exceeded'] = 'Nije dovoljno prostora u vaš poštanski sandučić za dovršetak ovu akciju\nAko izbrisati neke poruke da i dalje';
 $lang['quota_usage_info'] = 'kvotu';
 $lang['quota_usage_used'] = 'Koristi';
 $lang['quota_usage_of'] = 'od';
@@ -142,7 +142,7 @@ $lang['lng_user_pwd'] = 'Lozinka';
 $lang['lng_server'] = 'Poslužitelj';
 $lang['lng_theme'] = 'Tema';
 $lang['lng_language'] = 'Jezik';
-$lang['lng_login_btn'] = 'Prijava & gt; & gt;';
+$lang['lng_login_btn'] = 'Prijava &gt;&gt;';
 $lang['lng_cookie_not_enabled'] = 'Cookies moraju biti uključeni';
 $lang['lng_cookie_not_valid'] = 'Cookie Sigurnosna provjera nije uspjela ';
 
@@ -169,7 +169,7 @@ $lang['send_text'] = 'Pošalji';
 
 $lang['result_error'] = 'Nije bilo moguće poslati ovaj e-mail';
 $lang['result_success'] = 'Ova e-mail je poslan';
-$lang['nav_continue'] = '& lt; & lt; Nastavak & gt; & gt; ';
+$lang['nav_continue'] = '&lt;&lt; Nastavak &gt;&gt;';
 $lang['nav_back'] = 'Povratak';
 
 $lang['up_title'] = 'Dodaj datoteku';
@@ -190,13 +190,13 @@ $lang['prf_name'] = 'Naziv';
 $lang['prf_reply_to'] = 'Odgovori';
 $lang['prf_time_zone'] = 'Vremenska zona';
 $lang['prf_trash_title'] = 'smeće';
-$lang['prf_save_to_trash'] = 'Kad <b> izbrisati </ b> poruku, premjestiti ga na';
-$lang['prf_save_only_read'] = 'Spremi samo <b> čitati poruke </ b> u';
-$lang['prf_empty_on_exit'] = '<b> Empty </ b> za smeće mapu kada logout ';
-$lang['prf_empty_spam_on_exit'] = '<b> Empty </ b> Spam folder kad logout ';
+$lang['prf_save_to_trash'] = 'Kad <b> izbrisati </b> poruku, premjestiti ga na';
+$lang['prf_save_only_read'] = 'Spremi samo <b> čitati poruke </b> u';
+$lang['prf_empty_on_exit'] = '<b> Empty </b> za smeće mapu kada logout ';
+$lang['prf_empty_spam_on_exit'] = '<b> Empty </b> Spam folder kad logout ';
 $lang['prf_unmark_read_on_exit'] = 'Reset čitati poruke kao nepročitane kada logout ';
 $lang['prf_sent_title'] = 'poslane';
-$lang['prf_save_sent'] = 'Spremi <b> poslane poruke </ b> u';
+$lang['prf_save_sent'] = 'Spremi <b> poslane poruke </b> u';
 $lang['prf_messages_title'] = 'Poruke';
 $lang['prf_page_limit'] = 'Najveći broj poruka po stranici';
 $lang['prf_signature_title'] = 'potpis';
@@ -237,7 +237,7 @@ $lang['filter_delete_selected'] = 'Izbriši odabrane filtre';
 
 $lang['filter_field'] = 'Filter na terenu ';
 $lang['filter_match'] = 'Pretraži';
-$lang['FILTER_TYPE'] = 'Akcija';
+$lang['filter_type'] = 'Akcija';
 $lang['filter_folder'] = 'Odredište mapa';
 
 $lang['filter_msg_nofilters'] = 'Nema dostupnih filtera.';
@@ -284,8 +284,8 @@ $lang['block_address'] = 'Block adresu';
 
 // [Traži]
 $lang['sch_title'] = 'Pretraži';
-$lang['sch_information_text'] = '.. Napišite izraz ili riječ koju tražite <br> samo čitati poruke će se tražiti';
-$lang['sch_button_text'] = 'Pretraži & gt; & gt;';
+$lang['sch_information_text'] = 'Napišite izraz ili riječ koju tražite.<br> samo čitati poruke će se tražiti.';
+$lang['sch_button_text'] = 'Pretraži &gt;&gt;';
 $lang['sch_subject_hea'] = 'Subject';
 $lang['sch_from_hea'] = 'Od';
 $lang['sch_date_hea'] = 'Datum';
