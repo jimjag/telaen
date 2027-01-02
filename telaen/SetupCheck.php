@@ -48,10 +48,13 @@ final class SetupCheck
      * @param array $config The settings as Telaen_core::loadConfig() gives them
      * @param string $include The include folder
      * @param string $web The web root, where a relative data folder starts
+     * @param \Closure|null $writable Whether PHP can write in a folder, if the caller does not run as PHP
      * @return string[] One line for each problem
      */
-    public static function settings(array $config, string $include, string $web): array
+    public static function settings(array $config, string $include, string $web, ?\Closure $writable = null): array
     {
+        // the second test is for a folder that may be written but not entered
+        $writable ??= fn (string $folder) => @is_writable($folder) && @file_exists("$folder/.");
         $problems = [];
         $data = $config['temporary_directory'] ?? null;
         if (!is_string($data) || $data === '' || str_contains($data, 'ChangeMe')) {
@@ -65,8 +68,7 @@ final class SetupCheck
             }
             if (!@is_dir($path)) {
                 $problems[] = "temporary_directory $data does not exist";
-            } elseif (!@is_writable($path) || !@file_exists("$path/.")) {
-                // the second test is for a folder that may be written but not entered
+            } elseif (!$writable($path)) {
                 $problems[] = "PHP cannot write to temporary_directory $data";
             }
         }
