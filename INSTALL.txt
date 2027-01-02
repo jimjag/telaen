@@ -3,53 +3,178 @@ INSTALL
 ----------------------------------------------------
 - Read the README file... really, you should!
 
-- Unpack the package (.tar.gz or .zip file) into temporary directory.
+- Telaen needs PHP 8.2 or later with PHP-FPM and the mbstring, openssl and
+  sqlite3 extensions, and Apache 2.4, nginx 1.25.1 or later, or Caddy 2.
+  The web server always runs PHP through PHP-FPM, never mod_php or CGI.
 
-- Telaen needs PHP 8.2 or later with the mbstring, openssl and sqlite3
-  extensions.
-
-- Keep 'public_html', 'include', 'telaen' and 'vendor' side by side, and make
-  only the 'public_html' folder public webspace.
-  eg /home/httpd/webmail/public_html (*unix) or
-  c:\inetpub\wwwroot\webmail\public_html (Win32).
-  The 'include', 'telaen' and 'vendor' folders must not be web-shared.
+- Unpack the package (.tar.gz or .zip file) where it is to stay, eg.
+  /srv/telaen. Keep 'public_html', 'include', 'telaen', 'vendor' and
+  'scripts' side by side, and make only 'public_html' the web root. The
+  other folders must not be web-shared.
 
 - If there is no 'vendor' folder (eg: a git checkout), run
   "composer install --no-dev" in the folder that holds composer.json.
 
-- Make a non web-shared folder (users cannot see this folder through a web
-  browser), eg. /home/telaen or c:\winnt\temp\telaen
+- Telaen's files should belong to root, or to you, and not to the user that
+  PHP runs as. PHP and the web server only need to read them.
 
-- The user which the webserver is running (nobody, apache, IUSR_machine,etc)
-  need permission to write on this folder. It is best to make
-  it owned by the webserver ID and mode 700.
+---------------
+THE INSTALLER
+---------------
 
-- The default configuration is stored in "include/config/configv2-default.php".
-  Any and all changes should be placed in the "include/config/configv2.php"
-  file; there is no need to copy over settings which don't have any
-  local changes, but if you prefer to just copy configv2-default.php
-  to configv2.php and make your edits there, that is fine too.
-  All instructions are commented on in this file; pay attention to
-  the $config['temporary_directory'] variable!
-  Set it according your above folder name.
+1. Create a user for PHP-FPM to run Telaen as, eg. 'telaen'. It must not be
+   root.
+
+2. Run
+        sudo php scripts/install.php
+   It asks about that user, the data folder, the mail server, how mail is
+   sent and the web server. It writes include/config/configv2.php, makes
+   the data folder, and prints a web server configuration and a PHP-FPM
+   pool. It changes nothing under /etc and restarts nothing. Where it cannot
+   do something itself, it prints the command for you to run.
+
+3. Put the pool in PHP-FPM's pool.d folder and the other configuration in
+   the web server's, and set the certificate paths. Make the session folder
+   that the pool names:
+        sudo install -d -m 700 -o telaen -g telaen /var/lib/telaen-sessions
+   Then restart PHP-FPM and the web server. To print the configurations
+   again:
+        php scripts/install.php --server=fpm --php-user=telaen --server-user=www-data
+        php scripts/install.php --server=nginx --host=webmail.example.com
+   --server also takes apache and caddy, and --socket, --cert and --key set
+   the rest. Apache needs mod_alias, mod_dir, mod_headers, mod_proxy_fcgi,
+   mod_ssl and "Listen 443". Caddy gets its certificates by itself.
+
+4. Check the installation on the server:
+        sudo php scripts/install.php --check --php-user=telaen
+   and test the running site from outside:
+        php scripts/install.php --verify=https://webmail.example.com/
+   --check changes nothing. If there are several PHP-FPM programs, name
+   yours with --php-fpm=PROGRAM. --verify sends no password: it asks for the
+   login page, and for files that the server must refuse, among them any it
+   finds in this copy's public_html. For a certificate of your own
+   authority, use "php -d openssl.cafile=FILE scripts/install.php ...".
+   Both exit with 1 if there is a problem.
+
+The installer only runs a settings or news file if the file, and every
+folder above it, belongs to root or to the person running the installer and
+has no write permission for group or others. So it refuses a checkout made
+with umask 002 until you run "chmod -R go-w" on it.
+
+Running the installer again leaves configv2.php as it is. With
+--reconfigure it writes configv2.php.new beside it, for you to compare and
+rename.
+
+--answers=FILE installs without questions. FILE is JSON, eg:
+        {"php_user": "telaen", "mail_server": "imap.example.com"}
+What you leave out gets the default. mail_server has none, and php_user is
+needed too unless the installer reads a PHP-FPM pool called telaen. The mail
+server is not tested and no file is moved unless you say true. The names are
+php_user, php_group, data_folder, mail_setup (one or domain), mail_server,
+mail_protocol, mail_security, mail_port, mail_login, mail_folder_prefix,
+allow_plaintext, test_connection, mailer, smtp_server, smtp_auth, title,
+language, web_server, host_name, fpm_socket, server_user, php_fpm,
+fpm_config, move_old_files and run_composer. With "mail_setup": "domain",
+give "domains" instead of mail_server: a list with domain, server, protocol,
+security, port, login and folder_prefix for each.
+
+---------------
+BY HAND
+---------------
+
+The installer cannot set Telaen up on Windows; do it by hand there. Of the
+commands in step 4 above, only --verify runs on Windows.
+
+1. Create include/config/configv2.php with the settings that differ from
+   include/config/configv2-default.php, which explains them all. Eg:
+
+        <?php
+        $config['temporary_directory'] = '/var/lib/telaen/';
+        $config['default_mail_server'] = 'imap.example.com';
+        $config['default_protocol'] = 'imap';
+        $config['default_port'] = '993';
+        $config['default_security'] = 'ssl';
+        $config['mailer_type'] = 'smtp';
+        $config['smtp_server'] = 'imap.example.com:587';
+
+   It may hold passwords. Let PHP read it but not write it:
+        sudo chown root:telaen include/config/configv2.php
+        sudo chmod 640 include/config/configv2.php
+
+2. Make the data folder and the session folder:
+        sudo install -d -m 700 -o telaen -g telaen /var/lib/telaen /var/lib/telaen-sessions
+
+3. Copy scripts/webserver/fpm-pool.conf, and apache.conf, nginx.conf or
+   Caddyfile from the same folder, and change the users, names and paths in
+   them.
+
+4. Check it as in step 4 above.
+
+---------------
+GOOD TO KNOW
+---------------
+
+- Settings never go under public_html, not even a backup or an editor's
+  copy: a web server could hand them out.
+
+- The data folder ($config['temporary_directory']) is not temporary. It
+  holds preferences, address books and mail that may exist nowhere else, so
+  back it up. It must be outside public_html, not under /tmp or /var/tmp,
+  mode 700 and owned by the user PHP runs as, and its path must end in "/".
+
+- A site that is not set up answers 503. The PHP error log says why; with
+  PHP-FPM that may be the web server's error log.
 
 - Unless your mail server is on the same machine, turn on encryption:
   set $config['default_security'] to 'ssl' or 'starttls' (or 'security'
   for each entry in $config['mail_servers']) and set the port to match.
   Without it, passwords cross the network as they are.
 
-- Check your installation setup. On the server, run
-        php scripts/install.php --check
-  and, once the site is up, test it from outside with
-        php scripts/install.php --verify=https://your.server/
+- If TLS ends at a proxy in front of your web server, PHP sees plain HTTP,
+  and the session cookie is not marked secure.
 
-- Ensure that the ./inc/ directory cannot be accessed directly.
-  There are many ways to do this, but the easiest is using
-  ACLs:
-    <Location /webmail/inc>  # or whatever
-      order allow,deny
-      deny from all
-    </Location>
+- Uploads are limited to 20 MB a file and 25 MB a request. To change that,
+  set upload_max_filesize and post_max_size in the pool, and keep the body
+  limit of the web server the same as post_max_size. --check warns when
+  post_max_size is not 25M.
+
+- To add a theme, see docs/THEMES.txt. When upgrading, see docs/UPGRADE.txt.
+
+---------------
+UNDER A PATH
+---------------
+
+The printed configurations give Telaen a host name of its own. To serve it
+from an existing Apache site instead, say as https://example.com/webmail/,
+put this in that site's VirtualHost, with your paths and socket:
+
+    Alias "/webmail/" "/srv/telaen/public_html/"
+    RedirectMatch 301 "^/webmail$" "/webmail/"
+    RedirectMatch 404 "^/webmail/(?!$|[a-z_]+\.php$|inc/(themes|vendor)/.+\.(css|js|png|svg|gif|jpe?g|webp|ico|woff2)$)"
+    # the default is 60 seconds
+    ProxyTimeout 300
+
+    <Directory "/srv/telaen/public_html">
+        Options None
+        AllowOverride None
+        Require all granted
+        DirectoryIndex index.php
+        # the same as post_max_size
+        LimitRequestBody 26214400
+        <If "%{HTTP:Content-Length} -gt 26214400">
+            Redirect 413
+        </If>
+        <FilesMatch "\.php$">
+            SetHandler "proxy:unix:/run/php/telaen.sock|fcgi://localhost/"
+        </FilesMatch>
+    </Directory>
+    <Directory "/srv/telaen/public_html/inc">
+        Require all denied
+        <FilesMatch "\.(css|js|png|svg|gif|jpe?g|webp|ico|woff2)$">
+            Require all granted
+            Header set X-Content-Type-Options nosniff
+        </FilesMatch>
+    </Directory>
 
 ---------------
 PERFORMANCE
@@ -59,16 +184,15 @@ The performance of Telaen, of course, depends on the speed of
 your Webserver, PHP and your POP3/IMAP Email server. Even so,
 here are some helpful hints:
 
-  a. Use Apache 2.4.
-  b. Just for Telaen, configure PHP with a large memory
-     allocation and a long (or non-existent) time-limit.
-  c. Use a good PHP cache, like XCache or APC.
-  d. If possible, host your Email server on your Web server,
+  a. Just for Telaen, give its PHP-FPM pool a large memory
+     allocation.
+  b. Turn on OPcache.
+  c. If possible, host your Email server on your Web server,
      so you can connect to the loopback address.
-  e. IMAP itself is a faster interface, so use that if you can.
-  f. If using POP3, there are some additional hints:
+  d. IMAP itself is a faster interface, so use that if you can.
+  e. If using POP3, there are some additional hints:
      1. Encourage people to use Folders and to keep their
         Inbox as small as possible.
      2. Remove any SPAM as quickly as possible.
-  g. Enabling quotas involves some overhead which you
+  f. Enabling quotas involves some overhead which you
      may wish to avoid.

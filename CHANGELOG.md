@@ -34,6 +34,19 @@ CHANGELOG:
    `include`, out of the web folder. In a development copy, move `configv2.php`
    to `include/config/`, and the templates of your own themes to
    `include/themes/`
+ * The documents are in `docs`, and the licences of the bundled libraries in
+   `include/licenses`. `patches`, `redir.php`, `get_message_list.php`, the
+   WOFF icon font and TinyMCE's default content style are gone
+ * An installer, `scripts/install.php`, writes the settings, checks an
+   installation (`--check`) and tests a running site from outside
+   (`--verify`). It replaces `check_install.php`
+ * Configurations for Apache, nginx, Caddy and the PHP-FPM pool, in
+   `scripts/webserver`. PHP runs through PHP-FPM. Remove any rule that denies
+   all of `inc/`
+ * Every language file is UTF-8. Mail in Bulgarian, Hungarian, Korean, Polish,
+   Romanian, Russian, Thai and Turkish no longer arrives garbled, and downloads
+   are no longer corrupted when the language is Polish or Maltese. Many damaged
+   or wrong translations are fixed; no native speaker has checked the new text
  * A site that is not set up answers 503, and the PHP error log says why.
    `temporary_directory` must end in `/`. If yours does not, add it and move the
    user folders, which are beside that folder, into it

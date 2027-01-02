@@ -2,29 +2,22 @@
 UPGRADING
 ---------------
 
+Back up your data folder ($config['temporary_directory']) and your
+settings first.
+
 Upgrading should be a painless affair. Except for the step
 up to 2.0 (see below), you can install the new tarball or
-zip file right over the old one. Since we do not bundle the
-"local" config files, just their "default" versions (see
-above, eg: config.php.default), your old configuration will
-be saved.
+zip file right over the old one. Since we do not bundle
+your include/config/configv2.php, just the defaults in
+configv2-default.php, your settings are kept. Then run
+"sudo php scripts/install.php --check --php-user=telaen",
+with the user that PHP runs as (see INSTALL.txt). It also
+warns of files in public_html that are left over from an
+older version.
 
-Sometimes, after upgrading, especially if this is the
-first time you've installed Telean and have previously
-been using Uebimiau, you may be surprised by blank
-pages! This is because there is a mismatch between the
-pre-compiled Smarty templates and the "new" ones.
-To resolve this, delete all the directories in the
-temporary folder that start with '%%': These are the
-precompiled templates. By removing them, you force
-Smarty to re-recompile them again, fixing the blank-page
-problem.
-
-If you install the new version overtop the old one, you will also
-need to remove the class.*.php files that are left over from the
-older version and live in ./inc/ (eg: ./inc/lib.php).
-"php scripts/install.php --check" warns you of such files
-in public_html.
+If pages are blank or look wrong after an upgrade, delete
+the smarty_ct folder in your data folder. It holds the
+compiled templates, and they are made again.
 
 Starting with Telaen 2.0, PHP 8.2 or later is required and the
 libraries are installed by Composer in ./vendor/. The web folder
@@ -32,26 +25,49 @@ is now 'public_html', and 'telaen' holds Telaen's own classes,
 which must not be web-shared. Do not install 2.0 over the old web
 folder: save your local settings, move your temporary_directory
 out of it if it is inside, remove it, unpack 2.0, and point your
-web server at 'public_html'. Put your settings in
-include/config/configv2.php. Also remove your old Smarty
-directory and drop SMARTY_DIR from your configuration. Users will
-need to log in again after the upgrade.
+web server at 'public_html'. Settings of 1.x are not imported:
+run the installer, or write include/config/configv2.php by hand.
+Also remove your old Smarty directory and drop SMARTY_DIR from
+your configuration. Users will need to log in again after the
+upgrade.
+
+The web server now runs PHP through PHP-FPM. Use the configuration
+that the installer prints. Remove any rule that denies all of inc/:
+it now blocks the style sheets and scripts.
+
+Your data folder must have mode 700 and belong to the user that PHP
+runs as. If that user is not the one from before, change the owner
+before you run the installer, eg.
+"chown -R telaen:telaen /var/lib/telaen".
+
+A site that is not set up now answers 503, and the PHP error log
+says why. temporary_directory must end in /. If yours does not, add
+it and move the user folders into it. They are beside that folder
+now, with names that begin with its name.
+
+The installer does not run a settings file that others could
+change. A checkout made with umask 002 needs "chmod -R go-w"
+first; see INSTALL.txt.
+
+scripts/check_install.php is gone. Use install.php with --check
+and --verify.
 
 Settings, languages, news and the PHP include files are now in
 'include', beside 'public_html'; it must not be web-shared either.
-Earlier 2.0 development copies had them in public_html/inc/. Move
-your configv2.php from public_html/inc/config/ to include/config/,
-your news.system.php to include/news/ and any language file of your
-own to include/langs/. Then delete public_html/inc/config,
-public_html/inc/langs, public_html/inc/news and the PHP files
-directly in public_html/inc. Telaen no longer reads them. If your configv2.php includes
+Earlier 2.0 development copies had them in public_html/inc/.
+Templates are now in include/themes/; a theme's CSS, JavaScript and
+pictures stay in public_html/inc/themes/. In such a copy,
+"php scripts/install.php" offers to move configv2.php and the
+templates of your own themes. Move your news.system.php to
+include/news/ and any language file of your own to include/langs/
+yourself. Then delete public_html/inc/config, public_html/inc/langs,
+public_html/inc/news, the .tpl files left under
+public_html/inc/themes and the PHP files directly in
+public_html/inc. Telaen no longer reads them. Also delete
+public_html/docs, public_html/patches, public_html/redir.php and
+public_html/get_message_list.php. If your configv2.php includes
 ./inc/news/news.system.php, change that path to
 ../include/news/news.system.php.
-
-Templates are now in include/themes/. A theme's CSS, JavaScript and
-pictures stay in public_html/inc/themes/. If a development copy has a
-theme of its own, move its .tpl files to include/themes/ under the same
-folder name. Telaen no longer finds them in public_html.
 
 Redirects are now relative by default. If your configv2.php sets
 $config['redirects_are_relative'] to false, perhaps because you copied
@@ -59,7 +75,7 @@ all of configv2-default.php, remove that line. Otherwise the login can
 fail behind a proxy that does TLS for Telaen.
 
 Themes made for 1.x no longer work, and 'default' is the only one
-that comes with Telaen. Take any other out of $config['themes'] and
+that Telaen offers. Take any other out of $config['themes'] and
 $config['default_theme'] in your settings.
 
 Tell your users about these changes:
@@ -77,10 +93,3 @@ Tell your users about these changes:
    exists only in Telaen stays there.
  - The address book of Telaen 1.x is converted on first use. The old
    file is kept as addressbook.ucf.imported.
-
-Finally, be SURE that the ./inc/ directory is disabled, ala:
-
-<Location /webmail/inc>
-  order allow,deny
-  deny from all
-</Location>

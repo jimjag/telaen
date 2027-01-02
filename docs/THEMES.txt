@@ -3,12 +3,30 @@ A theme is two folders with the same name:
     include/themes/NAME/           its Smarty templates
     public_html/inc/themes/NAME/   its CSS, JavaScript and pictures
 
-To offer yours to users, add it to your configv2.php, with that name as the key:
+To add your own:
 
-    $config['themes']['mine'] = 'My theme';
+1. Copy both 'default' folders to the new name.
+2. The templates include each other as "default/...", so change 'default' to
+   the new name in the {include} lines of your copy.
+3. Add it to your configv2.php, with that name as the key:
 
-The easiest way to start is to copy both 'default' folders. The templates
-include each other as "default/...", so change those paths in your copy.
+       $config['themes']['mine'] = 'My theme';
+
+Users can choose it at login while $config['allow_user_change_theme'] is on.
+$config['default_theme'] sets the one they start with. A theme without
+include/themes/NAME/login.tpl is replaced by 'default'.
+
+The server configurations serve only files of a theme that end in one of
+these, in lower case: css js png svg gif jpg jpeg webp ico woff2.
+
+A new release does not touch either folder of your theme. It may add
+templates to 'default'. To see those that a theme in $config['themes']
+lacks, run this with the user that PHP runs as:
+
+    sudo php scripts/install.php --check --php-user=telaen
+
+A theme with its templates still in public_html/inc/themes/NAME/ no longer
+works. "php scripts/install.php" offers to move them to include/themes/NAME/.
 
 VARIABLES
 

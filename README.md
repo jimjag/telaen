@@ -13,8 +13,9 @@ multiple themes (or "skins").
 Telaen 1.3.x is compatible with PHP4 and PHP5. Telaen 2.x requires
 PHP 8.2 or later.
 
-We recommend that you read the other documents in the docs/ subdirectory,
-especially the CHANGELOG.txt and INSTALL.txt files.
+We recommend that you read INSTALL.txt, CHANGELOG.md and the documents in the
+docs/ subdirectory. `scripts/install.php` writes the settings, prints the
+configuration of the web server and of PHP-FPM, and checks the result.
 
 ## Design Philosophy
 
@@ -79,7 +80,7 @@ All code written and committed by Jim Jagielski (`jimjag`), unless explicitly st
 
 ## Localization
 
-PHPMailer defaults to English, but supports other language and UI themes (or 'skins').
+Telaen defaults to English, but supports other languages and UI themes (or 'skins').
 
 ## Documentation
 
@@ -88,7 +89,8 @@ You'll find some basic user-level docs in the docs folder
 ## Dependencies
 
 Telaen is designed to work with as a vanilla, bare-bones build of PHP as
-possible. It needs the mbstring, openssl and sqlite3 extensions.
+possible. It needs the mbstring, openssl and sqlite3 extensions. The web
+server (Apache, nginx or Caddy) runs PHP through PHP-FPM.
 
 Composer installs these libraries into `vendor/`:
 
